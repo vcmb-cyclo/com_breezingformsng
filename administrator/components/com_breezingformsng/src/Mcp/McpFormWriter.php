@@ -346,11 +346,16 @@ final class McpFormWriter
                 }
             }
             if (array_key_exists('default_value', $change)) {
-                if (!in_array($current[$key]['bfType'] ?? '', ['bfTextfield', 'bfTextarea'], true)
+                $fieldType = $current[$key]['bfType'] ?? '';
+                if (!in_array($fieldType, ['bfTextfield', 'bfTextarea', 'bfNumberInput'], true)
                     || !is_string($change['default_value']) || mb_strlen($change['default_value']) > 4000) {
-                    throw new ToolException('A default value can only be set on text or textarea fields and is limited to 4000 characters.');
+                    throw new ToolException('A default value can only be set on text, textarea or number fields and is limited to 4000 characters.');
                 }
-                $this->assertPlainText($change['default_value']);
+                if ($fieldType === 'bfNumberInput') {
+                    $this->assertNumericText($change['default_value'], true);
+                } else {
+                    $this->assertPlainText($change['default_value']);
+                }
             }
             if (array_key_exists('max_length', $change)) {
                 if (!in_array($current[$key]['bfType'] ?? '', ['bfTextfield', 'bfTextarea'], true)
@@ -359,10 +364,29 @@ final class McpFormWriter
                 }
             }
             if (array_key_exists('readonly', $change)
-                && (!in_array($current[$key]['bfType'] ?? '', ['bfTextfield', 'bfTextarea'], true)
+                && (!in_array($current[$key]['bfType'] ?? '', ['bfTextfield', 'bfTextarea', 'bfNumberInput'], true)
                     || !is_bool($change['readonly']))) {
-                throw new ToolException('Only text and textarea fields support the read-only setting.');
+                throw new ToolException('Only text, textarea and number fields support the read-only setting.');
             }
+            foreach (['min', 'max', 'step'] as $property) {
+                if (!array_key_exists($property, $change)) {
+                    continue;
+                }
+                if (($current[$key]['bfType'] ?? '') !== 'bfNumberInput') {
+                    throw new ToolException('Minimum, maximum and step settings are only supported on number fields.');
+                }
+                $change[$property] = $this->normalizeNumberSetting($change[$property], $property !== 'step');
+            }
+            $this->assertNumberConfiguration(
+                (string) ($current[$key]['bfType'] === 'bfNumberInput'
+                    ? ($change['min'] ?? $current[$key]['min'] ?? '') : ''),
+                (string) ($current[$key]['bfType'] === 'bfNumberInput'
+                    ? ($change['max'] ?? $current[$key]['max'] ?? '') : ''),
+                (string) ($current[$key]['bfType'] === 'bfNumberInput'
+                    ? ($change['step'] ?? $current[$key]['step'] ?? '1') : '1'),
+                (string) ($current[$key]['bfType'] === 'bfNumberInput'
+                    ? ($change['default_value'] ?? $current[$key]['value'] ?? '') : '')
+            );
             $currentFieldType = $current[$key]['bfType'] ?? '';
             $targetFieldType = $change['type'] ?? match ($currentFieldType) {
                 'bfTextfield' => 'text',
@@ -512,6 +536,11 @@ final class McpFormWriter
                         $node['properties']['hint'] = $change['hint'];
                     }
                     foreach (['size', 'width', 'height'] as $property) {
+                        if (array_key_exists($property, $change)) {
+                            $node['properties'][$property] = $change[$property];
+                        }
+                    }
+                    foreach (['min', 'max', 'step'] as $property) {
                         if (array_key_exists($property, $change)) {
                             $node['properties'][$property] = $change[$property];
                         }
@@ -754,7 +783,7 @@ final class McpFormWriter
     }
 
     /**
-     * @return list<array{type: string, name: string, label: string, placeholder: string, hint: string, size: string, width: string, height: string, default_value: string, max_length: int, readonly: bool, options: list<array{label: string, value: string, selected: bool}>, multiple: bool, checked: bool, value: string, required: bool, required_message: string, page: int}>
+     * @return list<array{type: string, name: string, label: string, placeholder: string, hint: string, size: string, width: string, height: string, default_value: string, max_length: int, min: string, max: string, step: string, readonly: bool, options: list<array{label: string, value: string, selected: bool}>, multiple: bool, checked: bool, value: string, required: bool, required_message: string, page: int}>
      * @throws ToolException
      */
     private function normalizeFields(mixed $fields): array
@@ -781,14 +810,27 @@ final class McpFormWriter
             $defaultValue = $field['default_value'] ?? '';
             $maxLength = $field['max_length'] ?? 0;
             $readOnly = $field['readonly'] ?? false;
-            if (!in_array($type, ['text', 'textarea', 'select', 'radio', 'checkbox_group', 'checkbox'], true)) {
-                throw new ToolException('Supported field types are text, textarea, select, radio, checkbox_group and checkbox.');
+            if (!in_array($type, ['text', 'textarea', 'number', 'select', 'radio', 'checkbox_group', 'checkbox'], true)) {
+                throw new ToolException('Supported field types are text, textarea, number, select, radio, checkbox_group and checkbox.');
             }
             if (!is_string($defaultValue) || mb_strlen($defaultValue) > 4000
-                || (array_key_exists('default_value', $field) && !in_array($type, ['text', 'textarea'], true))) {
-                throw new ToolException('Default values are limited to 4000 characters and are only supported on text or textarea fields.');
+                || (array_key_exists('default_value', $field) && !in_array($type, ['text', 'textarea', 'number'], true))) {
+                throw new ToolException('Default values are limited to 4000 characters and are only supported on text, textarea or number fields.');
             }
-            $this->assertPlainText($defaultValue);
+            $minimum = array_key_exists('min', $field) ? $this->normalizeNumberSetting($field['min'], true) : '';
+            $maximum = array_key_exists('max', $field) ? $this->normalizeNumberSetting($field['max'], true) : '';
+            $step = array_key_exists('step', $field) ? $this->normalizeNumberSetting($field['step'], false) : '1';
+            if (array_key_exists('min', $field) || array_key_exists('max', $field) || array_key_exists('step', $field)) {
+                if ($type !== 'number') {
+                    throw new ToolException('Minimum, maximum and step settings are only supported on number fields.');
+                }
+            }
+            if ($type === 'number') {
+                $this->assertNumericText($defaultValue, true);
+                $this->assertNumberConfiguration($minimum, $maximum, $step, $defaultValue);
+            } else {
+                $this->assertPlainText($defaultValue);
+            }
             if (!is_string($hint) || mb_strlen($hint) > 1000) {
                 throw new ToolException('Field hints must be plain text limited to 1000 characters.');
             }
@@ -815,8 +857,8 @@ final class McpFormWriter
                 || (array_key_exists('max_length', $field) && !in_array($type, ['text', 'textarea'], true))) {
                 throw new ToolException('Maximum length must be from 0 to 10000 and can only be set on text or textarea fields.');
             }
-            if (!is_bool($readOnly) || (array_key_exists('readonly', $field) && !in_array($type, ['text', 'textarea'], true))) {
-                throw new ToolException('Only text and textarea fields support the read-only setting.');
+            if (!is_bool($readOnly) || (array_key_exists('readonly', $field) && !in_array($type, ['text', 'textarea', 'number'], true))) {
+                throw new ToolException('Only text, textarea and number fields support the read-only setting.');
             }
             if (!preg_match('/^[A-Za-z][A-Za-z0-9_]{0,99}$/D', $name)) {
                 throw new ToolException('Field names must start with a letter and contain only letters, numbers and underscores.');
@@ -843,8 +885,8 @@ final class McpFormWriter
             }
             $required = $field['required'] ?? false;
             if (!is_bool($required) || ((array_key_exists('required', $field) || array_key_exists('required_message', $field))
-                && !in_array($type, ['text', 'textarea'], true))) {
-                throw new ToolException('Only text and textarea fields can use the required setting.');
+                && !in_array($type, ['text', 'textarea', 'number'], true))) {
+                throw new ToolException('Only text, textarea and number fields can use the required setting.');
             }
             $requiredMessage = $field['required_message'] ?? '';
             if (!is_string($requiredMessage) || mb_strlen($requiredMessage) > 255) {
@@ -863,8 +905,8 @@ final class McpFormWriter
             if (in_array($type, ['select', 'radio', 'checkbox_group'], true) && $choices === []) {
                 throw new ToolException('Select, radio and checkbox_group fields need at least one choice.');
             }
-            if (in_array($type, ['text', 'textarea', 'checkbox'], true) && $choices !== []) {
-                throw new ToolException('Text, textarea and checkbox fields cannot have choice options.');
+            if (in_array($type, ['text', 'textarea', 'number', 'checkbox'], true) && $choices !== []) {
+                throw new ToolException('Text, textarea, number and checkbox fields cannot have choice options.');
             }
             $page = $field['page'] ?? 1;
             if (!is_int($page) || $page < 1) {
@@ -887,6 +929,9 @@ final class McpFormWriter
                 'height' => $height,
                 'default_value' => $defaultValue,
                 'max_length' => $maxLength,
+                'min' => $minimum,
+                'max' => $maximum,
+                'step' => $step,
                 'readonly' => $readOnly,
                 'options' => $choices,
                 'multiple' => $multiple,
@@ -901,7 +946,7 @@ final class McpFormWriter
         return $normalized;
     }
 
-    /** @param list<array{type: string, name: string, label: string, placeholder: string, hint: string, size: string, width: string, height: string, default_value: string, max_length: int, readonly: bool, options: list<array{label: string, value: string, selected: bool}>, multiple: bool, checked: bool, value: string, required: bool, required_message: string, page: int}> $fields */
+    /** @param list<array{type: string, name: string, label: string, placeholder: string, hint: string, size: string, width: string, height: string, default_value: string, max_length: int, min: string, max: string, step: string, readonly: bool, options: list<array{label: string, value: string, selected: bool}>, multiple: bool, checked: bool, value: string, required: bool, required_message: string, page: int}> $fields */
     private function quickmodeTree(string $name, string $title, string $description, array $fields, string $pageIntro): array
     {
         $children = [];
@@ -929,12 +974,13 @@ final class McpFormWriter
         ];
     }
 
-    /** @param array{type: string, name: string, label: string, placeholder: string, hint: string, size: string, width: string, height: string, default_value: string, max_length: int, readonly: bool, options: list<array{label: string, value: string, selected: bool}>, multiple: bool, checked: bool, value: string, required: bool, required_message: string, page: int} $field */
+    /** @param array{type: string, name: string, label: string, placeholder: string, hint: string, size: string, width: string, height: string, default_value: string, max_length: int, min: string, max: string, step: string, readonly: bool, options: list<array{label: string, value: string, selected: bool}>, multiple: bool, checked: bool, value: string, required: bool, required_message: string, page: int} $field */
     private function elementNode(array $field, int $order): array
     {
         $type = match ($field['type']) {
             'text' => 'bfTextfield',
             'textarea' => 'bfTextarea',
+            'number' => 'bfNumberInput',
             'select' => 'bfSelect',
             'radio' => 'bfRadioGroup',
             'checkbox_group' => 'bfCheckboxGroup',
@@ -975,6 +1021,10 @@ final class McpFormWriter
             $properties['showMaxlengthCounter'] = true;
             $properties['width'] = $field['width'];
             $properties['height'] = $field['height'];
+        } elseif ($type === 'bfNumberInput') {
+            $properties['step'] = $field['step'];
+            $properties['min'] = $field['min'];
+            $properties['max'] = $field['max'];
         }
         if ($type === 'bfSelect') {
             $properties['multiple'] = $field['multiple'];
@@ -1056,7 +1106,7 @@ final class McpFormWriter
                 ];
                 if (!is_string($nodeId) || isset($quickmodeIds[$nodeId])
                     || ($properties['type'] ?? null) !== 'element'
-                    || !in_array($properties['bfType'] ?? null, ['bfTextfield', 'bfTextarea', 'bfSelect', 'bfRadioGroup', 'bfCheckboxGroup', 'bfCheckbox'], true)
+                    || !in_array($properties['bfType'] ?? null, ['bfTextfield', 'bfTextarea', 'bfNumberInput', 'bfSelect', 'bfRadioGroup', 'bfCheckboxGroup', 'bfCheckbox'], true)
                     || array_diff($requiredProperties, array_keys($properties)) !== []
                     || !is_array($node['children'] ?? null) || $node['children'] !== []) {
                     throw new ToolException('This form contains an unsupported field or nested structure the MCP field editor cannot safely preserve.');
@@ -1084,6 +1134,18 @@ final class McpFormWriter
                     && (!is_bool($properties['checked'] ?? null) || !is_string($properties['mailbackConnectWith'] ?? null)
                         || !is_bool($properties['mailbackAccept'] ?? null))) {
                     throw new ToolException('This form has a malformed checkbox that cannot be safely edited through MCP.');
+                }
+                if ($properties['bfType'] === 'bfNumberInput'
+                    && (!is_string($properties['min'] ?? null) || !is_string($properties['max'] ?? null)
+                        || !is_numeric($properties['step'] ?? null) || (float) $properties['step'] <= 0)) {
+                    throw new ToolException('This form has malformed number settings that cannot be safely edited through MCP.');
+                }
+                if ($properties['bfType'] === 'bfNumberInput') {
+                    $minimum = $this->normalizeNumberSetting($properties['min'], true);
+                    $maximum = $this->normalizeNumberSetting($properties['max'], true);
+                    $step = $this->normalizeNumberSetting((string) $properties['step'], false);
+                    $numberValue = is_string($properties['value']) ? $properties['value'] : '';
+                    $this->assertNumberConfiguration($minimum, $maximum, $step, $numberValue);
                 }
                 $elementIds[$dbId] = true;
                 $quickmodeIds[$nodeId] = true;
@@ -1188,6 +1250,54 @@ final class McpFormWriter
         return $value;
     }
 
+    private function normalizeNumberSetting(mixed $value, bool $emptyAllowed): string
+    {
+        if (!is_string($value)) {
+            throw new ToolException('Number settings must be decimal text.');
+        }
+        $value = trim($value);
+        if ($value === '' && $emptyAllowed) {
+            return '';
+        }
+        $this->assertNumericText($value, false);
+        if (strlen($value) > 32 || abs((float) $value) > 1000000000000) {
+            throw new ToolException('Number settings must be no larger than 1,000,000,000,000 in absolute value.');
+        }
+        if (!$emptyAllowed && (float) $value <= 0) {
+            throw new ToolException('A number field step must be greater than zero.');
+        }
+
+        return $value;
+    }
+
+    private function assertNumericText(string $value, bool $emptyAllowed): void
+    {
+        if ($value === '' && $emptyAllowed) {
+            return;
+        }
+        if (strlen($value) > 32 || !preg_match('/^-?(?:0|[1-9][0-9]*)(?:\.[0-9]{1,12})?$/D', $value)
+            || !is_finite((float) $value) || abs((float) $value) > 1000000000000) {
+            throw new ToolException('Number values must be plain decimal numbers with at most 12 decimal places.');
+        }
+    }
+
+    private function assertNumberConfiguration(string $minimum, string $maximum, string $step, string $defaultValue): void
+    {
+        if ($minimum !== '' && $maximum !== '' && (float) $minimum > (float) $maximum) {
+            throw new ToolException('A number field minimum cannot exceed its maximum.');
+        }
+        if ($step === '' || (float) $step <= 0) {
+            throw new ToolException('A number field step must be greater than zero.');
+        }
+        if ($defaultValue !== '') {
+            $this->assertNumericText($defaultValue, false);
+            if (($minimum !== '' && (float) $defaultValue < (float) $minimum)
+                || ($maximum !== '' && (float) $defaultValue > (float) $maximum)) {
+                throw new ToolException('A number field default value must be within its minimum and maximum.');
+            }
+        }
+    }
+
     private function submissionCount(int $formId): int
     {
         return (int) $this->db->setQuery(
@@ -1205,8 +1315,8 @@ final class McpFormWriter
      */
     private function normalizeRequiredChange(array $change, array $current): array
     {
-        if (!in_array($current['bfType'] ?? '', ['bfTextfield', 'bfTextarea'], true)) {
-            throw new ToolException('Only text and textarea fields can use the required setting.');
+        if (!in_array($current['bfType'] ?? '', ['bfTextfield', 'bfTextarea', 'bfNumberInput'], true)) {
+            throw new ToolException('Only text, textarea and number fields can use the required setting.');
         }
 
         $validationFunction = (string) ($current['validationFunctionName'] ?? '');

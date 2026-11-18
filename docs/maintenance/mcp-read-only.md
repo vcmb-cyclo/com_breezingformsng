@@ -40,9 +40,10 @@ exige `core.delete` et `core.edit.state`; la restauration exige
   `limit`, `offset`).
 - `bfng_get_form` : un formulaire par ID ou par nom, avec ses réglages et ses
   éléments. Pour QuickMode, chaque élément inclut aussi les réglages sûrs comme
-  l’aide, les dimensions, la valeur initiale, la longueur maximale, le mode
-  lecture seule et l’état obligatoire (`null` si une validation personnalisée
-  empêche de le déterminer). Les pages donnent leur introduction en texte brut ;
+  l’aide, les dimensions, la valeur initiale, la longueur maximale, les bornes
+  et le pas des champs numériques, le mode lecture seule et l’état obligatoire
+  (`null` si une validation personnalisée empêche de le déterminer). Les pages
+  donnent leur introduction en texte brut ;
   les introductions contenant du balisage ou une syntaxe de module sont signalées
   sans que leur contenu soit renvoyé. `include_code` ajoute les scripts et
   pièces, et demande le droit de code.
@@ -75,14 +76,18 @@ exige `core.delete` et `core.edit.state`; la restauration exige
   tables et d’extensions restent dans le rapport.
 - `bfng_create_form` : crée un formulaire dépublié avec le nom interne, le
   titre, une description facultative, une introduction en texte brut pour la
-  première page et jusqu’à 30 champs texte, zone de texte, liste simple ou
-  multiple, radio, groupe de cases à cocher ou case à cocher.
+  première page et jusqu’à 30 champs texte, zones de texte, champs numériques,
+  listes simples ou multiples, radios, groupes de cases à cocher ou cases à cocher.
   Les noms de champ sont uniques et les libellés, espaces réservés et choix
   sont du texte brut. Les choix peuvent définir les valeurs initiales, une case
   peut être précochée et une liste peut accepter plusieurs réponses. Les champs
-  texte et zone de texte peuvent être obligatoires ou en lecture seule, avec un
-  message facultatif, une indication d’aide, une valeur initiale, une longueur
-  maximale et des dimensions de présentation. Les dimensions acceptent seulement
+  texte, zone de texte et numérique peuvent être obligatoires ou en lecture
+  seule, avec un message facultatif et une indication d’aide. Les champs
+  numériques acceptent une valeur initiale décimale, une borne minimale et/ou
+  maximale et un pas strictement positif (12 décimales au plus, valeur absolue
+  limitée à 1 000 000 000 000). Les champs texte et zone de texte
+  acceptent une valeur initiale, une longueur maximale et des dimensions de
+  présentation. Les dimensions acceptent seulement
   des valeurs CSS simples en px, %, em, rem, ch, vw ou vh, ou `auto`.
   Seule la validation standard « valeur non vide » est disponible. Les scripts
   personnalisés, autres validations, intégrations, téléversements et paiements
@@ -99,11 +104,12 @@ exige `core.delete` et `core.edit.state`; la restauration exige
   l’historique Joomla sont appliqués comme lors d’une sauvegarde dans
   l’administration.
 - `bfng_manage_form_fields` : ajoute, modifie ou supprime des champs texte,
-  zone de texte, liste, radio, groupe de cases à cocher et cases à cocher sur
+  zones de texte, champs numériques, listes, radios, groupes de cases à cocher et cases à cocher sur
   les formulaires QuickMode compatibles. La modification peut changer entre
   texte et zone de texte, régler le libellé, l’espace réservé, le caractère
   obligatoire ou en lecture seule, l’indication d’aide, les dimensions, la valeur
-  initiale et la longueur maximale des champs texte et zone de texte, la valeur
+  initiale et la longueur maximale des champs texte et zone de texte, les bornes
+  et le pas des champs numériques, la valeur
   d’une case, la sélection
   multiple d’une liste et ses choix. Le renommage est refusé si des soumissions,
   scripts, validations,
@@ -122,7 +128,7 @@ exige `core.delete` et `core.edit.state`; la restauration exige
   refusés. Les
   scripts personnalisés et réglages existants sont préservés et ne peuvent pas
   être modifiés avec cet outil. L’outil ne gère que la validation standard de
-  champ obligatoire pour les champs texte et zone de texte. L’opération est
+  champ obligatoire pour les champs texte, zone de texte et numériques. L’opération est
   verrouillée, versionnée et synchronisée avec
   les vues ContentBuilder NG associées.
 - `bfng_trash_form` et `bfng_restore_form` : déplacent un formulaire dans la

@@ -260,12 +260,26 @@ final class FormCatalog
                 'help_hint' => self::text(is_string($properties['hint'] ?? null) ? $properties['hint'] : ''),
                 'read_only' => !empty($properties['readonly']),
             ];
-            if (in_array($type, ['bfTextfield', 'bfTextarea'], true)) {
-                $length = $type === 'bfTextfield' ? ($properties['maxLength'] ?? 0) : ($properties['maxlength'] ?? 0);
-                $element['quickmode_settings']['initial_value'] = self::text(
-                    is_string($properties['value'] ?? null) ? $properties['value'] : ''
-                );
-                $element['quickmode_settings']['maximum_length'] = is_numeric($length) ? (int) $length : 0;
+            if (in_array($type, ['bfTextfield', 'bfTextarea', 'bfNumberInput'], true)) {
+                $length = $type === 'bfTextarea' ? ($properties['maxlength'] ?? 0) : ($properties['maxLength'] ?? 0);
+                if ($type === 'bfNumberInput') {
+                    $element['quickmode_settings']['initial_value'] = self::text(
+                        is_string($properties['value'] ?? null) ? $properties['value'] : ''
+                    );
+                    $element['quickmode_settings']['minimum'] = self::text(
+                        is_string($properties['min'] ?? null) ? $properties['min'] : ''
+                    );
+                    $element['quickmode_settings']['maximum'] = self::text(
+                        is_string($properties['max'] ?? null) ? $properties['max'] : ''
+                    );
+                    $element['quickmode_settings']['step'] = is_numeric($properties['step'] ?? null)
+                        ? (float) $properties['step'] : 1;
+                } else {
+                    $element['quickmode_settings']['initial_value'] = self::text(
+                        is_string($properties['value'] ?? null) ? $properties['value'] : ''
+                    );
+                    $element['quickmode_settings']['maximum_length'] = is_numeric($length) ? (int) $length : 0;
+                }
                 $validationName = is_string($properties['validationFunctionName'] ?? null)
                     ? $properties['validationFunctionName'] : '';
                 $validationCode = is_string($properties['validationCode'] ?? null)

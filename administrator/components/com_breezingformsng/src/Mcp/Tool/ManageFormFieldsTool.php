@@ -33,8 +33,8 @@ final class ManageFormFieldsTool implements DestructiveMcpTool
 
     public function description(): string
     {
-        return 'Adds, updates or removes text, textarea, select, radio, checkbox-group and checkbox fields on compatible QuickMode forms. '
-            . 'Pages can be added, have plain-text intro text updated or empty pages removed; new fields can target existing or new pages, and existing fields can move between pages. Updates can change safe field names, text/textarea type, labels, placeholders, help hints, dimensions, default values, maximum lengths, read-only and required state, checkbox values, select multiplicity or choice options. Renaming requires no submissions, scripts, validations, templates or integrations that could refer to the field. '
+        return 'Adds, updates or removes text, textarea, number, select, radio, checkbox-group and checkbox fields on compatible QuickMode forms. '
+            . 'Pages can be added, have plain-text intro text updated or empty pages removed; new fields can target existing or new pages, and existing fields can move between pages. Updates can change safe field names, text/textarea type, labels, placeholders, help hints, dimensions, default values, maximum lengths, number bounds and step, read-only and required state, checkbox values, select multiplicity or choice options. Renaming requires no submissions, scripts, validations, templates or integrations that could refer to the field. '
             . 'Existing custom scripts and settings are preserved; the required option uses only the standard non-empty validation. Fields cannot be removed after submissions exist. '
             . 'Forms with other field types or nested field structures are not changed. Choice options cannot be changed after submissions exist.';
     }
@@ -44,7 +44,7 @@ final class ManageFormFieldsTool implements DestructiveMcpTool
         $newField = [
             'type' => 'object',
             'properties' => [
-                'type' => ['type' => 'string', 'enum' => ['text', 'textarea', 'select', 'radio', 'checkbox_group', 'checkbox'], 'description' => 'Field type.'],
+                'type' => ['type' => 'string', 'enum' => ['text', 'textarea', 'number', 'select', 'radio', 'checkbox_group', 'checkbox'], 'description' => 'Field type.'],
                 'name' => ['type' => 'string', 'minLength' => 1, 'maxLength' => 100, 'description' => 'Unique field name.'],
                 'label' => ['type' => 'string', 'minLength' => 1, 'maxLength' => 255, 'description' => 'Plain-text field label.'],
                 'placeholder' => ['type' => 'string', 'maxLength' => 255, 'default' => '', 'description' => 'Optional plain-text placeholder.'],
@@ -52,13 +52,16 @@ final class ManageFormFieldsTool implements DestructiveMcpTool
                 'size' => ['type' => 'string', 'maxLength' => 20, 'description' => 'Optional text-field width; only simple CSS dimensions are accepted.'],
                 'width' => ['type' => 'string', 'maxLength' => 20, 'description' => 'Optional textarea width; only simple CSS dimensions are accepted.'],
                 'height' => ['type' => 'string', 'maxLength' => 20, 'description' => 'Optional textarea height; only simple CSS dimensions are accepted.'],
-                'default_value' => ['type' => 'string', 'maxLength' => 4000, 'description' => 'Optional plain-text initial value for a text or textarea field.'],
+                'default_value' => ['type' => 'string', 'maxLength' => 4000, 'description' => 'Optional initial value for a text, textarea or number field; number values must be decimal numbers.'],
                 'max_length' => ['type' => 'integer', 'minimum' => 0, 'maximum' => 10000, 'description' => 'Optional maximum characters for a text or textarea field; 0 means unlimited.'],
-                'readonly' => ['type' => 'boolean', 'description' => 'Whether a text or textarea field is read-only.'],
+                'min' => ['type' => 'string', 'maxLength' => 32, 'description' => 'Optional decimal minimum for a number field; an empty string clears it.'],
+                'max' => ['type' => 'string', 'maxLength' => 32, 'description' => 'Optional decimal maximum for a number field; an empty string clears it.'],
+                'step' => ['type' => 'string', 'minLength' => 1, 'maxLength' => 32, 'description' => 'Positive decimal increment for a number field.'],
+                'readonly' => ['type' => 'boolean', 'description' => 'Whether a text, textarea or number field is read-only.'],
                 'multiple' => ['type' => 'boolean', 'description' => 'Allow multiple selected values on a select field.'],
                 'checked' => ['type' => 'boolean', 'description' => 'Initial checked state for a checkbox field.'],
                 'value' => ['type' => 'string', 'maxLength' => 255, 'description' => 'Submitted value for a checkbox field.'],
-                'required' => ['type' => 'boolean', 'description' => 'Make a text or textarea field required.'],
+                'required' => ['type' => 'boolean', 'description' => 'Whether a text, textarea or number field is required.'],
                 'required_message' => ['type' => 'string', 'maxLength' => 255, 'description' => 'Optional plain-text required message.'],
                 'page' => ['type' => 'integer', 'minimum' => 1, 'description' => 'Existing or newly added QuickMode page number, starting at 1; defaults to the first page.'],
                 'options' => self::choiceOptionsSchema(),
@@ -78,13 +81,16 @@ final class ManageFormFieldsTool implements DestructiveMcpTool
                 'size' => ['type' => 'string', 'maxLength' => 20, 'description' => 'Text-field width such as 240px, 80%, 18rem or auto; an empty string clears it.'],
                 'width' => ['type' => 'string', 'maxLength' => 20, 'description' => 'Textarea width as a simple CSS dimension; an empty string clears it.'],
                 'height' => ['type' => 'string', 'maxLength' => 20, 'description' => 'Textarea height as a simple CSS dimension; an empty string clears it.'],
-                'default_value' => ['type' => 'string', 'maxLength' => 4000, 'description' => 'Optional new plain-text initial value for a text or textarea field.'],
+                'default_value' => ['type' => 'string', 'maxLength' => 4000, 'description' => 'Optional new initial value for a text, textarea or number field; number values must be decimal numbers.'],
                 'max_length' => ['type' => 'integer', 'minimum' => 0, 'maximum' => 10000, 'description' => 'Maximum characters for a text or textarea field; 0 means unlimited.'],
-                'readonly' => ['type' => 'boolean', 'description' => 'Set whether the text or textarea field is read-only.'],
+                'min' => ['type' => 'string', 'maxLength' => 32, 'description' => 'New decimal minimum for a number field; an empty string clears it.'],
+                'max' => ['type' => 'string', 'maxLength' => 32, 'description' => 'New decimal maximum for a number field; an empty string clears it.'],
+                'step' => ['type' => 'string', 'minLength' => 1, 'maxLength' => 32, 'description' => 'New positive decimal increment for a number field.'],
+                'readonly' => ['type' => 'boolean', 'description' => 'Set whether the text, textarea or number field is read-only.'],
                 'multiple' => ['type' => 'boolean', 'description' => 'Whether a select field accepts more than one choice.'],
                 'checked' => ['type' => 'boolean', 'description' => 'New initial checked state for a checkbox field.'],
                 'value' => ['type' => 'string', 'maxLength' => 255, 'description' => 'New submitted value for a checkbox field.'],
-                'required' => ['type' => 'boolean', 'description' => 'Whether a text or textarea field is required.'],
+                'required' => ['type' => 'boolean', 'description' => 'Whether a text, textarea or number field is required.'],
                 'required_message' => ['type' => 'string', 'maxLength' => 255, 'description' => 'New plain-text required message.'],
                 'page' => ['type' => 'integer', 'minimum' => 1, 'description' => 'Move the field to an existing or newly added QuickMode page number, starting at 1.'],
                 'options' => self::choiceOptionsSchema(false),

@@ -54,7 +54,7 @@ final class CreateFormTool implements McpTool
                     'items' => [
                         'type' => 'object',
                         'properties' => [
-                            'type' => ['type' => 'string', 'enum' => ['text', 'textarea', 'select', 'radio', 'checkbox_group', 'checkbox'], 'description' => 'Field type.'],
+                            'type' => ['type' => 'string', 'enum' => ['text', 'textarea', 'number', 'select', 'radio', 'checkbox_group', 'checkbox'], 'description' => 'Field type.'],
                             'name' => ['type' => 'string', 'minLength' => 1, 'maxLength' => 100, 'description' => 'Field name, starting with a letter; letters, numbers and underscores only.'],
                             'label' => ['type' => 'string', 'minLength' => 1, 'maxLength' => 255, 'description' => 'Plain-text field label.'],
                             'placeholder' => ['type' => 'string', 'maxLength' => 255, 'default' => '', 'description' => 'Optional plain-text placeholder.'],
@@ -62,13 +62,16 @@ final class CreateFormTool implements McpTool
                             'size' => ['type' => 'string', 'maxLength' => 20, 'description' => 'Optional text-field width, for example 240px, 80%, 18rem or auto.'],
                             'width' => ['type' => 'string', 'maxLength' => 20, 'description' => 'Optional textarea width, for example 480px, 100% or 30rem.'],
                             'height' => ['type' => 'string', 'maxLength' => 20, 'description' => 'Optional textarea height, for example 120px or 8rem.'],
-                            'default_value' => ['type' => 'string', 'maxLength' => 4000, 'description' => 'Optional plain-text initial value for a text or textarea field.'],
+                            'default_value' => ['type' => 'string', 'maxLength' => 4000, 'description' => 'Optional initial value for a text, textarea or number field; number values must be decimal numbers.'],
                             'max_length' => ['type' => 'integer', 'minimum' => 0, 'maximum' => 10000, 'description' => 'Optional maximum characters for a text or textarea field; 0 means unlimited.'],
-                            'readonly' => ['type' => 'boolean', 'description' => 'Whether a text or textarea field is read-only.'],
+                            'min' => ['type' => 'string', 'maxLength' => 32, 'description' => 'Optional decimal minimum for a number field.'],
+                            'max' => ['type' => 'string', 'maxLength' => 32, 'description' => 'Optional decimal maximum for a number field.'],
+                            'step' => ['type' => 'string', 'minLength' => 1, 'maxLength' => 32, 'default' => '1', 'description' => 'Positive decimal increment for a number field; defaults to 1.'],
+                            'readonly' => ['type' => 'boolean', 'description' => 'Whether a text, textarea or number field is read-only.'],
                             'multiple' => ['type' => 'boolean', 'description' => 'Allow multiple selected values on a select field.'],
                             'checked' => ['type' => 'boolean', 'description' => 'Initial checked state for a checkbox field.'],
                             'value' => ['type' => 'string', 'maxLength' => 255, 'description' => 'Submitted value for a checkbox field; defaults to "1".'],
-                            'required' => ['type' => 'boolean', 'description' => 'Make a text or textarea field required.'],
+                            'required' => ['type' => 'boolean', 'description' => 'Make a text, textarea or number field required.'],
                             'required_message' => ['type' => 'string', 'maxLength' => 255, 'description' => 'Optional plain-text message shown when a required field is empty.'],
                             'options' => [
                                 'type' => 'array',
