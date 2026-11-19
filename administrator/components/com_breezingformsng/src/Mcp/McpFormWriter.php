@@ -324,6 +324,10 @@ final class McpFormWriter
                 && (!is_int($change['page']) || $change['page'] < 1 || $change['page'] > $targetPageCount)) {
                 throw new ToolException('A field can only be assigned to a page that already exists on the form.');
             }
+            if (array_key_exists('position', $change)
+                && (!is_int($change['position']) || $change['position'] < 1 || $change['position'] > 200)) {
+                throw new ToolException('A field position must be an integer from 1 to 200.');
+            }
             if (array_key_exists('options', $change)) {
                 if (!in_array($current[$key]['bfType'] ?? '', ['bfSelect', 'bfRadioGroup', 'bfCheckboxGroup'], true)) {
                     throw new ToolException('Choice options can only be changed on select, radio or checkbox-group fields.');
@@ -446,6 +450,20 @@ final class McpFormWriter
                 $this->assertPlainText($change['hint']);
             }
             $updateByName[$key] = $change;
+        }
+
+        $positionRequestsByPage = [];
+        foreach ($add as $field) {
+            if ($field['position'] > 0) {
+                $this->registerFieldPosition($positionRequestsByPage, $field['page'], $field['name'], $field['position']);
+            }
+        }
+        foreach ($updateByName as $key => $change) {
+            if (isset($change['position'])) {
+                $targetPage = $change['page'] ?? $currentPages[$key];
+                $fieldName = $change['new_name'] ?? $current[$key]['bfName'];
+                $this->registerFieldPosition($positionRequestsByPage, $targetPage, $fieldName, $change['position']);
+            }
         }
 
         if ($renameTargets !== []) {
@@ -628,6 +646,28 @@ final class McpFormWriter
                     $page['children'][] = $this->elementNode($field, count($page['children']) + 1);
                 }
             }
+            $requestedPositions = $positionRequestsByPage[$pageIndex + 1] ?? [];
+            if ($requestedPositions !== []) {
+                $positionedNodes = [];
+                $orderedChildren = [];
+                foreach ($page['children'] as $node) {
+                    $fieldKey = strtolower((string) $node['properties']['bfName']);
+                    if (isset($requestedPositions[$fieldKey])) {
+                        $positionedNodes[$fieldKey] = $node;
+                    } else {
+                        $orderedChildren[] = $node;
+                    }
+                }
+                $finalCount = count($page['children']);
+                asort($requestedPositions, SORT_NUMERIC);
+                foreach ($requestedPositions as $fieldKey => $position) {
+                    if ($position > $finalCount || !isset($positionedNodes[$fieldKey])) {
+                        throw new ToolException(sprintf('Position %d is not available on page %d.', $position, $pageIndex + 1));
+                    }
+                    array_splice($orderedChildren, $position - 1, 0, [$positionedNodes[$fieldKey]]);
+                }
+                $page['children'] = $orderedChildren;
+            }
             foreach ($page['children'] as $index => &$node) {
                 $node['properties']['orderNumber'] = $index + 1;
                 $allFields[] = $node['properties']['bfName'];
@@ -783,7 +823,7 @@ final class McpFormWriter
     }
 
     /**
-     * @return list<array{type: string, name: string, label: string, placeholder: string, hint: string, size: string, width: string, height: string, default_value: string, max_length: int, min: string, max: string, step: string, readonly: bool, options: list<array{label: string, value: string, selected: bool}>, multiple: bool, checked: bool, value: string, required: bool, required_message: string, page: int}>
+     * @return list<array{type: string, name: string, label: string, placeholder: string, hint: string, size: string, width: string, height: string, default_value: string, max_length: int, min: string, max: string, step: string, readonly: bool, options: list<array{label: string, value: string, selected: bool}>, multiple: bool, checked: bool, value: string, required: bool, required_message: string, page: int, position: int}>
      * @throws ToolException
      */
     private function normalizeFields(mixed $fields): array
@@ -912,6 +952,11 @@ final class McpFormWriter
             if (!is_int($page) || $page < 1) {
                 throw new ToolException('A field page must be a positive page number.');
             }
+            $position = $field['position'] ?? null;
+            if ($position !== null && (!is_int($position) || $position < 1 || $position > 200)) {
+                throw new ToolException('A field position must be an integer from 1 to 200 when supplied.');
+            }
+            $position ??= 0;
 
             $key = strtolower($name);
             if (isset($names[$key])) {
@@ -940,13 +985,14 @@ final class McpFormWriter
                 'required' => $required,
                 'required_message' => $requiredMessage,
                 'page' => $page,
+                'position' => $position,
             ];
         }
 
         return $normalized;
     }
 
-    /** @param list<array{type: string, name: string, label: string, placeholder: string, hint: string, size: string, width: string, height: string, default_value: string, max_length: int, min: string, max: string, step: string, readonly: bool, options: list<array{label: string, value: string, selected: bool}>, multiple: bool, checked: bool, value: string, required: bool, required_message: string, page: int}> $fields */
+    /** @param list<array{type: string, name: string, label: string, placeholder: string, hint: string, size: string, width: string, height: string, default_value: string, max_length: int, min: string, max: string, step: string, readonly: bool, options: list<array{label: string, value: string, selected: bool}>, multiple: bool, checked: bool, value: string, required: bool, required_message: string, page: int, position: int}> $fields */
     private function quickmodeTree(string $name, string $title, string $description, array $fields, string $pageIntro): array
     {
         $children = [];
@@ -974,7 +1020,7 @@ final class McpFormWriter
         ];
     }
 
-    /** @param array{type: string, name: string, label: string, placeholder: string, hint: string, size: string, width: string, height: string, default_value: string, max_length: int, min: string, max: string, step: string, readonly: bool, options: list<array{label: string, value: string, selected: bool}>, multiple: bool, checked: bool, value: string, required: bool, required_message: string, page: int} $field */
+    /** @param array{type: string, name: string, label: string, placeholder: string, hint: string, size: string, width: string, height: string, default_value: string, max_length: int, min: string, max: string, step: string, readonly: bool, options: list<array{label: string, value: string, selected: bool}>, multiple: bool, checked: bool, value: string, required: bool, required_message: string, page: int, position: int} $field */
     private function elementNode(array $field, int $order): array
     {
         $type = match ($field['type']) {
@@ -1268,6 +1314,19 @@ final class McpFormWriter
         }
 
         return $value;
+    }
+
+    /** @param array<int, array<string, int>> $positionsByPage */
+    private function registerFieldPosition(array &$positionsByPage, int $page, string $fieldName, int $position): void
+    {
+        $name = strtolower($fieldName);
+        if (isset($positionsByPage[$page][$name])) {
+            throw new ToolException('A field can only be assigned one final position per call.');
+        }
+        if (in_array($position, $positionsByPage[$page] ?? [], true)) {
+            throw new ToolException(sprintf('Two fields cannot occupy position %d on page %d.', $position, $page));
+        }
+        $positionsByPage[$page][$name] = $position;
     }
 
     private function assertNumericText(string $value, bool $emptyAllowed): void

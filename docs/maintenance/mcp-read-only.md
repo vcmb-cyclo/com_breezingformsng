@@ -120,7 +120,9 @@ exige `core.delete` et `core.edit.state`; la restauration exige
   ou efface une introduction de page en texte brut, sans balisage ni syntaxe de
   module. `remove_pages` retire
   les pages vides uniquement, et seulement sans soumission. Les champs existants
-  peuvent être déplacés entre les pages déjà présentes. Les choix, le mode
+  peuvent être déplacés entre les pages déjà présentes et réordonnés avec une
+  position finale explicite (1 à 200) ; les champs sans position gardent leur
+  ordre relatif. Les choix, le mode
   multiple et les valeurs de case ne peuvent pas
   être modifiés après une soumission ;
   la suppression est également refusée dès qu’il existe une soumission. Les
