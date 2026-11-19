@@ -32,6 +32,12 @@ test.describe('quickmode-type-menu.js', () => {
     const list = (page) => page.locator('#bfElementTypeList');
     const activeText = (page) => page.locator('.bfng-type-menu__option.is-active');
 
+    test('each option has an id built from its type, so it does not depend on its position', async ({ page }) => {
+        await expect(page.locator('#bfElementTypeOption-bfElementTypeText')).toHaveAttribute('role', 'option');
+        await expect(page.locator('#bfElementTypeOption-bfElementTypeSelect')).toHaveAttribute('data-value', 'bfElementTypeSelect');
+        await expect(page.locator('#bfElementTypeList [role=option]')).toHaveCount(4);
+    });
+
     test('replaces the select and keeps the families and the disabled placeholder', async ({ page }) => {
         await expect(page.locator('#bfElementType')).toBeHidden();
         await expect(button(page)).toHaveText('Choose');

@@ -32,7 +32,7 @@ Aucun test supprimé ou fusionné. Aucun code applicatif modifié.
 
 ## Non réalisé, avec raison
 - **Action 4 (`storageState` partagé)** : abandonnée. Gain estimé ≈ 20 s sur 260 s, contre un risque d'isolation (une déconnexion testée invaliderait la session commune ; `security.spec` teste des rôles et sessions distincts).
-- **Action 5 (sélecteurs)** : limitée à la connexion. Les ≈ 275 sélecteurs CSS restants (éditeur QuickMode, jstree) n'ont pas de rôle ARIA exploitable sans ajouter des `data-testid` au code applicatif ; cela demande une décision de ta part.
+- **Action 5 (sélecteurs)** : connexion factorisée, puis `id` stables ajoutés là où les tests s'appuyaient sur une classe de style ou une position : options du menu de types (`#bfElementTypeOption-<valeur>`, auparavant `…Option<index>`), et dans le mappage de transfert `#transfer-row-<id>`, `#transfer-source-icon-<id>`, `#transfer-required-<id>`. Les sélecteurs restants visent des éléments Joomla (alertes, barre d'outils, `js-stools`), des champs déjà stables par leur `name`, ou des descendants d'un conteneur à `id` ; ils n'ont pas été modifiés.
 - **Action 7 (remplacer les tests « architecture »)** : non faite. Remplacer 71 classes sans changer d'API demande du refactoring applicatif.
 - **Action 8 (snapshots)** : non faite.
 - **Action 9 (Infection 0.35.12)** : tentée en conteneur (pcov, GD). Les tests initiaux passent mais aucun mutant n'est généré, sans message d'erreur, même sur `CsvCellSanitizer`. Cause non identifiée ; configuration retirée plutôt que livrée non fonctionnelle.

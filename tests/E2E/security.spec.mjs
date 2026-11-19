@@ -56,7 +56,7 @@ test.describe('security, as the site really answers', () => {
         await page.locator('#bfNewElementButton').click();
         await selectNode('element');
         await page.locator('#bfElementTypeButton').click();
-        await page.locator(`#bfElementTypeList .bfng-type-icon--bfElementType${type}`).first().click();
+        await page.locator(`#bfElementTypeOption-bfElementType${type}`).click();
             await expect(page.locator('#bfElementTypeList')).toBeHidden();
         await page.fill('#bfElementLabel', elementName);
         await page.fill('#bfElementName', elementName);
