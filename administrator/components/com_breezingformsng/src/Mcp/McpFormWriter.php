@@ -190,7 +190,7 @@ final class McpFormWriter
 
     /**
      * @param array<string, mixed> $arguments
-     * @return array{id: int, added: list<string>, updated: list<string>, removed: list<string>, pages_added: int, pages_updated: list<int>, pages_removed: list<int>, field_count: int, versioned: bool, contentbuilder_synced: bool}
+     * @return array{id: int, added: list<string>, updated: list<string>, removed: list<string>, pages_added: int, pages_updated: list<int>, pages_removed: list<int>, pages_reordered: bool, field_count: int, versioned: bool, contentbuilder_synced: bool}
      * @throws ToolException
      */
     public function manageFields(array $arguments, User $user): array
@@ -214,6 +214,10 @@ final class McpFormWriter
         $pageUpdates = $arguments['update_pages'] ?? [];
         if (!is_array($pageUpdates) || !array_is_list($pageUpdates) || count($pageUpdates) > 10) {
             throw new ToolException('Page updates must be a list of at most 10 items.');
+        }
+        $reorderPages = $arguments['reorder_pages'] ?? [];
+        if (!is_array($reorderPages) || !array_is_list($reorderPages) || count($reorderPages) > 20) {
+            throw new ToolException('Page reordering must provide a list of at most 20 page numbers.');
         }
         $form = $this->options->getForm($id);
         if ($form === null || (int) $form->published === -2) {
@@ -264,8 +268,33 @@ final class McpFormWriter
             || !is_array($removals) || !array_is_list($removals) || count($removals) > 30) {
             throw new ToolException('Field updates and removals must be lists of at most 30 items.');
         }
+        if ($reorderPages !== []) {
+            $sortedPageNumbers = $reorderPages;
+            sort($sortedPageNumbers, SORT_NUMERIC);
+            if ($sortedPageNumbers !== range(1, count($tree['children']))) {
+                throw new ToolException('Page reordering must list every existing page number exactly once.');
+            }
+            if ($pagesToAdd > 0 || $pagesToRemove !== [] || $pageIntroByNumber !== [] || $add !== []
+                || $updates !== [] || $removals !== []) {
+                throw new ToolException('Reorder pages in a separate call from other field or page changes.');
+            }
+            if ($this->submissionCount($id) > 0) {
+                throw new ToolException('Pages cannot be reordered while the form has submissions; historical page structure is preserved.');
+            }
+            $reorderedPages = [];
+            foreach ($reorderPages as $targetIndex => $sourcePageNumber) {
+                if (!is_int($sourcePageNumber)) {
+                    throw new ToolException('Page reordering must use integer page numbers.');
+                }
+                $page = $tree['children'][$sourcePageNumber - 1];
+                $page['attributes']['id'] = 'bfQuickModePage' . ($targetIndex + 1);
+                $page['properties']['pageNumber'] = $targetIndex + 1;
+                $reorderedPages[] = $page;
+            }
+            $tree['children'] = $reorderedPages;
+        }
         if ($add === [] && $updates === [] && $removals === [] && $pagesToAdd === 0
-            && $pagesToRemove === [] && $pageIntroByNumber === []) {
+            && $pagesToRemove === [] && $pageIntroByNumber === [] && $reorderPages === []) {
             throw new ToolException('Give at least one field or page change to make.');
         }
 
@@ -716,7 +745,7 @@ final class McpFormWriter
             throw new ToolException('The form changed while this request was being prepared; read it again and retry.');
         }
 
-        $historySensitiveChange = $removeByName !== [] || $removePageSet !== [] || $renameTargets !== []
+        $historySensitiveChange = $removeByName !== [] || $removePageSet !== [] || $renameTargets !== [] || $reorderPages !== []
             || array_filter($updateByName, static fn (array $change): bool => array_key_exists('options', $change)
                 || array_key_exists('multiple', $change) || array_key_exists('value', $change)) !== [];
         if ($historySensitiveChange && $this->submissionCount($id) > 0) {
@@ -752,6 +781,7 @@ final class McpFormWriter
             'pages_added' => $pagesToAdd,
             'pages_updated' => $pagesUpdated,
             'pages_removed' => $pagesRemoved,
+            'pages_reordered' => $reorderPages !== [],
             'field_count' => count($allFields),
             'versioned' => $versioned,
             'contentbuilder_synced' => $contentBuilderSynced,

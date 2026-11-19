@@ -126,6 +126,9 @@ exige `core.delete` et `core.edit.state`; la restauration exige
   multiple et les valeurs de case ne peuvent pas
   être modifiés après une soumission ;
   la suppression est également refusée dès qu’il existe une soumission. Les
+  pages peuvent être réordonnées en donnant leur liste complète dans
+  `reorder_pages`, une opération séparée qui est refusée dès qu’il existe une
+  soumission. Les numéros de page sont mis à jour avec le nouvel ordre.
   formulaires avec d’autres types de champs ou des structures imbriquées sont
   refusés. Les
   scripts personnalisés et réglages existants sont préservés et ne peuvent pas
