@@ -90,7 +90,7 @@ test.describe('forms', () => {
         await page.locator('#bfNewElementButton').click();
         await selectNode('element');
         await page.locator('#bfElementTypeButton').click();
-        await page.locator('#bfElementTypeList [role=option] .bfng-type-icon--bfElementTypeText, #bfElementTypeList .bfng-type-icon--bfElementTypeText').first().click();
+        await page.locator('#bfElementTypeOption-bfElementTypeText').click();
         await expect(page.locator('#bfElementTypeList')).toBeHidden();
         await page.fill('#bfElementLabel', 'First name');
         await page.fill('#bfElementName', 'firstname');
@@ -313,7 +313,7 @@ test.describe('forms', () => {
         await page.locator(`[id="${added}"] > a`).click();
         await page.waitForFunction((id) => window.BFQMApp.selectedTreeElement.attributes.id === id, added);
         await page.locator('#bfElementTypeButton').click();
-        await page.locator('#bfElementTypeList .bfng-type-icon--bfElementTypeStripe').first().click();
+        await page.locator('#bfElementTypeOption-bfElementTypeStripe').click();
         await expect(page.locator('#bfElementTypeList')).toBeHidden();
         await page.fill('#bfElementLabel', 'Pay');
         await page.fill('#bfElementName', 'paybutton');

@@ -47,7 +47,8 @@
 	function addOption(option, parent) {
 		var item = document.createElement('div');
 
-		item.id = 'bfElementTypeOption' + options.length;
+		// The value names the option: the position of an entry changes when a type is added.
+		item.id = 'bfElementTypeOption' + (option.value ? '-' + option.value : options.length);
 		item.className = 'bfng-type-menu__option' + (option.className ? ' ' + option.className : '');
 		item.setAttribute('role', 'option');
 		item.textContent = option.textContent.trim();
@@ -127,13 +128,14 @@
 	function place() {
 		var rect = button.getBoundingClientRect();
 		var below = window.innerHeight - rect.bottom;
-		var above = below < 240 && rect.top > below;
+		// Open on the side with the most room: the list shows as many types as the window allows.
+		var above = below < 480 && rect.top > below;
 
 		list.style.left = rect.left + 'px';
 		list.style.width = rect.width + 'px';
 		list.style.top = above ? 'auto' : rect.bottom + 'px';
 		list.style.bottom = above ? window.innerHeight - rect.top + 'px' : 'auto';
-		list.style.maxHeight = Math.min(360, (above ? rect.top : below) - 8) + 'px';
+		list.style.maxHeight = Math.min(Math.max(360, window.innerHeight * 0.85), (above ? rect.top : below) - 8) + 'px';
 	}
 
 	function open() {

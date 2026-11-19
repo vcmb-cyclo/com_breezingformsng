@@ -23,7 +23,7 @@ final class QuickmodeElementTypeIconsTest extends TestCase
 
     /** @var array<string, array{string, list<string>}> family key => [kind, types in menu order] */
     private const FAMILIES = [
-        'INPUT' => ['input', ['Text', 'Phone', 'DateTime', 'Country', 'Address', 'Textarea', 'NumberInput', 'Calendar', 'CalendarResponsive', 'Hidden', 'File']],
+        'INPUT' => ['input', ['Text', 'Textarea', 'Phone', 'DateTime', 'Country', 'Address', 'NumberInput', 'Calendar', 'CalendarResponsive', 'Hidden', 'File']],
         'CHOICE' => ['struct', ['Checkbox', 'CheckboxGroup', 'RadioGroup', 'Select', 'Slider']],
         'SECURITY_PAYMENT' => ['logic', ['Captcha', 'ReCaptcha', 'Signature', 'PayPal', 'Stripe']],
         'ACTION_VIEW' => ['static', ['SubmitButton', 'Summarize']],

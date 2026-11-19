@@ -500,7 +500,7 @@ body:has(#bfQuickModeWrapper) .page-title {
   cursor: pointer;
   display: flex;
   gap: var(--bfng-space-4);
-  padding: var(--bfng-space-3) var(--bfng-space-4);
+  padding: var(--bfng-space-2) var(--bfng-space-4);
 }
 .bfng-type-menu__option[aria-disabled="true"] {
   color: var(--bfng-text-2);

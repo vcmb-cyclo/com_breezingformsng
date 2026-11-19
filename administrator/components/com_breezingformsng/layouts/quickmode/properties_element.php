@@ -30,11 +30,11 @@ use Joomla\CMS\Language\Text;
                                                     $elementTypeFamilies = array(
                                                         'COM_BREEZINGFORMSNG_ELEMENT_FAMILY_INPUT' => array(
                                                             'bfElementTypeText' => Text::_('COM_BREEZINGFORMSNG_TEXTFIELD'),
+                                                            'bfElementTypeTextarea' => Text::_('COM_BREEZINGFORMSNG_TEXTAREA'),
                                                             'bfElementTypePhone' => Text::_('COM_BREEZINGFORMSNG_ELEMENT_PHONE'),
                                                             'bfElementTypeDateTime' => Text::_('COM_BREEZINGFORMSNG_ELEMENT_DATETIME'),
                                                             'bfElementTypeCountry' => Text::_('COM_BREEZINGFORMSNG_ELEMENT_COUNTRY'),
                                                             'bfElementTypeAddress' => Text::_('COM_BREEZINGFORMSNG_ELEMENT_ADDRESS'),
-                                                            'bfElementTypeTextarea' => Text::_('COM_BREEZINGFORMSNG_TEXTAREA'),
                                                             'bfElementTypeNumberInput' => Text::_('COM_BREEZINGFORMSNG_NUMBER_INPUT'),
                                                             'bfElementTypeCalendar' => Text::_('COM_BREEZINGFORMSNG_CALENDAR'),
                                                             'bfElementTypeCalendarResponsive' => Text::_('COM_BREEZINGFORMSNG_CALENDAR_RESPONSIVE'),

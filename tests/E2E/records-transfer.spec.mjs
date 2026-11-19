@@ -117,8 +117,9 @@ test.describe('records transfer', () => {
         await expect(page.locator('#transferMapping tbody img[src*="icon_text-field.png"]')).toHaveCount(3);
         // The list of source fields carries the icons, and shows the one of the chosen field beside it.
         await expect(page.locator('select[name^="map["]').first().locator('option[class*="bf-icon-"]')).toHaveCount(1);
-        await expect(page.locator('select[name^="map["]').first().locator('xpath=preceding-sibling::img')).toBeVisible();
-        await expect(page.locator('select[name^="map["]').nth(1).locator('xpath=preceding-sibling::img')).toBeHidden();
+        const targetOf = async (map) => (await map.getAttribute('id')).replace('map-', '');
+        await expect(page.locator(`#transfer-source-icon-${await targetOf(maps.first())}`)).toBeVisible();
+        await expect(page.locator(`#transfer-source-icon-${await targetOf(maps.nth(1))}`)).toBeHidden();
         // The names of the two forms open their editor in a new tab.
         const formLinks = page.locator('a[target="_blank"][href*="quickmode.display"]');
         await expect(formLinks).toHaveCount(2);
@@ -360,7 +361,7 @@ test.describe('records transfer, required fields of the target form', () => {
         await expect(page).toHaveURL(/layout=mapping/);
         await expect(page.locator(`#default-${city}`)).toHaveValue('Lyon');
         await expect(page.locator('#transferMapping tbody .icon-asterisk')).toHaveCount(1);
-        await expect(page.locator('#transferMapping tbody .icon-asterisk').first()).toHaveCSS('color', /^rgb\((1[5-9]\d|2\d\d), \d{1,2}, \d{1,2}\)$/);
+        await expect(page.locator(`#transfer-required-${city}`)).toHaveCSS('color', /^rgb\((1[5-9]\d|2\d\d), \d{1,2}, \d{1,2}\)$/);
 
         // Emptied, with no source field, it blocks the next screen.
         await page.fill(`#default-${city}`, '');
