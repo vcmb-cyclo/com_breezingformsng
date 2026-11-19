@@ -35,7 +35,7 @@ final class ManageFormFieldsTool implements DestructiveMcpTool
     {
         return 'Adds, updates or removes text, textarea, number, select, radio, checkbox-group and checkbox fields on compatible QuickMode forms. '
             . 'Pages can be added, have plain-text intro text updated, empty pages removed or reordered without submissions; page reordering is a separate operation and requires the complete page order. New fields can target existing or new pages, and existing fields can move between pages or be reordered. Updates can change safe field names, text/textarea type, labels, placeholders, help hints, dimensions, default values, maximum lengths, number bounds and step, read-only and required state, checkbox values, select multiplicity or choice options. Renaming requires no submissions, scripts, validations, templates or integrations that could refer to the field. '
-            . 'Existing custom scripts and settings are preserved; the required option uses only the standard non-empty validation. Fields cannot be removed after submissions exist. '
+            . 'Existing custom scripts and settings are preserved; the required option uses only the standard non-empty validation on text, textarea, number, select and radio fields. It is not supported on checkbox controls. Fields cannot be removed after submissions exist. '
             . 'Forms with other field types or nested field structures are not changed. Choice options cannot be changed after submissions exist.';
     }
 
@@ -61,7 +61,7 @@ final class ManageFormFieldsTool implements DestructiveMcpTool
                 'multiple' => ['type' => 'boolean', 'description' => 'Allow multiple selected values on a select field.'],
                 'checked' => ['type' => 'boolean', 'description' => 'Initial checked state for a checkbox field.'],
                 'value' => ['type' => 'string', 'maxLength' => 255, 'description' => 'Submitted value for a checkbox field.'],
-                'required' => ['type' => 'boolean', 'description' => 'Whether a text, textarea or number field is required.'],
+                'required' => ['type' => 'boolean', 'description' => 'Whether a text, textarea, number, select or radio field is required. Checkbox controls are not supported.'],
                 'required_message' => ['type' => 'string', 'maxLength' => 255, 'description' => 'Optional plain-text required message.'],
                 'page' => ['type' => 'integer', 'minimum' => 1, 'description' => 'Existing or newly added QuickMode page number, starting at 1; defaults to the first page.'],
                 'position' => ['type' => 'integer', 'minimum' => 1, 'maximum' => 200, 'description' => 'Optional final position on the target page; unpositioned fields keep their relative order.'],
@@ -91,7 +91,7 @@ final class ManageFormFieldsTool implements DestructiveMcpTool
                 'multiple' => ['type' => 'boolean', 'description' => 'Whether a select field accepts more than one choice.'],
                 'checked' => ['type' => 'boolean', 'description' => 'New initial checked state for a checkbox field.'],
                 'value' => ['type' => 'string', 'maxLength' => 255, 'description' => 'New submitted value for a checkbox field.'],
-                'required' => ['type' => 'boolean', 'description' => 'Whether a text, textarea or number field is required.'],
+                'required' => ['type' => 'boolean', 'description' => 'Whether a text, textarea, number, select or radio field is required. Checkbox controls are not supported.'],
                 'required_message' => ['type' => 'string', 'maxLength' => 255, 'description' => 'New plain-text required message.'],
                 'page' => ['type' => 'integer', 'minimum' => 1, 'description' => 'Move the field to an existing or newly added QuickMode page number, starting at 1.'],
                 'position' => ['type' => 'integer', 'minimum' => 1, 'maximum' => 200, 'description' => 'Optional final position on the target page; unpositioned fields keep their relative order.'],

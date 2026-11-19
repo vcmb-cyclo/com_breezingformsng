@@ -955,8 +955,8 @@ final class McpFormWriter
             }
             $required = $field['required'] ?? false;
             if (!is_bool($required) || ((array_key_exists('required', $field) || array_key_exists('required_message', $field))
-                && !in_array($type, ['text', 'textarea', 'number'], true))) {
-                throw new ToolException('Only text, textarea and number fields can use the required setting.');
+                && !in_array($type, ['text', 'textarea', 'number', 'select', 'radio'], true))) {
+                throw new ToolException('Only text, textarea, number, select and radio fields can use the required setting.');
             }
             $requiredMessage = $field['required_message'] ?? '';
             if (!is_string($requiredMessage) || mb_strlen($requiredMessage) > 255) {
@@ -1404,8 +1404,8 @@ final class McpFormWriter
      */
     private function normalizeRequiredChange(array $change, array $current): array
     {
-        if (!in_array($current['bfType'] ?? '', ['bfTextfield', 'bfTextarea', 'bfNumberInput'], true)) {
-            throw new ToolException('Only text, textarea and number fields can use the required setting.');
+        if (!in_array($current['bfType'] ?? '', ['bfTextfield', 'bfTextarea', 'bfNumberInput', 'bfSelect', 'bfRadioGroup'], true)) {
+            throw new ToolException('Only text, textarea, number, select and radio fields can use the required setting.');
         }
 
         $validationFunction = (string) ($current['validationFunctionName'] ?? '');

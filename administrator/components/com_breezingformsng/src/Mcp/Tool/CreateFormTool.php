@@ -71,7 +71,7 @@ final class CreateFormTool implements McpTool
                             'multiple' => ['type' => 'boolean', 'description' => 'Allow multiple selected values on a select field.'],
                             'checked' => ['type' => 'boolean', 'description' => 'Initial checked state for a checkbox field.'],
                             'value' => ['type' => 'string', 'maxLength' => 255, 'description' => 'Submitted value for a checkbox field; defaults to "1".'],
-                            'required' => ['type' => 'boolean', 'description' => 'Make a text, textarea or number field required.'],
+                            'required' => ['type' => 'boolean', 'description' => 'Make a text, textarea, number, select or radio field required. Checkbox controls are not supported.'],
                             'required_message' => ['type' => 'string', 'maxLength' => 255, 'description' => 'Optional plain-text message shown when a required field is empty.'],
                             'options' => [
                                 'type' => 'array',

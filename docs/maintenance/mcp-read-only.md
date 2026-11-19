@@ -81,8 +81,10 @@ exige `core.delete` et `core.edit.state`; la restauration exige
   Les noms de champ sont uniques et les libellés, espaces réservés et choix
   sont du texte brut. Les choix peuvent définir les valeurs initiales, une case
   peut être précochée et une liste peut accepter plusieurs réponses. Les champs
-  texte, zone de texte et numérique peuvent être obligatoires ou en lecture
-  seule, avec un message facultatif et une indication d’aide. Les champs
+  texte, zones de texte et champs numériques peuvent être obligatoires ou en
+  lecture seule. Les listes et radios peuvent être obligatoires ; la validation
+  requise n’est pas prise en charge sur les cases à cocher. Un message d’erreur
+  facultatif et une indication d’aide peuvent être configurés. Les champs
   numériques acceptent une valeur initiale décimale, une borne minimale et/ou
   maximale et un pas strictement positif (12 décimales au plus, valeur absolue
   limitée à 1 000 000 000 000). Les champs texte et zone de texte
@@ -133,7 +135,8 @@ exige `core.delete` et `core.edit.state`; la restauration exige
   refusés. Les
   scripts personnalisés et réglages existants sont préservés et ne peuvent pas
   être modifiés avec cet outil. L’outil ne gère que la validation standard de
-  champ obligatoire pour les champs texte, zone de texte et numériques. L’opération est
+  champ obligatoire standard pour les champs texte, zones de texte, numériques,
+  listes et radios ; les cases à cocher ne sont pas prises en charge. L’opération est
   verrouillée, versionnée et synchronisée avec
   les vues ContentBuilder NG associées.
 - `bfng_trash_form` et `bfng_restore_form` : déplacent un formulaire dans la

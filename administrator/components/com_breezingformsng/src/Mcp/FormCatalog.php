@@ -260,8 +260,7 @@ final class FormCatalog
                 'help_hint' => self::text(is_string($properties['hint'] ?? null) ? $properties['hint'] : ''),
                 'read_only' => !empty($properties['readonly']),
             ];
-            if (in_array($type, ['bfTextfield', 'bfTextarea', 'bfNumberInput'], true)) {
-                $length = $type === 'bfTextarea' ? ($properties['maxlength'] ?? 0) : ($properties['maxLength'] ?? 0);
+            if (in_array($type, ['bfTextfield', 'bfTextarea', 'bfNumberInput', 'bfSelect', 'bfRadioGroup'], true)) {
                 if ($type === 'bfNumberInput') {
                     $element['quickmode_settings']['initial_value'] = self::text(
                         is_string($properties['value'] ?? null) ? $properties['value'] : ''
@@ -274,7 +273,8 @@ final class FormCatalog
                     );
                     $element['quickmode_settings']['step'] = is_numeric($properties['step'] ?? null)
                         ? (float) $properties['step'] : 1;
-                } else {
+                } elseif (in_array($type, ['bfTextfield', 'bfTextarea'], true)) {
+                    $length = $type === 'bfTextarea' ? ($properties['maxlength'] ?? 0) : ($properties['maxLength'] ?? 0);
                     $element['quickmode_settings']['initial_value'] = self::text(
                         is_string($properties['value'] ?? null) ? $properties['value'] : ''
                     );
