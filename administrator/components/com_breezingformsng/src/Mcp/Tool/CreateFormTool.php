@@ -33,8 +33,8 @@ final class CreateFormTool implements McpTool
 
     public function description(): string
     {
-        return 'Creates an unpublished BreezingForms NG form with an optional plain-text first-page introduction and up to 30 text, textarea, select, radio, checkbox-group or checkbox fields. '
-            . 'Text and textarea fields can use the standard non-empty validation; custom scripts, other validations, integrations, file uploads, payments and notification destinations are not configured.';
+        return 'Creates an unpublished BreezingForms NG form with an optional plain-text first-page introduction and up to 30 text, textarea, number, select, radio, checkbox-group or checkbox fields. '
+            . 'Text, textarea, number, select and radio fields can use the standard non-empty validation; checkbox controls cannot. Custom scripts, other validations, integrations, file uploads, payments and notification destinations are not configured.';
     }
 
     public function inputSchema(): array
