@@ -44,7 +44,7 @@ final class IntegratorCommentTest extends TestCase
     {
         $edit = $this->read(self::ADMIN . 'tmpl/integrator/edit.php');
 
-        self::assertStringContainsString("htmlspecialchars(\$rule->comment ?? '')", $edit);
+        self::assertStringContainsString("htmlspecialchars((string) (\$rule->comment ?? \$draft['comment'] ?? ''))", $edit);
         self::assertStringNotContainsString('comment', $this->read(self::ADMIN . 'tmpl/integrator/default.php'));
     }
 
@@ -77,6 +77,22 @@ final class IntegratorCommentTest extends TestCase
             '/\.bfng-type-label::before \{[^}]*opacity: \.5;/',
             $this->read(self::ROOT . 'media/com_breezingformsng/css/bfng-admin.css')
         );
+    }
+
+    public function testARefusedNewTableKeepsWhatWasTypedOnce(): void
+    {
+        $controller = $this->read(self::ADMIN . 'src/Controller/IntegratorController.php');
+        $view = $this->read(self::ADMIN . 'src/View/Integrator/HtmlView.php');
+        $edit = $this->read(self::ADMIN . 'tmpl/integrator/edit.php');
+
+        self::assertStringContainsString('setUserState(self::DRAFT_STATE, [', $controller);
+        self::assertStringContainsString('setUserState(IntegratorController::DRAFT_STATE, null)', $view);
+
+        foreach (['rule_name', 'new_table_name', 'comment'] as $field) {
+            self::assertStringContainsString("\$draft['" . $field . "']", $edit);
+        }
+
+        self::assertStringContainsString("htmlspecialchars((string) (\$draft['new_table_name'] ?? ''))", $edit);
     }
 
     /** @return iterable<string, array{string}> */

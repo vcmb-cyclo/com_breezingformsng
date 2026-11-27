@@ -9,6 +9,7 @@ namespace Vcmb\Component\BreezingformsNG\Administrator\Controller;
 
 \defined('_JEXEC') or die;
 
+use Joomla\CMS\Access\Exception\NotAllowed;
 use Joomla\CMS\Application\CMSApplication;
 use Joomla\CMS\Factory;
 use Joomla\CMS\Language\Text;
@@ -24,6 +25,12 @@ use Vcmb\Component\BreezingformsNG\Administrator\Service\AreaAccess;
 /** @property CMSApplication $app */
 class IntegratorController extends BaseController
 {
+    /** Value of the table choice asking for a new table: no table can be named so. */
+    public const NEW_TABLE = '*new*';
+
+    /** User state holding what was typed for a rule whose new table was refused. */
+    public const DRAFT_STATE = 'com_breezingformsng.integrator.draft';
+
     public function execute($task)
     {
         $user = $this->app->getIdentity() ?? throw new \RuntimeException('The current user is not loaded.');
@@ -74,7 +81,8 @@ class IntegratorController extends BaseController
     public function apply(): void
     {
         $this->checkToken();
-        $this->setRedirect($this->editUrl($this->storeRule()));
+        $id = $this->storeRule();
+        $this->setRedirect($this->editUrl($id ?? 0));
     }
 
     /**
@@ -83,8 +91,9 @@ class IntegratorController extends BaseController
     public function save(): void
     {
         $this->checkToken();
-        $this->storeRule();
-        $this->setRedirect($this->listUrl());
+        $id = $this->storeRule();
+        // A refused new table: back to the new rule, with the reason.
+        $this->setRedirect($id === null ? $this->editUrl(0) : $this->listUrl());
     }
 
     /**
@@ -355,15 +364,19 @@ class IntegratorController extends BaseController
      * Creates the posted rule, or saves the comment and the finalize code of an
      * existing one: its other base data cannot change.
      *
-     * @return int The id of the rule
+     * @return int|null The id of the rule, null when its new table was refused
      */
-    private function storeRule(): int
+    private function storeRule(): ?int
     {
         $input  = $this->app->getInput();
         $model  = $this->getIntegratorModel();
         $id     = $input->getInt('id', 0);
         // Plain text, escaped on output: the string filter would cut at a "<".
         $comment = (string) $input->post->getRaw('comment');
+
+        if ($id <= 0 && $input->post->getString('reference_table', '') === self::NEW_TABLE) {
+            return $this->storeRuleWithNewTable($comment);
+        }
 
         if ($id <= 0) {
             return $model->saveRule(
@@ -380,6 +393,54 @@ class IntegratorController extends BaseController
         $model->saveDetails($id, $comment, $code === null ? null : (string) $code);
 
         return $id;
+    }
+
+    /**
+     * Changing the database schema is left to the Super Users.
+     */
+    private function storeRuleWithNewTable(string $comment): ?int
+    {
+        $user = $this->app->getIdentity();
+
+        if ($user === null || !$user->authorise('core.admin')) {
+            throw new NotAllowed(Text::_('JERROR_ALERTNOAUTHOR'), 403);
+        }
+
+        $input = $this->app->getInput();
+        $name = trim($input->post->getString('new_table_name', ''));
+
+        try {
+            $created = $this->getIntegratorModel()->createRuleWithNewTable(
+                $input->getString('rule_name', ''),
+                $input->getInt('form_id', 0),
+                $name,
+                $input->getString('type', 'insert'),
+                $comment
+            );
+        } catch (\InvalidArgumentException $e) {
+            // Shown again once by the new rule screen: nothing has to be retyped.
+            $this->app->setUserState(self::DRAFT_STATE, [
+                'rule_name' => $input->getString('rule_name', ''),
+                'form_id' => $input->getInt('form_id', 0),
+                'new_table_name' => $name,
+                'type' => $input->getString('type', 'insert') === 'update' ? 'update' : 'insert',
+                'comment' => $comment,
+            ]);
+            $this->app->enqueueMessage(
+                Text::sprintf($e->getMessage(), htmlspecialchars($name, ENT_QUOTES, 'UTF-8')),
+                'error'
+            );
+
+            return null;
+        }
+
+        $this->app->enqueueMessage(Text::sprintf(
+            'COM_BREEZINGFORMSNG_INTEGRATOR_NEW_TABLE_CREATED',
+            $created['table'],
+            $created['columns']
+        ));
+
+        return $created['id'];
     }
 
     private function editUrl(int $id): string

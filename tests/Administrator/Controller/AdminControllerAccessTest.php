@@ -137,6 +137,15 @@ final class AdminControllerAccessTest extends TestCase
         self::assertSame([], self::models($refused['events']), $task . ' reached a model without the edit right');
     }
 
+    public function testOnlyASuperUserCreatesTheTableOfARule(): void
+    {
+        $post = ['id' => 0, 'reference_table' => '*new*', 'new_table_name' => 'mine', 'form_id' => 3];
+        $refused = $this->runTask('integrator', 'apply', 'valid', 'core.manage,breezingformsng.code', $post);
+
+        self::assertSame(self::NOT_ALLOWED, $refused['stopped']);
+        self::assertNotContains('Integrator::createRuleWithNewTable', self::models($refused['events']));
+    }
+
     public function testPublishingFromTheListNeedsTheStateRight(): void
     {
         $refused = $this->runTask('forms', 'setPublished', 'valid', 'core.manage,core.edit,core.create', ['id' => 5, 'state' => 1]);

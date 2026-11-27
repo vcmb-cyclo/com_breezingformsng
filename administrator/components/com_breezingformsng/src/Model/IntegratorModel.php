@@ -11,6 +11,7 @@ namespace Vcmb\Component\BreezingformsNG\Administrator\Model;
 
 \defined('_JEXEC') or die;
 
+use Vcmb\Component\BreezingformsNG\Administrator\Service\ReferenceTablePlan;
 use Vcmb\Component\BreezingformsNG\Administrator\Service\TableOwner;
 use Joomla\CMS\Date\Date;
 use Joomla\CMS\MVC\Model\BaseDatabaseModel;
@@ -75,20 +76,87 @@ class IntegratorModel extends BaseDatabaseModel
      */
     public function getTableOwners(array $tables): array
     {
+        $prefix = $this->db()->getPrefix();
+        $components = $this->getComponentElements();
+        $owners = [];
+
+        foreach ($tables as $table) {
+            $owners[$table] = TableOwner::of($table, $prefix, $components);
+        }
+
+        return $owners;
+    }
+
+    /**
+     * Creates a table holding one column for each input field of the form, then
+     * the rule filling it, its fields already mapped. Existing tables are never
+     * touched.
+     *
+     * @return array{id: int, table: string, columns: int}
+     *
+     * @throws \InvalidArgumentException With the language key telling why nothing was created
+     */
+    public function createRuleWithNewTable(
+        string $name,
+        int $formId,
+        string $newTable,
+        string $type,
+        string $comment = ''
+    ): array {
         $db = $this->db();
-        $components = $db->setQuery(
+        $table = ReferenceTablePlan::tableName(
+            $newTable,
+            $db->getPrefix(),
+            array_values($db->getTableList()),
+            $this->getComponentElements()
+        );
+        $columns = ReferenceTablePlan::columns(array_values($this->getFormElements($formId)));
+
+        if ($columns === []) {
+            throw new \InvalidArgumentException('COM_BREEZINGFORMSNG_INTEGRATOR_NEW_TABLE_NO_FIELD');
+        }
+
+        $db->setQuery(ReferenceTablePlan::createStatement(
+            $table,
+            $columns,
+            static fn (string $identifier): string => $db->quoteName($identifier)
+        ))->execute();
+
+        $ruleId = $this->saveRule($name, $formId, $table, $type, $comment);
+
+        foreach ($columns as $column) {
+            $elementId = $column['element'];
+            $columnName = $column['column'];
+            $query = $db->createQuery()
+                ->insert($db->quoteName('#__facileforms_integrator_items'))
+                ->columns($db->quoteName(['rule_id', 'element_id', 'reference_column']))
+                ->values(':ruleId, :elementId, :referenceColumn')
+                ->bind(':ruleId', $ruleId, ParameterType::INTEGER)
+                ->bind(':elementId', $elementId, ParameterType::INTEGER)
+                ->bind(':referenceColumn', $columnName, ParameterType::STRING);
+            $db->setQuery($query)->execute();
+        }
+
+        // One version holding every mapped field.
+        $this->touchRule($ruleId);
+
+        return ['id' => $ruleId, 'table' => $table, 'columns' => \count($columns)];
+    }
+
+    /**
+     * @return list<string>
+     */
+    private function getComponentElements(): array
+    {
+        $db = $this->db();
+        $elements = $db->setQuery(
             $db->createQuery()
                 ->select($db->quoteName('element'))
                 ->from($db->quoteName('#__extensions'))
                 ->where($db->quoteName('type') . ' = ' . $db->quote('component'))
         )->loadColumn() ?: [];
-        $owners = [];
 
-        foreach ($tables as $table) {
-            $owners[$table] = TableOwner::of($table, $db->getPrefix(), array_map('strval', array_values($components)));
-        }
-
-        return $owners;
+        return array_values(array_map('strval', $elements));
     }
 
     /**
