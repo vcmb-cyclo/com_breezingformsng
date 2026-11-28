@@ -500,8 +500,6 @@ final class RenderingEngine
 
         require_once JPATH_SITE . '/administrator/components/com_breezingformsng/libraries/crosstec/functions/helpers.php';
 
-        $rootMdata = $this->loadQuickModeMetadata();
-
         // CONTENTBUILDER BEGIN
         $cbResult = $this->processor->cbCheckPermissions();
 
@@ -513,6 +511,17 @@ final class RenderingEngine
 
         if (!$this->processor->okrun)
             return;
+
+        // The validity period closes the form, or leaves its pages out of the navigation.
+        $closedMessage = (new ValidityGate())->apply($this->processor);
+
+        if ($closedMessage !== null) {
+            echo '<div class="alert alert-info" role="status">'
+                . htmlspecialchars($closedMessage, ENT_QUOTES, 'UTF-8') . '</div>';
+            return;
+        }
+
+        $rootMdata = $this->loadQuickModeMetadata();
         set_error_handler('_ff_errorHandler');
         ob_start();
         echo $this->processor->header();

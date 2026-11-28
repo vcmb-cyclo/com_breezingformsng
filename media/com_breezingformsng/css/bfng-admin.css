@@ -345,6 +345,39 @@ a.bfng-seg__opt {
   .bfng-field__help { margin-inline-start: 0; }
 }
 
+/* Related yes/no settings side by side: a title, then the switches in columns. */
+.bfng-theme-options {
+  align-items: center;
+  border-bottom: 1px solid var(--bfng-border);
+  display: grid;
+  gap: var(--bfng-space-2) var(--bfng-space-5);
+  grid-template-columns: 190px repeat(auto-fit, minmax(13rem, 1fr));
+  padding: var(--bfng-space-3) var(--bfng-space-5);
+}
+.bfng-theme-options__title {
+  color: var(--bfng-text-2);
+  font-size: var(--bfng-fs-sm);
+  font-weight: 600;
+}
+.bfng-theme-option {
+  align-items: center;
+  display: flex;
+  gap: var(--bfng-space-3);
+}
+.bfng-theme-option__label {
+  color: var(--bfng-text-2);
+  font-size: var(--bfng-fs-sm);
+  margin: 0;
+}
+/* The switch first, then its text. */
+.bfng-theme-option .form-switch {
+  margin: 0;
+  order: -1;
+}
+@media (max-width: 900px) {
+  .bfng-theme-options { grid-template-columns: 1fr; }
+}
+
 /* The type icon of an element named in a table, faded so the name stays first. */
 /* .bfng brings the type colours; the text keeps the size of the table. */
 .bfng.bfng-type-label {

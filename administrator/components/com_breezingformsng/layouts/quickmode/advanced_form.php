@@ -28,48 +28,50 @@ use Joomla\CMS\Language\Text;
                                             </legend>
                                             <div class="bfPropertyWrap bfng-field">
                                                 <label class="bfPropertyLabel bfng-field__label"
-                                                    title="<?php echo bf_tooltipText(Text::_('COM_BREEZINGFORMSNG_QM_THEME_ENGINE')); ?>"
-                                                    for="bfThemeBootstrapThemeBreezingForms">
-                                                    <?php echo Text::_('COM_BREEZINGFORMSNG_CHOOSE_THEME_ENGINE'); ?>
+                                                    title="<?php echo bf_tooltipText(Text::_('COM_BREEZINGFORMSNG_THEME_LIST_TIP')); ?>"
+                                                    for="bfThemeChoice">
+                                                    <?php echo Text::_('COM_BREEZINGFORMSNG_THEME_LIST'); ?>
                                                 </label>
-                                                <input
-                                                    onclick="JQuery('#bfThemeBootstrapDiv').css('display', 'none');JQuery('#bfThemeBreezingFormsDiv').css('display', 'block');" type="radio"
-                                                    name="bfThemeBootstrapThemeEngine" value=""
-                                                    id="bfThemeBootstrapThemeBreezingForms" /> BreezingForms
-                                                <input
-                                                    onclick="JQuery('#bfThemeBootstrapDiv').css('display', 'block'); JQuery('#bfThemeBreezingFormsDiv').css('display', 'none');" 
-                                                    type="radio"
-                                                    name="bfThemeBootstrapThemeEngine" value=""
+                                                <?php /* One list for both engines: the group of the theme chooses the engine. */ ?>
+                                                <select id="bfThemeChoice">
+                                                    <optgroup label="<?php echo htmlspecialchars(Text::_('COM_BREEZINGFORMSNG_ADVANCED_THEME_BOOTSTRAP_ENGINE'), ENT_QUOTES, 'UTF-8'); ?>">
+                                                        <option value="bootstrap:">Default</option>
+                                                        <?php foreach ($themesbootstrap as $name) : ?>
+                                                            <?php $name = htmlspecialchars((string) $name, ENT_QUOTES, 'UTF-8'); ?>
+                                                            <option value="bootstrap:<?php echo $name; ?>"><?php echo $name; ?></option>
+                                                        <?php endforeach; ?>
+                                                    </optgroup>
+                                                    <optgroup label="<?php echo htmlspecialchars(Text::_('COM_BREEZINGFORMSNG_THEME_GROUP_CLASSIC'), ENT_QUOTES, 'UTF-8'); ?>">
+                                                        <?php foreach ($themes as $name) : ?>
+                                                            <?php $name = htmlspecialchars((string) $name, ENT_QUOTES, 'UTF-8'); ?>
+                                                            <option value="classic:<?php echo $name; ?>"><?php echo $name; ?></option>
+                                                        <?php endforeach; ?>
+                                                    </optgroup>
+                                                </select>
+                                            </div>
+                                            <?php /* The fields the form is saved from, driven by the list above. */ ?>
+                                            <div hidden>
+                                                <input type="radio" name="bfThemeBootstrapThemeEngine" value=""
+                                                    id="bfThemeBootstrapThemeBreezingForms" />
+                                                <input type="radio" name="bfThemeBootstrapThemeEngine" value=""
                                                     id="bfThemeBootstrapThemeBootstrap" />
-                                                <?php echo Text::_('COM_BREEZINGFORMSNG_THEME_ENGINE_BOOTSTRAP'); ?>
                                             </div>
                                             <div id="bfThemeBreezingFormsDiv" style="display:none;">
-                                                <br />
-                                                <legend>
-                                                    <?php echo Text::_('COM_BREEZINGFORMSNG_ADVANCED_THEME_BREEZINGFORMS_ENGINE'); ?>
-                                                </legend>
-                                                <div class="bfPropertyWrap bfng-field">
-                                                    <label class="bfPropertyLabel bfng-field__label"
-                                                        title="<?php echo bf_tooltipText(Text::_('COM_BREEZINGFORMSNG_QM_THEME_NATIVE')); ?>"
-                                                        for="bfTheme">
-                                                        <?php echo Text::_('COM_BREEZINGFORMSNG_THEME'); ?>
-                                                    </label>
-                                                    <select id="bfTheme">
-                                                        <?php
-                                                        $tCount = count($themes);
-                                                        for ($i = 0; $i < $tCount; $i++) {
-                                                            echo '<option value="' . $themes[$i] . '">' . $themes[$i] . '</option>' . "\n";
-                                                        }
-                                                        ?>
-                                                    </select>
-                                                </div>
+                                                <select id="bfTheme" hidden>
+                                                    <?php
+                                                    $tCount = count($themes);
+                                                    for ($i = 0; $i < $tCount; $i++) {
+                                                        echo '<option value="' . $themes[$i] . '">' . $themes[$i] . '</option>' . "\n";
+                                                    }
+                                                    ?>
+                                                </select>
                                             </div>
                                             <div id="bfThemeBootstrapDiv" style="display:none;">
                                                 <legend>
-                                                    <?php echo Text::_('COM_BREEZINGFORMSNG_ADVANCED_THEME_BOOTSTRAP_ENGINE'); ?>
+                                                    <?php echo Text::_('COM_BREEZINGFORMSNG_THEME_BOOTSTRAP_SETTINGS'); ?>
                                                 </legend>
                                                 <br />
-                                                <div class="bfPropertyWrap bfng-field">
+                                                <div class="bfPropertyWrap bfng-field" hidden>
                                                     <label class="bfPropertyLabel bfng-field__label"
                                                         title="<?php echo bf_tooltipText(Text::_('COM_BREEZINGFORMSNG_QM_THEME_BOOTSTRAP')); ?>"
                                                         for="bfThemeBootstrap">
@@ -88,76 +90,86 @@ use Joomla\CMS\Language\Text;
                                                 </div>
 
 
-                                                <div class="bfPropertyWrap bfng-field">
-                                                    <label class="bfPropertyLabel bfng-field__label"
-                                                        title="<?php echo bf_tooltipText(Text::_('COM_BREEZINGFORMSNG_QM_THEME_BOOTSTRAP_MODE_TIP')); ?>"
-                                                        for="bfThemeBootstrapModeYes">
-                                                        <?php echo Text::_('COM_BREEZINGFORMSNG_QM_THEME_BOOTSTRAP_MODE'); ?>
-                                                    </label>
+                                                <?php /* Compact: the settings of one nature share a line. */ ?>
+                                                <div class="bfng-theme-options" role="group" aria-labelledby="bfThemeGroupLayout">
+                                                    <span class="bfng-theme-options__title" id="bfThemeGroupLayout">
+                                                        <?php echo Text::_('COM_BREEZINGFORMSNG_THEME_GROUP_LAYOUT'); ?>
+                                                    </span>
+                                                    <div class="bfPropertyWrap bfng-theme-option">
+                                                        <label class="bfPropertyLabel bfng-theme-option__label"
+                                                            title="<?php echo bf_tooltipText(Text::_('COM_BREEZINGFORMSNG_QM_THEME_BOOTSTRAP_MODE_TIP')); ?>"
+                                                            for="bfThemeBootstrapModeYes">
+                                                            <?php echo Text::_('COM_BREEZINGFORMSNG_QM_THEME_BOOTSTRAP_MODE'); ?>
+                                                        </label>
 
-                                                    <input type="radio" name="bfThemeBootstrapMode" value=""
-                                                        id="bfThemeBootstrapModeYes" />
-                                                    <?php echo Text::_('COM_BREEZINGFORMSNG_YES'); ?>
-                                                    <input checked="checked" type="radio" name="bfThemeBootstrapMode" value=""
-                                                        id="bfThemeBootstrapModeNo" />
-                                                    <?php echo Text::_('COM_BREEZINGFORMSNG_NO'); ?>
+                                                        <input type="radio" name="bfThemeBootstrapMode" value=""
+                                                            id="bfThemeBootstrapModeYes" />
+                                                        <?php echo Text::_('COM_BREEZINGFORMSNG_YES'); ?>
+                                                        <input checked="checked" type="radio" name="bfThemeBootstrapMode" value=""
+                                                            id="bfThemeBootstrapModeNo" />
+                                                        <?php echo Text::_('COM_BREEZINGFORMSNG_NO'); ?>
+                                                    </div>
+                                                    <div class="bfPropertyWrap bfng-theme-option">
+                                                        <label class="bfPropertyLabel bfng-theme-option__label"
+                                                            title="<?php echo bf_tooltipText(Text::_('COM_BREEZINGFORMSNG_QM_THEME_BOOTSTRAP_LABEL_TOP')); ?>"
+                                                            for="bfThemeBootstrapLabelTopYes">
+                                                            <?php echo Text::_('COM_BREEZINGFORMSNG_THEME_BOOTSTRAP_LABELTOP'); ?>
+                                                        </label>
+
+                                                        <input type="radio" name="bfThemeBootstrapLabelTop" value=""
+                                                            id="bfThemeBootstrapLabelTopYes" />
+                                                        <?php echo Text::_('COM_BREEZINGFORMSNG_YES'); ?>
+                                                        <input checked="checked" type="radio" name="bfThemeBootstrapLabelTop"
+                                                            value="" id="bfThemeBootstrapLabelTopNo" />
+                                                        <?php echo Text::_('COM_BREEZINGFORMSNG_NO'); ?>
+                                                    </div>
+                                                    <div class="bfPropertyWrap bfng-theme-option">
+                                                        <label class="bfPropertyLabel bfng-theme-option__label"
+                                                            title="<?php echo bf_tooltipText(Text::_('COM_BREEZINGFORMSNG_QM_THEME_BOOTSTRAP_PROGRESS')); ?>"
+                                                            for="bfThemeBootstrapUseProgressYes">
+                                                            <?php echo Text::_('COM_BREEZINGFORMSNG_THEME_BOOTSTRAP_USE_PROGRESS'); ?>
+                                                        </label>
+
+                                                        <input type="radio" name="bfThemeBootstrapUseProgress" value=""
+                                                            id="bfThemeBootstrapUseProgressYes" />
+                                                        <?php echo Text::_('COM_BREEZINGFORMSNG_YES'); ?>
+                                                        <input checked="checked" type="radio" name="bfThemeBootstrapUseProgress"
+                                                            value="" id="bfThemeBootstrapUseProgressNo" />
+                                                        <?php echo Text::_('COM_BREEZINGFORMSNG_NO'); ?>
+                                                    </div>
                                                 </div>
+                                                <div class="bfng-theme-options" role="group" aria-labelledby="bfThemeGroupHighlight">
+                                                    <span class="bfng-theme-options__title" id="bfThemeGroupHighlight">
+                                                        <?php echo Text::_('COM_BREEZINGFORMSNG_THEME_GROUP_HIGHLIGHT'); ?>
+                                                    </span>
+                                                    <div class="bfPropertyWrap bfng-theme-option">
+                                                        <label class="bfPropertyLabel bfng-theme-option__label"
+                                                            title="<?php echo bf_tooltipText(Text::_('COM_BREEZINGFORMSNG_QM_THEME_BOOTSTRAP_HERO_UNIT')); ?>"
+                                                            for="bfThemeBootstrapUseHeroUnitYes">
+                                                            <?php echo Text::_('COM_BREEZINGFORMSNG_THEME_BOOTSTRAP_USE_HERO_UNIT'); ?>
+                                                        </label>
 
-                                                <div class="bfPropertyWrap bfng-field">
-                                                    <label class="bfPropertyLabel bfng-field__label"
-                                                        title="<?php echo bf_tooltipText(Text::_('COM_BREEZINGFORMSNG_QM_THEME_BOOTSTRAP_LABEL_TOP')); ?>"
-                                                        for="bfThemeBootstrapLabelTopYes">
-                                                        <?php echo Text::_('COM_BREEZINGFORMSNG_THEME_BOOTSTRAP_LABELTOP'); ?>
-                                                    </label>
+                                                        <input type="radio" name="bfThemeBootstrapUseHeroUnit" value=""
+                                                            id="bfThemeBootstrapUseHeroUnitYes" />
+                                                        <?php echo Text::_('COM_BREEZINGFORMSNG_YES'); ?>
+                                                        <input checked="checked" type="radio" name="bfThemeBootstrapUseHeroUnit"
+                                                            value="" id="bfThemeBootstrapUseHeroUnitNo" />
+                                                        <?php echo Text::_('COM_BREEZINGFORMSNG_NO'); ?>
+                                                    </div>
+                                                    <div class="bfPropertyWrap bfng-theme-option">
+                                                        <label class="bfPropertyLabel bfng-theme-option__label"
+                                                            title="<?php echo bf_tooltipText(Text::_('COM_BREEZINGFORMSNG_QM_THEME_BOOTSTRAP_WELL')); ?>"
+                                                            for="bfThemeBootstrapUseWellYes">
+                                                            <?php echo Text::_('COM_BREEZINGFORMSNG_THEME_BOOTSTRAP_USE_WELL'); ?>
+                                                        </label>
 
-                                                    <input type="radio" name="bfThemeBootstrapLabelTop" value=""
-                                                        id="bfThemeBootstrapLabelTopYes" />
-                                                    <?php echo Text::_('COM_BREEZINGFORMSNG_YES'); ?>
-                                                    <input checked="checked" type="radio" name="bfThemeBootstrapLabelTop"
-                                                        value="" id="bfThemeBootstrapLabelTopNo" />
-                                                    <?php echo Text::_('COM_BREEZINGFORMSNG_NO'); ?>
-                                                </div>
-                                                <div class="bfPropertyWrap bfng-field">
-                                                    <label class="bfPropertyLabel bfng-field__label"
-                                                        title="<?php echo bf_tooltipText(Text::_('COM_BREEZINGFORMSNG_QM_THEME_BOOTSTRAP_HERO_UNIT')); ?>"
-                                                        for="bfThemeBootstrapUseHeroUnitYes">
-                                                        <?php echo Text::_('COM_BREEZINGFORMSNG_THEME_BOOTSTRAP_USE_HERO_UNIT'); ?>
-                                                    </label>
-
-                                                    <input type="radio" name="bfThemeBootstrapUseHeroUnit" value=""
-                                                        id="bfThemeBootstrapUseHeroUnitYes" />
-                                                    <?php echo Text::_('COM_BREEZINGFORMSNG_YES'); ?>
-                                                    <input checked="checked" type="radio" name="bfThemeBootstrapUseHeroUnit"
-                                                        value="" id="bfThemeBootstrapUseHeroUnitNo" />
-                                                    <?php echo Text::_('COM_BREEZINGFORMSNG_NO'); ?>
-                                                </div>
-                                                <div class="bfPropertyWrap bfng-field">
-                                                    <label class="bfPropertyLabel bfng-field__label"
-                                                        title="<?php echo bf_tooltipText(Text::_('COM_BREEZINGFORMSNG_QM_THEME_BOOTSTRAP_WELL')); ?>"
-                                                        for="bfThemeBootstrapUseWellYes">
-                                                        <?php echo Text::_('COM_BREEZINGFORMSNG_THEME_BOOTSTRAP_USE_WELL'); ?>
-                                                    </label>
-
-                                                    <input type="radio" name="bfThemeBootstrapUseWell" value=""
-                                                        id="bfThemeBootstrapUseWellYes" />
-                                                    <?php echo Text::_('COM_BREEZINGFORMSNG_YES'); ?>
-                                                    <input checked="checked" type="radio" name="bfThemeBootstrapUseWell"
-                                                        value="" id="bfThemeBootstrapUseWellNo" />
-                                                    <?php echo Text::_('COM_BREEZINGFORMSNG_NO'); ?>
-                                                </div>
-                                                <div class="bfPropertyWrap bfng-field">
-                                                    <label class="bfPropertyLabel bfng-field__label"
-                                                        title="<?php echo bf_tooltipText(Text::_('COM_BREEZINGFORMSNG_QM_THEME_BOOTSTRAP_PROGRESS')); ?>"
-                                                        for="bfThemeBootstrapUseProgressYes">
-                                                        <?php echo Text::_('COM_BREEZINGFORMSNG_THEME_BOOTSTRAP_USE_PROGRESS'); ?>
-                                                    </label>
-
-                                                    <input type="radio" name="bfThemeBootstrapUseProgress" value=""
-                                                        id="bfThemeBootstrapUseProgressYes" />
-                                                    <?php echo Text::_('COM_BREEZINGFORMSNG_YES'); ?>
-                                                    <input checked="checked" type="radio" name="bfThemeBootstrapUseProgress"
-                                                        value="" id="bfThemeBootstrapUseProgressNo" />
-                                                    <?php echo Text::_('COM_BREEZINGFORMSNG_NO'); ?>
+                                                        <input type="radio" name="bfThemeBootstrapUseWell" value=""
+                                                            id="bfThemeBootstrapUseWellYes" />
+                                                        <?php echo Text::_('COM_BREEZINGFORMSNG_YES'); ?>
+                                                        <input checked="checked" type="radio" name="bfThemeBootstrapUseWell"
+                                                            value="" id="bfThemeBootstrapUseWellNo" />
+                                                        <?php echo Text::_('COM_BREEZINGFORMSNG_NO'); ?>
+                                                    </div>
                                                 </div>
 
                                                 <?php
@@ -182,6 +194,56 @@ use Joomla\CMS\Language\Text;
                                                 ?>
                                             </div>
  
+                                            <legend>
+                                                <?php echo Text::_('COM_BREEZINGFORMSNG_VALIDITY_TITLE'); ?>
+                                            </legend>
+                                            <div class="bfPropertyWrap bfng-field">
+                                                <label class="bfPropertyLabel bfng-field__label" for="bfValidityOpenDate">
+                                                    <?php echo Text::_('COM_BREEZINGFORMSNG_VALIDITY_BEFORE'); ?>
+                                                </label>
+                                                <div class="d-flex flex-wrap gap-2 align-items-center">
+                                                    <input type="date" id="bfValidityOpenDate" class="form-control w-auto d-inline-block"
+                                                        aria-label="<?php echo Text::_('COM_BREEZINGFORMSNG_VALIDITY_BEFORE'); ?>">
+                                                    <input type="time" id="bfValidityOpenTime" class="form-control w-auto d-inline-block"
+                                                        aria-label="<?php echo Text::_('COM_BREEZINGFORMSNG_VALIDITY_TIME'); ?>">
+                                                    <select class="form-select w-auto ms-auto" data-bfng-validity-page="before"
+                                                        aria-label="<?php echo Text::_('COM_BREEZINGFORMSNG_VALIDITY_PAGE'); ?>">
+                                                        <option value=""><?php echo Text::_('COM_BREEZINGFORMSNG_VALIDITY_MESSAGE'); ?></option>
+                                                    </select>
+                                                </div>
+                                            </div>
+                                            <div class="bfPropertyWrap bfng-field">
+                                                <label class="bfPropertyLabel bfng-field__label" for="bfValidityCloseDate">
+                                                    <?php echo Text::_('COM_BREEZINGFORMSNG_VALIDITY_AFTER'); ?>
+                                                </label>
+                                                <div class="d-flex flex-wrap gap-2 align-items-center">
+                                                    <input type="date" id="bfValidityCloseDate" class="form-control w-auto d-inline-block"
+                                                        aria-label="<?php echo Text::_('COM_BREEZINGFORMSNG_VALIDITY_AFTER'); ?>">
+                                                    <input type="time" id="bfValidityCloseTime" class="form-control w-auto d-inline-block"
+                                                        aria-label="<?php echo Text::_('COM_BREEZINGFORMSNG_VALIDITY_TIME'); ?>">
+                                                    <select class="form-select w-auto ms-auto" data-bfng-validity-page="after"
+                                                        aria-label="<?php echo Text::_('COM_BREEZINGFORMSNG_VALIDITY_PAGE'); ?>">
+                                                        <option value=""><?php echo Text::_('COM_BREEZINGFORMSNG_VALIDITY_MESSAGE'); ?></option>
+                                                    </select>
+                                                </div>
+                                            </div>
+                                            <div class="bfPropertyWrap bfng-field">
+                                                <label class="bfPropertyLabel bfng-field__label" for="bfValidityMaxRecords">
+                                                    <?php echo Text::_('COM_BREEZINGFORMSNG_VALIDITY_FULL'); ?>
+                                                </label>
+                                                <div class="d-flex flex-wrap gap-2 align-items-center">
+                                                    <input type="number" id="bfValidityMaxRecords" class="form-control w-auto d-inline-block"
+                                                        min="1" step="1" inputmode="numeric"
+                                                        aria-label="<?php echo Text::_('COM_BREEZINGFORMSNG_VALIDITY_RECORDS'); ?>">
+                                                    <span class="ms-1"><?php echo Text::_('COM_BREEZINGFORMSNG_VALIDITY_RECORDS'); ?></span>
+                                                    <select class="form-select w-auto ms-auto" data-bfng-validity-page="full"
+                                                        aria-label="<?php echo Text::_('COM_BREEZINGFORMSNG_VALIDITY_PAGE'); ?>">
+                                                        <option value=""><?php echo Text::_('COM_BREEZINGFORMSNG_VALIDITY_MESSAGE'); ?></option>
+                                                    </select>
+                                                </div>
+                                            </div>
+                                            <p class="form-text"><?php echo Text::_('COM_BREEZINGFORMSNG_VALIDITY_HINT'); ?></p>
+
                                             <legend>
                                                 <?php echo Text::_('COM_BREEZINGFORMSNG_ADVANCED_FORM_OTHER'); ?>
                                             </legend>
