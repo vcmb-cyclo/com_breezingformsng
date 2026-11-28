@@ -37,6 +37,7 @@ use Joomla\CMS\Plugin\PluginHelper;
 use Joomla\CMS\Log\Log;
 use Joomla\CMS\Mail\Mail;
 use Joomla\CMS\Mail\MailerFactoryInterface;
+use Vcmb\Component\BreezingformsNG\Site\Service\Rendering\ValidityGate;
 use Vcmb\Component\BreezingformsNG\Site\Event\AfterSubmitEvent;
 use Vcmb\Component\BreezingformsNG\Site\Event\SubmissionArtifactsEvent;
 use Vcmb\Component\BreezingformsNG\Site\Service\Integration\RecaptchaVerifier;
@@ -1154,6 +1155,14 @@ final class SubmissionEngine
         }
     }
 
+    /**
+     * The last place of a limited form was taken while this submission was being processed.
+     */
+    private function lastPlaceWasTaken(): bool
+    {
+        return $this->processor->status === _FF_STATUS_VALIDITY_CLOSED;
+    }
+
     private function flashUploadFileMatcher(): FlashUploadFileMatcher
     {
         return $this->flashUploadFileMatcherService ??= new FlashUploadFileMatcher();
@@ -1217,6 +1226,19 @@ final class SubmissionEngine
         }
         // CONTENTBUILDER END
         if (!$this->processor->okrun) {
+            return;
+        }
+
+        // The validity period, before anything is stored, uploaded or mailed.
+        $refusal = (new ValidityGate())->refusal(
+            $this->processor,
+            is_object($cbResult['form'] ?? null)
+                && $this->processor->app->getInput()->getInt('cb_record_id', 0) > 0
+        );
+
+        if ($refusal !== null) {
+            echo '<div class="alert alert-warning" role="alert">'
+                . htmlspecialchars($refusal, ENT_QUOTES, 'UTF-8') . '</div>';
             return;
         }
 
@@ -1394,6 +1416,12 @@ final class SubmissionEngine
                 if ($this->processor->status == _FF_STATUS_OK) {
                     if ($this->processor->formrow->dblog > 0) {
                         $cbRecordId = $this->exportEngine->logToDatabase($cbResult);
+                    }
+
+                    if ($this->lastPlaceWasTaken()) {
+                        echo '<div class="alert alert-warning" role="alert">'
+                            . htmlspecialchars((string) $this->processor->message, ENT_QUOTES, 'UTF-8') . '</div>';
+                        return;
                     }
 
                     if ($this->processor->status == _FF_STATUS_OK) {

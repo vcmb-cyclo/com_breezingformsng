@@ -19,6 +19,8 @@ namespace Vcmb\Component\BreezingformsNG\Site\Service\Export;
 
 use DateTimeZone;
 use Exception;
+use Vcmb\Component\BreezingformsNG\Site\Service\Rendering\ValidityPeriod;
+use Vcmb\Component\BreezingformsNG\Site\Service\Rendering\ValidityGate;
 use Vcmb\Component\BreezingformsNG\Site\Table\RecordTable;
 use Vcmb\Component\BreezingformsNG\Site\Table\SubrecordTable;
 use HTML_facileFormsProcessor;
@@ -575,6 +577,8 @@ final class ExportEngine
             $this->cacheControllerFactory
         );
         $articleIds = [];
+        $gate = new ValidityGate();
+        $limit = $gate->limit($this->processor);
 
         $stored = (new DatabaseTransaction($db))->run(function () use (
             $db,
@@ -582,10 +586,24 @@ final class ExportEngine
             $subrecord,
             $cleanup,
             $replacedUserId,
+            $gate,
+            $limit,
             &$articleIds
         ): bool {
+            if ($limit > 0) {
+                $gate->lock($db, (int) $this->processor->form);
+            }
+
             if ($cleanup !== null) {
                 $articleIds = $this->deleteReplacedRecords($cleanup, (int) $replacedUserId);
+            }
+
+            // Counted once the replaced records are gone: replacing one takes no new place.
+            if ($limit > 0 && $gate->records($db, (int) $this->processor->form) >= $limit) {
+                $this->processor->status = _FF_STATUS_VALIDITY_CLOSED;
+                $this->processor->message = ValidityGate::message(ValidityPeriod::FULL);
+
+                return false;
             }
 
             if (!$record->store()) {
