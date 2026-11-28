@@ -239,6 +239,15 @@
     },
 
     {
+      "name": "com_breezingformsng.library-select",
+      "type": "script",
+      "uri": "media/com_breezingformsng/js/admin/library-select.js",
+      "dependencies": ["core", "choicesjs"],
+      "attributes": {"defer": true},
+      "version": "auto"
+    },
+
+    {
       "name": "com_breezingformsng.form-mail-template",
       "type": "script",
       "uri": "media/com_breezingformsng/js/admin/form-mail-template.js",

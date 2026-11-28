@@ -80,15 +80,27 @@ final class FormsAdvancedOptionsHtml
      */
     public static function bfSel(array $list, string $name, int $current, string $extra = ''): string
     {
-        $out = '<select class="form-select" name="' . htmlspecialchars($name) . '" ' . $extra . '>';
+        $out = '<select class="form-select" data-bf-library name="' . htmlspecialchars($name) . '" ' . $extra . '>';
         $out .= '<option value="0">' . htmlspecialchars(Text::_('COM_BREEZINGFORMSNG_FORMS_NONE')) . '</option>';
         foreach ($list as $item) {
             $sel  = (int) $item->id === (int) $current ? ' selected' : '';
-            $out .= '<option value="' . (int) $item->id . '"' . $sel . '>' . htmlspecialchars($item->text) . '</option>';
+            $out .= '<option value="' . (int) $item->id . '"' . $sel
+                . ' data-bf-description="' . htmlspecialchars((string) ($item->description ?? '')) . '">'
+                . htmlspecialchars(self::libraryLabel($item)) . '</option>';
         }
         $out .= '</select>';
 
         return $out;
+    }
+
+    /** The title says what the function does, "package::name" tells which one it is. */
+    public static function libraryLabel(\stdClass $item): string
+    {
+        $title = trim((string) ($item->title ?? ''));
+
+        return $title === '' || $title === (string) ($item->name ?? '')
+            ? (string) $item->text
+            : $title . ' — ' . $item->text;
     }
 
     /**

@@ -646,3 +646,10 @@ a.bfng-seg__opt {
 .bfng-stripe-methods li + li { border-top: 1px solid var(--bfng-border); }
 .bfng-stripe-methods label { flex: 0 0 auto; min-width: 8rem; margin: 0; }
 .bfng-stripe-methods small { color: var(--bfng-text-2); }
+
+/* Library lists: the tabs of the editor cut off what overflows them, so the open list takes its
+   own room and pushes the content below. */
+.bf-library-select .choices__list--dropdown.is-active,
+.bf-library-select .choices__list[aria-expanded="true"] {
+    position: relative;
+}

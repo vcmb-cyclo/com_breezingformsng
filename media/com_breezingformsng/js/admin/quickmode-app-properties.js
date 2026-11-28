@@ -1885,16 +1885,11 @@ JQuery(document).on('change', 'input[name="bfStripeReturnMode"]', function () {
 
                 JQuery('#bfValidationScript').css('display', '');
 
-                JQuery('#bfValidationScriptSelection').empty();
-                for (var i = 0; i < appScope.elementScripts.validation.length; i++) {
-                    var option = document.createElement('option');
-                    JQuery(option).val(appScope.elementScripts.validation[i].id);
-                    JQuery(option).text(appScope.elementScripts.validation[i].package + '::' + appScope.elementScripts.validation[i].name);
-                    if (appScope.elementScripts.validation[i].id == mdata.validationId) {
-                        JQuery(option).get(0).setAttribute('selected', true);
-                    }
-                    JQuery('#bfValidationScriptSelection').append(option);
-                }
+                window.bfLibrarySelect.fill(
+                    document.getElementById('bfValidationScriptSelection'),
+                    appScope.elementScripts.validation,
+                    mdata.validationId
+                );
 
                 JQuery('#bfValidationMessage').val(mdata.validationMessage);
                 JQuery('#bfValidationMessageTrans').val(typeof mdata['validationMessage_translation'+BFQMConfig.lang] != "undefined" ? mdata['validationMessage_translation'+BFQMConfig.lang] : "");
@@ -1937,16 +1932,11 @@ JQuery(document).on('change', 'input[name="bfStripeReturnMode"]', function () {
 
                 JQuery('#bfInitScript').css('display', '');
 
-                JQuery('#bfInitScriptSelection').empty();
-                for (var i = 0; i < appScope.elementScripts.init.length; i++) {
-                    var option = document.createElement('option');
-                    JQuery(option).val(appScope.elementScripts.init[i].id);
-                    JQuery(option).text(appScope.elementScripts.init[i].package + '::' + appScope.elementScripts.init[i].name);
-                    if (appScope.elementScripts.init[i].id == mdata.initId) {
-                        JQuery(option).get(0).setAttribute('selected', true);
-                    }
-                    JQuery('#bfInitScriptSelection').append(option);
-                }
+                window.bfLibrarySelect.fill(
+                    document.getElementById('bfInitScriptSelection'),
+                    appScope.elementScripts.init,
+                    mdata.initId
+                );
 
                 if (mdata.initFormEntry == 1) {
                     JQuery('#bfInitFormEntry').get(0).checked = true;
@@ -2007,22 +1997,11 @@ JQuery(document).on('change', 'input[name="bfStripeReturnMode"]', function () {
                     JQuery('.bfActionLabel').css('display', '');
                 }
 
-                JQuery('#bfActionsScriptSelection').empty();
-
-                for (var i = 0; i < appScope.elementScripts.action.length; i++) {
-
-                    var option = document.createElement('option');
-
-                    JQuery(option).val(appScope.elementScripts.action[i].id);
-                    JQuery(option).text(appScope.elementScripts.action[i].package + '::' + appScope.elementScripts.action[i].name);
-
-                    if (appScope.elementScripts.action[i].id == mdata.actionId) {
-
-                        JQuery(option).get(0).setAttribute('selected', true);
-                    }
-
-                    JQuery('#bfActionsScriptSelection').append(option);
-                }
+                window.bfLibrarySelect.fill(
+                    document.getElementById('bfActionsScriptSelection'),
+                    appScope.elementScripts.action,
+                    mdata.actionId
+                );
 
                 if (mdata.actionClick == 1) {
                     JQuery('#bfActionClick').get(0).checked = true;
