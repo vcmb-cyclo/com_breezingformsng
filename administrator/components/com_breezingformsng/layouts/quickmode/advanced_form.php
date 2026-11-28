@@ -185,6 +185,56 @@ use Joomla\CMS\Language\Text;
                                             </div>
  
                                             <legend>
+                                                <?php echo Text::_('COM_BREEZINGFORMSNG_VALIDITY_TITLE'); ?>
+                                            </legend>
+                                            <div class="bfPropertyWrap bfng-field">
+                                                <label class="bfPropertyLabel bfng-field__label" for="bfValidityOpenDate">
+                                                    <?php echo Text::_('COM_BREEZINGFORMSNG_VALIDITY_BEFORE'); ?>
+                                                </label>
+                                                <div class="d-flex flex-wrap gap-2 align-items-center">
+                                                    <input type="date" id="bfValidityOpenDate" class="form-control w-auto d-inline-block"
+                                                        aria-label="<?php echo Text::_('COM_BREEZINGFORMSNG_VALIDITY_BEFORE'); ?>">
+                                                    <input type="time" id="bfValidityOpenTime" class="form-control w-auto d-inline-block"
+                                                        aria-label="<?php echo Text::_('COM_BREEZINGFORMSNG_VALIDITY_TIME'); ?>">
+                                                    <select class="form-select w-auto ms-auto" data-bfng-validity-page="before"
+                                                        aria-label="<?php echo Text::_('COM_BREEZINGFORMSNG_VALIDITY_PAGE'); ?>">
+                                                        <option value=""><?php echo Text::_('COM_BREEZINGFORMSNG_VALIDITY_MESSAGE'); ?></option>
+                                                    </select>
+                                                </div>
+                                            </div>
+                                            <div class="bfPropertyWrap bfng-field">
+                                                <label class="bfPropertyLabel bfng-field__label" for="bfValidityCloseDate">
+                                                    <?php echo Text::_('COM_BREEZINGFORMSNG_VALIDITY_AFTER'); ?>
+                                                </label>
+                                                <div class="d-flex flex-wrap gap-2 align-items-center">
+                                                    <input type="date" id="bfValidityCloseDate" class="form-control w-auto d-inline-block"
+                                                        aria-label="<?php echo Text::_('COM_BREEZINGFORMSNG_VALIDITY_AFTER'); ?>">
+                                                    <input type="time" id="bfValidityCloseTime" class="form-control w-auto d-inline-block"
+                                                        aria-label="<?php echo Text::_('COM_BREEZINGFORMSNG_VALIDITY_TIME'); ?>">
+                                                    <select class="form-select w-auto ms-auto" data-bfng-validity-page="after"
+                                                        aria-label="<?php echo Text::_('COM_BREEZINGFORMSNG_VALIDITY_PAGE'); ?>">
+                                                        <option value=""><?php echo Text::_('COM_BREEZINGFORMSNG_VALIDITY_MESSAGE'); ?></option>
+                                                    </select>
+                                                </div>
+                                            </div>
+                                            <div class="bfPropertyWrap bfng-field">
+                                                <label class="bfPropertyLabel bfng-field__label" for="bfValidityMaxRecords">
+                                                    <?php echo Text::_('COM_BREEZINGFORMSNG_VALIDITY_FULL'); ?>
+                                                </label>
+                                                <div class="d-flex flex-wrap gap-2 align-items-center">
+                                                    <input type="number" id="bfValidityMaxRecords" class="form-control w-auto d-inline-block"
+                                                        min="1" step="1" inputmode="numeric"
+                                                        aria-label="<?php echo Text::_('COM_BREEZINGFORMSNG_VALIDITY_RECORDS'); ?>">
+                                                    <span class="ms-1"><?php echo Text::_('COM_BREEZINGFORMSNG_VALIDITY_RECORDS'); ?></span>
+                                                    <select class="form-select w-auto ms-auto" data-bfng-validity-page="full"
+                                                        aria-label="<?php echo Text::_('COM_BREEZINGFORMSNG_VALIDITY_PAGE'); ?>">
+                                                        <option value=""><?php echo Text::_('COM_BREEZINGFORMSNG_VALIDITY_MESSAGE'); ?></option>
+                                                    </select>
+                                                </div>
+                                            </div>
+                                            <p class="form-text"><?php echo Text::_('COM_BREEZINGFORMSNG_VALIDITY_HINT'); ?></p>
+
+                                            <legend>
                                                 <?php echo Text::_('COM_BREEZINGFORMSNG_ADVANCED_FORM_OTHER'); ?>
                                             </legend>
                                             <div class="bfPropertyWrap bfng-field">

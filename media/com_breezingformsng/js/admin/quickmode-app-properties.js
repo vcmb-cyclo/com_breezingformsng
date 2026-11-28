@@ -2236,6 +2236,7 @@ JQuery(document).on('change', 'input[name="bfStripeReturnMode"]', function () {
                     mdata.rollover = JQuery('#bfElementAdvancedRollover').prop('checked');
                     mdata.rolloverColor = JQuery('#bfElementAdvancedRolloverColor').val();
                     mdata.toggleFields = JQuery('#bfElementAdvancedToggleFields').val();
+                    window.bfngValidity.save(mdata, appScope.dataObject);
                     var pagesSize = JQuery('#bfQuickModeRoot').children("ul").children("li").length;
                     if (mdata.lastPageThankYou && pagesSize > 1) {
                         mdata.submittedScriptCondidtion = 2;
@@ -2371,6 +2372,7 @@ JQuery(document).on('change', 'input[name="bfStripeReturnMode"]', function () {
                         JQuery('#bfElementAdvancedRollover').prop('checked', mdata.rollover);
                         JQuery('#bfElementAdvancedRolloverColor').val(mdata.rolloverColor);
                         JQuery('#bfElementAdvancedToggleFields').val(mdata.toggleFields);
+                        window.bfngValidity.populate(mdata, appScope.dataObject, BFQMConfig.labels['COM_BREEZINGFORMSNG_PAGE']);
                     }
                 }
             }
