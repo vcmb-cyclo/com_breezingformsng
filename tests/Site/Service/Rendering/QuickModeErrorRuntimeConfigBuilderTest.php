@@ -24,8 +24,9 @@ final class QuickModeErrorRuntimeConfigBuilderTest extends TestCase
         self::assertSame(
             "var bfUseErrorAlerts = false;\n"
             . "var bfShowDefaultErrors = true;\n"
+            . "var bfShowErrorSummary = true;\n"
             . "var bfErrorPageScoped = false;\n",
-            QuickModeErrorRuntimeConfigBuilder::build(true, false, "\n")
+            QuickModeErrorRuntimeConfigBuilder::build(false, true, "\n")
         );
     }
 
@@ -33,7 +34,7 @@ final class QuickModeErrorRuntimeConfigBuilderTest extends TestCase
     {
         self::assertStringContainsString(
             'var bfErrorPageScoped = true;',
-            QuickModeErrorRuntimeConfigBuilder::build(false, true, "\n")
+            QuickModeErrorRuntimeConfigBuilder::build(true, true, "\n")
         );
     }
 }

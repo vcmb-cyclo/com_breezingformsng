@@ -2226,12 +2226,14 @@ JQuery(document).on('change', 'input[name="bfStripeReturnMode"]', function () {
                     }
                     mdata.themebootstrapbefore = typeof JQuery('#bfThemeBootstrapBefore').get(0) != "undefined" ? JQuery('#bfThemeBootstrapBefore').val() : '';
                     mdata.fadeIn = JQuery('#bfElementAdvancedFadeIn').prop('checked');
-                    mdata.useErrorAlerts = JQuery('#bfElementAdvancedUseErrorAlerts').prop('checked');
+                    mdata.useErrorAlerts = JQuery('#bfElementAdvancedErrorDisplay').val() === 'alert';
+                    mdata.showErrorSummary = JQuery('#bfElementAdvancedErrorDisplay').val() !== 'fields';
 
                     mdata.joomlaHint = JQuery('#bfElementAdvancedJoomlaHint').prop('checked');
 
-                    mdata.useDefaultErrors = JQuery('#bfElementAdvancedUseDefaultErrors').prop('checked');
-                    mdata.useBalloonErrors = JQuery('#bfElementAdvancedUseBalloonErrors').prop('checked');
+                    // Former choices of the "no alert" case: errors are now always shown in the page.
+                    mdata.useDefaultErrors = true;
+                    mdata.useBalloonErrors = false;
                     mdata.lastPageThankYou = JQuery('#bfFormLastPageThankYou').prop('checked');
                     mdata.rollover = JQuery('#bfElementAdvancedRollover').prop('checked');
                     mdata.rolloverColor = JQuery('#bfElementAdvancedRolloverColor').val();
@@ -2266,12 +2268,11 @@ JQuery(document).on('change', 'input[name="bfStripeReturnMode"]', function () {
 
                         JQuery('#bfElementAdvancedFadeIn').prop('checked', mdata.fadeIn);
                         JQuery('#bfFormLastPageThankYou').prop('checked', mdata.lastPageThankYou);
-                        JQuery('#bfElementAdvancedUseErrorAlerts').prop('checked', mdata.useErrorAlerts);
+                        var errorsInPage = mdata.showErrorSummary === false ? 'fields' : 'page';
+                        JQuery('#bfElementAdvancedErrorDisplay').val(mdata.useErrorAlerts ? 'alert' : errorsInPage);
 
                         JQuery('#bfElementAdvancedJoomlaHint').prop('checked', mdata.joomlaHint);
 
-                        JQuery('#bfElementAdvancedUseDefaultErrors').prop('checked', mdata.useDefaultErrors);
-                        JQuery('#bfElementAdvancedUseBalloonErrors').prop('checked', mdata.useBalloonErrors);
                         if (mdata.submitInclude) {
                             JQuery('#bfSubmitIncludeYes').prop('checked', true).trigger('change');
                             JQuery('#bfSubmitIncludeNo').prop('checked', false);
