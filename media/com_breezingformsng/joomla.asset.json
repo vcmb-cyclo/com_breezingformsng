@@ -65,6 +65,14 @@
     },
 
     {
+      "name": "com_breezingformsng.quickmode-theme-choice",
+      "type": "script",
+      "uri": "media/com_breezingformsng/js/admin/quickmode-theme-choice.js",
+      "attributes": {"defer": true},
+      "version": "auto"
+    },
+
+    {
       "name": "com_breezingformsng.quickmode-type-menu",
       "type": "script",
       "uri": "media/com_breezingformsng/js/admin/quickmode-type-menu.js",
@@ -80,6 +88,7 @@
         "com_breezingformsng.quickmode-type-menu",
         "com_breezingformsng.quickmode-elements",
         "com_breezingformsng.quickmode-compat",
+        "com_breezingformsng.quickmode-theme-choice",
         "com_breezingformsng.quickmode-app-properties",
         "com_breezingformsng.quickmode-tree-model",
         "com_breezingformsng.jstree3",

@@ -28,48 +28,50 @@ use Joomla\CMS\Language\Text;
                                             </legend>
                                             <div class="bfPropertyWrap bfng-field">
                                                 <label class="bfPropertyLabel bfng-field__label"
-                                                    title="<?php echo bf_tooltipText(Text::_('COM_BREEZINGFORMSNG_QM_THEME_ENGINE')); ?>"
-                                                    for="bfThemeBootstrapThemeBreezingForms">
-                                                    <?php echo Text::_('COM_BREEZINGFORMSNG_CHOOSE_THEME_ENGINE'); ?>
+                                                    title="<?php echo bf_tooltipText(Text::_('COM_BREEZINGFORMSNG_THEME_LIST_TIP')); ?>"
+                                                    for="bfThemeChoice">
+                                                    <?php echo Text::_('COM_BREEZINGFORMSNG_THEME_LIST'); ?>
                                                 </label>
-                                                <input
-                                                    onclick="JQuery('#bfThemeBootstrapDiv').css('display', 'none');JQuery('#bfThemeBreezingFormsDiv').css('display', 'block');" type="radio"
-                                                    name="bfThemeBootstrapThemeEngine" value=""
-                                                    id="bfThemeBootstrapThemeBreezingForms" /> BreezingForms
-                                                <input
-                                                    onclick="JQuery('#bfThemeBootstrapDiv').css('display', 'block'); JQuery('#bfThemeBreezingFormsDiv').css('display', 'none');" 
-                                                    type="radio"
-                                                    name="bfThemeBootstrapThemeEngine" value=""
+                                                <?php /* One list for both engines: the group of the theme chooses the engine. */ ?>
+                                                <select id="bfThemeChoice">
+                                                    <optgroup label="<?php echo htmlspecialchars(Text::_('COM_BREEZINGFORMSNG_ADVANCED_THEME_BOOTSTRAP_ENGINE'), ENT_QUOTES, 'UTF-8'); ?>">
+                                                        <option value="bootstrap:">Default</option>
+                                                        <?php foreach ($themesbootstrap as $name) : ?>
+                                                            <?php $name = htmlspecialchars((string) $name, ENT_QUOTES, 'UTF-8'); ?>
+                                                            <option value="bootstrap:<?php echo $name; ?>"><?php echo $name; ?></option>
+                                                        <?php endforeach; ?>
+                                                    </optgroup>
+                                                    <optgroup label="<?php echo htmlspecialchars(Text::_('COM_BREEZINGFORMSNG_THEME_GROUP_CLASSIC'), ENT_QUOTES, 'UTF-8'); ?>">
+                                                        <?php foreach ($themes as $name) : ?>
+                                                            <?php $name = htmlspecialchars((string) $name, ENT_QUOTES, 'UTF-8'); ?>
+                                                            <option value="classic:<?php echo $name; ?>"><?php echo $name; ?></option>
+                                                        <?php endforeach; ?>
+                                                    </optgroup>
+                                                </select>
+                                            </div>
+                                            <?php /* The fields the form is saved from, driven by the list above. */ ?>
+                                            <div hidden>
+                                                <input type="radio" name="bfThemeBootstrapThemeEngine" value=""
+                                                    id="bfThemeBootstrapThemeBreezingForms" />
+                                                <input type="radio" name="bfThemeBootstrapThemeEngine" value=""
                                                     id="bfThemeBootstrapThemeBootstrap" />
-                                                <?php echo Text::_('COM_BREEZINGFORMSNG_THEME_ENGINE_BOOTSTRAP'); ?>
                                             </div>
                                             <div id="bfThemeBreezingFormsDiv" style="display:none;">
-                                                <br />
-                                                <legend>
-                                                    <?php echo Text::_('COM_BREEZINGFORMSNG_ADVANCED_THEME_BREEZINGFORMS_ENGINE'); ?>
-                                                </legend>
-                                                <div class="bfPropertyWrap bfng-field">
-                                                    <label class="bfPropertyLabel bfng-field__label"
-                                                        title="<?php echo bf_tooltipText(Text::_('COM_BREEZINGFORMSNG_QM_THEME_NATIVE')); ?>"
-                                                        for="bfTheme">
-                                                        <?php echo Text::_('COM_BREEZINGFORMSNG_THEME'); ?>
-                                                    </label>
-                                                    <select id="bfTheme">
-                                                        <?php
-                                                        $tCount = count($themes);
-                                                        for ($i = 0; $i < $tCount; $i++) {
-                                                            echo '<option value="' . $themes[$i] . '">' . $themes[$i] . '</option>' . "\n";
-                                                        }
-                                                        ?>
-                                                    </select>
-                                                </div>
+                                                <select id="bfTheme" hidden>
+                                                    <?php
+                                                    $tCount = count($themes);
+                                                    for ($i = 0; $i < $tCount; $i++) {
+                                                        echo '<option value="' . $themes[$i] . '">' . $themes[$i] . '</option>' . "\n";
+                                                    }
+                                                    ?>
+                                                </select>
                                             </div>
                                             <div id="bfThemeBootstrapDiv" style="display:none;">
                                                 <legend>
-                                                    <?php echo Text::_('COM_BREEZINGFORMSNG_ADVANCED_THEME_BOOTSTRAP_ENGINE'); ?>
+                                                    <?php echo Text::_('COM_BREEZINGFORMSNG_THEME_BOOTSTRAP_SETTINGS'); ?>
                                                 </legend>
                                                 <br />
-                                                <div class="bfPropertyWrap bfng-field">
+                                                <div class="bfPropertyWrap bfng-field" hidden>
                                                     <label class="bfPropertyLabel bfng-field__label"
                                                         title="<?php echo bf_tooltipText(Text::_('COM_BREEZINGFORMSNG_QM_THEME_BOOTSTRAP')); ?>"
                                                         for="bfThemeBootstrap">

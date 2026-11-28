@@ -2367,6 +2367,7 @@ JQuery(document).on('change', 'input[name="bfStripeReturnMode"]', function () {
                         JQuery('#bfTheme').val(mdata.theme);
                         JQuery('#bfThemeBootstrap').val(mdata.themebootstrap);
                         JQuery('#bfThemeBootstrapBefore').val(mdata.themebootstrap);
+                        window.bfngThemeChoice.sync(mdata);
                         JQuery('#bfElementAdvancedRollover').prop('checked', mdata.rollover);
                         JQuery('#bfElementAdvancedRolloverColor').val(mdata.rolloverColor);
                         JQuery('#bfElementAdvancedToggleFields').val(mdata.toggleFields);
