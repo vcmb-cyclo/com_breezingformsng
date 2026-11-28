@@ -124,6 +124,11 @@ class HtmlView extends \Vcmb\Component\BreezingformsNG\Administrator\View\Breezi
             $this->pieceAfter        = $listModel->getPieces('After Form');
             $this->pieceBeginSubmit  = $listModel->getPieces('Begin Submit');
             $this->pieceEndSubmit    = $listModel->getPieces('End Submit');
+            $this->getDocument()->getWebAssetManager()
+                ->usePreset('choicesjs')
+                ->useScript('com_breezingformsng.library-select');
+            Text::script('COM_BREEZINGFORMSNG_LIBRARY_SEARCH');
+            Text::script('JGLOBAL_SELECT_NO_RESULTS_MATCH');
 
             if (FormsAdvancedOptionsHtml::missingPieces($this->form, [
                 1 => $this->pieceBefore, 2 => $this->pieceAfter, 3 => $this->pieceBeginSubmit, 4 => $this->pieceEndSubmit,

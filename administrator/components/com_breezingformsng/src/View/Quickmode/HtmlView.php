@@ -180,6 +180,9 @@ class HtmlView extends BaseHtmlView
         $wa->useStyle('com_breezingformsng.tokens');
         $wa->useStyle('com_breezingformsng.bfng-admin');
         $wa->useScript('com_breezingformsng.form-mail-template');
+        $wa->usePreset('choicesjs')->useScript('com_breezingformsng.library-select');
+        Text::script('COM_BREEZINGFORMSNG_LIBRARY_SEARCH');
+        Text::script('JGLOBAL_SELECT_NO_RESULTS_MATCH');
         $wa->useStyle('com_breezingformsng.quickmode-style');
         $wa->useStyle('com_breezingformsng.jstree3-style');
         $wa->useStyle('com_breezingformsng.admin-style');

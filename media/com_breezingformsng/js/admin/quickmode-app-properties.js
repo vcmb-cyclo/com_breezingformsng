@@ -1885,16 +1885,11 @@ JQuery(document).on('change', 'input[name="bfStripeReturnMode"]', function () {
 
                 JQuery('#bfValidationScript').css('display', '');
 
-                JQuery('#bfValidationScriptSelection').empty();
-                for (var i = 0; i < appScope.elementScripts.validation.length; i++) {
-                    var option = document.createElement('option');
-                    JQuery(option).val(appScope.elementScripts.validation[i].id);
-                    JQuery(option).text(appScope.elementScripts.validation[i].package + '::' + appScope.elementScripts.validation[i].name);
-                    if (appScope.elementScripts.validation[i].id == mdata.validationId) {
-                        JQuery(option).get(0).setAttribute('selected', true);
-                    }
-                    JQuery('#bfValidationScriptSelection').append(option);
-                }
+                window.bfLibrarySelect.fill(
+                    document.getElementById('bfValidationScriptSelection'),
+                    appScope.elementScripts.validation,
+                    mdata.validationId
+                );
 
                 JQuery('#bfValidationMessage').val(mdata.validationMessage);
                 JQuery('#bfValidationMessageTrans').val(typeof mdata['validationMessage_translation'+BFQMConfig.lang] != "undefined" ? mdata['validationMessage_translation'+BFQMConfig.lang] : "");
@@ -1937,16 +1932,11 @@ JQuery(document).on('change', 'input[name="bfStripeReturnMode"]', function () {
 
                 JQuery('#bfInitScript').css('display', '');
 
-                JQuery('#bfInitScriptSelection').empty();
-                for (var i = 0; i < appScope.elementScripts.init.length; i++) {
-                    var option = document.createElement('option');
-                    JQuery(option).val(appScope.elementScripts.init[i].id);
-                    JQuery(option).text(appScope.elementScripts.init[i].package + '::' + appScope.elementScripts.init[i].name);
-                    if (appScope.elementScripts.init[i].id == mdata.initId) {
-                        JQuery(option).get(0).setAttribute('selected', true);
-                    }
-                    JQuery('#bfInitScriptSelection').append(option);
-                }
+                window.bfLibrarySelect.fill(
+                    document.getElementById('bfInitScriptSelection'),
+                    appScope.elementScripts.init,
+                    mdata.initId
+                );
 
                 if (mdata.initFormEntry == 1) {
                     JQuery('#bfInitFormEntry').get(0).checked = true;
@@ -2007,22 +1997,11 @@ JQuery(document).on('change', 'input[name="bfStripeReturnMode"]', function () {
                     JQuery('.bfActionLabel').css('display', '');
                 }
 
-                JQuery('#bfActionsScriptSelection').empty();
-
-                for (var i = 0; i < appScope.elementScripts.action.length; i++) {
-
-                    var option = document.createElement('option');
-
-                    JQuery(option).val(appScope.elementScripts.action[i].id);
-                    JQuery(option).text(appScope.elementScripts.action[i].package + '::' + appScope.elementScripts.action[i].name);
-
-                    if (appScope.elementScripts.action[i].id == mdata.actionId) {
-
-                        JQuery(option).get(0).setAttribute('selected', true);
-                    }
-
-                    JQuery('#bfActionsScriptSelection').append(option);
-                }
+                window.bfLibrarySelect.fill(
+                    document.getElementById('bfActionsScriptSelection'),
+                    appScope.elementScripts.action,
+                    mdata.actionId
+                );
 
                 if (mdata.actionClick == 1) {
                     JQuery('#bfActionClick').get(0).checked = true;
@@ -2226,12 +2205,14 @@ JQuery(document).on('change', 'input[name="bfStripeReturnMode"]', function () {
                     }
                     mdata.themebootstrapbefore = typeof JQuery('#bfThemeBootstrapBefore').get(0) != "undefined" ? JQuery('#bfThemeBootstrapBefore').val() : '';
                     mdata.fadeIn = JQuery('#bfElementAdvancedFadeIn').prop('checked');
-                    mdata.useErrorAlerts = JQuery('#bfElementAdvancedUseErrorAlerts').prop('checked');
+                    mdata.useErrorAlerts = JQuery('#bfElementAdvancedErrorDisplay').val() === 'alert';
+                    mdata.showErrorSummary = JQuery('#bfElementAdvancedErrorDisplay').val() !== 'fields';
 
                     mdata.joomlaHint = JQuery('#bfElementAdvancedJoomlaHint').prop('checked');
 
-                    mdata.useDefaultErrors = JQuery('#bfElementAdvancedUseDefaultErrors').prop('checked');
-                    mdata.useBalloonErrors = JQuery('#bfElementAdvancedUseBalloonErrors').prop('checked');
+                    // Former choices of the "no alert" case: errors are now always shown in the page.
+                    mdata.useDefaultErrors = true;
+                    mdata.useBalloonErrors = false;
                     mdata.lastPageThankYou = JQuery('#bfFormLastPageThankYou').prop('checked');
                     mdata.rollover = JQuery('#bfElementAdvancedRollover').prop('checked');
                     mdata.rolloverColor = JQuery('#bfElementAdvancedRolloverColor').val();
@@ -2267,12 +2248,11 @@ JQuery(document).on('change', 'input[name="bfStripeReturnMode"]', function () {
 
                         JQuery('#bfElementAdvancedFadeIn').prop('checked', mdata.fadeIn);
                         JQuery('#bfFormLastPageThankYou').prop('checked', mdata.lastPageThankYou);
-                        JQuery('#bfElementAdvancedUseErrorAlerts').prop('checked', mdata.useErrorAlerts);
+                        var errorsInPage = mdata.showErrorSummary === false ? 'fields' : 'page';
+                        JQuery('#bfElementAdvancedErrorDisplay').val(mdata.useErrorAlerts ? 'alert' : errorsInPage);
 
                         JQuery('#bfElementAdvancedJoomlaHint').prop('checked', mdata.joomlaHint);
 
-                        JQuery('#bfElementAdvancedUseDefaultErrors').prop('checked', mdata.useDefaultErrors);
-                        JQuery('#bfElementAdvancedUseBalloonErrors').prop('checked', mdata.useBalloonErrors);
                         if (mdata.submitInclude) {
                             JQuery('#bfSubmitIncludeYes').prop('checked', true).trigger('change');
                             JQuery('#bfSubmitIncludeNo').prop('checked', false);

@@ -109,7 +109,8 @@ class FormsModel extends ListModel
     {
         $db = $this->db();
         $q  = $db->createQuery()
-            ->select([$db->quoteName('id'), "CONCAT(" . $db->quoteName('package') . ", '::', " . $db->quoteName('name') . ") AS text"])
+            ->select($db->quoteName(['id', 'package', 'name', 'title', 'description']))
+            ->select("CONCAT(" . $db->quoteName('package') . ", '::', " . $db->quoteName('name') . ") AS text")
             ->from($db->quoteName('#__facileforms_scripts'))
             ->where($db->quoteName('published') . ' = 1')
             ->where($db->quoteName('type') . ' = ' . $db->quote($type))
@@ -125,7 +126,8 @@ class FormsModel extends ListModel
     {
         $db = $this->db();
         $q  = $db->createQuery()
-            ->select([$db->quoteName('id'), "CONCAT(" . $db->quoteName('package') . ", '::', " . $db->quoteName('name') . ") AS text"])
+            ->select($db->quoteName(['id', 'package', 'name', 'title', 'description']))
+            ->select("CONCAT(" . $db->quoteName('package') . ", '::', " . $db->quoteName('name') . ") AS text")
             ->from($db->quoteName('#__facileforms_pieces'))
             ->where($db->quoteName('published') . ' = 1')
             ->where($db->quoteName('type') . ' = ' . $db->quote($type))

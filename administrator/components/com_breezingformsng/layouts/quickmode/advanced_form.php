@@ -257,22 +257,15 @@ use Joomla\CMS\Language\Text;
                                             </div>
                                             <div class="bfPropertyWrap bfng-field">
                                                 <label class="bfPropertyLabel bfng-field__label"
-                                                    title="<?php echo bf_tooltipText(Text::_('COM_BREEZINGFORMSNG_QM_ERROR_ALERTS')); ?>"
-                                                    for="bfElementAdvancedUseErrorAlerts">
-                                                    <?php echo Text::_('COM_BREEZINGFORMSNG_USE_ERROR_ALERTS'); ?>
+                                                    title="<?php echo bf_tooltipText(Text::_('COM_BREEZINGFORMSNG_QM_ERROR_DISPLAY')); ?>"
+                                                    for="bfElementAdvancedErrorDisplay">
+                                                    <?php echo Text::_('COM_BREEZINGFORMSNG_ERROR_DISPLAY'); ?>
                                                 </label>
-                                                <input type="checkbox" value="" id="bfElementAdvancedUseErrorAlerts" />
-                                            </div>
-                                            <div class="bfPropertyWrap bfng-field">
-                                                <label class="bfPropertyLabel bfng-field__label"
-                                                    title="<?php echo bf_tooltipText(Text::_('COM_BREEZINGFORMSNG_QM_ERROR_DEFAULT')); ?>"
-                                                    for="bfElementAdvancedUseDefaultErrors">
-                                                    <?php echo Text::_('COM_BREEZINGFORMSNG_IF_NOT_USE_ERROR_ALERTS'); ?>
-                                                </label>
-                                                <?php echo Text::_('COM_BREEZINGFORMSNG_IF_USE_DEFAULT_ERRORS'); ?>
-                                                <input type="checkbox" value="" id="bfElementAdvancedUseDefaultErrors" />
-                                                <?php echo Text::_('COM_BREEZINGFORMSNG_IF_USE_BALLOON_ERRORS'); ?>
-                                                <input type="checkbox" value="" id="bfElementAdvancedUseBalloonErrors" />
+                                                <select id="bfElementAdvancedErrorDisplay" class="form-select w-auto">
+                                                    <option value="page"><?php echo Text::_('COM_BREEZINGFORMSNG_ERROR_DISPLAY_PAGE'); ?></option>
+                                                    <option value="fields"><?php echo Text::_('COM_BREEZINGFORMSNG_ERROR_DISPLAY_FIELDS'); ?></option>
+                                                    <option value="alert"><?php echo Text::_('COM_BREEZINGFORMSNG_ERROR_DISPLAY_ALERT'); ?></option>
+                                                </select>
                                             </div>
                                             <div class="bfPropertyWrap bfng-field">
                                                 <div id="bfFadingEffectToggle">

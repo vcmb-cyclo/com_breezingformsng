@@ -134,10 +134,6 @@ class ClassicRenderer
     /** @var mixed */
     private $useErrorAlerts = false;
     /** @var mixed */
-    private $useDefaultErrors = false;
-    /** @var mixed */
-    private $useBalloonErrors = false;
-    /** @var mixed */
     private $rollover = false;
     /** @var string */
     private $rolloverColor = '';
@@ -288,10 +284,11 @@ float:left;
 
         if ($this->fading || !$this->useErrorAlerts || $this->rollover) {
             if (!$this->useErrorAlerts) {
-                $showDefaultErrors = $this->useDefaultErrors || !$this->useBalloonErrors;
+                $showSummary = ($this->rootMdata['showErrorSummary'] ?? true) !== false;
                 $document->getWebAssetManager()->addInlineScript(
                     'var bfUseErrorAlerts = false;' . "\n"
-                    . 'var bfShowDefaultErrors = ' . ($showDefaultErrors ? 'true' : 'false') . ';' . "\n"
+                    . 'var bfShowDefaultErrors = true;' . "\n"
+                    . 'var bfShowErrorSummary = ' . ($showSummary ? 'true' : 'false') . ';' . "\n"
                 );
                 RuntimeAssetLoader::script($this->p->app, Uri::root(true) . '/media/com_breezingformsng/js/site/quickmode-error-alerts.js');
             }
@@ -431,8 +428,6 @@ float:left;
 
         $this->fading = $this->rootMdata['fadeIn'];
         $this->useErrorAlerts = $this->rootMdata['useErrorAlerts'];
-        $this->useDefaultErrors = isset($this->rootMdata['useDefaultErrors']) ? $this->rootMdata['useDefaultErrors'] : false;
-        $this->useBalloonErrors = isset($this->rootMdata['useBalloonErrors']) ? $this->rootMdata['useBalloonErrors'] : false;
         $this->rollover = $this->rootMdata['rollover'];
         $this->rolloverColor = $this->rootMdata['rolloverColor'];
         $this->toggleFields = $this->parseToggleFields(isset($this->rootMdata['toggleFields']) ? $this->rootMdata['toggleFields'] : '[]');

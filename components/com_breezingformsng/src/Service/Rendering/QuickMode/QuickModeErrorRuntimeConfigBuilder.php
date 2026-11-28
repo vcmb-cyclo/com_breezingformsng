@@ -17,10 +17,11 @@ namespace Vcmb\Component\BreezingformsNG\Site\Service\Rendering\QuickMode;
 /** Builds the inline error-handling configuration shared by Bootstrap renderers. */
 final class QuickModeErrorRuntimeConfigBuilder
 {
-    public static function build(bool $showDefaultErrors, bool $pageScoped, string $newline): string
+    public static function build(bool $pageScoped, bool $showSummary, string $newline): string
     {
         return 'var bfUseErrorAlerts = false;' . $newline
-            . 'var bfShowDefaultErrors = ' . ($showDefaultErrors ? 'true' : 'false') . ';' . $newline
+            . 'var bfShowDefaultErrors = true;' . $newline
+            . 'var bfShowErrorSummary = ' . ($showSummary ? 'true' : 'false') . ';' . $newline
             . 'var bfErrorPageScoped = ' . ($pageScoped ? 'true' : 'false') . ';' . $newline;
     }
 }
