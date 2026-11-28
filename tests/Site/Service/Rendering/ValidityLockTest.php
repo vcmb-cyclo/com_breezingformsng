@@ -68,7 +68,7 @@ final class ValidityLockTest extends TestCase
     {
         $lock = ValidityLock::acquire($this->database(1), 12, 5);
         self::assertInstanceOf(ValidityLock::class, $lock);
-        $name = 'bfng:' . substr(sha1('abc_'), 0, 16) . ':12';
+        $name = 'bfng:' . substr(hash('sha256', 'abc_'), 0, 16) . ':12';
         self::assertSame(["GET_LOCK('" . $name . "', 5)"], $this->queries);
 
         $lock->release();

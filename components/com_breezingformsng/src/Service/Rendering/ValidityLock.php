@@ -36,7 +36,7 @@ final class ValidityLock
     public static function acquire(DatabaseInterface $database, int $formId, int $timeout = 30): ?self
     {
         // One server can host several sites: the prefix tells their forms apart. 64 characters at most.
-        $name = 'bfng:' . substr(sha1((string) $database->getPrefix()), 0, 16) . ':' . $formId;
+        $name = 'bfng:' . substr(hash('sha256', (string) $database->getPrefix()), 0, 16) . ':' . $formId;
         $query = $database->createQuery()
             ->select('GET_LOCK(' . $database->quote($name) . ', ' . $timeout . ')');
 
