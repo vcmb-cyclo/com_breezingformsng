@@ -90,9 +90,9 @@ final class ValidityPagesTest extends TestCase
 
         // Refused before the robot checks, the uploads, the record and the mails.
         self::assertMatchesRegularExpression('/->refusal\(.*?checkRobotAnswers\(\);.*?logToDatabase\(/s', $submit);
-        // The lock comes first in the transaction, the count after the replaced records.
+        // The count comes after the replaced records; the lock of the submission is tested apart.
         self::assertMatchesRegularExpression(
-            '/->run\(function.*?\$gate->lock\(.*?deleteReplacedRecords\(.*?\$gate->records\(.*?\$record->store\(\)/s',
+            '/->run\(function.*?deleteReplacedRecords\(.*?\$gate->records\(.*?\$record->store\(\)/s',
             $store
         );
     }

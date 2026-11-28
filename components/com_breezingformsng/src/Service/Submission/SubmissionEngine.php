@@ -38,6 +38,7 @@ use Joomla\CMS\Log\Log;
 use Joomla\CMS\Mail\Mail;
 use Joomla\CMS\Mail\MailerFactoryInterface;
 use Vcmb\Component\BreezingformsNG\Site\Service\Rendering\ValidityGate;
+use Vcmb\Component\BreezingformsNG\Site\Service\Rendering\ValidityLock;
 use Vcmb\Component\BreezingformsNG\Site\Event\AfterSubmitEvent;
 use Vcmb\Component\BreezingformsNG\Site\Event\SubmissionArtifactsEvent;
 use Vcmb\Component\BreezingformsNG\Site\Service\Integration\RecaptchaVerifier;
@@ -1160,6 +1161,7 @@ final class SubmissionEngine
      */
     private function lastPlaceWasTaken(): bool
     {
+        /** @psalm-suppress UndefinedConstant Defined by processor_facade.php at runtime. */
         return $this->processor->status === _FF_STATUS_VALIDITY_CLOSED;
     }
 
@@ -1230,11 +1232,24 @@ final class SubmissionEngine
         }
 
         // The validity period, before anything is stored, uploaded or mailed.
-        $refusal = (new ValidityGate())->refusal(
-            $this->processor,
-            is_object($cbResult['form'] ?? null)
-                && $this->processor->app->getInput()->getInt('cb_record_id', 0) > 0
-        );
+        $gate = new ValidityGate();
+        $editing = is_object($cbResult['form'] ?? null)
+            && $this->processor->app->getInput()->getInt('cb_record_id', 0) > 0;
+        $lock = null;
+
+        // With a record limit, the submissions wait for each other until the record is stored:
+        // one refused for lack of a place has uploaded no file and run no piece.
+        if (!$editing && $gate->limit($this->processor) > 0) {
+            $lock = ValidityLock::acquire($this->processor->database, (int) $this->processor->form);
+
+            if ($lock === null) {
+                echo '<div class="alert alert-warning" role="alert">'
+                    . htmlspecialchars(ValidityGate::message('busy'), ENT_QUOTES, 'UTF-8') . '</div>';
+                return;
+            }
+        }
+
+        $refusal = $gate->refusal($this->processor, $editing);
 
         if ($refusal !== null) {
             echo '<div class="alert alert-warning" role="alert">'
@@ -1417,6 +1432,9 @@ final class SubmissionEngine
                     if ($this->processor->formrow->dblog > 0) {
                         $cbRecordId = $this->exportEngine->logToDatabase($cbResult);
                     }
+
+                    // The place is taken: the mails do not make the next submission wait.
+                    $lock?->release();
 
                     if ($this->lastPlaceWasTaken()) {
                         echo '<div class="alert alert-warning" role="alert">'

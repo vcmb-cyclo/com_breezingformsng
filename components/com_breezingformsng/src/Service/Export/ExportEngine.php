@@ -590,16 +590,13 @@ final class ExportEngine
             $limit,
             &$articleIds
         ): bool {
-            if ($limit > 0) {
-                $gate->lock($db, (int) $this->processor->form);
-            }
-
             if ($cleanup !== null) {
                 $articleIds = $this->deleteReplacedRecords($cleanup, (int) $replacedUserId);
             }
 
             // Counted once the replaced records are gone: replacing one takes no new place.
             if ($limit > 0 && $gate->records($db, (int) $this->processor->form) >= $limit) {
+                /** @psalm-suppress UndefinedConstant Defined by processor_facade.php at runtime. */
                 $this->processor->status = _FF_STATUS_VALIDITY_CLOSED;
                 $this->processor->message = ValidityGate::message(ValidityPeriod::FULL);
 

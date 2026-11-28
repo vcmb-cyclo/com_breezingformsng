@@ -223,6 +223,7 @@ class HtmlView extends BaseHtmlView
         Text::script('COM_BREEZINGFORMSNG_QM_TREE_DELETE');
         Text::script('COM_BREEZINGFORMSNG_QM_UNTITLED_ELEMENT');
         Text::script('COM_BREEZINGFORMSNG_QM_TREE_MOVED');
+        Text::script('COM_BREEZINGFORMSNG_VALIDITY_LIMIT_NEEDS_RECORDS');
         ToolbarHelper::title($pageTitle, 'logo_left');
 
         parent::display($tpl);

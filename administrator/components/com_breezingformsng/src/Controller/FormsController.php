@@ -26,6 +26,7 @@ use Vcmb\Component\BreezingformsNG\Administrator\Service\LegacyFormConversionExc
 use Vcmb\Component\BreezingformsNG\Administrator\Service\AjaxStateService;
 use Vcmb\Component\BreezingformsNG\Administrator\Service\ActionLogger;
 use Vcmb\Component\BreezingformsNG\Administrator\Service\FormVersioning;
+use Vcmb\Component\BreezingformsNG\Site\Service\Rendering\ValidityPeriod;
 
 /** @property CMSApplication $app */
 class FormsController extends AdminController
@@ -277,6 +278,16 @@ class FormsController extends AdminController
         $app = $this->app;
         $id  = (int) ($data['id'] ?? 0);
         $this->assertFormEditPermission($id);
+
+        if (
+            $id > 0 && isset($data['dblog'])
+            && ValidityPeriod::limitWithoutRecords(
+                (string) ($this->getOptionsModel()->getForm($id)->template_code ?? ''),
+                (int) $data['dblog']
+            )
+        ) {
+            throw new \RuntimeException(Text::_('COM_BREEZINGFORMSNG_VALIDITY_LIMIT_NEEDS_RECORDS'));
+        }
 
         if ($id > 0) {
             $formModel = $this->getFormModel();

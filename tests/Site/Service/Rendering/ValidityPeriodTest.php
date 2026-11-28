@@ -93,4 +93,16 @@ final class ValidityPeriodTest extends TestCase
         self::assertSame(3, ValidityPeriod::pageFor($pages, ValidityPeriod::FULL));
         self::assertNull(ValidityPeriod::pageFor([['pageNumber' => 1]], ValidityPeriod::BEFORE));
     }
+
+    public function testALimitIsRefusedOnAFormThatStoresNoRecord(): void
+    {
+        $limited = base64_encode((string) json_encode(['properties' => ['validityMaxRecords' => '10']]));
+        $open = base64_encode((string) json_encode(['properties' => ['validityMaxRecords' => '']]));
+
+        self::assertTrue(ValidityPeriod::limitWithoutRecords($limited, 0));
+        self::assertFalse(ValidityPeriod::limitWithoutRecords($limited, 1));
+        self::assertFalse(ValidityPeriod::limitWithoutRecords($limited, 2));
+        self::assertFalse(ValidityPeriod::limitWithoutRecords($open, 0));
+        self::assertFalse(ValidityPeriod::limitWithoutRecords('', 0));
+    }
 }
