@@ -11,6 +11,8 @@ namespace Vcmb\Component\BreezingformsNG\Administrator\View\Integrator;
 
 \defined('_JEXEC') or die;
 
+use Vcmb\Component\BreezingformsNG\Administrator\Controller\IntegratorController;
+use Joomla\CMS\Application\CMSApplication;
 use Joomla\CMS\Document\HtmlDocument;
 use Joomla\CMS\Factory;
 use Joomla\CMS\Form\Form;
@@ -48,6 +50,11 @@ class HtmlView extends \Vcmb\Component\BreezingformsNG\Administrator\View\Breezi
     public array $tableNames   = [];
     /** @var array<string, string> The TableOwner of each shown table */
     public array $tableOwners  = [];
+    /** A new table can be asked for: new rule, Super User. */
+    public bool $canCreateTable = false;
+    public string $tablePrefix = '';
+    /** @var array<string, mixed> What was typed for a rule whose new table was refused */
+    public array $draft = [];
     /** @var array<string, mixed> */
     public array $tableColumns = [];
     /** @var list<\stdClass> */
@@ -201,6 +208,8 @@ class HtmlView extends \Vcmb\Component\BreezingformsNG\Administrator\View\Breezi
         $this->forms       = $model->getForms($this->formFilter);
         $this->tableNames  = $model->getTableNames();
         $this->tableOwners = $model->getTableOwners(array_values($this->tableNames));
+        $this->canCreateTable = $this->rule === null && $this->getCurrentUser()->authorise('core.admin');
+        $this->tablePrefix = Factory::getContainer()->get(DatabaseInterface::class)->getPrefix();
 
         if ($this->rule !== null) {
             $model->versions()->keepOrigin($id);
@@ -235,17 +244,33 @@ class HtmlView extends \Vcmb\Component\BreezingformsNG\Administrator\View\Breezi
 
         $toolbar->cancel('integrator.display', $this->rule !== null ? 'JTOOLBAR_CLOSE' : 'JTOOLBAR_CANCEL');
 
+        if ($this->canCreateTable) {
+            $this->registerEditScript($document);
+            $app = Factory::getApplication();
+
+            if ($app instanceof CMSApplication) {
+                $draft = $app->getUserState(IntegratorController::DRAFT_STATE);
+                $this->draft = \is_array($draft) ? $draft : [];
+                $app->setUserState(IntegratorController::DRAFT_STATE, null);
+            }
+        }
+
         // Last: it takes the end of the toolbar, as on the scripts.
         if ($this->rule !== null) {
             $this->addItemPagination($toolbar, 'IntegratorRules', $id, 'integrator.navigate');
-            $document->getWebAssetManager()->registerAndUseScript(
-                'com_breezingformsng.integrator-edit',
-                'media/com_breezingformsng/js/admin/integrator-edit.js',
-                ['version' => 'auto'],
-                ['defer' => true],
-                ['core']
-            );
+            $this->registerEditScript($document);
         }
+    }
+
+    private function registerEditScript(HtmlDocument $document): void
+    {
+        $document->getWebAssetManager()->registerAndUseScript(
+            'com_breezingformsng.integrator-edit',
+            'media/com_breezingformsng/js/admin/integrator-edit.js',
+            ['version' => 'auto'],
+            ['defer' => true],
+            ['core']
+        );
     }
 
     protected function getDetailLabel(): ?string

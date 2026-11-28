@@ -18,3 +18,25 @@
         }
     });
 })();
+
+/* The name of a new table is only asked for when a new table is chosen. */
+(() => {
+    const block = document.getElementById('bf-integrator-new-table');
+    const choice = document.querySelector('select[name="reference_table"]');
+
+    if (!block || !choice) {
+        return;
+    }
+
+    const name = block.querySelector('input[name="new_table_name"]');
+    const show = () => {
+        const asked = choice.value === '*new*';
+
+        block.hidden = !asked;
+        name.disabled = !asked;
+        name.required = asked;
+    };
+
+    choice.addEventListener('change', show);
+    show();
+})();

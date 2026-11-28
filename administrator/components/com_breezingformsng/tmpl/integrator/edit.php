@@ -8,6 +8,7 @@
 \defined('_JEXEC') or die;
 
 /** @var \Vcmb\Component\BreezingformsNG\Administrator\View\Integrator\HtmlView $this */
+use Vcmb\Component\BreezingformsNG\Administrator\Controller\IntegratorController;
 use Vcmb\Component\BreezingformsNG\Administrator\Service\TableOwner;
 use Joomla\CMS\Editor\Editor;
 use Joomla\CMS\HTML\HTMLHelper;
@@ -56,6 +57,14 @@ $iconClassOf = static fn(string $type): string => isset($elementIcons[$type])
     ? ' class="bfng-type-icon--' . $elementIcons[$type] . '"'
     : '';
 // The same icon, faded, before an element named in a table row.
+// The table of the rule, or the first existing one for a new rule.
+// After a refused new table, the screen shows again what was typed.
+$draft = $this->draft;
+$selectedTable = $draft !== []
+    ? IntegratorController::NEW_TABLE
+    : ($rule->reference_table ?? (array_keys($this->tableOwners, TableOwner::FREE, true)[0] ?? ''));
+$selectedForm = (int) ($rule->form_id ?? $draft['form_id'] ?? 0);
+$draftType = ($draft['type'] ?? '') === 'update' ? 'update' : 'insert';
 $typeLabelOf = static fn(string $type): string => isset($elementIcons[$type])
     ? ' class="bfng bfng-type-label bfng-type-icon--' . $elementIcons[$type] . '"'
     : '';
@@ -75,11 +84,11 @@ $typeLabelOf = static fn(string $type): string => isset($elementIcons[$type])
   <div class="card-header"><strong><?= Text::_('COM_BREEZINGFORMSNG_INTEGRATOR_BASE_DATA'); ?></strong></div>
   <div class="card-body">
     <form action="<?= $baseUrl; ?>" method="post" name="adminForm" id="adminForm">
-      <div class="row g-3 align-items-end">
+      <div class="row g-3 align-items-start">
         <div class="col-md-3">
           <label class="form-label"><?= Text::_('COM_BREEZINGFORMSNG_INTEGRATOR_RULENAME'); ?></label>
           <input type="text" name="rule_name" class="form-control"
-                 value="<?= $rule ? htmlspecialchars($rule->name) : ''; ?>"
+                 value="<?= htmlspecialchars((string) ($rule->name ?? $draft['rule_name'] ?? '')); ?>"
                  <?= $rule ? 'disabled' : ''; ?>>
         </div>
 
@@ -98,7 +107,7 @@ $typeLabelOf = static fn(string $type): string => isset($elementIcons[$type])
           <label class="form-label"><?= Text::_('COM_BREEZINGFORMSNG_INTEGRATOR_SOURCE_FORM'); ?></label>
           <select name="form_id" class="form-select" <?= $rule ? 'disabled' : ''; ?>>
             <?php foreach ($this->forms as $form): ?>
-              <option value="<?= (int) $form->id; ?>" <?= ($rule && $rule->form_id == $form->id) ? 'selected' : ''; ?>>
+              <option value="<?= (int) $form->id; ?>" <?= (int) $form->id === $selectedForm ? 'selected' : ''; ?>>
                 <?= htmlspecialchars($form->name); ?>
               </option>
             <?php endforeach; ?>
@@ -108,6 +117,12 @@ $typeLabelOf = static fn(string $type): string => isset($elementIcons[$type])
         <div class="col-md-3">
           <label class="form-label"><?= Text::_('COM_BREEZINGFORMSNG_INTEGRATOR_TABLE'); ?></label>
           <select name="reference_table" class="form-select" <?= $rule ? 'disabled' : ''; ?>>
+            <?php if ($this->canCreateTable) : ?>
+              <option value="<?= IntegratorController::NEW_TABLE; ?>"
+                <?= $selectedTable === IntegratorController::NEW_TABLE ? 'selected' : ''; ?>>
+                <?= htmlspecialchars(Text::_('COM_BREEZINGFORMSNG_INTEGRATOR_NEW_TABLE_OPTION')); ?>
+              </option>
+            <?php endif; ?>
             <?php /* Free tables first, then one group per tool. */ ?>
             <?php foreach (TableOwner::ALL as $owner) : ?>
                 <?php $owned = array_keys($this->tableOwners, $owner, true); ?>
@@ -119,13 +134,31 @@ $typeLabelOf = static fn(string $type): string => isset($elementIcons[$type])
               )); ?>">
                 <?php foreach ($owned as $tblName) : ?>
                   <option value="<?= htmlspecialchars($tblName); ?>"
-                    <?= ($rule && $tblName === $rule->reference_table) ? 'selected' : ''; ?>>
+                    <?= $tblName === $selectedTable ? 'selected' : ''; ?>>
                     <?= htmlspecialchars($tblName); ?>
                   </option>
                 <?php endforeach; ?>
               </optgroup>
             <?php endforeach; ?>
           </select>
+          <?php if ($this->canCreateTable) : ?>
+                <?php /* Shown by the script when the new table is chosen; always usable without it. */ ?>
+            <div id="bf-integrator-new-table" class="mt-2">
+              <label class="form-label" for="bf-integrator-new-table-name">
+                <?= Text::_('COM_BREEZINGFORMSNG_INTEGRATOR_NEW_TABLE_NAME'); ?>
+              </label>
+              <div class="input-group">
+                <span class="input-group-text"><?= htmlspecialchars($this->tablePrefix); ?></span>
+                <input type="text" name="new_table_name" id="bf-integrator-new-table-name" class="form-control"
+                       value="<?= htmlspecialchars((string) ($draft['new_table_name'] ?? '')); ?>"
+                       maxlength="40" pattern="[a-z][a-z0-9_]*" autocomplete="off" spellcheck="false"
+                       aria-describedby="bf-integrator-new-table-hint">
+              </div>
+              <div class="form-text" id="bf-integrator-new-table-hint">
+                <?= Text::_('COM_BREEZINGFORMSNG_INTEGRATOR_NEW_TABLE_HINT'); ?>
+              </div>
+            </div>
+          <?php endif; ?>
           <?php if ($rule) : ?>
             <div class="form-text">
                 <?= LayoutHelper::render(
@@ -140,12 +173,17 @@ $typeLabelOf = static fn(string $type): string => isset($elementIcons[$type])
         <?php if ($isNew): ?>
         <div class="col-md-2">
           <label class="form-label"><?= Text::_('COM_BREEZINGFORMSNG_INTEGRATOR_ACTION'); ?></label>
-          <div>
-            <?= Text::_('COM_BREEZINGFORMSNG_INTEGRATOR_INSERT'); ?>
-            <input type="radio" name="type" value="insert" checked class="form-check-input ms-1">
-            &nbsp;
-            <?= Text::_('COM_BREEZINGFORMSNG_INTEGRATOR_UPDATE'); ?>
-            <input type="radio" name="type" value="update" class="form-check-input ms-1">
+          <div class="form-check">
+            <input type="radio" name="type" value="insert" <?= $draftType === 'insert' ? 'checked' : ''; ?> class="form-check-input" id="bf-integrator-type-insert">
+            <label class="form-check-label" for="bf-integrator-type-insert">
+              <?= Text::_('COM_BREEZINGFORMSNG_INTEGRATOR_INSERT'); ?>
+            </label>
+          </div>
+          <div class="form-check">
+            <input type="radio" name="type" value="update" <?= $draftType === 'update' ? 'checked' : ''; ?> class="form-check-input" id="bf-integrator-type-update">
+            <label class="form-check-label" for="bf-integrator-type-update">
+              <?= Text::_('COM_BREEZINGFORMSNG_INTEGRATOR_UPDATE'); ?>
+            </label>
           </div>
         </div>
         <?php else: ?>
@@ -165,7 +203,7 @@ $typeLabelOf = static fn(string $type): string => isset($elementIcons[$type])
           </label>
           <textarea name="comment" id="bf-integrator-comment" class="form-control" rows="3" maxlength="5000"
                     aria-describedby="bf-integrator-comment-hint"
-          ><?= htmlspecialchars($rule->comment ?? ''); ?></textarea>
+          ><?= htmlspecialchars((string) ($rule->comment ?? $draft['comment'] ?? '')); ?></textarea>
           <div class="form-text" id="bf-integrator-comment-hint">
             <?= Text::_('COM_BREEZINGFORMSNG_INTEGRATOR_COMMENT_HINT'); ?>
           </div>
