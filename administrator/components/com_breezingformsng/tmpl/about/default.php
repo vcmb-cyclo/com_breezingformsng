@@ -128,14 +128,15 @@ if (!function_exists('bf_about_get_version_information')) {
 
 if (!function_exists('bf_about_add_php_library')) {
     /**
-     * @param array<string, array{name: string, version: string, released: string, is_dev: bool}> $indexedLibraries
+     * @param array<string, array<string, mixed>> $indexedLibraries
      * @param string $name
      * @param string $version
      * @param bool $isDev
      * @param string $released
+     * @param array<string, mixed> $details Licence, description and project address
      * @return void
      */
-    function bf_about_add_php_library(&$indexedLibraries, $name, $version, $isDev, $released = '')
+    function bf_about_add_php_library(&$indexedLibraries, $name, $version, $isDev, $released = '', $details = array())
     {
         $name = trim((string) $name);
         $version = trim((string) $version);
@@ -151,7 +152,7 @@ if (!function_exists('bf_about_add_php_library')) {
                 'version' => $version,
                 'released' => $released,
                 'is_dev' => (bool) $isDev,
-            );
+            ) + $details;
             return;
         }
 
@@ -164,9 +165,59 @@ if (!function_exists('bf_about_add_php_library')) {
     }
 }
 
+if (!function_exists('bf_about_library_url')) {
+    /**
+     * The page of a library: only a secure web address from its package, else its Packagist page.
+     *
+     * @param string $name
+     * @param array<string, mixed> $package
+     * @return string
+     */
+    function bf_about_library_url($name, $package)
+    {
+        $source = $package['source']['url'] ?? '';
+
+        foreach (array($package['homepage'] ?? '', preg_replace('/\.git$/', '', is_string($source) ? $source : '')) as $url) {
+            if (is_string($url) && str_starts_with($url, 'https://') && filter_var($url, FILTER_VALIDATE_URL) !== false) {
+                return $url;
+            }
+        }
+
+        return 'https://packagist.org/packages/' . implode('/', array_map('rawurlencode', explode('/', (string) $name)));
+    }
+}
+
+if (!function_exists('bf_about_add_library_use')) {
+    /**
+     * Tells how each library is used: asked for by BreezingForms NG, or needed by other libraries.
+     *
+     * @param array<string, array<string, mixed>> $libraries Indexed by name
+     * @param list<string> $direct Names the component asks for
+     * @return array<string, array<string, mixed>>
+     */
+    function bf_about_add_library_use($libraries, $direct)
+    {
+        foreach ($libraries as $name => $library) {
+            $neededBy = array();
+
+            foreach ($libraries as $other => $candidate) {
+                if (in_array($name, (array) ($candidate['requires'] ?? array()), true)) {
+                    $neededBy[] = (string) $other;
+                }
+            }
+
+            sort($neededBy);
+            $libraries[$name]['direct'] = in_array($name, $direct, true);
+            $libraries[$name]['needed_by'] = $neededBy;
+        }
+
+        return $libraries;
+    }
+}
+
 if (!function_exists('bf_about_collect_php_libraries_from_installed_json')) {
     /**
-     * @param array<string, array{name: string, version: string, released: string, is_dev: bool}> $indexedLibraries
+     * @param array<string, array<string, mixed>> $indexedLibraries
      * @param string $installedJsonPath
      * @return void
      */
@@ -197,14 +248,26 @@ if (!function_exists('bf_about_collect_php_libraries_from_installed_json')) {
 
             $released = (string) ($package['time'] ?? '');
 
-            bf_about_add_php_library($indexedLibraries, $name, $version, $isDev, $released);
+            bf_about_add_php_library(
+                $indexedLibraries,
+                $name,
+                $version,
+                $isDev,
+                $released,
+                array(
+                    'license' => implode(', ', array_filter((array) ($package['license'] ?? array()), 'is_string')),
+                    'description' => trim((string) ($package['description'] ?? '')),
+                    'url' => bf_about_library_url($name, $package),
+                    'requires' => array_keys((array) ($package['require'] ?? array())),
+                )
+            );
         }
     }
 }
 
 if (!function_exists('bf_about_collect_php_library_from_composer_json')) {
     /**
-     * @param array<string, array{name: string, version: string, released: string, is_dev: bool}> $indexedLibraries
+     * @param array<string, array<string, mixed>> $indexedLibraries
      * @param string $composerJsonPath
      * @return void
      */
@@ -226,7 +289,7 @@ if (!function_exists('bf_about_collect_php_library_from_composer_json')) {
 
 if (!function_exists('bf_about_get_php_libraries')) {
     /**
-     * @return list<array{name: string, version: string, released: string, is_dev: bool}>
+     * @return list<array<string, mixed>>
      */
     function bf_about_get_php_libraries()
     {
@@ -236,7 +299,10 @@ if (!function_exists('bf_about_get_php_libraries')) {
 
         bf_about_collect_php_libraries_from_installed_json($indexedLibraries, $vendorInstalled);
 
-        $libraries = array_values($indexedLibraries);
+        $component = bf_about_read_json_file(JPATH_ADMINISTRATOR . '/components/com_breezingformsng/composer.json');
+        $direct = array_keys((array) ($component['require'] ?? array()));
+
+        $libraries = array_values(bf_about_add_library_use($indexedLibraries, $direct));
 
         usort($libraries, function ($a, $b) {
             return strcasecmp((string) $a['name'], (string) $b['name']);
@@ -349,6 +415,12 @@ if (!function_exists('bf_about_get_javascript_libraries')) {
             'jQuery' => array('3.7.1' => '2023-08-28'),
         );
 
+        // Licence and project page: the bundled files do not all carry them.
+        $knownProjects = array(
+            'jQuery' => array('license' => 'MIT', 'url' => 'https://jquery.com/'),
+            'jsTree' => array('license' => 'MIT', 'url' => 'https://www.jstree.com/'),
+        );
+
         $candidates = array(
             array(
                 'name' => 'jQuery',
@@ -389,7 +461,7 @@ if (!function_exists('bf_about_get_javascript_libraries')) {
                 'released' => $released,
                 'assets' => $assets,
                 'source' => $bundledSource,
-            );
+            ) + $knownProjects[(string) $candidate['name']];
         }
 
         $libraries[] = array(
@@ -399,6 +471,9 @@ if (!function_exists('bf_about_get_javascript_libraries')) {
             'assets' => 'JS',
             'source' => $externalSource,
             'external' => true,
+            // A service of Google: it has terms of use, no software licence.
+            'license' => '',
+            'url' => 'https://developers.google.com/recaptcha',
         );
 
         usort($libraries, function ($a, $b) {
@@ -413,6 +488,35 @@ $versionInformation = bf_about_get_version_information();
 $phpLibraries = bf_about_get_php_libraries();
 $javascriptLibraries = bf_about_get_javascript_libraries();
 $notAvailable = Text::_('COM_BREEZINGFORMSNG_NOT_AVAILABLE');
+$escape = static fn (mixed $value): string => htmlspecialchars((string) $value, ENT_QUOTES, 'UTF-8');
+// The name opens the project page; its description shows as a tooltip.
+$libraryName = static function (array $library) use ($escape): string {
+    $name = $escape($library['name'] ?? '');
+
+    if (($library['url'] ?? '') === '') {
+        return $name;
+    }
+
+    return '<a href="' . $escape($library['url']) . '" target="_blank" rel="noopener noreferrer"'
+        . (($library['description'] ?? '') !== '' ? ' title="' . $escape($library['description']) . '"' : '')
+        . '>' . $name . '</a>';
+};
+// The use as an icon: its text is the tooltip, also read by screen readers.
+$libraryUse = static function (array $library) use ($escape): string {
+    [$order, $icon, $text] = match (true) {
+        !empty($library['is_dev']) => [3, 'fa-screwdriver-wrench', Text::_('COM_BREEZINGFORMSNG_LIBRARY_USE_DEV')],
+        !empty($library['direct']) || empty($library['needed_by'])
+            => [1, 'fa-circle-check', Text::_('COM_BREEZINGFORMSNG_LIBRARY_USE_DIRECT')],
+        default => [2, 'fa-link', Text::sprintf(
+            'COM_BREEZINGFORMSNG_LIBRARY_USE_NEEDED',
+            implode(', ', $library['needed_by'])
+        )],
+    };
+
+    return '<td data-bf-sort-value="' . $order . '"><span class="d-inline-block position-relative" title="' . $escape($text) . '">'
+        . '<span class="fa-solid ' . $icon . ' fa-fw" aria-hidden="true"></span>'
+        . '<span class="visually-hidden">' . $escape($text) . '</span></span></td>';
+};
 $sortHeader = static fn (string $labelKey, string $type): string => '<th scope="col" aria-sort="none"><button type="button" '
     . 'class="btn btn-link p-0 text-reset text-decoration-none fw-bold" data-bf-table-sort="' . $type . '">'
     . htmlspecialchars(Text::_($labelKey), ENT_QUOTES, 'UTF-8') . '</button></th>';
@@ -572,16 +676,18 @@ HTMLHelper::_('bootstrap.collapse');
                                         <?php echo $sortHeader('COM_BREEZINGFORMSNG_PHP_LIBRARY', 'text'); ?>
                                         <?php echo $sortHeader('COM_BREEZINGFORMSNG_PHP_LIBRARY_VERSION', 'text'); ?>
                                         <?php echo $sortHeader('COM_BREEZINGFORMSNG_LIBRARY_RELEASED', 'text'); ?>
-                                        <?php echo $sortHeader('COM_BREEZINGFORMSNG_PHP_LIBRARY_SCOPE', 'text'); ?>
+                                        <?php echo $sortHeader('COM_BREEZINGFORMSNG_LIBRARY_LICENSE', 'text'); ?>
+                                        <?php echo $sortHeader('COM_BREEZINGFORMSNG_LIBRARY_USE', 'text'); ?>
                                     </tr>
                                     </thead>
                                     <tbody>
                                     <?php foreach ($phpLibraries as $library) : ?>
                                         <tr>
-                                            <td><?php echo htmlspecialchars((string) ($library['name'] ?? ''), ENT_QUOTES, 'UTF-8'); ?></td>
+                                            <td><?php echo $libraryName($library); ?></td>
                                             <td><?php echo htmlspecialchars((string) (($library['version'] ?? '') !== '' ? $library['version'] : $notAvailable), ENT_QUOTES, 'UTF-8'); ?></td>
                                             <td data-bf-sort-value="<?php echo htmlspecialchars(substr((string) ($library['released'] ?? ''), 0, 10), ENT_QUOTES, 'UTF-8'); ?>"><?php echo htmlspecialchars(bf_about_format_library_date((string) ($library['released'] ?? '')) ?: $notAvailable, ENT_QUOTES, 'UTF-8'); ?></td>
-                                            <td><?php echo Text::_(!empty($library['is_dev']) ? 'COM_BREEZINGFORMSNG_PHP_LIBRARY_SCOPE_DEV' : 'COM_BREEZINGFORMSNG_PHP_LIBRARY_SCOPE_RUNTIME'); ?></td>
+                                            <td><?php echo $escape(($library['license'] ?? '') !== '' ? $library['license'] : $notAvailable); ?></td>
+                                            <?php echo $libraryUse($library); ?>
                                         </tr>
                                     <?php endforeach; ?>
                                     </tbody>
@@ -620,15 +726,16 @@ HTMLHelper::_('bootstrap.collapse');
                                         <?php echo $sortHeader('COM_BREEZINGFORMSNG_LIBRARY_RELEASED', 'text'); ?>
                                         <?php echo $sortHeader('COM_BREEZINGFORMSNG_JS_LIBRARY_ASSETS', 'text'); ?>
                                         <?php echo $sortHeader('COM_BREEZINGFORMSNG_JS_LIBRARY_SOURCE', 'text'); ?>
+                                        <?php echo $sortHeader('COM_BREEZINGFORMSNG_LIBRARY_LICENSE', 'text'); ?>
                                     </tr>
                                     </thead>
                                     <tbody>
                                     <?php foreach ($javascriptLibraries as $library) : ?>
                                         <tr>
-                                            <td><?php echo htmlspecialchars((string) ($library['name'] ?? ''), ENT_QUOTES, 'UTF-8'); ?></td>
+                                            <td><?php echo $libraryName($library); ?></td>
                                             <td><?php echo htmlspecialchars((string) ($library['version'] ?? $notAvailable), ENT_QUOTES, 'UTF-8'); ?></td>
                                             <td data-bf-sort-value="<?php echo htmlspecialchars(substr((string) ($library['released'] ?? ''), 0, 10), ENT_QUOTES, 'UTF-8'); ?>"><?php echo htmlspecialchars(bf_about_format_library_date((string) ($library['released'] ?? '')) ?: $notAvailable, ENT_QUOTES, 'UTF-8'); ?></td>
-                                            <td><?php echo htmlspecialchars((string) ($library['assets'] ?? $notAvailable), ENT_QUOTES, 'UTF-8'); ?></td>
+                                            <td class="text-break"><?php echo htmlspecialchars((string) ($library['assets'] ?? $notAvailable), ENT_QUOTES, 'UTF-8'); ?></td>
                                             <td>
                                                 <?php if (!empty($library['external'])) : ?>
                                                     <span class="bf-about-source-badge bf-about-source-badge--external"><?php echo htmlspecialchars((string) ($library['source'] ?? $notAvailable), ENT_QUOTES, 'UTF-8'); ?></span>
@@ -636,6 +743,7 @@ HTMLHelper::_('bootstrap.collapse');
                                                     <?php echo htmlspecialchars((string) ($library['source'] ?? $notAvailable), ENT_QUOTES, 'UTF-8'); ?>
                                                 <?php endif; ?>
                                             </td>
+                                            <td><?php echo $escape(($library['license'] ?? '') !== '' ? $library['license'] : $notAvailable); ?></td>
                                         </tr>
                                     <?php endforeach; ?>
                                     </tbody>
