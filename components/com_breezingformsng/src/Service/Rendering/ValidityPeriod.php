@@ -53,6 +53,17 @@ final class ValidityPeriod
         return $this->opening === null && $this->closing === null && $this->maxRecords === 0;
     }
 
+    /** Whether the period has a value for this condition. */
+    public function sets(mixed $condition): bool
+    {
+        return match ($condition) {
+            self::BEFORE => $this->opening !== null,
+            self::AFTER => $this->closing !== null,
+            self::FULL => $this->maxRecords > 0,
+            default => false,
+        };
+    }
+
     /**
      * @param int $records Records of the form that count towards the limit
      *
