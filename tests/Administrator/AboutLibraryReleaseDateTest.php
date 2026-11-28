@@ -30,6 +30,8 @@ final class AboutLibraryReleaseDateTest extends TestCase
 
         $functions = [
             'bf_about_read_json_file',
+            'bf_about_library_url',
+            'bf_about_add_library_use',
             'bf_about_add_php_library',
             'bf_about_collect_php_libraries_from_installed_json',
             'bf_about_extract_release_date_from_file',
@@ -104,7 +106,38 @@ final class AboutLibraryReleaseDateTest extends TestCase
         self::assertIsString($template);
 
         self::assertSame(2, substr_count($template, 'data-bf-sortable-table'));
-        self::assertSame(9, substr_count($template, '$sortHeader(\'COM_BREEZINGFORMSNG_'));
+        self::assertSame(11, substr_count($template, '$sortHeader(\'COM_BREEZINGFORMSNG_'));
         self::assertSame(2, substr_count($template, 'data-bf-sort-value="<?php echo htmlspecialchars(substr('));
+    }
+
+    public function testALibraryCarriesItsLicenceDescriptionAndSafeAddress(): void
+    {
+        $path = (string) tempnam(sys_get_temp_dir(), 'bfng');
+        file_put_contents($path, (string) json_encode(['packages' => [
+            [
+                'name' => 'acme/pdf',
+                'version' => '1.0.0',
+                'license' => ['MIT'],
+                'description' => 'Writes PDF files',
+                'homepage' => 'http://insecure.example',
+                'source' => ['url' => 'https://github.com/acme/pdf.git'],
+                'require' => ['php' => '>=8.4', 'acme/fonts' => '^1'],
+            ],
+            ['name' => 'acme/fonts', 'version' => '1.0.0', 'homepage' => 'javascript:alert(1)'],
+        ]]));
+
+        $libraries = [];
+        bf_about_collect_php_libraries_from_installed_json($libraries, $path);
+        unlink($path);
+        $libraries = bf_about_add_library_use($libraries, ['acme/pdf']);
+
+        self::assertSame('MIT', $libraries['acme/pdf']['license']);
+        self::assertSame('Writes PDF files', $libraries['acme/pdf']['description']);
+        self::assertSame('https://github.com/acme/pdf', $libraries['acme/pdf']['url']);
+        self::assertTrue($libraries['acme/pdf']['direct']);
+        self::assertFalse($libraries['acme/fonts']['direct']);
+        self::assertSame(['acme/pdf'], $libraries['acme/fonts']['needed_by']);
+        // No secure address in the package: its Packagist page.
+        self::assertSame('https://packagist.org/packages/acme/fonts', $libraries['acme/fonts']['url']);
     }
 }
