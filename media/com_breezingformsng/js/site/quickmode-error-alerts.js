@@ -249,9 +249,21 @@ function bfLinkErrors() {
 function bfKeepUnplacedErrors() {
     var placed = [];
 
-    document.querySelectorAll(".bfQuickMode .bf-field-error").forEach(function (message) {
-        message.textContent.split("\n").forEach(function (line) {
-            placed.push(new DOMParser().parseFromString(line, "text/html").body.textContent.trim());
+    // From the messages of the check, not from the page: text read back from it is never parsed as HTML.
+    (typeof inlineErrorElements !== "undefined" ? inlineErrorElements : []).forEach(function (entry) {
+        var input = bfFieldInputs(String(entry[0] || ""))[0];
+        var wrapper = input && input.closest(".bfElemWrap");
+
+        if (!wrapper || !wrapper.querySelector(":scope > .bf-field-error")) {
+            return;
+        }
+
+        String(entry[1] || "").split("\n").forEach(function (line) {
+            var parsed = new DOMParser().parseFromString(line, "text/html").body.textContent.trim();
+
+            if (parsed !== "") {
+                placed.push(parsed);
+            }
         });
     });
 

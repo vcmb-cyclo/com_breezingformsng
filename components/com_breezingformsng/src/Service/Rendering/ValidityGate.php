@@ -110,23 +110,6 @@ final class ValidityGate
     }
 
     /**
-     * Makes the submissions of a limited form wait for each other. To be the
-     * first statement of the transaction: the records counted afterwards then
-     * include those of the submission that held the lock.
-     */
-    public function lock(DatabaseInterface $database, int $formId): void
-    {
-        // The locking clause is added to the text of the query, which would lose
-        // bound values: the id, an integer, is written into it.
-        $query = $database->createQuery()
-            ->select($database->quoteName('id'))
-            ->from($database->quoteName('#__facileforms_forms'))
-            ->where($database->quoteName('id') . ' = ' . $formId);
-
-        $database->setQuery($query . ' FOR UPDATE')->loadResult();
-    }
-
-    /**
      * @return int Records of the form outside the trash, of one user when given
      */
     public function records(DatabaseInterface $database, int $formId, ?int $owner = null): int

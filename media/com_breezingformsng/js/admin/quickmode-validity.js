@@ -51,6 +51,12 @@
             });
         },
 
+        // The limit counts the stored records: it cannot apply to a form set to store none.
+        limitWithoutRecords(tree) {
+            return Number(tree?.properties?.validityMaxRecords) > 0
+                && document.getElementById('dbl0')?.checked === true;
+        },
+
         save(properties, tree) {
             Object.entries(FIELDS).forEach(([key, id]) => {
                 const field = document.getElementById(id);

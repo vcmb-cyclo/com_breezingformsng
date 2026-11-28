@@ -1495,6 +1495,14 @@ import { QuickmodeTreeModel, getTreeKeyCommand } from 'com_breezingformsng.quick
                                 return;
                             }
 
+                            // Said before anything is sent: the tree and the options are saved apart.
+                            if (window.bfngValidity.limitWithoutRecords(app.dataObject)) {
+                                Joomla.renderMessages({
+                                    error: [Joomla.Text._('COM_BREEZINGFORMSNG_VALIDITY_LIMIT_NEEDS_RECORDS')]
+                                });
+                                return;
+                            }
+
                             saveButtonClicked = true;
 
                             form.task.value = 'quickmode.display';

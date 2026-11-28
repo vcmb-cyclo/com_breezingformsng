@@ -76,3 +76,17 @@ test('stores nothing for a form without condition', async ({ page }) => {
 
     expect(saved).toEqual({ form: {}, pages: 0 });
 });
+
+test('tells a limit set on a form that stores no record', async ({ page }) => {
+    await page.setContent('<!doctype html><body><input type="radio" name="dblog" id="dbl1" checked><input type="radio" name="dblog" id="dbl0"></body>');
+    await page.addScriptTag({ path: 'media/com_breezingformsng/js/admin/quickmode-validity.js' });
+    const ignored = (limit) => page.evaluate(
+        (value) => window.bfngValidity.limitWithoutRecords({ properties: { validityMaxRecords: value } }),
+        limit
+    );
+
+    expect(await ignored('10')).toBe(false);
+    await page.check('#dbl0');
+    expect(await ignored('10')).toBe(true);
+    expect(await ignored('')).toBe(false);
+});

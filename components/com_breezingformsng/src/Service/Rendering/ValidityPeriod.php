@@ -32,6 +32,19 @@ final class ValidityPeriod
     }
 
     /**
+     * A record limit counts the stored records: it never fills on a form that stores none.
+     *
+     * @param string $templateCode The form of the editor, as stored
+     * @param int    $dblog        Whether the submissions are stored, 0 for no
+     */
+    public static function limitWithoutRecords(string $templateCode, int $dblog): bool
+    {
+        $tree = json_decode((string) base64_decode($templateCode), true);
+
+        return $dblog === 0 && \is_array($tree) && (int) ($tree['properties']['validityMaxRecords'] ?? 0) > 0;
+    }
+
+    /**
      * @param array<string, mixed> $properties Root properties of the form
      * @param \DateTimeZone        $zone       Time zone of the site
      */
