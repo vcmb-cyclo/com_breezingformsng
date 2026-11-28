@@ -1,9 +1,26 @@
-/* global bfShowDefaultErrors, bfErrorPageScoped, ff_currentpage, inlineErrorElements */
+/* global bfShowDefaultErrors, bfShowErrorSummary, bfErrorPageScoped, ff_currentpage, inlineErrorElements */
 /* global ff_getElementByName, ff_getPageByName, ff_switchpage */
 /* exported bfShowErrors */
 
 /* Extracted from BFQuickMode's inline headers() script. The per-field error
    array is populated by ff_validation() before bfShowErrors() is called. */
+/* Without a summary, brings the first message in view; ff_validationFocus() has then shown its page. */
+function bfRevealFirstError() {
+    window.setTimeout(function () {
+        var field = Array.from(document.querySelectorAll(".bfQuickMode .bf-field-error"))
+            .map(function (message) {
+                return message.closest(".bfElemWrap");
+            })
+            .find(function (wrapper) {
+                return wrapper && wrapper.getClientRects().length > 0;
+            });
+
+        if (field) {
+            field.scrollIntoView({ behavior: "smooth", block: "center" });
+        }
+    }, 0);
+}
+
 function bfShowErrors(error) {
     if (!bfShowDefaultErrors) {
         return;
@@ -144,7 +161,15 @@ function bfShowErrors(error) {
 
     fallbackErrors = fallbackErrors.concat(aggregateErrors);
 
-    var count = linkedErrors.length + fallbackErrors.length;
+    // Under the fields only: the summary keeps the errors that belong to no field.
+    var withSummary = typeof bfShowErrorSummary === "undefined" || bfShowErrorSummary;
+    var listedErrors = withSummary ? linkedErrors : [];
+
+    if (!withSummary) {
+        bfRevealFirstError();
+    }
+
+    var count = listedErrors.length + fallbackErrors.length;
     if (count === 0) {
         return;
     }
@@ -159,7 +184,7 @@ function bfShowErrors(error) {
         var list = document.createElement("ul");
         list.className = "bfErrorSummaryList";
 
-        linkedErrors.forEach(function (fieldError) {
+        listedErrors.forEach(function (fieldError) {
             var link = document.createElement("a");
             link.href = "#" + fieldError.id;
             link.setAttribute("data-bf-field", fieldError.name);
@@ -177,7 +202,11 @@ function bfShowErrors(error) {
             list.append(item);
         });
 
-        summary.append(title, list);
+        if (withSummary) {
+            summary.append(title);
+        }
+
+        summary.append(list);
     });
 
     if (bfErrorPageScoped) {

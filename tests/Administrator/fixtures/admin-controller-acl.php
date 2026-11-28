@@ -157,9 +157,9 @@ namespace Joomla\CMS\User {
         {
         }
 
-        public function authorise(string $action, string $asset): bool
+        public function authorise(string $action, ?string $asset = null): bool
         {
-            $GLOBALS['events'][] = ['authorise' => $action . ':' . $asset];
+            $GLOBALS['events'][] = ['authorise' => $action . ':' . ($asset ?? 'global')];
 
             return in_array($action, $this->rights, true);
         }

@@ -1,5 +1,23 @@
 # Changelog
 
+## 6.1.1-RC7
+
+### Added
+
+- Form editor: opening and closing dates and a record limit.
+- Integrator: Super Users can create the target table from a new rule.
+- About screen: library licences, project links and use.
+
+### Changed
+
+- Form editor: one theme list and compact Bootstrap settings.
+- Form editor: one error display choice, including under the fields only.
+- Form editor: searchable script and piece lists with descriptions.
+
+### Fixed
+
+- Forms set to show balloon errors only now show their errors.
+
 ## 6.1.1-RC6
 
 ### Security

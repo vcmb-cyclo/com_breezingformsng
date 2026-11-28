@@ -245,6 +245,67 @@ function bfLinkErrors() {
     });
 }
 
+/* Errors under the fields only: the list keeps the messages that belong to no field. */
+function bfKeepUnplacedErrors() {
+    var placed = [];
+
+    // From the messages of the check, not from the page: text read back from it is never parsed as HTML.
+    (typeof inlineErrorElements !== "undefined" ? inlineErrorElements : []).forEach(function (entry) {
+        var input = bfFieldInputs(String(entry[0] || ""))[0];
+        var wrapper = input && input.closest(".bfElemWrap");
+
+        if (!wrapper || !wrapper.querySelector(":scope > .bf-field-error")) {
+            return;
+        }
+
+        String(entry[1] || "").split("\n").forEach(function (line) {
+            var parsed = new DOMParser().parseFromString(line, "text/html").body.textContent.trim();
+
+            if (parsed !== "") {
+                placed.push(parsed);
+            }
+        });
+    });
+
+    document.querySelectorAll(".bfErrorMessage").forEach(function (summary) {
+        var left = placed.slice();
+
+        summary.querySelectorAll(".bfError").forEach(function (item) {
+            var text = item.textContent.trim();
+            var index = left.indexOf(text);
+
+            if (index !== -1) {
+                left.splice(index, 1);
+            }
+
+            if (index !== -1 || text === "") {
+                item.remove();
+            }
+        });
+
+        if (!summary.querySelector(".bfError")) {
+            JQuery(summary).stop(true, true).hide();
+        }
+    });
+}
+
+/* Without a summary, brings the first message in view; ff_validationFocus() has then shown its page. */
+function bfRevealFirstError() {
+    window.setTimeout(function () {
+        var field = Array.from(document.querySelectorAll(".bfQuickMode .bf-field-error"))
+            .map(function (message) {
+                return message.closest(".bfElemWrap");
+            })
+            .find(function (wrapper) {
+                return wrapper && wrapper.getClientRects().length > 0;
+            });
+
+        if (field) {
+            field.scrollIntoView({ behavior: "smooth", block: "center" });
+        }
+    }, 0);
+}
+
 document.addEventListener("click", function (event) {
     var link = event.target.closest(".bfErrorMessage a[data-bf-field]");
 
@@ -285,6 +346,11 @@ document.addEventListener("click", function (event) {
                                             JQuery(".bfErrorMessage").html(allErrors);
                                             JQuery(".bfErrorMessage").css("display","");
                                             bfShowFieldErrors();
-                                            bfLinkErrors();
+                                            if (typeof bfShowErrorSummary !== "undefined" && !bfShowErrorSummary) {
+                                                bfKeepUnplacedErrors();
+                                                bfRevealFirstError();
+                                            } else {
+                                                bfLinkErrors();
+                                            }
                                         }
 				}

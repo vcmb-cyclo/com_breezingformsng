@@ -142,3 +142,33 @@ test('the Bootstrap theme follows system dark mode unless the form explicitly op
         .getPropertyValue('--bf-select-arrow').trim())).toBe('#f2f2f0');
     await expect(page.locator('#light-input')).toHaveCSS('background-color', 'rgb(243, 242, 242)');
 });
+
+test('under the fields only, the summary keeps just the errors without a field', async ({ page }) => {
+    await page.setContent(`
+        <form class="bfQuickMode">
+            <div class="bfErrorMessage"></div>
+            <div style="height: 1500px"></div>
+            <div class="bfElemWrap"><input id="far" name="ff_nm_far[]"></div>
+        </form>
+    `);
+    await page.addScriptTag({ path: 'media/com_breezingformsng/js/site/quickmode-error-alerts-bootstrap.js' });
+    const show = (errors, text) => page.evaluate(([list, aggregate]) => {
+        window.inlineErrorElements = list;
+        window.bfShowErrors(aggregate);
+    }, [errors, text]);
+    await page.evaluate(() => {
+        window.bfShowDefaultErrors = true;
+        window.bfShowErrorSummary = false;
+        window.bfErrorPageScoped = false;
+        window.ff_getElementByName = (name) => document.querySelector(`[name="ff_nm_${name}[]"]`);
+    });
+
+    await show([['far', 'Required.']], 'Required.');
+    await expect(page.locator('.bf-field-error')).toHaveText('Required.');
+    await expect(page.locator('.bfErrorMessage')).toBeHidden();
+    await expect(page.locator('#far')).toBeInViewport();
+
+    await show([['far', 'Required.']], 'Required.\nThe form is closed.');
+    await expect(page.locator('.bfErrorMessage li')).toHaveText(['The form is closed.']);
+    await expect(page.locator('.bfErrorMessage strong')).toHaveCount(0);
+});

@@ -178,3 +178,20 @@ test('links messages sent without newlines and opens the page of the field', asy
     await page.locator('.bfErrorMessage a[data-bf-field="LastName"]').click();
     await expect.poll(() => page.evaluate(() => window.ff_currentpage)).toBe(2);
 });
+
+test('under the fields only, lists just the errors without a field and shows the first one', async ({ page }) => {
+    await open(page, 'vcmb_j5b');
+    await page.evaluate(() => {
+        window.bfShowErrorSummary = false;
+        document.querySelector('fieldset').style.marginTop = '1500px';
+    });
+    await showErrors(page, errors);
+
+    await expect(page.locator('.bf-field-error')).toHaveCount(3);
+    await expect(page.locator('.bfErrorMessage')).toBeHidden();
+    await expect(page.locator('#rowLastName')).toBeInViewport();
+
+    await showErrors(page, [...errors, ['Unknown', 'No such field.\n']]);
+    await expect(page.locator('.bfErrorMessage .bfError')).toHaveText(['No such field.']);
+    await expect(page.locator('.bfErrorMessage')).toBeVisible();
+});

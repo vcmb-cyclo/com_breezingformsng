@@ -3,6 +3,24 @@
     <changelog>
         <element>com_breezingformsng</element>
         <type>component</type>
+        <version>6.1.1-RC7</version>
+        <addition>
+            <item>Form editor: opening and closing dates and a record limit.</item>
+            <item>Integrator: Super Users can create the target table from a new rule.</item>
+            <item>About screen: library licences, project links and use.</item>
+        </addition>
+        <change>
+            <item>Form editor: one theme list and compact Bootstrap settings.</item>
+            <item>Form editor: one error display choice, including under the fields only.</item>
+            <item>Form editor: searchable script and piece lists with descriptions.</item>
+        </change>
+        <fix>
+            <item>Forms set to show balloon errors only now show their errors.</item>
+        </fix>
+    </changelog>
+    <changelog>
+        <element>com_breezingformsng</element>
+        <type>component</type>
         <version>6.1.1-RC6</version>
         <security>
             <item>Editing screens check permissions, even when opened by direct address.</item>
