@@ -82,6 +82,33 @@ final class ValidityPagesTest extends TestCase
         self::assertSame('f', $tree['properties']['name']);
     }
 
+    public function testASubmissionIsCheckedBeforeAnythingAndTheLimitUnderALock(): void
+    {
+        $base = __DIR__ . '/../../../../components/com_breezingformsng/src/Service/';
+        $submit = (string) file_get_contents($base . 'Submission/SubmissionEngine.php');
+        $store = (string) file_get_contents($base . 'Export/ExportEngine.php');
+
+        // Refused before the robot checks, the uploads, the record and the mails.
+        self::assertMatchesRegularExpression('/->refusal\(.*?checkRobotAnswers\(\);.*?logToDatabase\(/s', $submit);
+        // The lock comes first in the transaction, the count after the replaced records.
+        self::assertMatchesRegularExpression(
+            '/->run\(function.*?\$gate->lock\(.*?deleteReplacedRecords\(.*?\$gate->records\(.*?\$record->store\(\)/s',
+            $store
+        );
+    }
+
+    public function testAClosedFormShowsOnlyItsThankYouPageAfterASubmission(): void
+    {
+        $gate = (string) file_get_contents(
+            __DIR__ . '/../../../../components/com_breezingformsng/src/Service/Rendering/ValidityGate.php'
+        );
+
+        self::assertMatchesRegularExpression(
+            '/lastPageThankYou.*?ff_form_submitted.*?\$this->show\(\$processor, \$tree, \[\$visible\[.*?\], true\)/s',
+            $gate
+        );
+    }
+
     public function testTheThankYouScriptFollowsTheLastPage(): void
     {
         $code = 'function ff_f_submitted(status, message){if(status==0){ff_switchpage(4);}else{alert(message);}}';

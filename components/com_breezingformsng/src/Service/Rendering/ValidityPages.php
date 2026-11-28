@@ -69,6 +69,19 @@ final class ValidityPages
     }
 
     /**
+     * @param array<string, mixed> $tree
+     *
+     * @return int|null Number of the page shown for a condition, null without one
+     */
+    public static function pageNumber(array $tree, string $condition): ?int
+    {
+        return ValidityPeriod::pageFor(
+            array_values(array_column(\is_array($tree['children'] ?? null) ? $tree['children'] : [], 'properties')),
+            $condition
+        );
+    }
+
+    /**
      * Numbers of the pages reached by the visitor: those carrying no condition
      * the period sets. A form made of such pages only keeps them all.
      *
