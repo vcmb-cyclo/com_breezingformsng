@@ -55,7 +55,10 @@ final class LegacyFormConverter
             $root['children'][] = [
                 'attributes' => ['class' => 'bfQuickModePageClass', 'id' => 'bfQuickModePage' . $page,
                     'mdata' => '{"deletable":true,"type":"page"}'],
-                'properties' => ['type' => 'page', 'pageNumber' => $page, 'pageIntro' => ''],
+                'properties' => [
+                    'type' => 'page', 'pageNumber' => $page, 'title' => 'Page ' . $page,
+                    'name' => 'page' . $page, 'pageIntro' => '',
+                ],
                 'state' => 'open', 'data' => ['title' => 'Page ' . $page], 'children' => [],
             ];
         }

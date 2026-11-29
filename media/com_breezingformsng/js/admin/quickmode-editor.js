@@ -63,6 +63,9 @@ function saveText() {
 	} else if (item && item.properties.type == 'section') {
 		item.properties[keyDescription] = bfEditorGet();
 	}
+	if (parent.BFQMApp && typeof parent.BFQMApp.populatePageProperties == 'function') {
+		parent.BFQMApp.populatePageProperties();
+	}
 	document.adminForm.submit();
 }
 

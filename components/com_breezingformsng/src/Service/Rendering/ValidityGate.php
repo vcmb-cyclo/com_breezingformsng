@@ -58,7 +58,7 @@ final class ValidityGate
         $page = ValidityPages::pageNumber($tree, $closed);
 
         if ($page === null) {
-            return self::message($closed);
+            return self::message($closed, $tree['properties']);
         }
 
         $this->show($processor, $tree, [$page], true);
@@ -88,7 +88,7 @@ final class ValidityGate
         $closed = $period->closedBy(new \DateTimeImmutable(), $records);
 
         if ($closed !== null) {
-            return self::message($closed);
+            return self::message($closed, $tree['properties']);
         }
 
         $this->show($processor, $tree, ValidityPages::visible($tree, $period));
@@ -96,8 +96,22 @@ final class ValidityGate
         return null;
     }
 
-    public static function message(string $condition): string
+    /**
+     * @param array<string, mixed>|null $properties Root form properties
+     */
+    public static function message(string $condition, ?array $properties = null): string
     {
+        $customKey = match ($condition) {
+            ValidityPeriod::BEFORE => 'validityBeforeMessage',
+            ValidityPeriod::AFTER => 'validityAfterMessage',
+            default => null,
+        };
+        $custom = $customKey === null ? null : ($properties[$customKey] ?? null);
+
+        if (is_string($custom) && trim($custom) !== '') {
+            return trim($custom);
+        }
+
         return Text::_('COM_BREEZINGFORMSNG_VALIDITY_' . strtoupper($condition) . '_MESSAGE');
     }
 

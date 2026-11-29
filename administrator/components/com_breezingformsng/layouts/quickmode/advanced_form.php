@@ -210,6 +210,9 @@ use Joomla\CMS\Language\Text;
                                                         aria-label="<?php echo Text::_('COM_BREEZINGFORMSNG_VALIDITY_PAGE'); ?>">
                                                         <option value=""><?php echo Text::_('COM_BREEZINGFORMSNG_VALIDITY_MESSAGE'); ?></option>
                                                     </select>
+                                                    <input type="text" id="bfValidityBeforeMessage" class="form-control"
+                                                        placeholder="<?php echo Text::_('COM_BREEZINGFORMSNG_VALIDITY_CUSTOM_MESSAGE'); ?>"
+                                                        aria-label="<?php echo Text::_('COM_BREEZINGFORMSNG_VALIDITY_CUSTOM_MESSAGE'); ?>">
                                                 </div>
                                             </div>
                                             <div class="bfPropertyWrap bfng-field">
@@ -225,6 +228,9 @@ use Joomla\CMS\Language\Text;
                                                         aria-label="<?php echo Text::_('COM_BREEZINGFORMSNG_VALIDITY_PAGE'); ?>">
                                                         <option value=""><?php echo Text::_('COM_BREEZINGFORMSNG_VALIDITY_MESSAGE'); ?></option>
                                                     </select>
+                                                    <input type="text" id="bfValidityAfterMessage" class="form-control"
+                                                        placeholder="<?php echo Text::_('COM_BREEZINGFORMSNG_VALIDITY_CUSTOM_MESSAGE'); ?>"
+                                                        aria-label="<?php echo Text::_('COM_BREEZINGFORMSNG_VALIDITY_CUSTOM_MESSAGE'); ?>">
                                                 </div>
                                             </div>
                                             <div class="bfPropertyWrap bfng-field">

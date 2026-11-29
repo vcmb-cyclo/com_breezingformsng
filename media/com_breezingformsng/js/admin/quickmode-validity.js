@@ -15,6 +15,8 @@
         validityOpenTime: 'bfValidityOpenTime',
         validityCloseDate: 'bfValidityCloseDate',
         validityCloseTime: 'bfValidityCloseTime',
+        validityBeforeMessage: 'bfValidityBeforeMessage',
+        validityAfterMessage: 'bfValidityAfterMessage',
         validityMaxRecords: 'bfValidityMaxRecords',
     };
 

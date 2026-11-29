@@ -345,6 +345,15 @@ a.bfng-seg__opt {
   .bfng-field__help { margin-inline-start: 0; }
 }
 
+.bfng-page-intro-preview {
+  background: var(--bfng-surface-2);
+  border: 1px solid var(--bfng-border);
+  display: block;
+  height: 8rem;
+  margin-top: var(--bfng-space-3);
+  width: 100%;
+}
+
 /* Related yes/no settings side by side: a title, then the switches in columns. */
 .bfng-theme-options {
   align-items: center;

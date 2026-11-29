@@ -2,8 +2,8 @@ import { test, expect } from '@playwright/test';
 
 // The validity period of the editor: dates and limit on the form, the condition on its page.
 const row = (condition, fields) => `${fields}<select data-bfng-validity-page="${condition}"><option value="">Message</option></select>`;
-const markup = row('before', '<input type="date" id="bfValidityOpenDate"><input type="time" id="bfValidityOpenTime">')
-    + row('after', '<input type="date" id="bfValidityCloseDate"><input type="time" id="bfValidityCloseTime">')
+const markup = row('before', '<input type="date" id="bfValidityOpenDate"><input type="time" id="bfValidityOpenTime"><input type="text" id="bfValidityBeforeMessage">')
+    + row('after', '<input type="date" id="bfValidityCloseDate"><input type="time" id="bfValidityCloseTime"><input type="text" id="bfValidityAfterMessage">')
     + row('full', '<input type="number" id="bfValidityMaxRecords">');
 const tree = () => ({ children: [1, 2, 3].map((number) => ({ properties: { type: 'page', pageNumber: number } })) });
 
@@ -21,6 +21,8 @@ test('keeps the dates on the form and each condition on its page', async ({ page
     await expect(page.locator('[data-bfng-validity-page="full"] option')).toHaveCount(4);
 
     await page.fill('#bfValidityOpenDate', '2027-01-03');
+    await page.fill('#bfValidityBeforeMessage', 'The form is not open yet.');
+    await page.fill('#bfValidityAfterMessage', 'The form is closed.');
     await page.fill('#bfValidityMaxRecords', '200');
     await page.selectOption('[data-bfng-validity-page="before"]', '2');
     await page.selectOption('[data-bfng-validity-page="after"]', '2');
@@ -31,7 +33,13 @@ test('keeps the dates on the form and each condition on its page', async ({ page
         return { form: window.data.form, pages: window.data.tree.children.map((node) => node.properties.validityPages || null) };
     });
 
-    expect(saved.form).toEqual({ name: 'f', validityOpenDate: '2027-01-03', validityMaxRecords: '200' });
+    expect(saved.form).toEqual({
+        name: 'f',
+        validityOpenDate: '2027-01-03',
+        validityBeforeMessage: 'The form is not open yet.',
+        validityAfterMessage: 'The form is closed.',
+        validityMaxRecords: '200',
+    });
     expect(saved.pages).toEqual([null, ['before', 'after'], ['full']]);
 
     // Pages moved while the list is shown keep the chosen page, not the old number.

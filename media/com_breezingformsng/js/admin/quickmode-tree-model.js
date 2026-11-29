@@ -507,9 +507,11 @@ export class QuickmodeTreeModel {
             pageNumber++;
             page.attributes.id = `bfQuickModePage${pageNumber}`;
             page.data = page.data || {};
-            page.data.title = `${pageLabel}${pageNumber}`;
             page.properties = page.properties || {};
             page.properties.pageNumber = pageNumber;
+            page.properties.title = String(page.properties.title || '').trim() || `${pageLabel}${pageNumber}`;
+            page.properties.name = String(page.properties.name || '').trim() || `page${pageNumber}`;
+            page.data.title = page.properties.title;
         });
 
         this.updateThankYouPage(pageNumber);
