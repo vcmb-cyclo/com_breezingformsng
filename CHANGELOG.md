@@ -4,6 +4,16 @@
 
 ### Added
 
+- Help button on the administration screens.
+- Installation: a summary shows extensions, release notes and sample forms.
+
+### Changed
+
+- Scripts, pieces and integrator rules: record pages moved above the content.
+
+### Fixed
+
+- Updates give author columns the collation expected by the database audit.
 - Installer: a completion screen summarises the installed component and next steps.
 - Frontend debug bar: field IDs, sortable diagnostics columns and ID-aware tooltips and edit windows.
 
