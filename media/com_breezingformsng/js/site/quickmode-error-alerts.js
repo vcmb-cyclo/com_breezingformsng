@@ -188,7 +188,8 @@ function bfErrorLines(error) {
             return;
         }
 
-        if (at > 0 && text.charAt(at - 1) !== "\n") {
+        var prefix = text.slice(text.lastIndexOf("\n", at) + 1, at);
+        if (at > 0 && text.charAt(at - 1) !== "\n" && !/^\d+ - $/.test(prefix)) {
             text = text.slice(0, at) + "\n" + text.slice(at);
             at++;
         }
@@ -219,8 +220,9 @@ function bfLinkErrors() {
 
         summary.querySelectorAll(".bfError").forEach(function (item) {
             var text = item.textContent.trim();
+            var message = text.replace(/^\d+ - /, "");
             var index = left.findIndex(function (error) {
-                return error.text === text;
+                return error.text === message;
             });
 
             if (index === -1) {

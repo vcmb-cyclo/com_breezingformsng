@@ -48,4 +48,17 @@ final class ScriptingEngineArchitectureTest extends TestCase
         self::assertStringNotContainsString('$this->processor->replaceCode(', $source);
         self::assertStringNotContainsString('$this->processor->compressJavascript(', $source);
     }
+
+    public function testValidationSummaryPrefixesEachFailureWithItsElementId(): void
+    {
+        $source = file_get_contents(
+            __DIR__ . '/../../../../components/com_breezingformsng/src/Service/Scripting/ScriptingEngine.php'
+        );
+
+        self::assertIsString($source);
+        self::assertStringContainsString(
+            "if (errorout != '') error += \" . (int) \$row->id . \" + ' - ' + errorout.trim() + \\\"\\\\n\\\";",
+            $source
+        );
+    }
 }

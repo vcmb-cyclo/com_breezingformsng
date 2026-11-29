@@ -7,6 +7,43 @@ import { JoomlaEditor } from 'editor-api';
 
     window.BFQM = window.BFQM || {};
 
+    // Validation choices are task-oriented rather than alphabetic: the common
+    // "required field" check leads, followed by format checks and then choices.
+    const validationScriptPriority = {
+        ff_valuenotempty: 0,
+        ff_htmlvaluenotempty: 10,
+        ff_validemail: 20,
+        ff_validemail_repeat: 30,
+        ff_url_validation: 40,
+        ff_validate_date_DDMMYYYY: 50,
+        ff_validate_date: 60,
+        ff_integer: 70,
+        ff_integer_or_empty: 80,
+        ff_integeramount: 90,
+        ff_real: 100,
+        ff_realamount: 110,
+        ff_dollaramount2dp: 120,
+        ff_securitycode_entered: 130,
+        ff_securitycode_ok: 140,
+        ff_checked: 150,
+        ff_anychecked: 160,
+        ff_unchecked: 170,
+        ff_MaxCheckedInGroups: 180,
+        ff_flashupload_not_empty: 190,
+        ff_showvalidation: 200
+    };
+
+    const orderedValidationScripts = (scripts) => scripts.slice().sort((left, right) => {
+        const leftPriority = validationScriptPriority[left.name] ?? 1000;
+        const rightPriority = validationScriptPriority[right.name] ?? 1000;
+
+        if (leftPriority !== rightPriority) {
+            return leftPriority - rightPriority;
+        }
+
+        return String(left.title || left.name).localeCompare(String(right.title || right.name));
+    });
+
     window.BFQM.installPropertyHandlers = function (appScope) {
         appScope.saveTextProperties = function (mdata, item) {
             mdata.value = JQuery('#bfElementTypeTextValue').val();
@@ -1892,7 +1929,7 @@ JQuery(document).on('change', 'input[name="bfStripeReturnMode"]', function () {
 
                 window.bfLibrarySelect.fill(
                     document.getElementById('bfValidationScriptSelection'),
-                    appScope.elementScripts.validation,
+                    orderedValidationScripts(appScope.elementScripts.validation),
                     mdata.validationId
                 );
 
