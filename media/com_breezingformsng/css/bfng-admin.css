@@ -292,6 +292,12 @@ a.bfng-seg__opt {
   padding-top: 0 !important;
 }
 
+/* Keep a small, predictable breathing room below the tabs without using
+   structural <br> elements. */
+#bfQuickModeWrapper #menutab > .tab-content > .tab-pane > div {
+  padding-top: 1rem;
+}
+
 /* Atum's generic component rules can override the browser's [hidden]
    behaviour.  QuickMode uses hidden badges and alerts as state markers; they
    must not reserve space before the first visible property row. */
