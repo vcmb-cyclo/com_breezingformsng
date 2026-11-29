@@ -8,12 +8,26 @@
 \defined('_JEXEC') or die;
 
 /** @var \Vcmb\Component\BreezingformsNG\Administrator\View\Help\HtmlView $this */
+use Joomla\CMS\Factory;
 use Joomla\CMS\Language\Text;
 
 $section = $this->section;
+$language = Factory::getApplication()->getLanguage();
 $keys = [
-    'records'       => 'RECORDS',
-    'configuration' => 'CONFIGURATION',
+    'records'         => 'RECORDS',
+    'configuration'   => 'CONFIGURATION',
+    'forms'           => 'FORMS',
+    'editor'          => 'EDITOR',
+    'options'         => 'OPTIONS',
+    'record'          => 'RECORD',
+    'menus'           => 'MENUS',
+    'menu'            => 'MENU',
+    'packages'        => 'PACKAGES',
+    'recordsimport'   => 'RECORDSIMPORT',
+    'recordstransfer' => 'RECORDSTRANSFER',
+    'script'          => 'SCRIPT',
+    'piece'           => 'PIECE',
+    'rule'            => 'RULE',
 ];
 
 $k = $keys[$section] ?? null;
@@ -23,9 +37,9 @@ $k = $keys[$section] ?? null;
     <h1 class="h3 mb-3"><?php echo Text::_('COM_BREEZINGFORMSNG_HELP_' . $k . '_TITLE'); ?></h1>
     <p class="mb-3"><?php echo Text::_('COM_BREEZINGFORMSNG_HELP_' . $k . '_INTRO'); ?></p>
     <ul class="mb-3">
-        <li><?php echo Text::_('COM_BREEZINGFORMSNG_HELP_' . $k . '_POINT_1'); ?></li>
-        <li><?php echo Text::_('COM_BREEZINGFORMSNG_HELP_' . $k . '_POINT_2'); ?></li>
-        <li><?php echo Text::_('COM_BREEZINGFORMSNG_HELP_' . $k . '_POINT_3'); ?></li>
+        <?php for ($i = 1; $language->hasKey('COM_BREEZINGFORMSNG_HELP_' . $k . '_POINT_' . $i); $i++) : ?>
+            <li><?php echo Text::_('COM_BREEZINGFORMSNG_HELP_' . $k . '_POINT_' . $i); ?></li>
+        <?php endfor; ?>
     </ul>
 <?php else : ?>
     <p class="text-muted"><?php echo Text::_('COM_BREEZINGFORMSNG_HELP_NOT_FOUND'); ?></p>

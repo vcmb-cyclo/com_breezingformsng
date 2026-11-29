@@ -25,6 +25,7 @@ use Joomla\CMS\Uri\Uri;
 use Joomla\CMS\Pagination\Pagination;
 use Joomla\Database\DatabaseInterface;
 use Joomla\Registry\Registry;
+use Vcmb\Component\BreezingformsNG\Administrator\Helper\HelpButton;
 use Vcmb\Component\BreezingformsNG\Administrator\Model\IntegratorModel;
 use Vcmb\Component\BreezingformsNG\Administrator\Model\IntegratorRulesModel;
 use Vcmb\Component\BreezingformsNG\Administrator\Service\AreaAccess;
@@ -55,6 +56,8 @@ class HtmlView extends \Vcmb\Component\BreezingformsNG\Administrator\View\Breezi
     public string $tablePrefix = '';
     /** @var array<string, mixed> What was typed for a rule whose new table was refused */
     public array $draft = [];
+    /** The pages over the list of rules, empty for a single one. */
+    public string $itemPagination = '';
     /** @var array<string, mixed> */
     public array $tableColumns = [];
     /** @var list<\stdClass> */
@@ -243,6 +246,7 @@ class HtmlView extends \Vcmb\Component\BreezingformsNG\Administrator\View\Breezi
         }
 
         $toolbar->cancel('integrator.display', $this->rule !== null ? 'JTOOLBAR_CLOSE' : 'JTOOLBAR_CANCEL');
+        HelpButton::add($toolbar, 'rule');
 
         if ($this->canCreateTable) {
             $this->registerEditScript($document);
@@ -255,9 +259,8 @@ class HtmlView extends \Vcmb\Component\BreezingformsNG\Administrator\View\Breezi
             }
         }
 
-        // Last: it takes the end of the toolbar, as on the scripts.
         if ($this->rule !== null) {
-            $this->addItemPagination($toolbar, 'IntegratorRules', $id, 'integrator.navigate');
+            $this->itemPagination = $this->renderItemPagination('IntegratorRules', $id, 'integrator.navigate');
             $this->registerEditScript($document);
         }
     }

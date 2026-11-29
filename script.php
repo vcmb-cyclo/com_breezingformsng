@@ -100,6 +100,9 @@ class com_breezingformsngInstallerScript implements InstallerScriptInterface
     private $utf8mb4Supported = false;
     /** @var string */
     private $utf8mb4Collation = 'utf8mb4_general_ci';
+
+    /** Collation used by the database audit for newly created text columns. */
+    private string $auditTextCollation = 'utf8mb4_unicode_ci';
     /** @var bool */
     private $utf8mb4CheckPerformed = false;
     /** @var bool */
@@ -335,6 +338,13 @@ class com_breezingformsngInstallerScript implements InstallerScriptInterface
 
                 if (!in_array($this->utf8mb4Collation, $available, true) && !empty($available)) {
                     $this->utf8mb4Collation = $available[0];
+                }
+
+                foreach (['utf8mb4_0900_ai_ci', 'utf8mb4_unicode_520_ci', 'utf8mb4_unicode_ci'] as $candidate) {
+                    if (in_array($candidate, $available, true)) {
+                        $this->auditTextCollation = $candidate;
+                        break;
+                    }
                 }
             }
         } catch (\Throwable $e) {
@@ -822,7 +832,7 @@ class com_breezingformsngInstallerScript implements InstallerScriptInterface
             return '';
         }
 
-        return ' COLLATE ' . $this->utf8mb4Collation;
+        return ' COLLATE ' . $this->auditTextCollation;
     }
 
     private function migrateLegacyConfig(): void
@@ -3915,7 +3925,7 @@ class com_breezingformsngInstallerScript implements InstallerScriptInterface
     {
         $db = self::getDatabase();
         $textCollationClause = $this->getTextCollationClause();
-        $auditCollation = $this->utf8mb4Supported ? $this->utf8mb4Collation : null;
+        $auditCollation = $this->utf8mb4Supported ? $this->auditTextCollation : null;
         $tables = self::getTableFields($db->getTableList());
         $prefix = $db->getPrefix();
 
@@ -4229,12 +4239,38 @@ class com_breezingformsngInstallerScript implements InstallerScriptInterface
                     $this->log("Added column {$col} to facileforms_integrator_rules.");
                 }
             }
+
+            foreach (['created_by', 'modified_by'] as $col) {
+                if (
+                    isset($tables[$rulesTable][$col])
+                    && !self::columnDefinitionMatches($tables[$rulesTable][$col], 'varchar(255)', false, '', $auditCollation)
+                ) {
+                    $db->setQuery(
+                        "ALTER TABLE `{$rulesTable}` MODIFY `{$col}` VARCHAR(255){$textCollationClause} NOT NULL DEFAULT ''"
+                    )->execute();
+                    $this->log("Updated {$col} column definition in facileforms_integrator_rules.");
+                }
+            }
         }
 
         // The administrator's comment on a rule.
         if (isset($tables[$rulesTable]) && !isset($tables[$rulesTable]['comment'])) {
             $db->setQuery("ALTER TABLE `{$rulesTable}` ADD `comment` TEXT{$textCollationClause} NULL AFTER `name`")->execute();
             $this->log('Added column comment to facileforms_integrator_rules.');
+        }
+
+        foreach ([$packagesTable => ['created_by', 'modified_by'], $recordsTable => ['modified_by']] as $table => $names) {
+            foreach ($names as $col) {
+                if (
+                    isset($tables[$table][$col])
+                    && !self::columnDefinitionMatches($tables[$table][$col], 'varchar(255)', false, '', $auditCollation)
+                ) {
+                    $db->setQuery(
+                        "ALTER TABLE `{$table}` MODIFY `{$col}` VARCHAR(255){$textCollationClause} NOT NULL DEFAULT ''"
+                    )->execute();
+                    $this->log("Updated {$col} column definition in {$table}.");
+                }
+            }
         }
 
         $this->migrateElementData1FunctionNames();

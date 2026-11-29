@@ -62,6 +62,9 @@ $modifiedAudit = $modifiedBy !== ''
       <?php echo htmlspecialchars($autoOpenUnitWarningText, ENT_QUOTES); ?>
     </div>
   <?php } ?>
+  <?php if ($this->itemPagination !== '') { ?>
+    <div class="d-flex mb-3"><?php echo $this->itemPagination; ?></div>
+  <?php } ?>
   <div class="d-flex justify-content-between align-items-center mb-3">
     <h2 class="m-0"><?php echo Text::_('COM_BREEZINGFORMSNG_TEST_PHP_PIECE'); ?></h2>
     <button type="submit" class="btn btn-primary">

@@ -256,6 +256,13 @@ final class QuickmodeHtml
             }
             ?>
             <?php ToolbarHelper::custom('close', 'cancel.png', 'cancel_f2.png', Text::_('COM_BREEZINGFORMSNG_TOOLBAR_QUICKMODE_CLOSE'), false); ?>
+            <?php
+            /** @var \Joomla\CMS\Document\HtmlDocument $document */
+            HelpButton::add(
+                $document->getToolbar() ?? throw new \RuntimeException('The toolbar is not available.'),
+                'editor'
+            );
+            ?>
             <form action="index.php" method="post" name="adminForm" id="adminForm">
                 <input type="hidden" name="option" value="com_breezingformsng" />
                 <input type="hidden" name="task" value="" />

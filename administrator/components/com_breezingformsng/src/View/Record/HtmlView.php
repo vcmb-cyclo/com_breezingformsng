@@ -25,6 +25,7 @@ use Joomla\CMS\MVC\Factory\MVCFactoryServiceInterface;
 use Joomla\CMS\Pagination\Pagination;
 use Joomla\CMS\Session\Session;
 use Joomla\CMS\Toolbar\Button\DropdownButton;
+use Vcmb\Component\BreezingformsNG\Administrator\Helper\HelpButton;
 use Vcmb\Component\BreezingformsNG\Administrator\Model\RecordModel;
 use Vcmb\Component\BreezingformsNG\Administrator\Model\RecordsModel;
 use Vcmb\Component\BreezingformsNG\Administrator\Service\RecordState;
@@ -175,6 +176,7 @@ class HtmlView extends BaseHtmlView
         }
 
         $toolbar->cancel('record.cancel', 'JTOOLBAR_CLOSE');
+        HelpButton::add($toolbar, 'record');
 
         $wa = $document->getWebAssetManager();
         $wa->useScript('keepalive')->useStyle('com_breezingformsng.admin-style');

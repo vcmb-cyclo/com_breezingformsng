@@ -20,6 +20,7 @@ use Joomla\CMS\Factory;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Router\Route;
 use Joomla\CMS\Uri\Uri;
+use Vcmb\Component\BreezingformsNG\Administrator\Helper\HelpButton;
 use Vcmb\Component\BreezingformsNG\Administrator\Service\RecordTransfer;
 use Vcmb\Component\BreezingformsNG\Administrator\Model\RecordstransferModel;
 use Vcmb\Component\BreezingformsNG\Administrator\View\BreezingformsNG\HtmlView as BaseHtmlView;
@@ -185,6 +186,8 @@ class HtmlView extends BaseHtmlView
         $toolbar->standardButton('cancel', $layout === 'report' ? 'JTOOLBAR_CLOSE' : 'JTOOLBAR_CANCEL', 'recordstransfer.cancel')
             ->icon('icon-times')
             ->buttonClass('btn btn-danger');
+        HelpButton::add($toolbar, 'recordstransfer');
+
         $document->getWebAssetManager()->useScript('keepalive');
 
         if ($layout === 'mapping') {

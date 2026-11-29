@@ -18,6 +18,7 @@ use Joomla\CMS\Document\HtmlDocument;
 use Joomla\CMS\Factory;
 use Joomla\CMS\Form\Form;
 use Joomla\CMS\Language\Text;
+use Vcmb\Component\BreezingformsNG\Administrator\Helper\HelpButton;
 use Vcmb\Component\BreezingformsNG\Administrator\Model\RecordsimportModel;
 use Vcmb\Component\BreezingformsNG\Administrator\View\BreezingformsNG\HtmlView as BaseHtmlView;
 
@@ -55,6 +56,7 @@ class HtmlView extends BaseHtmlView
             ->icon('icon-upload')
             ->buttonClass('btn btn-success');
         $toolbar->cancel('recordsimport.cancel', 'JTOOLBAR_CANCEL');
+        HelpButton::add($toolbar, 'recordsimport');
         $document->getWebAssetManager()->useScript('keepalive')->useScript('form.validate');
 
         parent::display($tpl);

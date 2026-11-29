@@ -104,3 +104,31 @@
 1. `composer lint:php` avant chaque push.
 2. Indexer les fichiers un par un.
 3. Tag `v6.1.1-RC2` seulement après fusion de la PR et accord.
+
+## 2026-11-28 — RC3 à RC7 (validité, thèmes, erreurs, bibliothèques, publication RC7)
+
+### Points forts
+- RC7 publiée et vérifiée : 2 322 tests, même empreinte pour l'archive et le flux de mise à jour.
+- Essai réel de deux envois simultanés : un accepté, un refusé, la pièce exécutée une fois.
+- Sept travaux réunis en une version ; seuls les fichiers de langue en conflit.
+- Écrans validés avant commit ; tickets mis à jour avec ce qui n'a pas été essayé.
+
+### Points faibles
+- Période de validité : deux défauts trouvés par la revue externe.
+- Liste de la bibliothèque coupée, signalée deux fois ; réponse « normal » donnée à tort.
+- Brouillon pour un forum : deux affirmations avancées avant vérification.
+- Site de test mêlant des branches : déploiements fichier par fichier.
+- Question en jargon restée incomprise.
+
+### Tri
+- Vérifier un composant ouvert à chaque emplacement → méthode S-2026-11-28-1 + préférence provisoire.
+- Reproduire le cas d'une capture avant de répondre → méthode S-2026-11-28-2 + préférence provisoire.
+- Nommer les réglages par leur libellé à l'écran → préférence.
+- Texte public : n'affirmer que le vérifié → préférence.
+- Limites et compteurs : essayer envois simultanés et chaque réglage d'enregistrement avant la PR → projet (`docs/SPECIFICATIONS.md`).
+- Essais restants des tickets 278 et 281 → projet (déjà dans les tickets).
+
+### Actions
+1. Remettre le site de test au propre en installant la RC7.
+2. Demander une revue du code avant d'ouvrir une PR touchant les envois.
+3. Faire le point `/daily` à chaque journée de travail.

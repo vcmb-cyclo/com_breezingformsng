@@ -23,6 +23,7 @@ use Joomla\CMS\Toolbar\Button\DropdownButton;
 use Joomla\CMS\Toolbar\ToolbarHelper;
 use Joomla\Database\DatabaseInterface;
 use Vcmb\Component\BreezingformsNG\Administrator\Helper\FormsAdvancedOptionsHtml;
+use Vcmb\Component\BreezingformsNG\Administrator\Helper\HelpButton;
 use Vcmb\Component\BreezingformsNG\Administrator\Model\FormOptionsModel;
 use Vcmb\Component\BreezingformsNG\Administrator\Model\FormsModel;
 use Vcmb\Component\BreezingformsNG\Administrator\Model\PackageFilter;
@@ -138,6 +139,12 @@ class HtmlView extends \Vcmb\Component\BreezingformsNG\Administrator\View\Breezi
 
             ToolbarHelper::apply('forms.save');
             ToolbarHelper::cancel('forms.cancel', $id > 0 ? 'JTOOLBAR_CLOSE' : 'JTOOLBAR_CANCEL');
+            /** @var HtmlDocument $htmlDocument */
+            $htmlDocument = $this->getDocument();
+            HelpButton::add(
+                $htmlDocument->getToolbar() ?? throw new \RuntimeException('The toolbar is not available.'),
+                'options'
+            );
         } else {
             $document = $this->getDocument();
             $wa       = $document->getWebAssetManager();
@@ -229,6 +236,13 @@ class HtmlView extends \Vcmb\Component\BreezingformsNG\Administrator\View\Breezi
             if ($user->authorise('core.admin', 'com_breezingformsng') || $user->authorise('core.options', 'com_breezingformsng')) {
                 ToolbarHelper::preferences('com_breezingformsng');
             }
+
+            /** @var HtmlDocument $htmlDocument */
+            $htmlDocument = $this->getDocument();
+            HelpButton::add(
+                $htmlDocument->getToolbar() ?? throw new \RuntimeException('The toolbar is not available.'),
+                'forms'
+            );
         }
 
         parent::display($tpl);

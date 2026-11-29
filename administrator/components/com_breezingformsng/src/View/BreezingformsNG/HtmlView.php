@@ -20,7 +20,6 @@ use Joomla\CMS\MVC\Factory\MVCFactoryServiceInterface;
 use Joomla\CMS\MVC\View\HtmlView as BaseHtmlView;
 use Joomla\CMS\Pagination\Pagination;
 use Joomla\CMS\Session\Session;
-use Joomla\CMS\Toolbar\Toolbar;
 use Joomla\CMS\Toolbar\ToolbarHelper;
 use Joomla\CMS\Uri\Uri;
 use Vcmb\Component\BreezingformsNG\Administrator\Helper\BreadcrumbHelper;
@@ -61,7 +60,7 @@ class HtmlView extends BaseHtmlView
      *
      * @param array<string, int|string> $params
      */
-    protected function addItemPagination(Toolbar $toolbar, string $listModel, int $itemId, string $task, array $params = []): void
+    protected function renderItemPagination(string $listModel, int $itemId, string $task, array $params = []): string
     {
         /** @var CMSApplication $app */
         $app = Factory::getApplication();
@@ -78,7 +77,7 @@ class HtmlView extends BaseHtmlView
 
         // Joomla has no pages to build for a list of one item.
         if ($position === null || $position['total'] < 2) {
-            return;
+            return '';
         }
 
         $pagination = new Pagination($position['total'], $position['position'] - 1, 1, 'item', $app);
@@ -88,10 +87,10 @@ class HtmlView extends BaseHtmlView
             $pagination->setAdditionalUrlParam($key, $value);
         }
 
-        $toolbar->customButton('item-pagination')->html(LayoutHelper::render('pagination.item', [
+        return LayoutHelper::render('pagination.item', [
             'pagination' => $pagination,
             'position' => Text::sprintf('COM_BREEZINGFORMSNG_RECORD_POSITION', $position['position'], $position['total']),
-        ]));
+        ]);
     }
 
     private function getPageTitle(): string

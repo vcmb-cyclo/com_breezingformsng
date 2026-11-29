@@ -19,6 +19,7 @@ use Joomla\CMS\Form\Form;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Pagination\Pagination;
 use Joomla\Registry\Registry;
+use Vcmb\Component\BreezingformsNG\Administrator\Helper\HelpButton;
 use Vcmb\Component\BreezingformsNG\Administrator\Model\MenusModel;
 use Vcmb\Component\BreezingformsNG\Administrator\View\BreezingformsNG\HtmlView as BaseHtmlView;
 
@@ -77,6 +78,8 @@ class HtmlView extends BaseHtmlView
         if ($user->authorise('core.delete', 'com_breezingformsng')) {
             $toolbar->delete('menus.delete')->message('JGLOBAL_CONFIRM_DELETE')->listCheck(true);
         }
+
+        HelpButton::add($toolbar, 'menus');
 
         $document->getWebAssetManager()->useScript('table.columns')->useScript('multiselect');
     }

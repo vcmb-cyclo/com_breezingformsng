@@ -53,7 +53,7 @@ final class IntegratorCommentTest extends TestCase
         $view = $this->read(self::ADMIN . 'src/View/Integrator/HtmlView.php');
 
         self::assertMatchesRegularExpression(
-            "/apply\('integrator\.apply'\).*save\('integrator\.save'\).*versions\(.*cancel\('integrator\.display'.*addItemPagination\(/s",
+            "/apply\('integrator\.apply'\).*save\('integrator\.save'\).*versions\(.*cancel\('integrator\.display'.*renderItemPagination\(/s",
             $view
         );
 

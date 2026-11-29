@@ -18,6 +18,49 @@ use PHPUnit\Framework\TestCase;
 
 final class InstallerReinstallationTest extends TestCase
 {
+    public function testInstallerUsesAuditCollationWithoutChangingTheTableConversionPreference(): void
+    {
+        $source = file_get_contents(__DIR__ . '/../../script.php');
+        $start = strpos($source, '    private function detectUtf8mb4Support(): void');
+        $end = strpos($source, '    private function announceUtf8mb4Capability()', $start);
+        $method = substr($source, $start, $end - $start);
+        $installer = eval('return new class { public $db; public $utf8mb4Supported = false;'
+            . ' public $utf8mb4SupportChecked = false; public $utf8mb4Collation = "utf8mb4_general_ci";'
+            . ' public $auditTextCollation = "utf8mb4_unicode_ci";'
+            . ' public static $database; public static function getDatabase() { return self::$database; }'
+            . str_replace('private function detectUtf8mb4Support', 'public function detectUtf8mb4Support', $method)
+            . ' };');
+        $db = new class {
+            public array $collations = [];
+            public function setQuery(string $query): void
+            {
+            }
+            public function loadAssoc(): array
+            {
+                return ['Charset' => 'utf8mb4'];
+            }
+            public function loadAssocList(): array
+            {
+                return array_map(static fn (string $name): array => ['Collation' => $name], $this->collations);
+            }
+        };
+        $installer::$database = $db;
+
+        foreach (
+            [
+                [['utf8mb4_unicode_ci', 'utf8mb4_unicode_520_ci', 'utf8mb4_0900_ai_ci'], 'utf8mb4_0900_ai_ci'],
+                [['utf8mb4_unicode_ci', 'utf8mb4_unicode_520_ci'], 'utf8mb4_unicode_520_ci'],
+                [['utf8mb4_unicode_ci'], 'utf8mb4_unicode_ci'],
+            ] as [$available, $expected]
+        ) {
+            $db->collations = $available;
+            $installer->utf8mb4SupportChecked = false;
+            $installer->detectUtf8mb4Support();
+            self::assertSame($expected, $installer->auditTextCollation);
+            self::assertSame('utf8mb4_unicode_ci', $installer->utf8mb4Collation);
+        }
+    }
+
     public function testColumnComparisonDetectsOnlyActualDefinitionChanges(): void
     {
         $source = file_get_contents(__DIR__ . '/../../script.php');
