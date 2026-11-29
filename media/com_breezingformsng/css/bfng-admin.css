@@ -354,6 +354,10 @@ a.bfng-seg__opt {
   width: 100%;
 }
 
+.bfng-validity-message-fields {
+    min-width: 15rem;
+}
+
 /* Related yes/no settings side by side: a title, then the switches in columns. */
 .bfng-theme-options {
   align-items: center;
