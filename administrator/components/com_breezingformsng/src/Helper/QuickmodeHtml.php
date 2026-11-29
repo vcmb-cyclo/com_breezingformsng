@@ -412,7 +412,6 @@ final class QuickmodeHtml
 
                             <div id="fragment-1" class="tab-pane fade show active" role="tabpanel" aria-labelledby="fragment-1-tab">
                                 <div>
-                                    <br />
                                     <div class="bfFadingMessage bfng-message bfng-message--info" style="display:none"></div>
                                     <?php self::renderSection('properties_form', get_defined_vars()); ?>
                                     <?php self::renderSection('properties_page', get_defined_vars()); ?>
@@ -428,8 +427,6 @@ final class QuickmodeHtml
 
                             <div id="fragment-2" class="tab-pane fade" role="tabpanel" aria-labelledby="fragment-2-tab">
                                 <div>
-                                    <br />
-
                                     <div class="bfFadingMessage bfng-message bfng-message--info" style="display:none"></div>
                                     <?php self::renderSection('advanced_form', get_defined_vars()); ?>
                                     <?php self::renderSection('advanced_element', get_defined_vars()); ?>
@@ -443,7 +440,6 @@ final class QuickmodeHtml
 
                             <div id="fragment-3" class="tab-pane fade" role="tabpanel" aria-labelledby="fragment-3-tab">
                                 <div>
-                                    <br />
                                     <?php if ($optionsForm === null): ?>
                                         <div class="alert alert-info">
                                             <?php echo Text::_('COM_BREEZINGFORMSNG_QM_OPTIONS_SAVE_FIRST'); ?>
