@@ -4679,15 +4679,22 @@ class com_breezingformsngInstallerScript implements InstallerScriptInterface
         if ($this->migrationCheckpoint !== null) {
             $fresh = $type !== 'update' && $this->currentInstalledVersion === '0.0.0';
             $this->migrationTargetVersion = SemanticVersion::packageVersion($this->incomingPackageVersion);
+            $source = $fresh ? null : SemanticVersion::installedVersion((string) $this->currentInstalledVersion);
             $context = $this->migrationCheckpoint->begin(
-                $fresh || $this->currentInstalledVersion === '0.0.0'
-                    ? null : SemanticVersion::packageVersion($this->currentInstalledVersion),
+                $source,
                 $this->migrationTargetVersion,
                 $fresh,
                 $componentRoot . '/sql/updates/mysql/6.1.4.sql'
             );
             $this->migrationSourceVersion = $context['source'];
             $this->migrationFreshInstall = $context['fresh'];
+
+            if ($this->migrationSourceVersion === '0.0.0') {
+                $this->log(
+                    'The version before this installation cannot be read: every complementary migration is considered.',
+                    Log::WARNING
+                );
+            }
         }
 
         if ($type === 'update') {

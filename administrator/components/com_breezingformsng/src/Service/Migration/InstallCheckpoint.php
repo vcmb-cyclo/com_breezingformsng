@@ -82,15 +82,28 @@ final class InstallCheckpoint
                 }
 
                 if ($record['status'] === 'active') {
-                    if ($record['target_version'] !== $target) {
+                    $interrupted = (string) $record['target_version'];
+
+                    // A newer package may carry the correction of the failure: it takes the attempt over.
+                    if (SemanticVersion::compare($target, $interrupted) < 0) {
                         throw new \RuntimeException(
-                            'An interrupted installation must be resumed with the same target version.'
+                            'An interrupted installation must be resumed with the same or a newer version.'
                         );
                     }
 
                     $source = $record['source_version'] === null ? null : (string) $record['source_version'];
                     $fresh = $record['install_type'] === 'install';
                     $this->validateSource($source, $target, $fresh);
+
+                    if ($target !== $interrupted) {
+                        $query = $this->db->createQuery()
+                            ->update($this->db->quoteName('#__facileforms_migration_context'))
+                            ->set($this->db->quoteName('target_version') . ' = :target')
+                            ->where($this->db->quoteName('id') . ' = 1')
+                            ->bind(':target', $target, ParameterType::STRING);
+                        $this->db->setQuery($query)->execute();
+                    }
+
                     $this->active = true;
 
                     return ['source' => $source, 'fresh' => $fresh];

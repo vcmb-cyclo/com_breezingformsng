@@ -22,6 +22,24 @@ final class SemanticVersion
         );
     }
 
+    /**
+     * The version of the installation being replaced. Older products did not always number
+     * their releases this way: an unreadable one counts as the oldest, so that every
+     * migration is considered instead of the installation being refused.
+     */
+    public static function installedVersion(string $version): string
+    {
+        $candidate = self::packageVersion($version);
+
+        try {
+            self::parse($candidate);
+        } catch (\InvalidArgumentException) {
+            return '0.0.0';
+        }
+
+        return $candidate;
+    }
+
     /** @return array{string, string, string, list<string>} */
     private static function parse(string $version): array
     {

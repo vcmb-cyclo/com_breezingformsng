@@ -43,6 +43,37 @@ final class MigrationRunnerTest extends TestCase
         self::assertSame('6.1.1-alpha.3', SemanticVersion::packageVersion('6.1.1-alpha.3'));
     }
 
+    #[DataProvider('installedVersions')]
+    public function testAnUnreadableInstalledVersionCountsAsTheOldest(string $manifest, string $expected): void
+    {
+        self::assertSame($expected, SemanticVersion::installedVersion($manifest));
+    }
+
+    /** @return array<string, array{string, string}> */
+    public static function installedVersions(): array
+    {
+        return [
+            'release candidate' => ['6.1.1-RC7', '6.1.1-rc.7'],
+            'stable' => ['6.1.0', '6.1.0'],
+            'four parts' => ['1.9.0.949', '0.0.0'],
+            'build label' => ['1.8.5 Build 800', '0.0.0'],
+            'two parts' => ['5.0', '0.0.0'],
+            'empty' => ['', '0.0.0'],
+            'unknown' => ['0.0.0', '0.0.0'],
+        ];
+    }
+
+    public function testAnUpgradeFromAnUnreadableVersionRunsEveryMigration(): void
+    {
+        $events = [];
+        $this->runner([
+            new ExampleMigration('old', '6.0.5', $events),
+            new ExampleMigration('recent', '6.1.4', $events),
+        ])->run(SemanticVersion::installedVersion('1.8.5 Build 800'), '6.1.4', false);
+
+        self::assertSame(['old', 'recent'], $events);
+    }
+
     public function testSemanticVersionsRespectPrereleaseAndLargeNumericParts(): void
     {
         self::assertLessThan(0, SemanticVersion::compare('1.0.0-alpha.2', '1.0.0-alpha.10'));

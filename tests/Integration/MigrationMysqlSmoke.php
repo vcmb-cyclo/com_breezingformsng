@@ -78,14 +78,28 @@ $assert($context === ['source' => '1.0.0', 'fresh' => false], 'Original source v
 $resumed->release();
 
 try {
-    (new InstallCheckpoint($first))->begin('2.0.0', '3.0.0', false, $sqlFile);
-    throw new LogicException('A different target was accepted for an incomplete install.');
+    (new InstallCheckpoint($first))->begin('2.0.0', '1.5.0', false, $sqlFile);
+    throw new LogicException('An older target was accepted for an incomplete install.');
 } catch (RuntimeException $error) {
-    $assert(str_contains($error->getMessage(), 'same target'), 'Unexpected interrupted-target error.');
+    $assert(str_contains($error->getMessage(), 'same or a newer'), 'Unexpected interrupted-target error.');
+}
+
+// A newer package takes the interrupted attempt over and keeps its original source.
+$newer = new InstallCheckpoint($first);
+$context = $newer->begin('2.0.0', '3.0.0', false, $sqlFile);
+$assert($context === ['source' => '1.0.0', 'fresh' => false], 'A newer target lost the source version.');
+$newer->release();
+
+try {
+    (new InstallCheckpoint($first))->begin('3.0.0', '2.0.0', false, $sqlFile);
+    throw new LogicException('The newer target was not recorded.');
+} catch (RuntimeException $error) {
+    $assert(str_contains($error->getMessage(), 'same or a newer'), 'Unexpected superseded-target error.');
 }
 
 $resumed = new InstallCheckpoint($first);
-$resumed->begin('2.0.0', '2.0.0', false, $sqlFile);
+$context = $resumed->begin('3.0.0', '3.0.0', false, $sqlFile);
+$assert($context === ['source' => '1.0.0', 'fresh' => false], 'The resumed newer target differs.');
 $resumed->complete();
 $resumed->release();
 
