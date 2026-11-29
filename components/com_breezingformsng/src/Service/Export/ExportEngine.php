@@ -58,6 +58,8 @@ use Vcmb\Component\BreezingformsNG\Site\Service\Notification\MailSender;
 use Vcmb\Component\BreezingformsNG\Site\Service\Runtime\SubmissionTimestampFormatter;
 use Vcmb\Component\BreezingformsNG\Site\Service\Integration\ContentBuilderInstallation;
 use Vcmb\Component\BreezingformsNG\Site\Service\Integration\ContentBuilderRecordCleanup;
+use Vcmb\Component\BreezingformsNG\Site\Service\Integration\IntegrationOutboxWriter;
+use Vcmb\Component\BreezingformsNG\Site\Service\Integration\SubmissionIntegrationEventFactory;
 
 /**
  * Database logging, mailing primitives and PDF/CSV/XML exports.
@@ -71,6 +73,8 @@ final class ExportEngine
         private readonly HTML_facileFormsProcessor $processor,
         private readonly MailerFactoryInterface $mailerFactory,
         private readonly CacheControllerFactoryInterface $cacheControllerFactory,
+        private readonly ?IntegrationOutboxWriter $integrationOutboxWriter = null,
+        private readonly ?SubmissionIntegrationEventFactory $integrationEventFactory = null,
     ) {
     }
 
@@ -654,6 +658,18 @@ final class ExportEngine
 
             $this->processor->record_id = $record->id;
 
+            $outboxWriter = $this->integrationOutboxWriter();
+            if ($outboxWriter->hasEnabledAction((int) $this->processor->form, 'form.submitted')) {
+                $outboxWriter->enqueue($this->integrationEventFactory()->create(
+                    (int) $this->processor->form,
+                    (string) $this->processor->formrow->name,
+                    (int) $record->id,
+                    (string) $this->processor->submitted,
+                    array_values((array) $this->processor->savedata),
+                    (string) $this->processor->app->get('offset', 'UTC'),
+                ));
+            }
+
             return true;
         });
 
@@ -672,6 +688,16 @@ final class ExportEngine
         }
 
         return $stored;
+    }
+
+    private function integrationOutboxWriter(): IntegrationOutboxWriter
+    {
+        return $this->integrationOutboxWriter ?? new IntegrationOutboxWriter($this->processor->database);
+    }
+
+    private function integrationEventFactory(): SubmissionIntegrationEventFactory
+    {
+        return $this->integrationEventFactory ?? new SubmissionIntegrationEventFactory();
     }
 
     /**

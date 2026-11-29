@@ -48,6 +48,7 @@ done < <(
         components \
         media \
         breezingformsng.xml \
+        com_breezingformsng_changelog.xml \
         script.php
 )
 

@@ -292,11 +292,18 @@ import { QuickmodeTreeModel, getTreeKeyCommand } from 'com_breezingformsng.quick
 
                 function toJsTreeNode(node) {
                     var type = appScope.treeModel.getNodeType(node) || 'default';
+                    var properties = node.properties || {};
+                    var hasEmptyCustomValidation = Number(properties.validationCondition) === 2
+                        && String(properties.validationCode || '').trim() === '';
 
                     return {
                         id: node.attributes.id,
                         text: nodeLabel(node, type),
                         icon: elementTypeIcon(node) || (node.data && node.data.icon) || true,
+                        a_attr: hasEmptyCustomValidation ? {
+                            class: 'bfng-tree-validation-error',
+                            title: Joomla.Text._('COM_BREEZINGFORMSNG_QM_EMPTY_CUSTOM_VALIDATION')
+                        } : {},
                         type: type,
                         state: { opened: node.state !== 'close' },
                         children: appScope.treeModel.getChildren(node).map(toJsTreeNode)
@@ -1441,7 +1448,72 @@ import { QuickmodeTreeModel, getTreeKeyCommand } from 'com_breezingformsng.quick
             var chunks = new Array();
             var saveButtonClicked = false;
 
+            function makeModalDraggable(modalId) {
+                var modal = document.getElementById(modalId);
+
+                if (!modal) {
+                    return;
+                }
+
+                var dialog = modal.querySelector('.modal-dialog');
+                var header = modal.querySelector('.modal-header');
+                var drag = null;
+
+                if (!dialog || !header) {
+                    return;
+                }
+
+                header.addEventListener('pointerdown', function (event) {
+                    if (event.button !== 0 || event.target.closest('[data-bs-dismiss="modal"]')) {
+                        return;
+                    }
+
+                    var bounds = dialog.getBoundingClientRect();
+
+                    dialog.style.position = 'fixed';
+                    dialog.style.margin = '0';
+                    dialog.style.width = bounds.width + 'px';
+                    dialog.style.left = bounds.left + 'px';
+                    dialog.style.top = bounds.top + 'px';
+                    drag = {
+                        pointerId: event.pointerId,
+                        offsetX: event.clientX - bounds.left,
+                        offsetY: event.clientY - bounds.top
+                    };
+                    header.setPointerCapture(event.pointerId);
+                    event.preventDefault();
+                });
+
+                header.addEventListener('pointermove', function (event) {
+                    if (!drag || drag.pointerId !== event.pointerId) {
+                        return;
+                    }
+
+                    var bounds = dialog.getBoundingClientRect();
+                    var left = Math.max(0, Math.min(event.clientX - drag.offsetX, window.innerWidth - bounds.width));
+                    var top = Math.max(0, Math.min(event.clientY - drag.offsetY, window.innerHeight - bounds.height));
+
+                    dialog.style.left = left + 'px';
+                    dialog.style.top = top + 'px';
+                });
+
+                function stopDragging(event) {
+                    if (!drag || drag.pointerId !== event.pointerId) {
+                        return;
+                    }
+
+                    drag = null;
+                    header.releasePointerCapture(event.pointerId);
+                }
+
+                header.addEventListener('pointerup', stopDragging);
+                header.addEventListener('pointercancel', stopDragging);
+            }
+
             JQuery(document).ready(function () {
+
+                makeModalDraggable('bfPreviewModal');
+                makeModalDraggable('bfPreviewModal2');
 
                 // After a redirect from the "Options" tab's own save (bfOptionsForm ->
                 // forms.save -> back here with #fragment-3), reopen that tab instead of

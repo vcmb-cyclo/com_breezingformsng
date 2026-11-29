@@ -191,6 +191,11 @@ final class FormDebugBarTest extends TestCase
         self::assertStringContainsString('<a href="/f?c=dark" title="COM_BREEZINGFORMSNG_DEBUG_BAR_COLOR_DARK"', $html);
         self::assertStringContainsString('aria-current="true"', $html);
         self::assertStringContainsString('<code>ff_Email_validation</code>', $html);
+        self::assertStringContainsString('<td><code>12</code></td><td><code>Email</code></td>', $html);
+        self::assertStringContainsString(
+            '<button type="button" class="bfng-debug__sort" data-bfng-debug-sort',
+            $html
+        );
         self::assertStringContainsString('42&nbsp;ms', $html);
         self::assertStringContainsString('<td>JYES</td>', $html);
         self::assertStringContainsString(

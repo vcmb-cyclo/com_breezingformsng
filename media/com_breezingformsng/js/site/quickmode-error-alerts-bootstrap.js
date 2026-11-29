@@ -68,7 +68,8 @@ function bfShowErrors(error) {
 
         // ff_validation concatenates these same messages, sometimes without newlines.
         var aggregateIndex = aggregate.indexOf(rawMessage);
-        if (aggregateIndex !== -1) {
+        var precedingText = aggregate.slice(aggregate.lastIndexOf("\n", aggregateIndex) + 1, aggregateIndex);
+        if (aggregateIndex !== -1 && !/^\d+ - $/.test(precedingText)) {
             aggregate = aggregate.slice(0, aggregateIndex) + "\n" + aggregate.slice(aggregateIndex + rawMessage.length);
         }
 

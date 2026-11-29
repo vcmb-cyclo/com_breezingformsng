@@ -3,6 +3,23 @@
     <changelog>
         <element>com_breezingformsng</element>
         <type>component</type>
+        <version>6.1.1-RC8</version>
+        <addition>
+            <item>Installer: a completion screen summarises the installed component and next steps.</item>
+            <item>Frontend debug bar: field IDs, sortable diagnostics columns and ID-aware tooltips and edit windows.</item>
+        </addition>
+        <change>
+            <item>QuickMode: larger, draggable preview windows and clearer validation feedback.</item>
+            <item>Administration: contextual help is available on the main management screens.</item>
+        </change>
+        <fix>
+            <item>Frontend validation errors now identify the affected field and retain their links.</item>
+            <item>Integration deliveries now have a durable outbox foundation for reliable processing.</item>
+        </fix>
+    </changelog>
+    <changelog>
+        <element>com_breezingformsng</element>
+        <type>component</type>
         <version>6.1.1-RC7</version>
         <addition>
             <item>Form editor: opening and closing dates and a record limit.</item>

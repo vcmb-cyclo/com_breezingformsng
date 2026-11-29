@@ -27,8 +27,11 @@ final class DatabaseAuditExpectedColumnsTest extends TestCase
 
         $expected = DatabaseAuditService::parseExpectedColumns($sql);
 
-        self::assertCount(15, $expected);
+        self::assertCount(18, $expected);
         self::assertSame(['operation', 'created'], $expected['facileforms_transfer_operations']);
+        self::assertContains('connector_id', $expected['facileforms_integration_actions']);
+        self::assertContains('event_id', $expected['facileforms_integration_events']);
+        self::assertContains('action_id', $expected['facileforms_integration_executions']);
         self::assertSame(['id', 'value'], $expected['facileforms_config']);
         self::assertContains('debug_mode', $expected['facileforms_forms']);
         self::assertContains('modified', $expected['facileforms_forms']);

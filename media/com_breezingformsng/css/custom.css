@@ -343,6 +343,25 @@ joomla-toolbar-button {
     padding: 25px;
 }
 
+#bfPreviewModal .modal-dialog,
+#bfPreviewModal2 .modal-dialog {
+    margin-top: 1rem !important;
+    max-width: min(92vw, 1400px) !important;
+    width: min(92vw, 1400px);
+}
+
+#bfPreviewModal .modal-header,
+#bfPreviewModal2 .modal-header {
+    cursor: move;
+    user-select: none;
+}
+
+#bfPreviewModal iframe.iframe,
+#bfPreviewModal2 iframe.iframe {
+    height: calc(100vh - 5rem) !important;
+    width: 100% !important;
+}
+
 /*
 sidebar
 */

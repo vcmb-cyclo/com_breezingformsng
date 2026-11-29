@@ -1,0 +1,125 @@
+<?php
+
+/**
+ * @package BreezingFormsNG
+ * @copyright Copyright (C) 2026 by XDA+GIL
+ * @license GNU General Public License version 2 or later; see LICENSE.txt
+ */
+
+declare(strict_types=1);
+
+namespace Vcmb\Component\BreezingformsNG\Administrator\Service;
+
+\defined('_JEXEC') or die;
+
+/**
+ * The screen shown at the end of an installation or update: what is installed, what is new in
+ * this version, the sample forms and where to start.
+ */
+final class InstallSummary
+{
+    /** Category of the release notes, with the colour of its label. */
+    private const CATEGORIES = [
+        'security' => 'bg-danger',
+        'addition' => 'bg-success',
+        'change' => 'bg-info text-dark',
+        'fix' => 'bg-warning text-dark',
+    ];
+
+    /**
+     * @param string $changelog The release notes of the package, in the format of Joomla
+     *
+     * @return array<string, list<string>> Items by category, empty when the version has none
+     */
+    public static function releaseNotes(string $changelog, string $version): array
+    {
+        $previous = libxml_use_internal_errors(true);
+        $xml = simplexml_load_string($changelog, \SimpleXMLElement::class, LIBXML_NONET);
+        libxml_clear_errors();
+        libxml_use_internal_errors($previous);
+
+        if ($xml === false) {
+            return [];
+        }
+
+        foreach ($xml->changelog as $entry) {
+            if (trim((string) $entry->version) !== $version) {
+                continue;
+            }
+
+            $notes = [];
+
+            foreach (array_keys(self::CATEGORIES) as $category) {
+                foreach ($entry->{$category}->item ?? [] as $item) {
+                    $notes[$category][] = trim((string) $item);
+                }
+            }
+
+            return $notes;
+        }
+
+        return [];
+    }
+
+    /**
+     * @param list<array{name: string, enabled: bool}> $extensions
+     * @param array<string, list<string>>              $notes
+     * @param callable(string): string                 $text  Translates a key
+     * @param array{logo: string, forms: string, samples: string, site: string, support: string} $links
+     */
+    public static function render(
+        string $version,
+        array $extensions,
+        array $notes,
+        callable $text,
+        array $links
+    ): string {
+        $escape = static fn (string $value): string => htmlspecialchars($value, ENT_QUOTES, 'UTF-8');
+        $t = static fn (string $key): string => $escape($text('COM_BREEZINGFORMSNG_INSTALL_SUMMARY_' . $key));
+
+        $html = '<div class="card my-3 bfng-install-summary"><div class="card-body"><div class="row g-4">'
+            . '<div class="col-md-3 text-center">'
+            . '<img src="' . $escape($links['logo']) . '" alt="BreezingForms NG" class="img-fluid" width="220">'
+            . '<p class="h5 mt-3">BreezingForms NG<br><span class="text-nowrap">' . $escape($version) . '</span></p>'
+            . '</div><div class="col-md-9">';
+
+        if ($extensions !== []) {
+            $html .= '<h2 class="h5">' . $t('EXTENSIONS') . '</h2><ul class="list-unstyled">';
+
+            foreach ($extensions as $extension) {
+                $html .= '<li class="mb-1">' . $escape($extension['name']) . ' <span class="badge '
+                    . ($extension['enabled'] ? 'bg-success">' . $t('ENABLED') : 'bg-secondary">' . $t('DISABLED'))
+                    . '</span></li>';
+            }
+
+            $html .= '</ul>';
+        }
+
+        if ($notes !== []) {
+            $html .= '<h2 class="h5 mt-4">' . $t('NEWS') . '</h2><ul class="list-unstyled">';
+
+            foreach (self::CATEGORIES as $category => $colour) {
+                foreach ($notes[$category] ?? [] as $item) {
+                    $html .= '<li class="mb-1"><span class="badge ' . $colour . ' me-2">'
+                        . $t(strtoupper($category)) . '</span><span lang="en">' . $escape($item) . '</span></li>';
+                }
+            }
+
+            $html .= '</ul>';
+        }
+
+        // The message area of the installer colours its links: the buttons keep their own text colour.
+        $button = static fn (string $url, string $label, string $class, bool $external): string =>
+            '<a class="btn text-white text-decoration-none ' . $class . '" href="' . $escape($url) . '"'
+            . ($external ? ' target="_blank" rel="noopener noreferrer"' : '') . '>' . $label . '</a>';
+
+        return $html
+            . '<div class="alert alert-info mt-4"><p class="mb-2">' . $t('SAMPLES') . '</p>'
+            . $button($links['samples'], $t('SAMPLES_BUTTON'), 'btn-primary', false) . '</div>'
+            . '<div class="d-flex flex-wrap gap-2">'
+            . $button($links['forms'], $t('FORMS_BUTTON'), 'btn-primary btn-lg', false)
+            . $button($links['site'], $t('SITE_BUTTON'), 'btn-secondary', true)
+            . $button($links['support'], $t('SUPPORT_BUTTON'), 'btn-secondary', true)
+            . '</div></div></div></div></div>';
+    }
+}

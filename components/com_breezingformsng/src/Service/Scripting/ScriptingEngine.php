@@ -582,7 +582,7 @@ final class ScriptingEngine
                 }
                 $code .= " if( typeof bfDeactivateField == 'undefined' || !bfDeactivateField['ff_nm_" . $row->name . "[]'] ){ " . nl();
                 $code .= "        errorout = " . $funcname . "(document." . $this->processor->form_id . "['ff_nm_" . $row->name . "[]']," . $msg . ");" . nl();
-                $code .= "        error += errorout" . nl();
+                $code .= "        if (errorout != '') error += " . (int) $row->id . " + ' - ' + errorout.trim() + \"\\n\";" . nl();
                 $code .= "        if(typeof inlineErrorElements != 'undefined'){" . nl();
                 $code .= "             inlineErrorElements.push([\"" . $row->name . "\",errorout]);" . nl();
                 $code .= "        }" . nl();

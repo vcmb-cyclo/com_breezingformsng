@@ -57,13 +57,11 @@
         tooltip.setAttribute('role', 'tooltip');
         tag.setAttribute('aria-describedby', id);
 
-        // Cells: technical name, label, type, required, validation.
+        // Cells: id, technical name, label, type, required, validation.
         const headings = row.closest('table')?.querySelectorAll('thead th') ?? [];
         [...row.cells].forEach((cell, index) => {
             let value = cell.textContent.trim();
-            if (index === 0 && Number(row.dataset.bfngId) > 0) {
-                value += ` (#${row.dataset.bfngId})`;
-            } else if (index === 2 && row.dataset.bfngTypeName) {
+            if (index === 3 && row.dataset.bfngTypeName) {
                 value = `${row.dataset.bfngTypeName} (${value})`;
             }
             if (value === '' || !headings[index]) {
@@ -139,6 +137,37 @@
         element.textContent = text;
 
         return element;
+    };
+
+    const enableTableSorting = () => {
+        document.querySelectorAll('.bfng-debug__table table').forEach((table) => {
+            const body = table.tBodies[0];
+
+            if (!body) {
+                return;
+            }
+
+            table.querySelectorAll('[data-bfng-debug-sort]').forEach((button, index) => {
+                button.addEventListener('click', () => {
+                    const heading = button.closest('th');
+                    const ascending = heading.getAttribute('aria-sort') !== 'ascending';
+                    const rows = [...body.rows];
+                    const compare = new Intl.Collator(undefined, { numeric: true, sensitivity: 'base' });
+
+                    rows.sort((left, right) => {
+                        const result = compare.compare(
+                            left.cells[index]?.textContent.trim() ?? '',
+                            right.cells[index]?.textContent.trim() ?? '',
+                        );
+
+                        return ascending ? result : -result;
+                    });
+                    body.append(...rows);
+                    table.querySelectorAll('thead th').forEach((cell) => cell.setAttribute('aria-sort', 'none'));
+                    heading.setAttribute('aria-sort', ascending ? 'ascending' : 'descending');
+                });
+            });
+        });
     };
 
     // Moves and settings changed on the page and not yet saved, with the bar to save or cancel them.
@@ -406,10 +435,10 @@
 
     // Window to change the texts of a field, whether it is required and its limits.
     const openWindow = (bar, field, texts, pending, keyboard) => {
-        const { name, edit: values } = field;
+        const { id, name, edit: values } = field;
         const dialog = make('dialog', 'bfng-debug-window');
         const form = make('form', 'bfng-debug-window__form');
-        const title = make('h2', 'bfng-debug-window__title', `${texts.title} : ${name}`);
+        const title = make('h2', 'bfng-debug-window__title', `${texts.title} : ${name} (${id})`);
         title.id = `bfng-debug-window-${bar.dataset.bfngForm}`;
         dialog.setAttribute('aria-labelledby', title.id);
         form.append(title);
@@ -554,7 +583,14 @@
             const holder = fieldTag(row, `${bar.id || 'bfng-debug'}-field-${index}`);
             target.before(holder);
             const edit = row.dataset.bfngEdit ? JSON.parse(row.dataset.bfngEdit) : null;
-            fields.push({ name, parent: row.dataset.bfngParent, edit, holder, zone: wrapper ?? holder.parentElement });
+            fields.push({
+                id: row.dataset.bfngId,
+                name,
+                parent: row.dataset.bfngParent,
+                edit,
+                holder,
+                zone: wrapper ?? holder.parentElement,
+            });
         }
 
         // Without a wrapper of its own, a field is dropped on its tag.
@@ -572,6 +608,8 @@
     };
 
     const start = () => {
+        enableTableSorting();
+
         for (const bar of document.querySelectorAll('.bfng-debug')) {
             bar.addEventListener('change', changeOption);
             if (bar.dataset.bfngDebugNames !== '0') {
