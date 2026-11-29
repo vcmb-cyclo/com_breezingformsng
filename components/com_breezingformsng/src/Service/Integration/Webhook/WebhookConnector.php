@@ -27,6 +27,7 @@ final class WebhookConnector implements ConnectorInterface
         $this->http = $http ?? new JoomlaWebhookHttpClient();
     }
 
+    #[\Override]
     public function descriptor(): ConnectorDescriptor
     {
         return new ConnectorDescriptor('webhook', 'Webhook', [
@@ -38,6 +39,7 @@ final class WebhookConnector implements ConnectorInterface
         ], ['http.post', 'hmac.sha256']);
     }
 
+    #[\Override]
     public function execute(IntegrationExecutionContext $context): ConnectorResult
     {
         try {
