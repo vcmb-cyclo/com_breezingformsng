@@ -15,7 +15,7 @@
             <item>Updates give author columns the collation expected by the database audit.</item>
             <item>Installer: a completion screen summarises the installed component and next steps.</item>
             <item>Frontend debug bar: field IDs, sortable diagnostics columns and ID-aware tooltips and edit windows.</item>
-        </addition>
+        </fix>
         <change>
             <item>QuickMode: larger, draggable preview windows and clearer validation feedback.</item>
             <item>Administration: contextual help is available on the main management screens.</item>
