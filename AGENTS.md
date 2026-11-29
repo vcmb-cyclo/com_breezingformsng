@@ -31,6 +31,7 @@
 - Before pushing to a branch associated with a pull request, run PHPStan and the PHPUnit test suite against the exact current worktree. Both checks must finish successfully (exit code 0); a failed, skipped, stale or not-run check blocks the push. Rerun them after any subsequent code change, and report skipped tests separately.
 - After copying files into `joomla6-joomla-1`, restore the installed files to `www-data:www-data` with normal file permissions so Joomla updates remain writable.
 - For installer/DB changes, verify fresh install, upgrade from the previous schema and rerun idempotence against disposable database copies. For view/form changes, verify relevant frontend and administrator paths, ACL deny/allow, CSRF, translations and dark/mobile layout.
+- For every visual validation, MUST test the Windows reference display at 1920 × 1080 physical pixels with 125% scaling (1536 × 864 logical CSS pixels; 120 logical DPI). Account for browser chrome, taskbar and window borders when determining the usable viewport; interfaces, text and controls render 1.25× their CSS-pixel size on this display.
 - Report changed files, functional and migration impact, security considerations, checks run with pass/fail/not-run results, and remaining risks. Never claim a check passed unless executed.
 
 ## Agent workflow
