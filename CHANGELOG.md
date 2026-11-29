@@ -12,6 +12,7 @@
 
 - QuickMode: remove residual spacing from the Properties tab and keep hidden state markers out of the layout.
 - About audit: show row counts for unexpected legacy tables and only offer deletion for an empty `#__breezingforms` table.
+- QuickMode: clearing an opening or closing date also clears its time; no extra clear button is displayed.
 
 ## 6.1.1-RC8
 
