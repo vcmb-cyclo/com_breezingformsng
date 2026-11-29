@@ -86,7 +86,10 @@ final class IntegrationOutboxWriter
             ->bind(':createdAt', $now, ParameterType::STRING)
             ->bind(':updatedAt', $now, ParameterType::STRING);
 
-        $this->database->setQuery((string) $query . ' ON DUPLICATE KEY UPDATE id = id')->execute();
+        // The clause the query builder cannot express goes into the query object itself,
+        // which keeps the bound values.
+        $query->setQuery((string) $query . ' ON DUPLICATE KEY UPDATE id = id');
+        $this->database->setQuery($query)->execute();
     }
 
     /** Do not duplicate submission data when the form has no active destination. */
