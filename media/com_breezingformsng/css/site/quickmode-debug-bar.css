@@ -170,6 +170,16 @@
     display: block;
 }
 
+/* Each field wrapper forms a stacking context in several shipped themes. */
+.bfng-debug-field:is(:hover, :focus-within) {
+    z-index: 1200;
+}
+
+/* Classic forms clip every field wrapper; debug tooltips must escape that box. */
+.bfQuickMode .bfElemWrap:has(.bfng-debug-field) {
+    overflow: visible;
+}
+
 .bfng-debug-field-name[draggable="true"] {
     cursor: grab;
 }
@@ -438,6 +448,29 @@ dialog.bfng-debug-window::backdrop {
     padding: .2rem .5rem;
     border-block-end: 1px solid #dee2e6;
     text-align: start;
+}
+
+.bfng-debug__sort {
+    padding: 0;
+    color: inherit;
+    background: transparent;
+    border: 0;
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.bfng-debug__sort::after {
+    content: ' ↕';
+    font-size: .8em;
+}
+
+th[aria-sort="ascending"] .bfng-debug__sort::after {
+    content: ' ▲';
+}
+
+th[aria-sort="descending"] .bfng-debug__sort::after {
+    content: ' ▼';
 }
 
 .bfng-debug code {

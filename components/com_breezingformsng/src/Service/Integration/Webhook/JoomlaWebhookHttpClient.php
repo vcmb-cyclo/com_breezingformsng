@@ -19,6 +19,7 @@ final class JoomlaWebhookHttpClient implements WebhookHttpClient
         $this->http = $http ?? (new HttpFactory())->getHttp(['follow_location' => false]);
     }
 
+    #[\Override]
     public function post(string $url, string $body, array $headers, int $timeout): int
     {
         return $this->http->post($url, $body, $headers, $timeout)->getStatusCode();

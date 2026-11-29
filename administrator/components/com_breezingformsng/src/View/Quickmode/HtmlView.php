@@ -182,6 +182,7 @@ class HtmlView extends BaseHtmlView
         $wa->useScript('com_breezingformsng.form-mail-template');
         $wa->usePreset('choicesjs')->useScript('com_breezingformsng.library-select');
         Text::script('COM_BREEZINGFORMSNG_LIBRARY_SEARCH');
+        Text::script('COM_BREEZINGFORMSNG_QM_EMPTY_CUSTOM_VALIDATION');
         Text::script('JGLOBAL_SELECT_NO_RESULTS_MATCH');
         $wa->useStyle('com_breezingformsng.quickmode-style');
         $wa->useStyle('com_breezingformsng.jstree3-style');

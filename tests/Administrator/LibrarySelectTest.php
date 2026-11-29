@@ -82,6 +82,21 @@ final class LibrarySelectTest extends TestCase
         }
     }
 
+    public function testValidationListLeadsWithTheRequiredValueCheck(): void
+    {
+        $script = file_get_contents(self::ROOT . 'media/com_breezingformsng/js/admin/quickmode-app-properties.js');
+        self::assertIsString($script);
+
+        self::assertMatchesRegularExpression(
+            '/const validationScriptPriority = \{\s*ff_valuenotempty:\s*0,/',
+            $script
+        );
+        self::assertStringContainsString(
+            'orderedValidationScripts(appScope.elementScripts.validation)',
+            $script
+        );
+    }
+
     public function testTheOpenListIsNotCutOffByTheTabsOfTheEditor(): void
     {
         $css = file_get_contents(self::ROOT . 'media/com_breezingformsng/css/bfng-admin.css');

@@ -142,8 +142,11 @@ final class FormDebugBarBuilder
         $html .= '</dl><div class="bfng-debug__table"><table><caption>' . $this->label('FIELDS')
             . ' (' . count($data['fields']) . ')</caption><thead><tr>';
 
-        foreach (['FIELD_NAME', 'FIELD_LABEL', 'FIELD_TYPE', 'FIELD_REQUIRED', 'FIELD_VALIDATION'] as $key) {
-            $html .= '<th scope="col">' . $this->label($key) . '</th>';
+        foreach (['FIELD_ID', 'FIELD_NAME', 'FIELD_LABEL', 'FIELD_TYPE', 'FIELD_REQUIRED', 'FIELD_VALIDATION'] as $key) {
+            $label = ($this->translate)('COM_BREEZINGFORMSNG_DEBUG_BAR_' . $key);
+            $sortBy = sprintf(($this->translate)('COM_BREEZINGFORMSNG_DEBUG_BAR_SORT_BY'), $label);
+            $html .= '<th scope="col" aria-sort="none"><button type="button" class="bfng-debug__sort"'
+                . ' data-bfng-debug-sort aria-label="' . self::escape($sortBy) . '">' . self::escape($label) . '</button></th>';
         }
 
         $html .= '</tr></thead><tbody>';
@@ -164,7 +167,8 @@ final class FormDebugBarBuilder
                 . '" data-bfng-type="' . self::escape($field['editorType'])
                 . '" data-bfng-type-name="' . self::escape($field['typeName'])
                 . '" data-bfng-edit="' . self::escape((string) json_encode($field['edit']))
-                . '"><td><code>' . $name . '</code></td>'
+                . '"><td><code>' . $field['id'] . '</code></td>'
+                . '<td><code>' . $name . '</code></td>'
                 . '<td>' . self::escape(strip_tags($field['label'])) . '</td>'
                 . '<td><code>' . self::escape($field['type']) . '</code></td>'
                 . '<td>' . self::escape(($this->translate)($field['required'] ? 'JYES' : 'JNO')) . '</td>'
