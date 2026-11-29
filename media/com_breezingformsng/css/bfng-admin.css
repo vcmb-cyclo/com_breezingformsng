@@ -305,17 +305,6 @@ a.bfng-seg__opt {
   display: none !important;
 }
 
-.bfng-validity-date-control {
-  display: inline-flex;
-  align-items: stretch;
-}
-.bfng-validity-date-control .bfng-validity-clear {
-  margin-left: -1px;
-  border-radius: 0 var(--bs-border-radius, .375rem) var(--bs-border-radius, .375rem) 0;
-}
-.bfng-validity-date-control input[type="date"] {
-  border-radius: var(--bs-border-radius, .375rem) 0 0 var(--bs-border-radius, .375rem);
-}
 
 /* .bfng-field: label column + control(s), see charte section 05.
    Deliberately not a CSS grid: property wraps in the existing templates

@@ -22,23 +22,16 @@
 
     const selects = () => Array.from(document.querySelectorAll('select[data-bfng-validity-page]'));
 
-    document.addEventListener('click', (event) => {
-        const button = event.target.closest('[data-bfng-validity-clear]');
+    ['Open', 'Close'].forEach((prefix) => {
+        document.getElementById(`bfValidity${prefix}Date`)?.addEventListener('input', (event) => {
+            if (event.target.value === '') {
+                const time = document.getElementById(`bfValidity${prefix}Time`);
 
-        if (!button) {
-            return;
-        }
-
-        const prefix = button.dataset.bfngValidityClear === 'close' ? 'Close' : 'Open';
-        const date = document.getElementById(`bfValidity${prefix}Date`);
-        const time = document.getElementById(`bfValidity${prefix}Time`);
-
-        if (date) {
-            date.value = '';
-        }
-        if (time) {
-            time.value = '';
-        }
+                if (time) {
+                    time.value = '';
+                }
+            }
+        });
     });
 
     const pagesOf = (tree) => (tree?.children || []).filter((node) => node.properties?.type === 'page');

@@ -202,13 +202,8 @@ use Joomla\CMS\Language\Text;
                                                     <?php echo Text::_('COM_BREEZINGFORMSNG_VALIDITY_OPEN_DATE'); ?>
                                                 </label>
                                                 <div class="d-flex flex-wrap gap-2 align-items-center">
-                                                    <span class="bfng-validity-date-control">
-                                                        <input type="date" id="bfValidityOpenDate" class="form-control w-auto d-inline-block"
-                                                            aria-label="<?php echo Text::_('COM_BREEZINGFORMSNG_VALIDITY_OPEN_DATE'); ?>">
-                                                        <button type="button" class="btn btn-outline-secondary bfng-validity-clear" data-bfng-validity-clear="open">
-                                                            <?php echo Text::_('COM_BREEZINGFORMSNG_VALIDITY_CLEAR'); ?>
-                                                        </button>
-                                                    </span>
+                                                    <input type="date" id="bfValidityOpenDate" class="form-control w-auto d-inline-block"
+                                                        aria-label="<?php echo Text::_('COM_BREEZINGFORMSNG_VALIDITY_OPEN_DATE'); ?>">
                                                     <input type="time" id="bfValidityOpenTime" class="form-control w-auto d-inline-block"
                                                         aria-label="<?php echo Text::_('COM_BREEZINGFORMSNG_VALIDITY_TIME'); ?>">
                                                     <div class="bfng-validity-message-fields ms-auto">
@@ -230,13 +225,8 @@ use Joomla\CMS\Language\Text;
                                                     <?php echo Text::_('COM_BREEZINGFORMSNG_VALIDITY_CLOSE_DATE'); ?>
                                                 </label>
                                                 <div class="d-flex flex-wrap gap-2 align-items-center">
-                                                    <span class="bfng-validity-date-control">
-                                                        <input type="date" id="bfValidityCloseDate" class="form-control w-auto d-inline-block"
-                                                            aria-label="<?php echo Text::_('COM_BREEZINGFORMSNG_VALIDITY_CLOSE_DATE'); ?>">
-                                                        <button type="button" class="btn btn-outline-secondary bfng-validity-clear" data-bfng-validity-clear="close">
-                                                            <?php echo Text::_('COM_BREEZINGFORMSNG_VALIDITY_CLEAR'); ?>
-                                                        </button>
-                                                    </span>
+                                                    <input type="date" id="bfValidityCloseDate" class="form-control w-auto d-inline-block"
+                                                        aria-label="<?php echo Text::_('COM_BREEZINGFORMSNG_VALIDITY_CLOSE_DATE'); ?>">
                                                     <input type="time" id="bfValidityCloseTime" class="form-control w-auto d-inline-block"
                                                         aria-label="<?php echo Text::_('COM_BREEZINGFORMSNG_VALIDITY_TIME'); ?>">
                                                     <div class="bfng-validity-message-fields ms-auto">
