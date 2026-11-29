@@ -1883,6 +1883,11 @@ JQuery(document).on('change', 'input[name="bfStripeReturnMode"]', function () {
             var mdata = appScope.getProperties(appScope.selectedTreeElement);
             if (mdata) {
 
+                var warning = JQuery('#bfEmptyCustomValidationWarning');
+                warning.text(Joomla.Text._('COM_BREEZINGFORMSNG_QM_EMPTY_CUSTOM_VALIDATION'));
+                warning.prop('hidden', !(Number(mdata.validationCondition) === 2
+                    && String(mdata.validationCode || '').trim() === ''));
+
                 JQuery('#bfValidationScript').css('display', '');
 
                 window.bfLibrarySelect.fill(

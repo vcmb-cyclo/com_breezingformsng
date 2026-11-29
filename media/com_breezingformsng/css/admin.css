@@ -409,3 +409,10 @@ overflow:hidden;width: 100%;
     box-shadow: none;
     color: #e7ebf0;
 }
+.bfng-tree-validation-error::after {
+    color: var(--danger, #dc3545);
+    content: '▲';
+    font-size: .7rem;
+    margin-left: .35rem;
+    vertical-align: middle;
+}

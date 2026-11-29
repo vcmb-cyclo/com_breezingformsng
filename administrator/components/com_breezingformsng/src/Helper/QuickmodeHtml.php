@@ -229,8 +229,8 @@ final class QuickmodeHtml
             'bfPreviewModal',
             array(
                 'url' => Uri::root() . "index.php?format=html&tmpl=component&option=com_breezingformsng&ff_form=" . $formId . "&ff_page=1",
-                'width' => '1024px',
-                'height' => '500px'
+                'width' => '92vw',
+                'height' => '80vh'
             )
         );
 
@@ -238,8 +238,8 @@ final class QuickmodeHtml
             'bfPreviewModal2',
             array(
                 'url' => Uri::root() . "index.php?format=html&option=com_breezingformsng&ff_form=" . $formId . "&ff_page=1",
-                'width' => '1024px',
-                'height' => '500px'
+                'width' => '92vw',
+                'height' => '80vh'
             )
         );
         ?>
