@@ -305,15 +305,15 @@ a.bfng-seg__opt {
   display: none !important;
 }
 
-.bfng-validity-time-control {
+.bfng-validity-date-control {
   display: inline-flex;
   align-items: stretch;
 }
-.bfng-validity-time-control .bfng-validity-clear {
+.bfng-validity-date-control .bfng-validity-clear {
   margin-left: -1px;
   border-radius: 0 var(--bs-border-radius, .375rem) var(--bs-border-radius, .375rem) 0;
 }
-.bfng-validity-time-control input[type="time"] {
+.bfng-validity-date-control input[type="date"] {
   border-radius: var(--bs-border-radius, .375rem) 0 0 var(--bs-border-radius, .375rem);
 }
 
