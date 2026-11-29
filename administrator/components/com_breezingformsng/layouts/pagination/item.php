@@ -16,7 +16,7 @@ use Joomla\CMS\Language\Text;
 
 /**
  * Joomla pagination over the list of the edited item, one item per page, at
- * the end of the toolbar. The admin layout of Joomla submits adminForm (here,
+ * the top of the page. The admin layout of Joomla submits adminForm (here,
  * the item being edited), so the pages are rendered as links, with the
  * markup of joomla.pagination.link.
  *

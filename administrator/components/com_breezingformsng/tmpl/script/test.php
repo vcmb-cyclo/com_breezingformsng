@@ -42,6 +42,9 @@ $modifiedAudit = $modifiedBy !== ''
     <span class="icon-warning text-warning" aria-hidden="true"></span>
     <span id="bf-script-auto-unit-warning-text"></span>
   </div>
+  <?php if ($this->itemPagination !== '') { ?>
+    <div class="d-flex mb-3"><?php echo $this->itemPagination; ?></div>
+  <?php } ?>
   <div class="d-flex justify-content-between align-items-center mb-3">
     <h2 class="m-0"><?php echo Text::_('COM_BREEZINGFORMSNG_TEST_SCRIPT'); ?></h2>
     <button type="button" class="btn btn-primary" onclick="return bfRunAllScriptTests();">

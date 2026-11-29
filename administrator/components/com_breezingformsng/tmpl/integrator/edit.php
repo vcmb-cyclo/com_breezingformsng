@@ -79,6 +79,10 @@ $typeLabelOf = static fn(string $type): string => isset($elementIcons[$type])
   <?= HTMLHelper::_('form.token'); ?>
 </form>
 
+<?php if ($this->itemPagination !== '') : ?>
+<div class="d-flex mb-3"><?= $this->itemPagination; ?></div>
+<?php endif; ?>
+
 <?php /* ── Base data card ── */ ?>
 <div class="card mb-3">
   <div class="card-header"><strong><?= Text::_('COM_BREEZINGFORMSNG_INTEGRATOR_BASE_DATA'); ?></strong></div>

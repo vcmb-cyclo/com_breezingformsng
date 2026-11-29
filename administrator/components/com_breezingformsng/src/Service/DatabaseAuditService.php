@@ -20,6 +20,8 @@ final class DatabaseAuditService
 
     private const EXPECTED_TABLES = [
         'facileforms_config',
+        'facileforms_migrations',
+        'facileforms_migration_context',
         'facileforms_packages',
         'facileforms_compmenus',
         'facileforms_forms',

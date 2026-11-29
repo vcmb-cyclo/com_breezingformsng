@@ -22,6 +22,7 @@ use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Router\Route;
 use Joomla\CMS\Session\Session;
+use Vcmb\Component\BreezingformsNG\Administrator\Helper\HelpButton;
 use Vcmb\Component\BreezingformsNG\Administrator\Model\PieceModel;
 use Vcmb\Component\BreezingformsNG\Administrator\Service\AreaAccess;
 use Vcmb\Component\BreezingformsNG\Administrator\Service\FormVersioning;
@@ -51,6 +52,8 @@ class HtmlView extends BaseHtmlView
     public bool $canEdit = false;
     // A saved item is published from its icon, by Ajax, as a form in QuickMode.
     public bool $canEditState = false;
+    /** The pages over the list of items, empty for a single one. */
+    public string $itemPagination = '';
     public string $auditCreatedBy = '';
     public string $auditModifiedBy = '';
     /** @var array<string, int> */
@@ -195,9 +198,10 @@ class HtmlView extends BaseHtmlView
         }
 
         $toolbar->cancel('piece.cancel', $saved ? 'JTOOLBAR_CLOSE' : 'JTOOLBAR_CANCEL');
+        HelpButton::add($toolbar, 'piece');
 
         if ($saved) {
-            $this->addItemPagination($toolbar, 'Pieces', (int) $item->id, 'piece.navigate');
+            $this->itemPagination = $this->renderItemPagination('Pieces', (int) $item->id, 'piece.navigate');
         }
 
         $wa = $document->getWebAssetManager();
@@ -271,13 +275,14 @@ class HtmlView extends BaseHtmlView
         $toolbar->linkButton('edit', 'COM_BREEZINGFORMSNG_TEST_BACK')
             ->url(Route::_('index.php?option=com_breezingformsng&task=piece.edit&id=' . (int) $item->id))
             ->icon('icon-undo');
-        $this->addItemPagination(
-            $toolbar,
+        $this->itemPagination = $this->renderItemPagination(
             'Pieces',
             (int) $item->id,
             'piece.navigate',
             ['test_context' => 1, ...($this->testMode !== '' ? ['test_mode' => $this->testMode] : [])]
         );
+
+        HelpButton::add($toolbar, 'piece');
 
         $document->getWebAssetManager()->registerAndUseScript(
             'com_breezingformsng.pieces-test',

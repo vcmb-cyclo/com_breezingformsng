@@ -20,6 +20,7 @@ use Joomla\CMS\Router\Route;
 use Joomla\CMS\Toolbar\Button\ConfirmButton;
 use Joomla\Database\DatabaseInterface;
 use Vcmb\Component\BreezingformsNG\Administrator\Controller\PackagesController;
+use Vcmb\Component\BreezingformsNG\Administrator\Helper\HelpButton;
 use Vcmb\Component\BreezingformsNG\Administrator\Mcp\McpAvailability;
 use Vcmb\Component\BreezingformsNG\Administrator\Model\PackageTransferModel;
 use Vcmb\Component\BreezingformsNG\Administrator\Service\AreaAccess;
@@ -323,5 +324,7 @@ final class HtmlView extends BaseHtmlView
                     $toolbar->preferences('com_breezingformsng');
                 }
         }
+
+        HelpButton::add($toolbar, 'packages');
     }
 }

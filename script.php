@@ -28,6 +28,11 @@ use Joomla\Filesystem\Folder;
 use Joomla\CMS\Log\Log;
 use Joomla\CMS\Table\Menu;
 use Vcmb\Component\BreezingformsNG\Administrator\Service\LibraryImportSummary;
+use Vcmb\Component\BreezingformsNG\Administrator\Service\Migration\DatabaseMigrationStore;
+use Vcmb\Component\BreezingformsNG\Administrator\Service\Migration\InstallCheckpoint;
+use Vcmb\Component\BreezingformsNG\Administrator\Service\Migration\MigrationRegistry;
+use Vcmb\Component\BreezingformsNG\Administrator\Service\Migration\MigrationRunner;
+use Vcmb\Component\BreezingformsNG\Administrator\Service\Migration\SemanticVersion;
 
 Log::addLogger(
     [
@@ -94,12 +99,19 @@ class com_breezingformsngInstallerScript implements InstallerScriptInterface
 
     /** Schema version of the installed component, read before the SQL updates run. */
     private string $schemaVersionBeforeUpdate = '';
+    private ?InstallCheckpoint $migrationCheckpoint = null;
+    private ?string $migrationSourceVersion = null;
+    private string $migrationTargetVersion = '';
+    private bool $migrationFreshInstall = false;
     /** @var bool */
     private $utf8mb4SupportChecked = false;
     /** @var bool */
     private $utf8mb4Supported = false;
     /** @var string */
     private $utf8mb4Collation = 'utf8mb4_general_ci';
+
+    /** Collation used by the database audit for newly created text columns. */
+    private string $auditTextCollation = 'utf8mb4_unicode_ci';
     /** @var bool */
     private $utf8mb4CheckPerformed = false;
     /** @var bool */
@@ -335,6 +347,13 @@ class com_breezingformsngInstallerScript implements InstallerScriptInterface
 
                 if (!in_array($this->utf8mb4Collation, $available, true) && !empty($available)) {
                     $this->utf8mb4Collation = $available[0];
+                }
+
+                foreach (['utf8mb4_0900_ai_ci', 'utf8mb4_unicode_520_ci', 'utf8mb4_unicode_ci'] as $candidate) {
+                    if (in_array($candidate, $available, true)) {
+                        $this->auditTextCollation = $candidate;
+                        break;
+                    }
                 }
             }
         } catch (\Throwable $e) {
@@ -822,7 +841,7 @@ class com_breezingformsngInstallerScript implements InstallerScriptInterface
             return '';
         }
 
-        return ' COLLATE ' . $this->utf8mb4Collation;
+        return ' COLLATE ' . $this->auditTextCollation;
     }
 
     private function migrateLegacyConfig(): void
@@ -3835,6 +3854,8 @@ class com_breezingformsngInstallerScript implements InstallerScriptInterface
     {
         $this->log('Fresh installation of BreezingForms.');
 
+        $this->runComplementaryMigrations();
+
         return true;
     }
     /**
@@ -3852,7 +3873,31 @@ class com_breezingformsngInstallerScript implements InstallerScriptInterface
         $this->migrateMissingFormNames();
         $this->convertRecordModifiedDatesToUtc();
 
+        $this->runComplementaryMigrations();
+
         return true;
+    }
+
+    private function runComplementaryMigrations(): void
+    {
+        $resumeIds = [];
+        $resumeId = PHP_SAPI === 'cli' ? getenv('BFNG_MIGRATION_RESUME') : false;
+
+        if ($resumeId !== false && $resumeId !== '') {
+            if (preg_match('/^[a-zA-Z0-9][a-zA-Z0-9_.-]{0,190}$/D', $resumeId) !== 1) {
+                throw new \RuntimeException('Invalid migration identifier for explicit resumption.');
+            }
+
+            $resumeIds[] = $resumeId;
+            $this->log('Explicitly authorised migration resumption: ' . $resumeId . '.');
+        }
+
+        $runner = new MigrationRunner(
+            new DatabaseMigrationStore(self::getDatabase()),
+            MigrationRegistry::all(self::getDatabase()),
+            fn (string $message) => $this->log($message)
+        );
+        $runner->run($this->migrationSourceVersion, $this->migrationTargetVersion, $this->migrationFreshInstall, $resumeIds);
     }
 
     private function getInstalledSchemaVersion(): string
@@ -3915,7 +3960,7 @@ class com_breezingformsngInstallerScript implements InstallerScriptInterface
     {
         $db = self::getDatabase();
         $textCollationClause = $this->getTextCollationClause();
-        $auditCollation = $this->utf8mb4Supported ? $this->utf8mb4Collation : null;
+        $auditCollation = $this->utf8mb4Supported ? $this->auditTextCollation : null;
         $tables = self::getTableFields($db->getTableList());
         $prefix = $db->getPrefix();
 
@@ -4229,12 +4274,38 @@ class com_breezingformsngInstallerScript implements InstallerScriptInterface
                     $this->log("Added column {$col} to facileforms_integrator_rules.");
                 }
             }
+
+            foreach (['created_by', 'modified_by'] as $col) {
+                if (
+                    isset($tables[$rulesTable][$col])
+                    && !self::columnDefinitionMatches($tables[$rulesTable][$col], 'varchar(255)', false, '', $auditCollation)
+                ) {
+                    $db->setQuery(
+                        "ALTER TABLE `{$rulesTable}` MODIFY `{$col}` VARCHAR(255){$textCollationClause} NOT NULL DEFAULT ''"
+                    )->execute();
+                    $this->log("Updated {$col} column definition in facileforms_integrator_rules.");
+                }
+            }
         }
 
         // The administrator's comment on a rule.
         if (isset($tables[$rulesTable]) && !isset($tables[$rulesTable]['comment'])) {
             $db->setQuery("ALTER TABLE `{$rulesTable}` ADD `comment` TEXT{$textCollationClause} NULL AFTER `name`")->execute();
             $this->log('Added column comment to facileforms_integrator_rules.');
+        }
+
+        foreach ([$packagesTable => ['created_by', 'modified_by'], $recordsTable => ['modified_by']] as $table => $names) {
+            foreach ($names as $col) {
+                if (
+                    isset($tables[$table][$col])
+                    && !self::columnDefinitionMatches($tables[$table][$col], 'varchar(255)', false, '', $auditCollation)
+                ) {
+                    $db->setQuery(
+                        "ALTER TABLE `{$table}` MODIFY `{$col}` VARCHAR(255){$textCollationClause} NOT NULL DEFAULT ''"
+                    )->execute();
+                    $this->log("Updated {$col} column definition in {$table}.");
+                }
+            }
         }
 
         $this->migrateElementData1FunctionNames();
@@ -4572,6 +4643,7 @@ class com_breezingformsngInstallerScript implements InstallerScriptInterface
 
         $type = strtolower((string) $type);
         $this->incomingPackageVersion = $this->getIncomingVersion($adapter);
+        $componentRoot = '';
 
         if (!$this->checkRequirements()) {
             return false;
@@ -4582,11 +4654,41 @@ class com_breezingformsngInstallerScript implements InstallerScriptInterface
                 return false;
             }
 
+            // The package is not copied yet: load the checkpoint implementation from its source.
+            $packageRoot = (string) $adapter->getParent()->getPath('source');
+            $componentRoot = $packageRoot . '/administrator/components/com_breezingformsng';
+
+            if (!is_file($componentRoot . '/src/Service/Migration/bootstrap.php')) {
+                $componentRoot = JPATH_ADMINISTRATOR . '/components/com_breezingformsng';
+            }
+
+            if (!is_file($componentRoot . '/src/Service/Migration/bootstrap.php')) {
+                throw new \RuntimeException('The complementary migration engine is missing from the package.');
+            }
+
+            require_once $componentRoot . '/src/Service/Migration/bootstrap.php';
+            $this->migrationCheckpoint = new InstallCheckpoint(self::getDatabase());
+            $this->migrationCheckpoint->acquire();
+
             $this->purgeCaches('preflight:' . $type);
             $this->migrateLegacyBreezingFormsName();
         }
 
         $this->currentInstalledVersion = $this->getCurrentInstalledVersion();
+
+        if ($this->migrationCheckpoint !== null) {
+            $fresh = $type !== 'update' && $this->currentInstalledVersion === '0.0.0';
+            $this->migrationTargetVersion = SemanticVersion::packageVersion($this->incomingPackageVersion);
+            $context = $this->migrationCheckpoint->begin(
+                $fresh || $this->currentInstalledVersion === '0.0.0'
+                    ? null : SemanticVersion::packageVersion($this->currentInstalledVersion),
+                $this->migrationTargetVersion,
+                $fresh,
+                $componentRoot . '/sql/updates/mysql/6.1.4.sql'
+            );
+            $this->migrationSourceVersion = $context['source'];
+            $this->migrationFreshInstall = $context['fresh'];
+        }
 
         if ($type === 'update') {
             $this->schemaVersionBeforeUpdate = $this->getInstalledSchemaVersion();
@@ -4703,6 +4805,11 @@ class com_breezingformsngInstallerScript implements InstallerScriptInterface
             throw new \RuntimeException(
                 'BreezingForms NG postflight failed' . ($summary !== '' ? ': ' . $summary : '.')
             );
+        }
+
+        if ($this->migrationCheckpoint !== null) {
+            $this->migrationCheckpoint->complete();
+            $this->migrationCheckpoint->release();
         }
 
         $this->log('BreezingForms installation/update process finished successfully.');

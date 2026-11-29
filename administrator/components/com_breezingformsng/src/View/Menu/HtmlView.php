@@ -19,6 +19,7 @@ use Joomla\CMS\Document\HtmlDocument;
 use Joomla\CMS\Factory;
 use Joomla\CMS\Form\Form;
 use Joomla\CMS\Language\Text;
+use Vcmb\Component\BreezingformsNG\Administrator\Helper\HelpButton;
 use Vcmb\Component\BreezingformsNG\Administrator\Model\MenuModel;
 use Vcmb\Component\BreezingformsNG\Administrator\View\BreezingformsNG\HtmlView as BaseHtmlView;
 
@@ -66,6 +67,7 @@ class HtmlView extends BaseHtmlView
         $toolbar->apply('menu.apply');
         $toolbar->save('menu.save');
         $toolbar->cancel('menu.cancel', (int) $item->id > 0 ? 'JTOOLBAR_CLOSE' : 'JTOOLBAR_CANCEL');
+        HelpButton::add($toolbar, 'menu');
         $document->getWebAssetManager()->useScript('keepalive')->useScript('form.validate');
 
         parent::display($tpl);
