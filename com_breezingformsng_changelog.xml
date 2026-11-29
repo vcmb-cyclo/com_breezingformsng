@@ -3,6 +3,14 @@
     <changelog>
         <element>com_breezingformsng</element>
         <type>component</type>
+        <version>6.1.1-RC10</version>
+        <fix>
+            <item>QuickMode: restore a small, consistent breathing room below the Properties tabs without structural line breaks.</item>
+        </fix>
+    </changelog>
+    <changelog>
+        <element>com_breezingformsng</element>
+        <type>component</type>
         <version>6.1.1-RC9</version>
         <change>
             <item>QuickMode: remove residual spacing from the Properties tab and keep hidden state markers out of the layout.</item>

@@ -1,5 +1,11 @@
 # Changelog
 
+## 6.1.1-RC10
+
+### Fixed
+
+- QuickMode: restore a small, consistent breathing room below the Properties tabs without structural line breaks.
+
 ## 6.1.1-RC9
 
 ### Changed
