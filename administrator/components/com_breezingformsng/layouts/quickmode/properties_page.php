@@ -12,11 +12,38 @@ use Joomla\CMS\HTML\Helpers\Bootstrap;
 use Joomla\CMS\Language\Text;
 ?>
                                     <div class="bfProperties" id="bfPageProperties" style="display:none">
-                                        <br />
                                         <fieldset>
                                             <legend>
                                                 <?php echo Text::_('COM_BREEZINGFORMSNG_PAGE_PROPERTIES'); ?>
                                             </legend>
+                                            <div class="bfPropertyWrap bfng-field">
+                                                <label class="bfPropertyLabel bfng-field__label"
+                                                    title="<?php echo bf_tooltipText(Text::_('COM_BREEZINGFORMSNG_PAGE_TITLE')); ?>"
+                                                    for="bfPageTitle">
+                                                    <?php echo Text::_('COM_BREEZINGFORMSNG_PAGE_TITLE'); ?>
+                                                </label>
+                                                <input type="text" value="" id="bfPageTitle" />
+                                            </div>
+
+                                            <div class="bfPropertyWrap bfTrans bfng-field">
+                                                <label class="bfPropertyLabel bfng-field__label"
+                                                    title="<?php echo bf_tooltipText(Text::_('COM_BREEZINGFORMSNG_PAGE_TITLE')); ?>"
+                                                    for="bfPageTitleTrans">
+                                                    <?php echo Text::_('COM_BREEZINGFORMSNG_PAGE_TITLE'); ?>
+                                                    <br /><em>(<?php echo $active_language_code; ?>)</em>
+                                                </label>
+                                                <input type="text" value="" id="bfPageTitleTrans" />
+                                            </div>
+
+                                            <div class="bfPropertyWrap bfng-field">
+                                                <label class="bfPropertyLabel bfng-field__label"
+                                                    title="<?php echo bf_tooltipText(Text::_('COM_BREEZINGFORMSNG_PAGE_NAME')); ?>"
+                                                    for="bfPageName">
+                                                    <?php echo Text::_('COM_BREEZINGFORMSNG_PAGE_NAME'); ?>
+                                                </label>
+                                                <input type="text" value="" id="bfPageName" />
+                                            </div>
+
                                             <div class="bfPropertyWrap bfng-field">
                                                 <label class="bfPropertyLabel bfng-field__label"
                                                     title="<?php echo bf_tooltipText(Text::_('COM_BREEZINGFORMSNG_QM_PAGE_INTRO')); ?>"
@@ -38,6 +65,9 @@ use Joomla\CMS\Language\Text;
                                                 <a href="#bfPropertiesIntroModal" data-bs-toggle="modal">
                                                     <?php echo Text::_('COM_BREEZINGFORMSNG_EDIT_INTRO'); ?>
                                                 </a>
+                                                <iframe id="bfPageIntroPreview" class="bfng-page-intro-preview" sandbox=""
+                                                    title="<?php echo htmlspecialchars(Text::_('COM_BREEZINGFORMSNG_PAGE_INTRO'), ENT_QUOTES, 'UTF-8'); ?>"
+                                                    hidden></iframe>
 
                                             </div>
 

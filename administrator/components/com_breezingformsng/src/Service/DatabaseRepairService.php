@@ -31,10 +31,12 @@ final class DatabaseRepairService
         $report = (new DatabaseAuditService($this->db, $this->temporaryPath))->run();
         $physical = $this->db->getPrefix() . 'breezingforms';
 
-        if (
-            !in_array($alias, (array) ($report['unexpected_tables'] ?? []), true)
-            || !in_array($physical, $this->db->getTableList(), true)
-        ) {
+        $unexpected = array_values(array_filter(
+            (array) ($report['unexpected_tables'] ?? []),
+            static fn(mixed $entry): bool => is_array($entry) && ($entry['table'] ?? '') === $alias
+        ));
+
+        if ($unexpected === [] || (int) ($unexpected[0]['rows'] ?? -1) !== 0 || !in_array($physical, $this->db->getTableList(), true)) {
             throw new \RuntimeException(Text::_('JERROR_AN_ERROR_HAS_OCCURRED'));
         }
 

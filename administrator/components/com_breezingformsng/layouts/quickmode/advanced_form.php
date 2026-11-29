@@ -199,32 +199,48 @@ use Joomla\CMS\Language\Text;
                                             </legend>
                                             <div class="bfPropertyWrap bfng-field">
                                                 <label class="bfPropertyLabel bfng-field__label" for="bfValidityOpenDate">
-                                                    <?php echo Text::_('COM_BREEZINGFORMSNG_VALIDITY_BEFORE'); ?>
+                                                    <?php echo Text::_('COM_BREEZINGFORMSNG_VALIDITY_OPEN_DATE'); ?>
                                                 </label>
                                                 <div class="d-flex flex-wrap gap-2 align-items-center">
                                                     <input type="date" id="bfValidityOpenDate" class="form-control w-auto d-inline-block"
-                                                        aria-label="<?php echo Text::_('COM_BREEZINGFORMSNG_VALIDITY_BEFORE'); ?>">
+                                                        aria-label="<?php echo Text::_('COM_BREEZINGFORMSNG_VALIDITY_OPEN_DATE'); ?>">
                                                     <input type="time" id="bfValidityOpenTime" class="form-control w-auto d-inline-block"
                                                         aria-label="<?php echo Text::_('COM_BREEZINGFORMSNG_VALIDITY_TIME'); ?>">
-                                                    <select class="form-select w-auto ms-auto" data-bfng-validity-page="before"
+                                                    <div class="bfng-validity-message-fields ms-auto">
+                                                        <label class="form-label mb-1" for="bfValidityBeforePage">
+                                                            <?php echo Text::_('COM_BREEZINGFORMSNG_VALIDITY_BEFORE'); ?>
+                                                        </label>
+                                                        <select id="bfValidityBeforePage" class="form-select" data-bfng-validity-page="before"
                                                         aria-label="<?php echo Text::_('COM_BREEZINGFORMSNG_VALIDITY_PAGE'); ?>">
                                                         <option value=""><?php echo Text::_('COM_BREEZINGFORMSNG_VALIDITY_MESSAGE'); ?></option>
-                                                    </select>
+                                                        </select>
+                                                        <input type="text" id="bfValidityBeforeMessage" class="form-control mt-2"
+                                                            placeholder="<?php echo Text::_('COM_BREEZINGFORMSNG_VALIDITY_CUSTOM_MESSAGE'); ?>"
+                                                            aria-label="<?php echo Text::_('COM_BREEZINGFORMSNG_VALIDITY_CUSTOM_MESSAGE'); ?>">
+                                                    </div>
                                                 </div>
                                             </div>
                                             <div class="bfPropertyWrap bfng-field">
                                                 <label class="bfPropertyLabel bfng-field__label" for="bfValidityCloseDate">
-                                                    <?php echo Text::_('COM_BREEZINGFORMSNG_VALIDITY_AFTER'); ?>
+                                                    <?php echo Text::_('COM_BREEZINGFORMSNG_VALIDITY_CLOSE_DATE'); ?>
                                                 </label>
                                                 <div class="d-flex flex-wrap gap-2 align-items-center">
                                                     <input type="date" id="bfValidityCloseDate" class="form-control w-auto d-inline-block"
-                                                        aria-label="<?php echo Text::_('COM_BREEZINGFORMSNG_VALIDITY_AFTER'); ?>">
+                                                        aria-label="<?php echo Text::_('COM_BREEZINGFORMSNG_VALIDITY_CLOSE_DATE'); ?>">
                                                     <input type="time" id="bfValidityCloseTime" class="form-control w-auto d-inline-block"
                                                         aria-label="<?php echo Text::_('COM_BREEZINGFORMSNG_VALIDITY_TIME'); ?>">
-                                                    <select class="form-select w-auto ms-auto" data-bfng-validity-page="after"
+                                                    <div class="bfng-validity-message-fields ms-auto">
+                                                        <label class="form-label mb-1" for="bfValidityAfterPage">
+                                                            <?php echo Text::_('COM_BREEZINGFORMSNG_VALIDITY_AFTER'); ?>
+                                                        </label>
+                                                        <select id="bfValidityAfterPage" class="form-select" data-bfng-validity-page="after"
                                                         aria-label="<?php echo Text::_('COM_BREEZINGFORMSNG_VALIDITY_PAGE'); ?>">
                                                         <option value=""><?php echo Text::_('COM_BREEZINGFORMSNG_VALIDITY_MESSAGE'); ?></option>
-                                                    </select>
+                                                        </select>
+                                                        <input type="text" id="bfValidityAfterMessage" class="form-control mt-2"
+                                                            placeholder="<?php echo Text::_('COM_BREEZINGFORMSNG_VALIDITY_CUSTOM_MESSAGE'); ?>"
+                                                            aria-label="<?php echo Text::_('COM_BREEZINGFORMSNG_VALIDITY_CUSTOM_MESSAGE'); ?>">
+                                                    </div>
                                                 </div>
                                             </div>
                                             <div class="bfPropertyWrap bfng-field">

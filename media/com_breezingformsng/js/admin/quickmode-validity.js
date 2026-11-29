@@ -15,10 +15,24 @@
         validityOpenTime: 'bfValidityOpenTime',
         validityCloseDate: 'bfValidityCloseDate',
         validityCloseTime: 'bfValidityCloseTime',
+        validityBeforeMessage: 'bfValidityBeforeMessage',
+        validityAfterMessage: 'bfValidityAfterMessage',
         validityMaxRecords: 'bfValidityMaxRecords',
     };
 
     const selects = () => Array.from(document.querySelectorAll('select[data-bfng-validity-page]'));
+
+    ['Open', 'Close'].forEach((prefix) => {
+        document.getElementById(`bfValidity${prefix}Date`)?.addEventListener('input', (event) => {
+            if (event.target.value === '') {
+                const time = document.getElementById(`bfValidity${prefix}Time`);
+
+                if (time) {
+                    time.value = '';
+                }
+            }
+        });
+    });
 
     const pagesOf = (tree) => (tree?.children || []).filter((node) => node.properties?.type === 'page');
 

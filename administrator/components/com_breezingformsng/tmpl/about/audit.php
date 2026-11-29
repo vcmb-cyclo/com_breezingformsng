@@ -57,7 +57,7 @@ $auditEntryList = static function (mixed $value): array {
     return $entries;
 };
 $auditMissingTables = $auditStringList($auditReport['missing_tables'] ?? array());
-$auditUnexpectedTables = $auditStringList($auditReport['unexpected_tables'] ?? array());
+$auditUnexpectedTables = $auditEntryList($auditReport['unexpected_tables'] ?? array());
 $auditMissingColumns = $auditEntryList($auditReport['missing_columns'] ?? array());
 $auditDebugForms = $auditEntryList($auditReport['debug_forms'] ?? array());
 $auditTrashedRecordsTotal = (int) ($auditSummary['trashed_records'] ?? 0);
@@ -260,13 +260,6 @@ if (($auditReport['generated_at'] ?? '') !== '') {
                             <?php foreach ($auditMissingTables as $table) : ?>
                                 <li>
                                     <code><?php echo htmlspecialchars((string) $table, ENT_QUOTES, 'UTF-8'); ?></code>
-                                    <?php if ($table === '#__breezingforms' && $this->canDeleteOrphans) : ?>
-                                        <button type="button" class="btn btn-sm btn-outline-danger ms-2"
-                                            onclick="if (window.confirm(<?php echo htmlspecialchars((string) json_encode(Text::_('COM_BREEZINGFORMSNG_ABOUT_AUDIT_LEGACY_TABLE_DELETE_CONFIRM'), JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP | JSON_HEX_TAG), ENT_QUOTES, 'UTF-8'); ?>)) { Joomla.submitform('about.deleteLegacyBreezingformsTable'); }">
-                                            <span class="icon-trash" aria-hidden="true"></span>
-                                            <?php echo Text::_('COM_BREEZINGFORMSNG_ABOUT_AUDIT_LEGACY_TABLE_DELETE'); ?>
-                                        </button>
-                                    <?php endif; ?>
                                 </li>
                             <?php endforeach; ?>
                         </ul>
@@ -315,8 +308,22 @@ if (($auditReport['generated_at'] ?? '') !== '') {
                     <details class="bf-audit-section-block mb-3" open>
                         <summary><h4 class="h6 d-inline"><?php echo Text::_('COM_BREEZINGFORMSNG_ABOUT_AUDIT_UNEXPECTED_TABLES'); ?><?php echo $auditHelp('COM_BREEZINGFORMSNG_ABOUT_AUDIT_UNEXPECTED_TABLES_HELP'); ?></h4> <span class="badge bg-secondary ms-1"><?php echo (int) count($auditUnexpectedTables); ?></span></summary>
                         <ul class="mb-0">
-                            <?php foreach ($auditUnexpectedTables as $table) : ?>
-                                <li><code><?php echo htmlspecialchars((string) $table, ENT_QUOTES, 'UTF-8'); ?></code></li>
+                            <?php foreach ($auditUnexpectedTables as $entry) : ?>
+                                <?php
+                                $table = (string) ($entry['table'] ?? '');
+                                $rows = (int) ($entry['rows'] ?? 0);
+                                ?>
+                                <li>
+                                    <code><?php echo htmlspecialchars($table, ENT_QUOTES, 'UTF-8'); ?></code>
+                                    <span class="text-muted ms-2"><?php echo Text::sprintf('COM_BREEZINGFORMSNG_ABOUT_AUDIT_LEGACY_TABLE_ROW_COUNT', $rows); ?></span>
+                                    <?php if ($table === '#__breezingforms' && $rows === 0 && $this->canDeleteOrphans) : ?>
+                                        <button type="button" class="btn btn-sm btn-outline-danger ms-2"
+                                            onclick="if (window.confirm(<?php echo htmlspecialchars((string) json_encode(Text::_('COM_BREEZINGFORMSNG_ABOUT_AUDIT_LEGACY_TABLE_DELETE_CONFIRM'), JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP | JSON_HEX_TAG), ENT_QUOTES, 'UTF-8'); ?>)) { Joomla.submitform('about.deleteLegacyBreezingformsTable'); }">
+                                            <span class="icon-trash" aria-hidden="true"></span>
+                                            <?php echo Text::_('COM_BREEZINGFORMSNG_ABOUT_AUDIT_LEGACY_TABLE_DELETE'); ?>
+                                        </button>
+                                    <?php endif; ?>
+                                </li>
                             <?php endforeach; ?>
                         </ul>
                     </details>

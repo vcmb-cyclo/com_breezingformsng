@@ -2408,7 +2408,15 @@ JQuery(document).on('change', 'input[name="bfStripeReturnMode"]', function () {
             if (mdata) {
                 var item = appScope.findDataObjectItem(appScope.selectedTreeElement.attributes.id, appScope.dataObject);
                 if (item) {
+                    var pageNumber = Number(mdata.pageNumber) || 1;
+                    var title = JQuery('#bfPageTitle').val().trim();
+                    var name = JQuery('#bfPageName').val().trim();
+
+                    mdata.title = title || (BFQMConfig.labels['COM_BREEZINGFORMSNG_PAGE'] + pageNumber);
+                    mdata['title_translation' + BFQMConfig.lang] = JQuery('#bfPageTitleTrans').val();
+                    mdata.name = name || ('page' + pageNumber);
                     item.properties = mdata;
+                    item.data.title = mdata.title;
                 }
             }
         };
@@ -2417,10 +2425,23 @@ JQuery(document).on('change', 'input[name="bfStripeReturnMode"]', function () {
             if (appScope.selectedTreeElement) {
                 var mdata = appScope.getProperties(appScope.selectedTreeElement);
                 if (mdata) {
+                    var preview = document.getElementById('bfPageIntroPreview');
                     // setting the node's data
                     var item = appScope.findDataObjectItem(appScope.selectedTreeElement.attributes.id, appScope.dataObject);
                     if (item) {
-                        // no properties yet to set
+                        var pageNumber = Number(mdata.pageNumber) || 1;
+                        var title = mdata.title || (BFQMConfig.labels['COM_BREEZINGFORMSNG_PAGE'] + pageNumber);
+
+                        item.data.title = title;
+                        JQuery('#bfPageTitle').val(title);
+                        JQuery('#bfPageTitleTrans').val(typeof mdata['title_translation' + BFQMConfig.lang] !== 'undefined'
+                            ? mdata['title_translation' + BFQMConfig.lang] : '');
+                        JQuery('#bfPageName').val(mdata.name || ('page' + pageNumber));
+                    }
+                    if (preview) {
+                        var intro = String(mdata.pageIntro || '');
+                        preview.srcdoc = '<!doctype html><html><head><meta charset="utf-8"></head><body>' + intro + '</body></html>';
+                        preview.hidden = intro.trim() === '';
                     }
                 }
             }

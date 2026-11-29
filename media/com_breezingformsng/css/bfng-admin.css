@@ -285,6 +285,27 @@ a.bfng-seg__opt {
   font-weight: 600;
 }
 
+/* Atum adds vertical breathing room to generic tab panes. QuickMode already
+   has its own field spacing, so keep the first property row close to the tabs. */
+#bfQuickModeWrapper #menutab > .tab-content,
+#bfQuickModeWrapper #menutab > .tab-content > .tab-pane {
+  padding-top: 0 !important;
+}
+
+/* Keep a small, predictable breathing room below the tabs without using
+   structural <br> elements. */
+#bfQuickModeWrapper #menutab > .tab-content > .tab-pane > div {
+  padding-top: 1rem;
+}
+
+/* Atum's generic component rules can override the browser's [hidden]
+   behaviour.  QuickMode uses hidden badges and alerts as state markers; they
+   must not reserve space before the first visible property row. */
+#bfQuickModeWrapper [hidden] {
+  display: none !important;
+}
+
+
 /* .bfng-field: label column + control(s), see charte section 05.
    Deliberately not a CSS grid: property wraps in the existing templates
    sometimes hold more than one control after the label (e.g. a Yes/No
@@ -343,6 +364,19 @@ a.bfng-seg__opt {
 @media (max-width: 900px) {
   .bfng-field__label { display: block; width: auto; padding-top: 0; margin-bottom: var(--bfng-space-2); }
   .bfng-field__help { margin-inline-start: 0; }
+}
+
+.bfng-page-intro-preview {
+  background: var(--bfng-surface-2);
+  border: 1px solid var(--bfng-border);
+  display: block;
+  height: 8rem;
+  margin-top: var(--bfng-space-3);
+  width: 100%;
+}
+
+.bfng-validity-message-fields {
+    min-width: 15rem;
 }
 
 /* Related yes/no settings side by side: a title, then the switches in columns. */

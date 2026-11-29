@@ -248,6 +248,21 @@ import { QuickmodeTreeModel, getTreeKeyCommand } from 'com_breezingformsng.quick
                 this.toggleAdvanced = function (property) {
                     JQuery('.bfAdvanced').css('display', 'none');
                     JQuery('#' + property).css('display', '');
+
+                    var tab = document.getElementById('fragment-2-tab');
+                    var panel = document.getElementById(property);
+
+                    if (!tab || !panel) {
+                        return;
+                    }
+
+                    var visible = panel.querySelector('input, select, textarea, button') !== null;
+
+                    if (!visible && tab.classList.contains('active')) {
+                        bootstrap.Tab.getOrCreateInstance(document.getElementById('fragment-1-tab')).show();
+                    }
+
+                    tab.parentElement.classList.toggle('d-none', !visible);
                 };
 
                 // --- jsTree 3.x adapter ---------------------------------------------
@@ -1064,7 +1079,13 @@ import { QuickmodeTreeModel, getTreeKeyCommand } from 'com_breezingformsng.quick
                                 id: id,
                                 mdata: JSON.stringify({ deletable: true, type: 'page' })
                             },
-                            properties: { type: 'page', pageNumber: pageNumber, pageIntro: '' },
+                            properties: {
+                                type: 'page',
+                                pageNumber: pageNumber,
+                                title: BFQMConfig.labels['COM_BREEZINGFORMSNG_PAGE'] + pageNumber,
+                                name: 'page' + pageNumber,
+                                pageIntro: ''
+                            },
                             state: "open",
                             data: {
                                 title: BFQMConfig.labels['COM_BREEZINGFORMSNG_PAGE'] + pageNumber,
