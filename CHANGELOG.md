@@ -1,5 +1,22 @@
 # Changelog
 
+## 6.1.1-RC8
+
+### Added
+
+- Installer: a completion screen summarises the installed component and next steps.
+- Frontend debug bar: field IDs, sortable diagnostics columns and ID-aware tooltips and edit windows.
+
+### Changed
+
+- QuickMode: larger, draggable preview windows and clearer validation feedback.
+- Administration: contextual help is available on the main management screens.
+
+### Fixed
+
+- Frontend validation errors now identify the affected field and retain their links.
+- Integration deliveries now have a durable outbox foundation for reliable processing.
+
 ## 6.1.1-RC7
 
 ### Added

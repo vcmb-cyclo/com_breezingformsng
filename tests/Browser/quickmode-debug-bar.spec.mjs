@@ -72,9 +72,9 @@ test('each bar annotates its own form when fields share a name', async ({ page }
 
 test('the tag of a field shows its type icon and its facts below it', async ({ page }) => {
     await page.setContent(`<!doctype html><div class="bfng-debug" id="bfng-debug-1" data-bfng-debug-color="auto">
-        <table><thead><tr><th>Name</th><th>Label</th><th>Type</th><th>Required</th><th>Validation</th></tr></thead>
+        <table><thead><tr><th>ID</th><th>Name</th><th>Label</th><th>Type</th><th>Required</th><th>Validation</th></tr></thead>
         <tbody><tr data-bfng-field="Mail" data-bfng-id="12" data-bfng-type="Email" data-bfng-type-name="E-mail address">
-        <td>Mail</td><td>Your <b>mail</b></td><td>bfTextfield</td><td>Yes</td><td></td></tr></tbody></table></div>
+        <td>12</td><td>Mail</td><td>Your <b>mail</b></td><td>bfTextfield</td><td>Yes</td><td></td></tr></tbody></table></div>
         <div class="bfFormDiv"><form><div class="bfElemWrap"><label>Your mail</label><input name="ff_nm_Mail[]"></div></form></div>
         <p style="margin-block-start: 12rem">Outside</p>`);
     for (const sheet of ['bfng-tokens', 'field-type-icons', 'site/quickmode-debug-bar']) {
@@ -122,9 +122,9 @@ const movable = `<div class="bfng-debug" id="bfng-debug-7" data-bfng-debug-color
     data-bfng-language="zz-ZZ" data-bfng-save-failed="Not saved" data-bfng-pending-text="Unsaved: %d"
     data-bfng-note-label="Version note" data-bfng-save-label="Save" data-bfng-cancel-label="Cancel">
     <table><thead><tr><th>Name</th></tr></thead><tbody>
-    <tr data-bfng-field="A" data-bfng-parent="0.0.0"><td>A</td></tr>
-    <tr data-bfng-field="B" data-bfng-parent="0.0.0"><td>B</td></tr>
-    <tr data-bfng-field="C" data-bfng-parent="0.0.1"><td>C</td></tr></tbody></table></div>
+    <tr data-bfng-field="A" data-bfng-id="101" data-bfng-parent="0.0.0"><td>A</td></tr>
+    <tr data-bfng-field="B" data-bfng-id="102" data-bfng-parent="0.0.0"><td>B</td></tr>
+    <tr data-bfng-field="C" data-bfng-id="103" data-bfng-parent="0.0.1"><td>C</td></tr></tbody></table></div>
     <div class="bfFormDiv"><form>${['A', 'B', 'C'].map((name) => `<div class="bfElemWrap" id="wrap${name}"
     style="padding: 20px"><label>${name}</label><input name="ff_nm_${name}[]"></div>`).join('')}</form></div>`;
 
@@ -268,7 +268,7 @@ test('the window of a field waits for the bar, which saves everything with a not
 
     await tagOf(page, 'A').focus();
     await page.keyboard.press('Enter');
-    await expect(dialog.getByRole('heading')).toHaveText('Edit the field : A');
+    await expect(dialog.getByRole('heading')).toHaveText('Edit the field : A (101)');
     await dialog.getByLabel('Label').fill('Last name');
     await dialog.getByLabel('Help').fill('As on your card');
     await dialog.getByLabel('Required').check();
