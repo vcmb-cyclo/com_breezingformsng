@@ -23,7 +23,8 @@ final class HelpButtonTest extends TestCase
     /** Section of the help, and the files that put its button on a toolbar. */
     private const SCREENS = [
         'forms' => ['src/View/Forms/HtmlView.php'],
-        'editor' => ['src/View/Forms/HtmlView.php', 'src/Helper/QuickmodeHtml.php'],
+        'editor' => ['src/Helper/QuickmodeHtml.php'],
+        'options' => ['src/View/Forms/HtmlView.php'],
         'record' => ['src/View/Record/HtmlView.php'],
         'menus' => ['src/View/Menus/HtmlView.php'],
         'menu' => ['src/View/Menu/HtmlView.php'],

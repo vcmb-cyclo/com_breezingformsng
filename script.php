@@ -30,11 +30,6 @@ use Joomla\CMS\Table\Menu;
 use Vcmb\Component\BreezingformsNG\Administrator\Service\LibraryImportSummary;
 use Vcmb\Component\BreezingformsNG\Administrator\Service\InstallSummary;
 use Joomla\CMS\Uri\Uri;
-use Vcmb\Component\BreezingformsNG\Administrator\Service\Migration\DatabaseMigrationStore;
-use Vcmb\Component\BreezingformsNG\Administrator\Service\Migration\InstallCheckpoint;
-use Vcmb\Component\BreezingformsNG\Administrator\Service\Migration\MigrationRegistry;
-use Vcmb\Component\BreezingformsNG\Administrator\Service\Migration\MigrationRunner;
-use Vcmb\Component\BreezingformsNG\Administrator\Service\Migration\SemanticVersion;
 
 Log::addLogger(
     [
@@ -101,10 +96,6 @@ class com_breezingformsngInstallerScript implements InstallerScriptInterface
 
     /** Schema version of the installed component, read before the SQL updates run. */
     private string $schemaVersionBeforeUpdate = '';
-    private ?InstallCheckpoint $migrationCheckpoint = null;
-    private ?string $migrationSourceVersion = null;
-    private string $migrationTargetVersion = '';
-    private bool $migrationFreshInstall = false;
     /** @var bool */
     private $utf8mb4SupportChecked = false;
     /** @var bool */
@@ -3856,8 +3847,6 @@ class com_breezingformsngInstallerScript implements InstallerScriptInterface
     {
         $this->log('Fresh installation of BreezingForms.');
 
-        $this->runComplementaryMigrations();
-
         return true;
     }
     /**
@@ -3875,31 +3864,7 @@ class com_breezingformsngInstallerScript implements InstallerScriptInterface
         $this->migrateMissingFormNames();
         $this->convertRecordModifiedDatesToUtc();
 
-        $this->runComplementaryMigrations();
-
         return true;
-    }
-
-    private function runComplementaryMigrations(): void
-    {
-        $resumeIds = [];
-        $resumeId = PHP_SAPI === 'cli' ? getenv('BFNG_MIGRATION_RESUME') : false;
-
-        if ($resumeId !== false && $resumeId !== '') {
-            if (preg_match('/^[a-zA-Z0-9][a-zA-Z0-9_.-]{0,190}$/D', $resumeId) !== 1) {
-                throw new \RuntimeException('Invalid migration identifier for explicit resumption.');
-            }
-
-            $resumeIds[] = $resumeId;
-            $this->log('Explicitly authorised migration resumption: ' . $resumeId . '.');
-        }
-
-        $runner = new MigrationRunner(
-            new DatabaseMigrationStore(self::getDatabase()),
-            MigrationRegistry::all(self::getDatabase()),
-            fn (string $message) => $this->log($message)
-        );
-        $runner->run($this->migrationSourceVersion, $this->migrationTargetVersion, $this->migrationFreshInstall, $resumeIds);
     }
 
     private function getInstalledSchemaVersion(): string
@@ -4645,7 +4610,6 @@ class com_breezingformsngInstallerScript implements InstallerScriptInterface
 
         $type = strtolower((string) $type);
         $this->incomingPackageVersion = $this->getIncomingVersion($adapter);
-        $componentRoot = '';
 
         if (!$this->checkRequirements()) {
             return false;
@@ -4656,41 +4620,11 @@ class com_breezingformsngInstallerScript implements InstallerScriptInterface
                 return false;
             }
 
-            // The package is not copied yet: load the checkpoint implementation from its source.
-            $packageRoot = (string) $adapter->getParent()->getPath('source');
-            $componentRoot = $packageRoot . '/administrator/components/com_breezingformsng';
-
-            if (!is_file($componentRoot . '/src/Service/Migration/bootstrap.php')) {
-                $componentRoot = JPATH_ADMINISTRATOR . '/components/com_breezingformsng';
-            }
-
-            if (!is_file($componentRoot . '/src/Service/Migration/bootstrap.php')) {
-                throw new \RuntimeException('The complementary migration engine is missing from the package.');
-            }
-
-            require_once $componentRoot . '/src/Service/Migration/bootstrap.php';
-            $this->migrationCheckpoint = new InstallCheckpoint(self::getDatabase());
-            $this->migrationCheckpoint->acquire();
-
             $this->purgeCaches('preflight:' . $type);
             $this->migrateLegacyBreezingFormsName();
         }
 
         $this->currentInstalledVersion = $this->getCurrentInstalledVersion();
-
-        if ($this->migrationCheckpoint !== null) {
-            $fresh = $type !== 'update' && $this->currentInstalledVersion === '0.0.0';
-            $this->migrationTargetVersion = SemanticVersion::packageVersion($this->incomingPackageVersion);
-            $context = $this->migrationCheckpoint->begin(
-                $fresh || $this->currentInstalledVersion === '0.0.0'
-                    ? null : SemanticVersion::packageVersion($this->currentInstalledVersion),
-                $this->migrationTargetVersion,
-                $fresh,
-                $componentRoot . '/sql/updates/mysql/6.1.4.sql'
-            );
-            $this->migrationSourceVersion = $context['source'];
-            $this->migrationFreshInstall = $context['fresh'];
-        }
 
         if ($type === 'update') {
             $this->schemaVersionBeforeUpdate = $this->getInstalledSchemaVersion();
@@ -4807,11 +4741,6 @@ class com_breezingformsngInstallerScript implements InstallerScriptInterface
             throw new \RuntimeException(
                 'BreezingForms NG postflight failed' . ($summary !== '' ? ': ' . $summary : '.')
             );
-        }
-
-        if ($this->migrationCheckpoint !== null) {
-            $this->migrationCheckpoint->complete();
-            $this->migrationCheckpoint->release();
         }
 
         $this->log('BreezingForms installation/update process finished successfully.');

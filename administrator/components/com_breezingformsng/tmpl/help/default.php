@@ -18,6 +18,7 @@ $keys = [
     'configuration'   => 'CONFIGURATION',
     'forms'           => 'FORMS',
     'editor'          => 'EDITOR',
+    'options'         => 'OPTIONS',
     'record'          => 'RECORD',
     'menus'           => 'MENUS',
     'menu'            => 'MENU',

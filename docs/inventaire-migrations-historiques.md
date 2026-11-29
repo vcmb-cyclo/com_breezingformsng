@@ -4,9 +4,9 @@ Cet inventaire décrit le code présent dans `script.php` et les fichiers SQL du
 
 ## Versions et sources de vérité
 
-Le manifeste `breezingformsng.xml` présent dans l'arbre annonce **6.1.1-RC7**. La version du composant enregistrée par Joomla et la version de schéma `#__schemas.version_id` sont deux valeurs distinctes. Les noms `6.1.2`, `6.1.3` et `6.1.4` ci-dessous désignent des fichiers de schéma ; ils ne prouvent pas l'existence d'une version produit correspondante ni une cible 6.1.4 dans le manifeste actuel.
+Le manifeste `breezingformsng.xml` présent dans l'arbre annonce **6.1.1-RC7**. La version du composant enregistrée par Joomla et la version de schéma `#__schemas.version_id` sont deux valeurs distinctes. Les noms `6.1.2` et `6.1.3` ci-dessous désignent des fichiers de schéma ; ils ne prouvent pas l'existence d'une version produit correspondante dans le manifeste actuel.
 
-Les tags locaux comprennent notamment 6.0.0 à 6.0.4, 6.0.6, 6.0.7, 6.1.0 et des préversions jusqu'à 6.1.1-RC7. Aucun tag produit 6.0.5, 6.1.2, 6.1.3 ou 6.1.4 n'a été trouvé dans le dépôt. L'absence d'un tag ne prouve pas qu'aucune installation de cette version n'existe. Les données legacy BF Pro peuvent également subsister sans enregistrement BFNG : une installation Joomla apparemment neuve ne signifie pas nécessairement une base vide.
+Les tags locaux comprennent notamment 6.0.0 à 6.0.4, 6.0.6, 6.0.7, 6.1.0 et des préversions jusqu'à 6.1.1-RC7. Aucun tag produit 6.0.5, 6.1.2 ou 6.1.3 n'a été trouvé dans le dépôt. L'absence d'un tag ne prouve pas qu'aucune installation de cette version n'existe. Les données legacy BF Pro peuvent également subsister sans enregistrement BFNG : une installation Joomla apparemment neuve ne signifie pas nécessairement une base vide.
 
 La présence d'un commit dans un tag donne une borne supérieure de sa présence dans l'historique, pas nécessairement sa première distribution. Les bornes ci-dessous proviennent de `git blame` et de `git tag --contains`, et ne suffisent pas à décider seules qu'une installation a déjà reçu l'opération.
 
@@ -19,9 +19,6 @@ La présence d'un commit dans un tag donne une borne supérieure de sa présence
 | `sql/updates/mysql/6.1.1.sql` | Marqueur ; l'ajout conditionnel de `debug_mode` reste dans `script.php`. |
 | `sql/updates/mysql/6.1.2-2026-10-23.sql` | Marqueur associé à la conversion en UTC de `records.modified` dans `convertRecordModifiedDatesToUtc()`. La version de schéma antérieure est capturée avant le SQL Joomla. |
 | `sql/updates/mysql/6.1.3.sql` | Création idempotente de `facileforms_transfer_operations` ; `script.php` ajoute `created` si la table existe sans cette colonne. |
-| `sql/updates/mysql/6.1.4.sql` | Deux créations idempotentes de tables techniques : `facileforms_migrations` et `facileforms_migration_context`. Ce n'est ni un schéma initial complet ni une migration des données métier. Le préflight amorce ces mêmes tables avant le passage SQL Joomla. |
-
-La définition de ces deux tables figure également dans le SQL d'installation. Une création `IF NOT EXISTS` répétée est intentionnelle ; elle ne répare pas une table existante dont la structure serait incomplète. Les fichiers SQL publiés ne doivent pas être réécrits pour y déplacer rétroactivement les opérations de `script.php`.
 
 ## Opérations à examiner avant transfert
 

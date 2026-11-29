@@ -27,8 +27,7 @@ reste donc un succes meme si une destination externe est indisponible.
   mais ils sont trop tardifs pour garantir une outbox atomique. Ils resteront
   inchanges.
 - Le composant fournit deja DI Joomla dans `services/provider.php`, des
-  controleurs MVC admin avec ACL/CSRF, et des migrations SQL Joomla versionnees
-  completees par `Administrator\\Service\\Migration`.
+  controleurs MVC admin avec ACL/CSRF, et des migrations SQL Joomla versionnees.
 
 ## Composants proposes
 
@@ -113,9 +112,8 @@ synchrone par defaut n'est retenue.
 ## Tables nouvelles
 
 Les tables seront ajoutees par un fichier SQL additif dans
-`administrator/components/com_breezingformsng/sql/updates/mysql/`, puis, si
-necessaire, une migration complementaire enregistree. Aucune table existante
-ne sera modifiee.
+`administrator/components/com_breezingformsng/sql/updates/mysql/`. Aucune table
+existante ne sera modifiee.
 
 - `#__facileforms_integration_actions` : action, `form_id`, `connector_id`,
   `event_name`, `published`, `ordering`, `conditions_json`,
