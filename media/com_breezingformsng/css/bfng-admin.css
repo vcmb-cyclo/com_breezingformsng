@@ -285,6 +285,20 @@ a.bfng-seg__opt {
   font-weight: 600;
 }
 
+/* Atum adds vertical breathing room to generic tab panes. QuickMode already
+   has its own field spacing, so keep the first property row close to the tabs. */
+#bfQuickModeWrapper #menutab > .tab-content,
+#bfQuickModeWrapper #menutab > .tab-content > .tab-pane {
+  padding-top: 0 !important;
+}
+
+/* Atum's generic component rules can override the browser's [hidden]
+   behaviour.  QuickMode uses hidden badges and alerts as state markers; they
+   must not reserve space before the first visible property row. */
+#bfQuickModeWrapper [hidden] {
+  display: none !important;
+}
+
 /* .bfng-field: label column + control(s), see charte section 05.
    Deliberately not a CSS grid: property wraps in the existing templates
    sometimes hold more than one control after the label (e.g. a Yes/No

@@ -12,7 +12,6 @@ use Joomla\CMS\HTML\Helpers\Bootstrap;
 use Joomla\CMS\Language\Text;
 ?>
                                     <div class="bfProperties" id="bfPageProperties" style="display:none">
-                                        <br />
                                         <fieldset>
                                             <legend>
                                                 <?php echo Text::_('COM_BREEZINGFORMSNG_PAGE_PROPERTIES'); ?>

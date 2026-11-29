@@ -1,5 +1,12 @@
 # Changelog
 
+## 6.1.1-RC9
+
+### Changed
+
+- QuickMode: remove residual spacing from the Properties tab and keep hidden state markers out of the layout.
+- About audit: show row counts for unexpected legacy tables and only offer deletion for an empty `#__breezingforms` table.
+
 ## 6.1.1-RC8
 
 ### Added

@@ -3,6 +3,17 @@
     <changelog>
         <element>com_breezingformsng</element>
         <type>component</type>
+        <version>6.1.1-RC9</version>
+        <change>
+            <item>QuickMode: remove residual spacing from the Properties tab and keep hidden state markers out of the layout.</item>
+        </change>
+        <fix>
+            <item>About audit: show row counts for unexpected legacy tables and only offer deletion for an empty <code>#__breezingforms</code> table.</item>
+        </fix>
+    </changelog>
+    <changelog>
+        <element>com_breezingformsng</element>
+        <type>component</type>
         <version>6.1.1-RC8</version>
         <addition>
             <item>Help button on the administration screens.</item>

@@ -798,7 +798,7 @@ final class DatabaseAuditService
      * alone would never surface (it only looks for tables it expects).
      *
      * @param list<string> $tableList
-     * @return list<string>
+     * @return list<array{table: string, rows: int}>
      */
     private function findUnexpectedTables(array $tableList): array
     {
@@ -819,11 +819,19 @@ final class DatabaseAuditService
                 : $physicalTable;
 
             if (preg_match('/^(facileforms|breezingforms)_?/i', $withoutPrefix) === 1) {
-                $unexpected[] = '#__' . $withoutPrefix;
+                $rows = 0;
+                try {
+                    $status = $this->getTableStatus($physicalTable);
+                    $rows = self::intValue($status['TABLE_ROWS'] ?? 0);
+                } catch (\Throwable $exception) {
+                    $this->addError('Unable to inspect table #__' . $withoutPrefix . ': ' . $exception->getMessage());
+                }
+
+                $unexpected[] = ['table' => '#__' . $withoutPrefix, 'rows' => $rows];
             }
         }
 
-        sort($unexpected, SORT_NATURAL | SORT_FLAG_CASE);
+        usort($unexpected, static fn(array $left, array $right): int => strnatcasecmp($left['table'], $right['table']));
 
         return $unexpected;
     }
