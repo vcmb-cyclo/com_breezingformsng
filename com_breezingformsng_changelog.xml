@@ -3,6 +3,21 @@
     <changelog>
         <element>com_breezingformsng</element>
         <type>component</type>
+        <version>6.1.1-RC8</version>
+        <addition>
+            <item>Help button on the administration screens.</item>
+            <item>Installation: a summary shows extensions, release notes and sample forms.</item>
+        </addition>
+        <change>
+            <item>Scripts, pieces and integrator rules: record pages moved above the content.</item>
+        </change>
+        <fix>
+            <item>Updates give author columns the collation expected by the database audit.</item>
+        </fix>
+    </changelog>
+    <changelog>
+        <element>com_breezingformsng</element>
+        <type>component</type>
         <version>6.1.1-RC7</version>
         <addition>
             <item>Form editor: opening and closing dates and a record limit.</item>

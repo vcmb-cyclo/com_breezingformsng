@@ -1,5 +1,20 @@
 # Changelog
 
+## 6.1.1-RC8
+
+### Added
+
+- Help button on the administration screens.
+- Installation: a summary shows extensions, release notes and sample forms.
+
+### Changed
+
+- Scripts, pieces and integrator rules: record pages moved above the content.
+
+### Fixed
+
+- Updates give author columns the collation expected by the database audit.
+
 ## 6.1.1-RC7
 
 ### Added
