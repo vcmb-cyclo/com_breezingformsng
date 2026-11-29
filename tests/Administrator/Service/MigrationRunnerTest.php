@@ -164,6 +164,20 @@ final class MigrationRunnerTest extends TestCase
         ];
         $this->runner($migrations)->run(null, '1.1.0', true);
         self::assertSame(['fresh'], $events);
+        self::assertSame('skipped', $this->store->rows['upgrade']['status']);
+
+        // The next update leaves what the fresh installation did not need.
+        $this->runner($migrations)->run('1.1.0', '1.2.0', false);
+        self::assertSame(['fresh'], $events);
+    }
+
+    public function testASkippedMigrationMayLeaveTheRegistry(): void
+    {
+        $events = [];
+        $this->runner([new ExampleMigration('upgrade', '1.0.0', $events)])->run(null, '1.1.0', true);
+        $this->runner([])->run('1.1.0', '1.2.0', false);
+
+        self::assertSame([], $events);
     }
 
     public function testReinstallDoesNotRepeatACompletedMigration(): void
@@ -183,29 +197,34 @@ final class MigrationRunnerTest extends TestCase
         self::assertSame('completed', $this->store->rows['605']['status']);
     }
 
-    #[DataProvider('upgradeVersions')]
-    public function testOnlyVersionsAfterTheInstalledVersionRun(string $source, array $expected): void
+    public function testAMigrationNumberedBelowTheInstalledVersionIsNotLost(): void
     {
         $events = [];
-        $migrations = [];
+        $this->runner([
+            new ExampleMigration('misnumbered', '6.0.5', $events),
+            new ExampleMigration('same', '6.1.3', $events),
+        ])->run('6.1.3', '6.1.4', false);
 
-        foreach (['6.0.5', '6.1.2', '6.1.3', '6.1.4'] as $version) {
-            $migrations[] = new ExampleMigration('v' . $version, $version, $events);
-        }
-
-        $this->runner($migrations)->run($source, '6.1.4', false);
-        self::assertSame($expected, $events);
+        self::assertSame(['misnumbered', 'same'], $events);
     }
 
-    public static function upgradeVersions(): array
+    public function testAMigrationNewerThanThePackageIsDeferredAndSaid(): void
     {
-        return [
-            ['6.0.0', ['v6.0.5', 'v6.1.2', 'v6.1.3', 'v6.1.4']],
-            ['6.0.5', ['v6.1.2', 'v6.1.3', 'v6.1.4']],
-            ['6.1.2', ['v6.1.3', 'v6.1.4']],
-            ['6.1.3', ['v6.1.4']],
-            ['6.1.4', []],
-        ];
+        $events = [];
+        $messages = [];
+        $runner = new MigrationRunner(
+            $this->store,
+            [new ExampleMigration('later', '6.2.0', $events)],
+            static function (string $message) use (&$messages): void {
+                $messages[] = $message;
+            }
+        );
+
+        $runner->run('6.1.3', '6.1.4', false);
+
+        self::assertSame([], $events);
+        self::assertSame([], $this->store->rows);
+        self::assertStringContainsString('later is deferred', $messages[0]);
     }
 
     public function testUnknownInstalledVersionIsRejectedBeforeChanges(): void
@@ -238,7 +257,7 @@ final class MigrationRunnerTest extends TestCase
         self::assertSame([], $this->store->rows);
     }
 
-    public function testFailureStopsSubsequentWorkAndRequiresExplicitResume(): void
+    public function testFailureStopsSubsequentWorkAndTheNextInstallationTriesAgain(): void
     {
         $events = [];
         $first = new ExampleMigration('first', '1.1.0', $events);
@@ -259,15 +278,7 @@ final class MigrationRunnerTest extends TestCase
         self::assertFalse($this->store->locked);
 
         $second->throwDuringUp = false;
-        try {
-            $runner->run('2.0.0', '2.0.0', false);
-            self::fail('A failed migration requires explicit operator intervention.');
-        } catch (\RuntimeException $error) {
-            self::assertNotSame('', $error->getMessage());
-        }
-        self::assertSame(['first', 'second'], $events);
-
-        $runner->run('2.0.0', '2.0.0', false, ['second']);
+        $runner->run('2.0.0', '2.0.0', false);
         self::assertSame(['first', 'second', 'second', 'third'], $events);
         self::assertSame('completed', $this->store->rows['second']['status']);
         self::assertSame('completed', $this->store->rows['third']['status']);
@@ -327,27 +338,7 @@ final class MigrationRunnerTest extends TestCase
         self::assertSame(['candidate'], $events);
     }
 
-    public function testInterruptedMigrationIsNotRepeatedWithoutExplicitResume(): void
-    {
-        $events = [];
-        $migration = new ExampleMigration('interrupted', '1.1.0', $events);
-        $this->store->plan([$migration]);
-        $this->store->running('interrupted');
-        $runner = $this->runner([$migration]);
-        try {
-            $runner->run('1.1.0', '1.1.0', false);
-            self::fail('Interrupted migrations need inspection before retry.');
-        } catch (\RuntimeException $error) {
-            self::assertNotSame('', $error->getMessage());
-        }
-        self::assertSame([], $events);
-        self::assertFalse($this->store->locked);
-        $runner->run('1.1.0', '1.1.0', false, ['interrupted']);
-        self::assertSame(['interrupted'], $events);
-        self::assertSame('completed', $this->store->rows['interrupted']['status']);
-    }
-
-    public function testExplicitResumeIsRecordedInTheLog(): void
+    public function testAnInterruptedMigrationIsTriedAgainAndTheRetryIsLogged(): void
     {
         $events = [];
         $messages = [];
@@ -362,9 +353,10 @@ final class MigrationRunnerTest extends TestCase
             }
         );
 
-        $runner->run('1.0.0', '1.1.0', false, ['interrupted']);
+        $runner->run('1.0.0', '1.1.0', false);
 
-        self::assertStringContainsString('Resuming migration interrupted', $messages[0]);
+        self::assertStringContainsString('Retrying migration interrupted', $messages[0]);
+        self::assertSame(['interrupted'], $events);
         self::assertSame('completed', $this->store->rows['interrupted']['status']);
     }
 

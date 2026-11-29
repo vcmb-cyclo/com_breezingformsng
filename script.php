@@ -3880,24 +3880,12 @@ class com_breezingformsngInstallerScript implements InstallerScriptInterface
 
     private function runComplementaryMigrations(): void
     {
-        $resumeIds = [];
-        $resumeId = PHP_SAPI === 'cli' ? getenv('BFNG_MIGRATION_RESUME') : false;
-
-        if ($resumeId !== false && $resumeId !== '') {
-            if (preg_match('/^[a-zA-Z0-9][a-zA-Z0-9_.-]{0,190}$/D', $resumeId) !== 1) {
-                throw new \RuntimeException('Invalid migration identifier for explicit resumption.');
-            }
-
-            $resumeIds[] = $resumeId;
-            $this->log('Explicitly authorised migration resumption: ' . $resumeId . '.');
-        }
-
         $runner = new MigrationRunner(
             new DatabaseMigrationStore(self::getDatabase()),
             MigrationRegistry::all(self::getDatabase()),
             fn (string $message) => $this->log($message)
         );
-        $runner->run($this->migrationSourceVersion, $this->migrationTargetVersion, $this->migrationFreshInstall, $resumeIds);
+        $runner->run($this->migrationSourceVersion, $this->migrationTargetVersion, $this->migrationFreshInstall);
     }
 
     private function getInstalledSchemaVersion(): string
@@ -4691,7 +4679,7 @@ class com_breezingformsngInstallerScript implements InstallerScriptInterface
 
             if ($this->migrationSourceVersion === '0.0.0') {
                 $this->log(
-                    'The version before this installation cannot be read: every complementary migration is considered.',
+                    'The version before this installation cannot be read: it is treated as the oldest.',
                     Log::WARNING
                 );
             }

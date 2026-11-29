@@ -27,13 +27,13 @@ final class MemoryMigrationStore implements MigrationStore
     {
         return $this->rows;
     }
-    public function plan(array $migrations): void
+    public function plan(array $migrations, array $notRequired = []): void
     {
-        foreach ($migrations as $migration) {
+        foreach ([...$migrations, ...$notRequired] as $index => $migration) {
             $this->rows[$migration->id()] ??= [
                 'version' => $migration->version(),
                 'description' => $migration->description(),
-                'status' => 'pending',
+                'status' => $index < count($migrations) ? 'pending' : 'skipped',
             ];
         }
     }

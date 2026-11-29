@@ -25,16 +25,12 @@ final class MigrationRunner
     }
 
     /**
-     * A failed or interrupted operation must be inspected and explicitly acknowledged before retry.
-     *
-     * @param list<string> $resumeIds Explicitly authorised migrations to retry after inspection
+     * Every registered migration that the history does not know is run, whatever the installed
+     * version: a wrong version number must not make one disappear. A failed or interrupted one
+     * is tried again by the next installation, after its preconditions and backup are checked.
      */
-    public function run(
-        ?string $installedVersion,
-        string $targetVersion,
-        bool $freshInstall,
-        array $resumeIds = []
-    ): void {
+    public function run(?string $installedVersion, string $targetVersion, bool $freshInstall): void
+    {
         SemanticVersion::compare($targetVersion, $targetVersion);
 
         if (!$freshInstall) {
@@ -73,9 +69,10 @@ final class MigrationRunner
         try {
             $history = $this->store->history();
             $plan = [];
+            $notRequired = [];
 
             foreach ($history as $id => $entry) {
-                if (!isset($registered[$id]) && $entry['status'] !== 'completed') {
+                if (!isset($registered[$id]) && !in_array($entry['status'], ['completed', 'skipped'], true)) {
                     throw new \RuntimeException('Incomplete migration is absent from registry: ' . $id);
                 }
             }
@@ -93,34 +90,41 @@ final class MigrationRunner
 
                 if (
                     $entry !== null
-                    && !in_array($entry['status'], ['pending', 'running', 'failed', 'completed'], true)
+                    && !in_array($entry['status'], ['pending', 'running', 'failed', 'completed', 'skipped'], true)
                 ) {
                     throw new \RuntimeException('Unknown migration status: ' . $id);
                 }
 
-                if ($entry !== null || SemanticVersion::compare($migration->version(), $targetVersion) > 0) {
+                if ($entry !== null) {
                     continue;
                 }
 
-                if (
-                    ($freshInstall && $migration->runOnFreshInstall())
-                    || (!$freshInstall
-                        && SemanticVersion::compare($migration->version(), (string) $installedVersion) > 0)
-                ) {
+                if (SemanticVersion::compare($migration->version(), $targetVersion) > 0) {
+                    ($this->logger)(
+                        'Migration ' . $id . ' is deferred: its version ' . $migration->version()
+                        . ' is newer than this package (' . $targetVersion . ').'
+                    );
+                    continue;
+                }
+
+                if ($freshInstall && !$migration->runOnFreshInstall()) {
+                    $notRequired[] = $migration;
+                } else {
                     $plan[] = $migration;
                 }
             }
 
             // Save every step before execution. Joomla may already have recorded its target version
             // when a process dies, so subsequent attempts must recover the original pending plan.
-            $this->store->plan($plan);
+            // What a fresh installation does not need is recorded too, so that no update runs it.
+            $this->store->plan($plan, $notRequired);
             $history = $this->store->history();
 
             foreach ($registered as $id => $migration) {
                 $id = (string) $id;
                 $status = $history[$id]['status'] ?? null;
 
-                if ($status === null || $status === 'completed') {
+                if ($status === null || $status === 'completed' || $status === 'skipped') {
                     continue;
                 }
 
@@ -128,14 +132,8 @@ final class MigrationRunner
                     throw new \RuntimeException('An incomplete migration targets a newer version: ' . $id);
                 }
 
-                if (($status === 'failed' || $status === 'running') && !in_array($id, $resumeIds, true)) {
-                    throw new \RuntimeException('Migration requires inspection and explicit resumption: ' . $id);
-                }
-
                 if ($status === 'failed' || $status === 'running') {
-                    ($this->logger)(
-                        'Resuming migration ' . $id . ' after inspection (previous status: ' . $status . ').'
-                    );
+                    ($this->logger)('Retrying migration ' . $id . ' (previous status: ' . $status . ').');
                 }
 
                 ($this->logger)('Starting migration ' . $id . ' (' . $migration->version() . ').');

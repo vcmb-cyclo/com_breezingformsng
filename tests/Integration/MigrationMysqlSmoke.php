@@ -156,13 +156,7 @@ try {
     $assert(str_contains($error->getMessage(), 'Migration failed'), 'Unexpected migration error.');
 }
 $assert($store->history()['test.real.database']['status'] === 'failed', 'Failure was not persisted.');
-try {
-    $runner->run('2.0.0', '2.0.0', false);
-    throw new LogicException('A failed migration was retried without authorisation.');
-} catch (RuntimeException $error) {
-    $assert(str_contains($error->getMessage(), 'explicit resumption'), 'Unexpected retry error.');
-}
-$runner->run('2.0.0', '2.0.0', false, ['test.real.database']);
+$runner->run('2.0.0', '2.0.0', false);
 $assert($store->history()['test.real.database']['status'] === 'completed', 'Success was not persisted.');
 $runner->run('2.0.0', '2.0.0', false);
 $assert($migration->attempts === 2, 'Completed migration was executed again.');
@@ -172,12 +166,9 @@ $assert($migration->attempts === 2, 'Completed migration was executed again.');
 foreach (
     [
     ['fresh', null, true, ['fresh']],
-    ['600', '6.0.0', false, ['605', '610', 'rc6', '611']],
-    ['605', '6.0.5', false, ['610', 'rc6', '611']],
-    ['610', '6.1.0', false, ['rc6', '611']],
-    ['rc6', '6.1.1-rc.6', false, ['611']],
-    ['rc7', '6.1.1-rc.7', false, ['611']],
-    ['611', '6.1.1', false, []],
+    // Without history, an update runs them all, whatever the version it starts from.
+    ['600', '6.0.0', false, ['605', '610', 'fresh', 'rc6', '611']],
+    ['611', '6.1.1', false, ['605', '610', 'fresh', 'rc6', '611']],
     ] as [$suffix, $source, $fresh, $expected]
 ) {
     $caseOptions = $options;
@@ -240,6 +231,17 @@ foreach (
     $actual = $db->setQuery('SELECT `id` FROM `#__migration_smoke_effects` ORDER BY `id`')->loadColumn();
     sort($expected);
     $assert($actual === $expected, 'Wrong selection or repeated effect in case ' . $suffix);
+
+    if ($fresh) {
+        // What the fresh installation did not need is recorded, and no later update runs it.
+        $assert($caseStore->history()['605']['status'] === 'skipped', 'Skipped migration not recorded.');
+        $caseRunner->run('6.1.1', '6.1.1', false);
+        $assert(
+            $db->setQuery('SELECT COUNT(*) FROM `#__migration_smoke_effects`')->loadResult() == 1,
+            'A skipped migration was run by an update.'
+        );
+    }
+
     $caseCheckpoint->complete();
     $caseCheckpoint->release();
 }

@@ -18,8 +18,13 @@ interface MigrationStore
     /** @return array<string, array{version: string, description: string, status: string}> */
     public function history(): array;
 
-    /** @param list<Migration> $migrations Persist the complete plan atomically. */
-    public function plan(array $migrations): void;
+    /**
+     * Persist the complete plan atomically.
+     *
+     * @param list<Migration> $migrations  To be run
+     * @param list<Migration> $notRequired Recorded as skipped, never to be run on this installation
+     */
+    public function plan(array $migrations, array $notRequired = []): void;
 
     public function running(string $id): void;
 

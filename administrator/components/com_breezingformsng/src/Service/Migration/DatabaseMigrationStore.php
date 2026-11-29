@@ -78,20 +78,20 @@ final class DatabaseMigrationStore implements MigrationStore
     }
 
     #[\Override]
-    public function plan(array $migrations): void
+    public function plan(array $migrations, array $notRequired = []): void
     {
-        if ($migrations === []) {
+        if ($migrations === [] && $notRequired === []) {
             return;
         }
 
         $this->db->transactionStart();
 
         try {
-            foreach ($migrations as $migration) {
+            foreach ([...$migrations, ...$notRequired] as $index => $migration) {
                 $id = $migration->id();
                 $version = $migration->version();
                 $description = $migration->description();
-                $status = 'pending';
+                $status = $index < count($migrations) ? 'pending' : 'skipped';
                 $query = $this->db->createQuery()
                     ->insert($this->db->quoteName('#__facileforms_migrations'))
                     ->columns($this->db->quoteName(['migration_id', 'version', 'description', 'status']))
