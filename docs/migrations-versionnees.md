@@ -10,7 +10,7 @@ La table `#__facileforms_migration_context` conserve le numéro source, la cible
 
 La table `#__facileforms_migrations` contient l'identifiant, la version, la description, les états `pending`, `running`, `failed` et `completed`, les dates UTC et la phase et classe d'erreur. Le plan complet est enregistré avant sa première opération ; seul un résultat vérifié est marqué terminé. Un état `running` ou `failed` bloque la reprise automatique. Les logs d'installation identifient l'opération et la phase, sans conserver les messages d'exception susceptibles de contenir des données privées.
 
-Les verrous protègent les installateurs et le moteur sur le même serveur de base et pour le même préfixe. Ils ne coordonnent pas un autre outil qui modifierait directement les tables ou les fichiers. Joomla ne garantit pas de transaction globale pour les fichiers, le DDL et les métadonnées : une erreur peut laisser des effets partiels. Prévoir la reprise de chaque migration et une sauvegarde adaptée avant toute opération sensible ; le moteur ne peut pas sauvegarder automatiquement tous les types de ressources.
+Les verrous protègent les installateurs et le moteur sur le même serveur, dans la même base et pour le même préfixe. Deux bases distinctes peuvent utiliser le même préfixe sans se bloquer. Ils ne coordonnent pas un autre outil qui modifierait directement les tables ou les fichiers. Joomla ne garantit pas de transaction globale pour les fichiers, le DDL et les métadonnées : une erreur peut laisser des effets partiels. Prévoir la reprise de chaque migration et une sauvegarde adaptée avant toute opération sensible ; le moteur ne peut pas sauvegarder automatiquement tous les types de ressources.
 
 ## Créer une migration
 

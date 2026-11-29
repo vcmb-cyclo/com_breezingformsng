@@ -27,6 +27,30 @@ $assert = static function (bool $condition, string $message): void {
     }
 };
 
+// Named MySQL locks are server-wide. Independent Joomla databases may use the same prefix.
+$first->setQuery('CREATE DATABASE `migration_other_test`')->execute();
+$otherOptions = $options;
+$otherOptions['database'] = 'migration_other_test';
+$otherDatabase = $factory->getDriver('mysqli', $otherOptions);
+$firstCheckpoint = new InstallCheckpoint($first);
+$otherCheckpoint = new InstallCheckpoint($otherDatabase);
+$firstCheckpoint->acquire();
+try {
+    $otherCheckpoint->acquire();
+    $otherCheckpoint->release();
+} finally {
+    $firstCheckpoint->release();
+}
+$firstStore = new DatabaseMigrationStore($first);
+$independentStore = new DatabaseMigrationStore($otherDatabase);
+$firstStore->acquire();
+try {
+    $independentStore->acquire();
+    $independentStore->release();
+} finally {
+    $firstStore->release();
+}
+
 $invalidCheckpoint = new InstallCheckpoint($first);
 try {
     $invalidCheckpoint->begin('2.0.0', '1.0.0', false, $sqlFile);

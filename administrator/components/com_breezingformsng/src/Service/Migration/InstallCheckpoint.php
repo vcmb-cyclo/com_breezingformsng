@@ -6,6 +6,7 @@ declare(strict_types=1);
 
 namespace Vcmb\Component\BreezingformsNG\Administrator\Service\Migration;
 
+/** @psalm-suppress ParadoxicalCondition The installer bootstrap already checks this runtime access guard. */
 \defined('_JEXEC') or die;
 
 use Joomla\CMS\Installer\Installer;
@@ -21,7 +22,13 @@ final class InstallCheckpoint
 
     public function __construct(private readonly DatabaseInterface $db)
     {
-        $this->lockName = 'bfng:install:' . substr(hash('sha256', $db->getPrefix()), 0, 32);
+        $database = (string) $db->setQuery('SELECT DATABASE()')->loadResult();
+
+        if ($database === '') {
+            throw new \RuntimeException('An installation lock requires a selected database.');
+        }
+
+        $this->lockName = 'bfng:install:' . substr(hash('sha256', $database . "\0" . $db->getPrefix()), 0, 32);
     }
 
     public function acquire(): void

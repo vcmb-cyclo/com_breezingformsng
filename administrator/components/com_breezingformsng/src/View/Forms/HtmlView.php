@@ -143,7 +143,7 @@ class HtmlView extends \Vcmb\Component\BreezingformsNG\Administrator\View\Breezi
             $htmlDocument = $this->getDocument();
             HelpButton::add(
                 $htmlDocument->getToolbar() ?? throw new \RuntimeException('The toolbar is not available.'),
-                'editor'
+                'options'
             );
         } else {
             $document = $this->getDocument();

@@ -6,6 +6,7 @@ declare(strict_types=1);
 
 namespace Vcmb\Component\BreezingformsNG\Administrator\Service\Migration;
 
+/** @psalm-suppress ParadoxicalCondition The installer bootstrap already checks this runtime access guard. */
 \defined('_JEXEC') or die;
 
 use Joomla\Database\DatabaseInterface;
@@ -19,9 +20,16 @@ final class DatabaseMigrationStore implements MigrationStore
 
     public function __construct(private readonly DatabaseInterface $db)
     {
-        $this->lockName = 'bfng:migrations:' . substr(hash('sha256', $db->getPrefix()), 0, 32);
+        $database = (string) $db->setQuery('SELECT DATABASE()')->loadResult();
+
+        if ($database === '') {
+            throw new \RuntimeException('A migration lock requires a selected database.');
+        }
+
+        $this->lockName = 'bfng:migrations:' . substr(hash('sha256', $database . "\0" . $db->getPrefix()), 0, 32);
     }
 
+    #[\Override]
     public function acquire(): void
     {
         if ($this->locked) {
@@ -37,6 +45,7 @@ final class DatabaseMigrationStore implements MigrationStore
         $this->locked = true;
     }
 
+    #[\Override]
     public function release(): void
     {
         if (!$this->locked) {
@@ -48,6 +57,7 @@ final class DatabaseMigrationStore implements MigrationStore
         $this->db->setQuery($query)->loadResult();
     }
 
+    #[\Override]
     public function history(): array
     {
         $query = $this->db->createQuery()
@@ -67,6 +77,7 @@ final class DatabaseMigrationStore implements MigrationStore
         return $history;
     }
 
+    #[\Override]
     public function plan(array $migrations): void
     {
         if ($migrations === []) {
@@ -99,16 +110,19 @@ final class DatabaseMigrationStore implements MigrationStore
         }
     }
 
+    #[\Override]
     public function running(string $id): void
     {
         $this->change($id, 'running', '', 'UTC_TIMESTAMP()', 'NULL');
     }
 
+    #[\Override]
     public function complete(string $id): void
     {
         $this->change($id, 'completed', '', null, 'UTC_TIMESTAMP()');
     }
 
+    #[\Override]
     public function failed(string $id, string $errorClass): void
     {
         $this->change($id, 'failed', substr($errorClass, 0, 255), null, 'UTC_TIMESTAMP()');
