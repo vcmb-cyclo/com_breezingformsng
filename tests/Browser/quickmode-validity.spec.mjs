@@ -2,8 +2,8 @@ import { test, expect } from '@playwright/test';
 
 // The validity period of the editor: dates and limit on the form, the condition on its page.
 const row = (condition, fields) => `${fields}<select data-bfng-validity-page="${condition}"><option value="">Message</option></select>`;
-const markup = row('before', '<input type="date" id="bfValidityOpenDate"><input type="time" id="bfValidityOpenTime"><button type="button" data-bfng-validity-clear="open">Clear</button><input type="text" id="bfValidityBeforeMessage">')
-    + row('after', '<input type="date" id="bfValidityCloseDate"><input type="time" id="bfValidityCloseTime"><button type="button" data-bfng-validity-clear="close">Clear</button><input type="text" id="bfValidityAfterMessage">')
+const markup = row('before', '<input type="date" id="bfValidityOpenDate"><input type="time" id="bfValidityOpenTime"><input type="text" id="bfValidityBeforeMessage">')
+    + row('after', '<input type="date" id="bfValidityCloseDate"><input type="time" id="bfValidityCloseTime"><input type="text" id="bfValidityAfterMessage">')
     + row('full', '<input type="number" id="bfValidityMaxRecords">');
 const tree = () => ({ children: [1, 2, 3].map((number) => ({ properties: { type: 'page', pageNumber: number } })) });
 
@@ -22,9 +22,13 @@ test('keeps the dates on the form and each condition on its page', async ({ page
 
     await page.fill('#bfValidityOpenDate', '2027-01-03');
     await page.fill('#bfValidityOpenTime', '08:30');
-    await page.click('[data-bfng-validity-clear="open"]');
-    await expect(page.locator('#bfValidityOpenDate')).toHaveValue('');
+    // A time means nothing without its date: emptying the date empties it.
+    await page.fill('#bfValidityOpenDate', '');
     await expect(page.locator('#bfValidityOpenTime')).toHaveValue('');
+    await page.fill('#bfValidityCloseDate', '2027-02-04');
+    await page.fill('#bfValidityCloseTime', '17:00');
+    await page.fill('#bfValidityCloseDate', '');
+    await expect(page.locator('#bfValidityCloseTime')).toHaveValue('');
     await page.fill('#bfValidityOpenDate', '2027-01-03');
     await page.fill('#bfValidityBeforeMessage', 'The form is not open yet.');
     await page.fill('#bfValidityAfterMessage', 'The form is closed.');

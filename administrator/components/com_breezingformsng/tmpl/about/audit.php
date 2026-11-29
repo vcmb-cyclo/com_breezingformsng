@@ -309,7 +309,10 @@ if (($auditReport['generated_at'] ?? '') !== '') {
                         <summary><h4 class="h6 d-inline"><?php echo Text::_('COM_BREEZINGFORMSNG_ABOUT_AUDIT_UNEXPECTED_TABLES'); ?><?php echo $auditHelp('COM_BREEZINGFORMSNG_ABOUT_AUDIT_UNEXPECTED_TABLES_HELP'); ?></h4> <span class="badge bg-secondary ms-1"><?php echo (int) count($auditUnexpectedTables); ?></span></summary>
                         <ul class="mb-0">
                             <?php foreach ($auditUnexpectedTables as $entry) : ?>
-                                <?php $table = (string) ($entry['table'] ?? ''); $rows = (int) ($entry['rows'] ?? 0); ?>
+                                <?php
+                                $table = (string) ($entry['table'] ?? '');
+                                $rows = (int) ($entry['rows'] ?? 0);
+                                ?>
                                 <li>
                                     <code><?php echo htmlspecialchars($table, ENT_QUOTES, 'UTF-8'); ?></code>
                                     <span class="text-muted ms-2"><?php echo Text::sprintf('COM_BREEZINGFORMSNG_ABOUT_AUDIT_LEGACY_TABLE_ROW_COUNT', $rows); ?></span>
