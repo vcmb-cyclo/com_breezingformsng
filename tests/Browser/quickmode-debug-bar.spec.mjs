@@ -100,7 +100,7 @@ test('the tag of a field shows its type icon and its facts below it', async ({ p
     await expect(tooltip).toBeHidden();
     await tag.hover();
     await expect(tooltip.locator('span')).toHaveText([
-        'Name : Mail (#12)', 'Label : Your mail', 'Type : E-mail address (bfTextfield)', 'Required : Yes',
+        'ID : 12', 'Name : Mail', 'Label : Your mail', 'Type : E-mail address (bfTextfield)', 'Required : Yes',
     ]);
     const box = await tooltip.boundingBox();
     expect(box.y).toBeGreaterThanOrEqual((await tag.boundingBox()).y + 10);
