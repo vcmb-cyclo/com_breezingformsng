@@ -12,6 +12,7 @@ fi
 entries="$(unzip -Z1 "${archive}")"
 
 required=(
+    "com_breezingformsng_changelog.xml"
     "breezingformsng.xml"
     "script.php"
     "administrator/components/com_breezingformsng/modules/mod_breezingformsng/mod_breezingformsng.xml"

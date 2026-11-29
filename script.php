@@ -28,6 +28,8 @@ use Joomla\Filesystem\Folder;
 use Joomla\CMS\Log\Log;
 use Joomla\CMS\Table\Menu;
 use Vcmb\Component\BreezingformsNG\Administrator\Service\LibraryImportSummary;
+use Vcmb\Component\BreezingformsNG\Administrator\Service\InstallSummary;
+use Joomla\CMS\Uri\Uri;
 use Vcmb\Component\BreezingformsNG\Administrator\Service\Migration\DatabaseMigrationStore;
 use Vcmb\Component\BreezingformsNG\Administrator\Service\Migration\InstallCheckpoint;
 use Vcmb\Component\BreezingformsNG\Administrator\Service\Migration\MigrationRegistry;
@@ -4814,7 +4816,104 @@ class com_breezingformsngInstallerScript implements InstallerScriptInterface
 
         $this->log('BreezingForms installation/update process finished successfully.');
 
+        if (in_array($type, ['install', 'update', 'discover_install'], true)) {
+            $this->showInstallSummary($adapter, $packageVersion);
+        }
+
         return true;
+    }
+
+    /**
+     * The summary screen, shown by Joomla under its installation message. The command line has
+     * no use for it, and nothing here may fail a finished installation.
+     */
+    private function showInstallSummary(InstallerAdapter $adapter, string $version): void
+    {
+        try {
+            $app = Factory::getApplication();
+
+            if (!$app->isClient('administrator')) {
+                return;
+            }
+
+            $component = JPATH_ADMINISTRATOR . '/components/com_breezingformsng';
+            /** @psalm-suppress MissingFile The installer resolves this path from JPATH_ADMINISTRATOR at runtime. */
+            require_once $component . '/src/Service/InstallSummary.php';
+            $language = $app->getLanguage();
+            // The strings of this version: the ones read earlier in the request are those of the previous one.
+            $language->load('com_breezingformsng', JPATH_ADMINISTRATOR, null, true);
+
+            $changelog = $adapter->getParent()->getPath('source') . '/com_breezingformsng_changelog.xml';
+            $media = Uri::root(true) . '/media/com_breezingformsng';
+            $index = 'index.php?option=com_breezingformsng&view=';
+
+            echo InstallSummary::render(
+                $version,
+                $this->installedExtensionStates(),
+                is_file($changelog)
+                    ? InstallSummary::releaseNotes((string) file_get_contents($changelog), $version)
+                    : [],
+                static fn (string $key): string => Text::_($key),
+                [
+                    'logo' => $media . '/images/bf_logo.png',
+                    'forms' => $index . 'forms',
+                    'samples' => $index . 'packages',
+                    'site' => 'https://breezingforms-ng.vcmb.fr',
+                    'support' => 'https://github.com/vcmb-cyclo/com_breezingformsng/issues',
+                ]
+            );
+        } catch (\Throwable $e) {
+            $this->log('The installation summary could not be shown: ' . $e->getMessage(), Log::WARNING);
+        }
+    }
+
+    /**
+     * @return list<array{name: string, enabled: bool}> The module and the plugins of the package
+     */
+    private function installedExtensionStates(): array
+    {
+        $db = self::getDatabase();
+        $wanted = ['module::mod_breezingformsng'];
+
+        foreach ($this->getPlugins() as $folder => $elements) {
+            foreach ($elements as $element) {
+                $wanted[] = 'plugin:' . $folder . ':' . $element;
+            }
+        }
+
+        $query = $db->createQuery()
+            ->select($db->quoteName(['type', 'folder', 'element', 'name', 'enabled']))
+            ->from($db->quoteName('#__extensions'))
+            ->whereIn($db->quoteName('type'), ['module', 'plugin'], ParameterType::STRING)
+            ->order($db->quoteName(['type', 'folder', 'element']));
+        $language = Factory::getApplication()->getLanguage();
+        $states = [];
+
+        foreach ($db->setQuery($query)->loadObjectList() as $extension) {
+            if (!in_array($extension->type . ':' . $extension->folder . ':' . $extension->element, $wanted, true)) {
+                continue;
+            }
+
+            $plugin = $extension->type === 'plugin';
+            $file = $plugin
+                ? 'plg_' . $extension->folder . '_' . $extension->element
+                : (string) $extension->element;
+            $language->load($file . '.sys', JPATH_ADMINISTRATOR)
+                || $language->load(
+                    $file . '.sys',
+                    $plugin
+                        ? JPATH_PLUGINS . '/' . $extension->folder . '/' . $extension->element
+                        : JPATH_SITE . '/modules/' . $extension->element
+                );
+            // The module carries the bare name of the component: say what it is.
+            $name = Text::_((string) $extension->name);
+            $states[] = [
+                'name' => $plugin ? $name : Text::sprintf('COM_BREEZINGFORMSNG_INSTALL_SUMMARY_MODULE', $name),
+                'enabled' => (int) $extension->enabled === 1,
+            ];
+        }
+
+        return $states;
     }
 
     /**
