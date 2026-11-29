@@ -305,6 +305,18 @@ a.bfng-seg__opt {
   display: none !important;
 }
 
+.bfng-validity-time-control {
+  display: inline-flex;
+  align-items: stretch;
+}
+.bfng-validity-time-control .bfng-validity-clear {
+  margin-left: -1px;
+  border-radius: 0 var(--bs-border-radius, .375rem) var(--bs-border-radius, .375rem) 0;
+}
+.bfng-validity-time-control input[type="time"] {
+  border-radius: var(--bs-border-radius, .375rem) 0 0 var(--bs-border-radius, .375rem);
+}
+
 /* .bfng-field: label column + control(s), see charte section 05.
    Deliberately not a CSS grid: property wraps in the existing templates
    sometimes hold more than one control after the label (e.g. a Yes/No
