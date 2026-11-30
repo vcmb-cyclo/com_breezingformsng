@@ -176,6 +176,11 @@ test.describe('forms', () => {
 
             await expect(page.locator(`#${link}`)).not.toHaveClass(/show/);
             expect(await page.evaluate((property) => window.BFQMApp.selectedTreeElement.properties[property], key)).toContain('Edited text');
+            const previewId = type === 'page' ? 'bfPageIntroPreview' : 'bfSectionDescriptionPreview';
+            const preview = page.locator(`#${previewId}`);
+            await expect(preview).toBeVisible();
+            await expect(page.frameLocator(`#${previewId}`).locator('body')).toContainText('Edited text');
+            await expect(preview).toHaveAttribute('sandbox', '');
         });
     }
 

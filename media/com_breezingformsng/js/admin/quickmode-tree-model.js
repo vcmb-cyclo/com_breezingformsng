@@ -497,6 +497,10 @@ export class QuickmodeTreeModel {
         }
 
         const pages = this.getChildren(root);
+        const pageNames = new Set(pages
+            .filter((page) => this.getNodeType(page) === 'page')
+            .map((page) => String(page.properties?.name || '').trim().toLowerCase())
+            .filter(Boolean));
         let pageNumber = 0;
 
         pages.forEach((page) => {
@@ -509,8 +513,16 @@ export class QuickmodeTreeModel {
             page.data = page.data || {};
             page.properties = page.properties || {};
             page.properties.pageNumber = pageNumber;
-            page.properties.title = String(page.properties.title || '').trim() || `${pageLabel}${pageNumber}`;
-            page.properties.name = String(page.properties.name || '').trim() || `page${pageNumber}`;
+            page.properties.title = String(page.properties.title || '').trim() || `${pageLabel.trim()} ${pageNumber}`;
+            page.properties.name = String(page.properties.name || '').trim();
+            if (!page.properties.name) {
+                let nameNumber = pageNumber;
+                while (pageNames.has(`page${nameNumber}`)) {
+                    nameNumber++;
+                }
+                page.properties.name = `Page${nameNumber}`;
+                pageNames.add(page.properties.name.toLowerCase());
+            }
             page.data.title = page.properties.title;
         });
 

@@ -34,7 +34,7 @@ const search = (page) => page.getByRole('combobox', { name: 'Search a type' });
 const group = (page, name) => page.getByRole('group', { name });
 const active = (page) => page.locator('.bfng-type-menu__option.is-active');
 
-test('shows every family side by side, without the placeholder', async ({ page }) => {
+test('shows Input and Choice beside the two separately headed stacked families', async ({ page }) => {
     await open(page);
     await button(page).click();
 
@@ -46,8 +46,40 @@ test('shows every family side by side, without the placeholder', async ({ page }
 
     const tops = await Promise.all(['Input', 'Choice', 'Payment', 'Actions']
         .map(async (name) => Math.round((await group(page, name).boundingBox()).y)));
-    expect(new Set(tops).size).toBe(1);
+    expect(new Set(tops.slice(0, 3)).size).toBe(1);
+    expect(tops[3]).toBeGreaterThan(tops[2]);
+    expect(Math.round((await group(page, 'Payment').boundingBox()).x))
+        .toBe(Math.round((await group(page, 'Actions').boundingBox()).x));
 });
+
+for (const display of [
+    { width: 1280, height: 720, scale: 1.5 },
+    { width: 1536, height: 864, scale: 1.25 },
+]) {
+test(`keeps thirteen input types visible at ${display.width}px and ${display.scale}×`, async ({ browser }) => {
+    const context = await browser.newContext({ deviceScaleFactor: display.scale });
+    const page = await context.newPage();
+    await open(page, display.width);
+    await page.setViewportSize({ width: display.width, height: display.height });
+    await page.evaluate(() => {
+        const family = document.querySelector('#bfElementType optgroup');
+        for (let i = 4; i <= 13; i++) {
+            family.appendChild(new Option('Input ' + i, 'input' + i));
+        }
+        localStorage.setItem('bfng-type-recent', JSON.stringify(['text', 'phone', 'date']));
+    });
+    await button(page).click();
+    await expect(group(page, 'Recent').getByRole('option')).toHaveCount(3);
+    await expect(group(page, 'Input').getByRole('option')).toHaveCount(13);
+    const boxes = await group(page, 'Input').getByRole('option').evaluateAll((options) =>
+        options.map((item) => ({ x: Math.round(item.getBoundingClientRect().x), bottom: item.getBoundingClientRect().bottom })));
+    expect(new Set(boxes.map((box) => box.x)).size).toBe(2);
+    expect(await panel(page).evaluate((element) => element.scrollHeight <= element.clientHeight)).toBe(true);
+    const panelBox = await panel(page).boundingBox();
+    expect(Math.max(...boxes.map((box) => box.bottom))).toBeLessThanOrEqual(panelBox.y + panelBox.height);
+    await context.close();
+});
+}
 
 test('stacks the columns and stays on a narrow screen', async ({ page }) => {
     await open(page, 375);
@@ -60,6 +92,40 @@ test('stacks the columns and stays on a narrow screen', async ({ page }) => {
     expect((await group(page, 'Actions').boundingBox()).y).toBeGreaterThan((await group(page, 'Input').boundingBox()).y);
     await page.getByRole('option', { name: 'Submit button' }).click();
     await expect(button(page)).toHaveText('Submit button');
+});
+
+test('opens above the sticky Atum header while keeping search and keyboard usable', async ({ browser }) => {
+    const context = await browser.newContext({ deviceScaleFactor: 1.5 });
+    const page = await context.newPage();
+    await open(page, 1280);
+    await page.setViewportSize({ width: 1280, height: 720 });
+    await page.addStyleTag({ content: `
+        #atum-header { position: fixed; top: 0; left: 0; width: 100%; height: 180px; z-index: 19000; background: navy; }
+        #bfQuickModeWrapper { position: sticky; top: 420px; margin-top: 420px; z-index: 1; }
+    ` });
+    await page.evaluate(() => {
+        const header = document.createElement('header');
+        header.id = 'atum-header';
+        document.body.prepend(header);
+        const family = document.querySelector('#bfElementType optgroup');
+        for (let i = 4; i <= 13; i++) {
+            family.appendChild(new Option('Input ' + i, 'input' + i));
+        }
+        localStorage.setItem('bfng-type-recent', JSON.stringify(['text', 'phone', 'date']));
+    });
+    await button(page).click();
+    await expect(search(page)).toBeFocused();
+    const box = await search(page).boundingBox();
+    expect(box.y).toBeLessThan(180);
+    expect(await page.evaluate(({ x, y }) => document.elementFromPoint(x, y)?.classList.contains('bfng-type-panel__search'), {
+        x: box.x + 10, y: box.y + box.height / 2,
+    })).toBe(true);
+    await page.keyboard.press('ArrowDown');
+    await expect(active(page)).toHaveText('Phone');
+    await search(page).fill('stripe');
+    await page.keyboard.press('Enter');
+    await expect(button(page)).toHaveText('Stripe');
+    await context.close();
 });
 
 test('searches names and synonyms, whatever the accents', async ({ page }) => {

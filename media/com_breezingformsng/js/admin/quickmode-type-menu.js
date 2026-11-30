@@ -75,7 +75,7 @@ function enhancePanel(select) {
 	button.appendChild(buttonText);
 
 	panel.id = prefix + 'Panel';
-	panel.className = 'bfng-type-panel';
+	panel.className = 'bfng bfng-type-panel';
 	panel.setAttribute('role', 'dialog');
 	panel.hidden = true;
 
@@ -125,11 +125,11 @@ function enhancePanel(select) {
 		}
 	}
 
-	function addGroup(title, options, className) {
+	function addGroup(title, options, className, parent) {
 		var group = document.createElement('div');
 		var heading = document.createElement('div');
 
-		heading.id = prefix + 'Group' + list.children.length;
+		heading.id = prefix + 'Group' + list.querySelectorAll('[role="group"]').length;
 		heading.className = 'bfng-type-menu__group';
 		heading.textContent = title;
 		group.className = className;
@@ -153,7 +153,8 @@ function enhancePanel(select) {
 			group.appendChild(item);
 			items.push(item);
 		});
-		list.appendChild(group);
+		(parent || list).appendChild(group);
+		return group;
 	}
 
 	// Built again at each opening and search: the editor may change the select meanwhile.
@@ -178,15 +179,30 @@ function enhancePanel(select) {
 			}
 		}
 
-		Array.prototype.forEach.call(select.querySelectorAll('optgroup'), function (family) {
+		var families = Array.prototype.slice.call(select.querySelectorAll('optgroup'));
+		var compact = term === '' && families.length === 4;
+		list.classList.toggle('bfng-type-panel__list--compact', compact);
+		var lastColumn = compact ? document.createElement('div') : null;
+		if (lastColumn) {
+			lastColumn.className = 'bfng-type-panel__stack';
+			list.appendChild(lastColumn);
+		}
+
+		families.forEach(function (family, index) {
 			var found = Array.prototype.filter.call(family.children, function (option) {
 				return !option.hidden && fold(option.textContent + ' ' + (option.dataset.keywords || '')).indexOf(term) >= 0;
 			});
 
 			if (found.length > 0) {
-				addGroup(family.label, found, 'bfng-type-panel__family');
+				var group = addGroup(family.label, found, 'bfng-type-panel__family', compact && index > 1 ? lastColumn : null);
+				if (compact && index === 0) {
+					group.dataset.bfngInputFamily = '';
+				}
 			}
 		});
+		if (lastColumn) {
+			list.appendChild(lastColumn);
+		}
 
 		empty.textContent = items.length === 0 ? select.dataset.emptyLabel || '' : '';
 	}
@@ -274,6 +290,12 @@ function enhancePanel(select) {
 
 		panel.style.width = width + 'px';
 		panel.style.left = Math.max(8, Math.min(rect.left, window.innerWidth - width - 8)) + 'px';
+		panel.style.maxHeight = window.innerHeight - 16 + 'px';
+		if (panel.scrollHeight > (above ? rect.top : below) - 8) {
+			panel.style.bottom = 'auto';
+			panel.style.top = Math.max(8, Math.min(rect.top - panel.scrollHeight, window.innerHeight - panel.scrollHeight - 8)) + 'px';
+			return;
+		}
 		panel.style.top = above ? 'auto' : rect.bottom + 'px';
 		panel.style.bottom = above ? window.innerHeight - rect.top + 'px' : 'auto';
 		panel.style.maxHeight = (above ? rect.top : below) - 8 + 'px';
@@ -374,7 +396,7 @@ function enhancePanel(select) {
 	});
 
 	document.addEventListener('mousedown', function (event) {
-		if (!panel.hidden && !wrapper.contains(event.target)) {
+		if (!panel.hidden && !wrapper.contains(event.target) && !panel.contains(event.target)) {
 			close();
 		}
 	});
@@ -401,7 +423,7 @@ function enhancePanel(select) {
 	panel.appendChild(empty);
 	select.hidden = true;
 	wrapper.appendChild(button);
-	wrapper.appendChild(panel);
+	document.body.appendChild(panel);
 	showChoice(select, wrapper, buttonText);
 }
 

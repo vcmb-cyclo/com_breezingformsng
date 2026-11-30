@@ -17,6 +17,7 @@
         validityCloseTime: 'bfValidityCloseTime',
         validityBeforeMessage: 'bfValidityBeforeMessage',
         validityAfterMessage: 'bfValidityAfterMessage',
+        validityFullMessage: 'bfValidityFullMessage',
         validityMaxRecords: 'bfValidityMaxRecords',
     };
 
@@ -55,7 +56,8 @@
                 select.replaceChildren(message);
                 pages.forEach((page) => {
                     const number = String(page.properties.pageNumber);
-                    const option = new Option(pageLabel + number, number);
+                    const title = String(page.properties.title ?? '').trim();
+                    const option = new Option(title || pageLabel + number, number);
 
                     // The page itself, not its number: pages can be renumbered before the save.
                     option.bfngPage = page;

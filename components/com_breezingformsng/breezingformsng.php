@@ -20,6 +20,7 @@ use Joomla\Database\DatabaseInterface;
 use Vcmb\Component\BreezingformsNG\Administrator\Extension\BreezingFormsNGComponent;
 use Vcmb\Component\BreezingformsNG\Site\Configuration\FormConfiguration;
 use Vcmb\Component\BreezingformsNG\Site\Service\Runtime\RuntimeContextInitializer;
+use Vcmb\Component\BreezingformsNG\Site\Service\Rendering\PreviewTicket;
 
 if (!function_exists('bf_b64enc')) {
 
@@ -111,8 +112,34 @@ $bfEngineContext = [
 $input = $mainframe->getInput();
 $component = $mainframe->bootComponent('com_breezingformsng');
 /** @var BreezingFormsNGComponent $component */
-$component->getEngineDispatcher()
-    ->dispatch($bfEngineContext, (string) $ff_applic);
+$dispatcher = $component->getEngineDispatcher();
+$ticket = $input->getMethod() === 'POST' ? $input->post->getString('bf_preview', '') : '';
+$previewId = (int) explode('.', $ticket, 2)[0];
+$sessionKey = 'bfng.preview.' . hash('sha256', $ticket);
+$grant = $ticket !== '' ? $mainframe->getSession()->get($sessionKey) : null;
+$previewFormId = is_array($grant) && ($grant['expires'] ?? 0) >= time() ? (int) $grant['form'] : null;
+if ($ticket !== '' && $previewFormId === null && $input->post->getCmd('ff_task', '') === '') {
+    $nonce = $previewId > 0 ? $input->cookie->getString('bfng_preview_' . $previewId, '') : '';
+    $previewFormId = PreviewTicket::formId($ticket, (string) $mainframe->get('secret'), $nonce, time());
+    if ($previewFormId !== null) {
+        $mainframe->getSession()->set($sessionKey, ['form' => $previewFormId, 'expires' => time() + 3600]);
+        $input->cookie->set('bfng_preview_' . $previewFormId, '', [
+            'expires' => time() - 3600,
+            'path' => \Joomla\CMS\Uri\Uri::root(true) ?: '/',
+            'secure' => \Joomla\CMS\Uri\Uri::getInstance()->isSSL(),
+            'httponly' => true,
+            'samesite' => 'Strict',
+        ]);
+    }
+}
+if ($mainframe->isClient('site') && $previewFormId !== null) {
+    $mainframe->setHeader('Cache-Control', 'no-store', true);
+    $mainframe->setHeader('Referrer-Policy', 'no-referrer', true);
+    $ff_otherparams['bf_preview'] = $ticket;
+    $dispatcher->preview($bfEngineContext, $previewFormId);
+} else {
+    $dispatcher->dispatch($bfEngineContext, (string) $ff_applic);
+}
 
 if ($input->getBool('raw', false)) {
     session_write_close();

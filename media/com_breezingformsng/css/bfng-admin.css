@@ -366,17 +366,48 @@ a.bfng-seg__opt {
   .bfng-field__help { margin-inline-start: 0; }
 }
 
+.bfng-rich-preview-field > .bfng-field__label {
+  display: inline-block;
+  width: auto;
+  margin-inline-end: var(--bfng-space-3);
+}
 .bfng-page-intro-preview {
   background: var(--bfng-surface-2);
   border: 1px solid var(--bfng-border);
   display: block;
-  height: 8rem;
+  height: 16rem;
   margin-top: var(--bfng-space-3);
   width: 100%;
 }
+.bfng-page-intro-preview[hidden] {
+  display: none;
+}
 
-.bfng-validity-message-fields {
-    min-width: 15rem;
+.bfng-validity-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--bfng-space-2) var(--bfng-space-4);
+}
+.bfng-validity-condition {
+  flex: 0 0 min(100%, max(13rem, 40%));
+  min-width: 0;
+}
+.bfng-validity-response {
+  flex: 1 1 14rem;
+  min-width: 0;
+  max-width: 27rem;
+}
+#bfQuickModeWrapper #bfFormAdvanced .bfng-validity-response :is(select, textarea) {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+}
+#bfQuickModeWrapper .bfng-validity-response textarea {
+  height: auto;
+}
+#bfValidityMaxRecords {
+  max-width: 8rem;
 }
 
 /* Related yes/no settings side by side: a title, then the switches in columns. */
@@ -538,12 +569,12 @@ a.bfng-seg__opt {
   overflow-y: auto;
   padding: .75rem;
   position: fixed;
-  z-index: 1000;
+  z-index: 19020;
 }
 .bfng-type-panel[hidden] {
   display: none;
 }
-#bfQuickModeWrapper .bfng-type-panel input.bfng-type-panel__search {
+.bfng-type-panel input.bfng-type-panel__search {
   box-sizing: border-box;
   margin: 0 0 .5rem;
   width: 100%;
@@ -570,6 +601,27 @@ a.bfng-seg__opt {
 }
 .bfng-type-panel__recent > .bfng-type-menu__group {
   flex-basis: 100%;
+}
+@media (min-width: 700px) {
+  .bfng-type-panel__list--compact {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .bfng-type-panel__list--compact > [data-bfng-input-family] {
+    column-count: 2;
+    column-gap: .5rem;
+    grid-column: span 2;
+  }
+  .bfng-type-panel__list--compact > [data-bfng-input-family] > .bfng-type-menu__group {
+    column-span: all;
+  }
+  .bfng-type-panel__list--compact > [data-bfng-input-family] > [role="option"] {
+    break-inside: avoid;
+  }
+  .bfng-type-panel__stack {
+    display: flex;
+    flex-direction: column;
+    gap: .5rem;
+  }
 }
 .bfng-type-panel .bfng-type-menu__option {
   border-radius: var(--bfng-radius, .375rem);

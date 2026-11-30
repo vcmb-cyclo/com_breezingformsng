@@ -228,7 +228,8 @@ final class QuickmodeHtml
         echo Bootstrap::renderModal(
             'bfPreviewModal',
             array(
-                'url' => Uri::root() . "index.php?format=html&tmpl=component&option=com_breezingformsng&ff_form=" . $formId . "&ff_page=1",
+                'url' => Uri::base() . 'index.php?tmpl=component&option=com_breezingformsng&task=quickmode.preview'
+                    . '&form=' . $formId . '&' . Session::getFormToken() . '=1',
                 'width' => '92vw',
                 'height' => '80vh'
             )

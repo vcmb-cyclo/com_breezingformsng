@@ -19,7 +19,6 @@ namespace Vcmb\Component\BreezingformsNG\Site\Service\Export;
 
 use DateTimeZone;
 use Exception;
-use Vcmb\Component\BreezingformsNG\Site\Service\Rendering\ValidityPeriod;
 use Vcmb\Component\BreezingformsNG\Site\Service\Rendering\ValidityGate;
 use Vcmb\Component\BreezingformsNG\Site\Table\RecordTable;
 use Vcmb\Component\BreezingformsNG\Site\Table\SubrecordTable;
@@ -582,7 +581,7 @@ final class ExportEngine
         );
         $articleIds = [];
         $gate = new ValidityGate();
-        $limit = $gate->limit($this->processor);
+        $limit = $this->processor->runmode === _FF_RUNMODE_PREVIEW ? 0 : $gate->limit($this->processor);
 
         $stored = (new DatabaseTransaction($db))->run(function () use (
             $db,
@@ -602,7 +601,7 @@ final class ExportEngine
             if ($limit > 0 && $gate->records($db, (int) $this->processor->form) >= $limit) {
                 /** @psalm-suppress UndefinedConstant Defined by processor_facade.php at runtime. */
                 $this->processor->status = _FF_STATUS_VALIDITY_CLOSED;
-                $this->processor->message = ValidityGate::message(ValidityPeriod::FULL);
+                $this->processor->message = $gate->fullMessage($this->processor);
 
                 return false;
             }

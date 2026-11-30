@@ -72,6 +72,17 @@ class QuickmodeModel extends BaseDatabaseModel
 
         // Validate the identity of the form before code guards, theme-file writes or persistence work.
         $mdata = $this->quickModeNodeProperties($dataObject);
+        foreach (['validityBeforeMessage', 'validityAfterMessage', 'validityFullMessage'] as $key) {
+            if (isset($mdata[$key])) {
+                if (!is_string($mdata[$key])) {
+                    unset($dataObject['properties'][$key]);
+                    continue;
+                }
+
+                $message = str_replace(["\r\n", "\r"], "\n", $mdata[$key]);
+                $dataObject['properties'][$key] = mb_substr($message, 0, 100, 'UTF-8');
+            }
+        }
         $formName = trim((string) ($mdata['name'] ?? ''));
         $formTitle = trim((string) ($mdata['title'] ?? ''));
 

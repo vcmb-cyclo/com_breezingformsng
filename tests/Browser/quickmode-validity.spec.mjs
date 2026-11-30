@@ -4,7 +4,7 @@ import { test, expect } from '@playwright/test';
 const row = (condition, fields) => `${fields}<select data-bfng-validity-page="${condition}"><option value="">Message</option></select>`;
 const markup = row('before', '<input type="date" id="bfValidityOpenDate"><input type="time" id="bfValidityOpenTime"><input type="text" id="bfValidityBeforeMessage">')
     + row('after', '<input type="date" id="bfValidityCloseDate"><input type="time" id="bfValidityCloseTime"><input type="text" id="bfValidityAfterMessage">')
-    + row('full', '<input type="number" id="bfValidityMaxRecords">');
+    + row('full', '<input type="number" id="bfValidityMaxRecords"><textarea id="bfValidityFullMessage" maxlength="100"></textarea>');
 const tree = () => ({ children: [1, 2, 3].map((number) => ({ properties: { type: 'page', pageNumber: number } })) });
 
 const open = async (page) => {
@@ -33,6 +33,7 @@ test('keeps the dates on the form and each condition on its page', async ({ page
     await page.fill('#bfValidityBeforeMessage', 'The form is not open yet.');
     await page.fill('#bfValidityAfterMessage', 'The form is closed.');
     await page.fill('#bfValidityMaxRecords', '200');
+    await page.fill('#bfValidityFullMessage', 'The form is full.\nPlease try next year.');
     await page.selectOption('[data-bfng-validity-page="before"]', '2');
     await page.selectOption('[data-bfng-validity-page="after"]', '2');
     await page.selectOption('[data-bfng-validity-page="full"]', '3');
@@ -48,6 +49,7 @@ test('keeps the dates on the form and each condition on its page', async ({ page
         validityBeforeMessage: 'The form is not open yet.',
         validityAfterMessage: 'The form is closed.',
         validityMaxRecords: '200',
+        validityFullMessage: 'The form is full.\nPlease try next year.',
     });
     expect(saved.pages).toEqual([null, ['before', 'after'], ['full']]);
 
@@ -78,6 +80,27 @@ test('keeps the dates on the form and each condition on its page', async ({ page
     });
     await expect(page.locator('[data-bfng-validity-page="full"]')).toHaveValue('1');
     await expect(page.locator('[data-bfng-validity-page="before"]')).toHaveValue('2');
+    await expect(page.locator('#bfValidityFullMessage')).toHaveValue('The form is full.\nPlease try next year.');
+});
+
+test('refreshes all three selectors from a saved page title and keeps the selected page', async ({ page }) => {
+    await open(page);
+    await page.evaluate((data) => {
+        const form = {};
+        data.children[2].properties.validityPages = ['before', 'after', 'full'];
+        window.bfngValidity.populate(form, data);
+        window.bfngValidity.save(form, data);
+
+        data.children[2].properties.title = 'Registration information';
+        const reloadedTree = JSON.parse(JSON.stringify(data));
+        window.bfngValidity.populate(form, reloadedTree);
+    }, tree());
+
+    for (const condition of ['before', 'after', 'full']) {
+        const select = page.locator(`[data-bfng-validity-page="${condition}"]`);
+        await expect(select).toHaveValue('3');
+        await expect(select.locator('option:checked')).toHaveText('Registration information');
+    }
 });
 
 test('stores nothing for a form without condition', async ({ page }) => {

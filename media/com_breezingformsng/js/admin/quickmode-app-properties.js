@@ -2189,6 +2189,12 @@ JQuery(document).on('change', 'input[name="bfStripeReturnMode"]', function () {
                         JQuery('#bfSectionName').val(typeof mdata.name == "undefined" ? '' : mdata.name);
                         // compat 723 end
                         JQuery('#bfSectionAdvancedTurnOff').prop('checked', mdata.off);
+                        var preview = document.getElementById('bfSectionDescriptionPreview');
+                        if (preview) {
+                            var description = String(mdata.description || '');
+                            preview.srcdoc = '<!doctype html><html><head><meta charset="utf-8"></head><body>' + description + '</body></html>';
+                            preview.hidden = description.trim() === '';
+                        }
                     }
                 }
             }
@@ -2412,9 +2418,9 @@ JQuery(document).on('change', 'input[name="bfStripeReturnMode"]', function () {
                     var title = JQuery('#bfPageTitle').val().trim();
                     var name = JQuery('#bfPageName').val().trim();
 
-                    mdata.title = title || (BFQMConfig.labels['COM_BREEZINGFORMSNG_PAGE'] + pageNumber);
+                    mdata.title = title || (BFQMConfig.labels['COM_BREEZINGFORMSNG_PAGE'].trim() + ' ' + pageNumber);
                     mdata['title_translation' + BFQMConfig.lang] = JQuery('#bfPageTitleTrans').val();
-                    mdata.name = name || ('page' + pageNumber);
+                    mdata.name = name || ('Page' + pageNumber);
                     item.properties = mdata;
                     item.data.title = mdata.title;
                 }
@@ -2430,13 +2436,13 @@ JQuery(document).on('change', 'input[name="bfStripeReturnMode"]', function () {
                     var item = appScope.findDataObjectItem(appScope.selectedTreeElement.attributes.id, appScope.dataObject);
                     if (item) {
                         var pageNumber = Number(mdata.pageNumber) || 1;
-                        var title = mdata.title || (BFQMConfig.labels['COM_BREEZINGFORMSNG_PAGE'] + pageNumber);
+                        var title = mdata.title || (BFQMConfig.labels['COM_BREEZINGFORMSNG_PAGE'].trim() + ' ' + pageNumber);
 
                         item.data.title = title;
                         JQuery('#bfPageTitle').val(title);
                         JQuery('#bfPageTitleTrans').val(typeof mdata['title_translation' + BFQMConfig.lang] !== 'undefined'
                             ? mdata['title_translation' + BFQMConfig.lang] : '');
-                        JQuery('#bfPageName').val(mdata.name || ('page' + pageNumber));
+                        JQuery('#bfPageName').val(mdata.name || ('Page' + pageNumber));
                     }
                     if (preview) {
                         var intro = String(mdata.pageIntro || '');

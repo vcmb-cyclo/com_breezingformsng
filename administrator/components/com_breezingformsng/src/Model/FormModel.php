@@ -15,6 +15,7 @@ namespace Vcmb\Component\BreezingformsNG\Administrator\Model;
 \defined('_JEXEC') or die;
 
 use Joomla\CMS\Date\Date;
+use Joomla\CMS\Factory;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Log\Log;
 use Joomla\CMS\Form\FormFactoryInterface;
@@ -169,6 +170,104 @@ class FormModel extends AdminModel implements VersionableModelInterface
         $db = $this->getDatabase();
 
         return [$db->quoteName('package') . ' = ' . $db->quote((string) $table->package)];
+    }
+
+    /**
+     * Move a form relative to the visible filtered list, independently of its package.
+     */
+    public function reorder($pks, $delta = 0)
+    {
+        $id = (int) (array_values((array) $pks)[0] ?? 0);
+
+        if ($id < 1 || !in_array((int) $delta, [-1, 1], true)) {
+            return false;
+        }
+
+        $db = $this->getDatabase();
+        $db->transactionStart();
+
+        try {
+            // Lock all positions before calculating either the visible neighbour or new positions.
+            $query = $db->createQuery()
+                ->select($db->quoteName(['id', 'ordering']))
+                ->from($db->quoteName('#__facileforms_forms'))
+                ->order($db->quoteName('ordering') . ' ASC, ' . $db->quoteName('id') . ' DESC');
+            $rows = $db->setQuery((string) $query . ' FOR UPDATE')->loadObjectList();
+
+            $list = $this->getMVCFactory()->createModel('Forms', 'Administrator', ['ignore_request' => false]);
+            if (!$list instanceof FormsModel) {
+                throw new \RuntimeException('The forms list model is not available.');
+            }
+            $list->getState('list.ordering');
+            $list->setState('list.ordering', 'ordering');
+            $list->setState('list.direction', 'ASC');
+            $list->setState('list.start', 0);
+            $list->setState('list.limit', 0);
+            $visible = array_values(array_map(static fn ($row) => (int) $row->id, $list->getItems()));
+            $index = array_search($id, $visible, true);
+            $neighbour = $index === false ? null : ($visible[$index + (int) $delta] ?? null);
+
+            if ($neighbour === null) {
+                $db->transactionRollback();
+                return false;
+            }
+
+            $userId = (int) (Factory::getApplication()->getIdentity()->id ?? 0);
+            foreach ([$id, $neighbour] as $selectedId) {
+                $table = $this->getTable();
+                if (
+                    !$table->load($selectedId) || !$this->canEditState($table)
+                    || ((int) $table->checked_out > 0 && (int) $table->checked_out !== $userId)
+                ) {
+                    $db->transactionRollback();
+                    return false;
+                }
+            }
+
+            $positions = [];
+            foreach ($rows as $offset => $row) {
+                $positions[(int) $row->id] = $offset + 1;
+            }
+            [$positions[$id], $positions[$neighbour]] = [$positions[$neighbour], $positions[$id]];
+
+            // Normalisation changes the numeric positions of other rows too.
+            foreach ($rows as $row) {
+                if ((int) $row->ordering === $positions[(int) $row->id]) {
+                    continue;
+                }
+                $table = $this->getTable();
+                if (
+                    !$table->load((int) $row->id) || !$this->canEditState($table)
+                    || ((int) $table->checked_out > 0 && (int) $table->checked_out !== $userId)
+                ) {
+                    $db->transactionRollback();
+                    return false;
+                }
+            }
+
+            foreach ($rows as $row) {
+                $rowId = (int) $row->id;
+                $position = $positions[$rowId];
+                if ((int) $row->ordering === $position) {
+                    continue;
+                }
+                $update = $db->createQuery()
+                    ->update($db->quoteName('#__facileforms_forms'))
+                    ->set($db->quoteName('ordering') . ' = :position')
+                    ->where($db->quoteName('id') . ' = :id')
+                    ->bind(':position', $position, ParameterType::INTEGER)
+                    ->bind(':id', $rowId, ParameterType::INTEGER);
+                $db->setQuery($update)->execute();
+            }
+
+            $db->transactionCommit();
+            $this->cleanCache();
+            return true;
+        } catch (\Throwable $error) {
+            $db->transactionRollback();
+            $this->setError($error->getMessage());
+            return false;
+        }
     }
 
     /**

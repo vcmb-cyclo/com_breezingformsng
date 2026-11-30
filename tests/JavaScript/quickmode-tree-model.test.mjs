@@ -90,6 +90,24 @@ test('renumbers pages and updates the thank-you-page script after removal', () =
     assert.equal(root.properties.submittedScriptCondidtion, -1);
 });
 
+test('supplies spaced page titles and unique names without renaming existing pages', () => {
+    const root = tree();
+    root.children[0].properties.name = 'page1';
+    root.children[0].properties.title = 'Existing title';
+    root.children[1].properties.name = '';
+    root.children[1].properties.title = '';
+    root.children.push(page('bfQuickModePage3'));
+    root.children[2].properties.name = 'Page2';
+
+    new QuickmodeTreeModel(root).renumberPages('Page');
+
+    assert.equal(root.children[0].properties.name, 'page1');
+    assert.equal(root.children[0].properties.title, 'Existing title');
+    assert.equal(root.children[1].properties.title, 'Page 2');
+    assert.equal(root.children[1].properties.name, 'Page3');
+    assert.equal(root.children[2].properties.name, 'Page2');
+});
+
 test('explains why a node cannot be inserted under the selected one', () => {
     const root = tree();
     const model = new QuickmodeTreeModel(root);

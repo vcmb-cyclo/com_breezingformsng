@@ -5,8 +5,18 @@
         <type>component</type>
         <version>6.1.1-RC10</version>
         <fix>
-            <item>QuickMode: restore a small, consistent breathing room below the Properties tabs without structural line breaks.</item>
+            <item>Move forms in the displayed order across packages, including forms that share the same position.</item>
+            <item>restore a small, consistent breathing room below the Properties tabs without structural line breaks.</item>
+            <item>refresh the page titles in the validity selectors after a page is renamed.</item>
+            <item>open the administrator preview for forms linked to ContentBuilder.</item>
         </fix>
+        <change>
+            <item>Arrange the element selector into compact columns while keeping the security and action groups distinct.</item>
+            <item>align the date and record limit settings and offer a 100-character multiline message or a page for each condition.</item>
+            <item>let administrators preview the form outside its validity limits. Site Preview applies the same limits as the live form.</item>
+            <item>show larger page introductions and section descriptions, with clearer default titles and names for new pages.</item>
+            <item>explain validity conditions and their message or page choices with tooltips.</item>
+        </change>
     </changelog>
     <changelog>
         <element>com_breezingformsng</element>

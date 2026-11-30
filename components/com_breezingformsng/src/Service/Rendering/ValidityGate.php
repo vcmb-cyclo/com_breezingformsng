@@ -104,6 +104,7 @@ final class ValidityGate
         $customKey = match ($condition) {
             ValidityPeriod::BEFORE => 'validityBeforeMessage',
             ValidityPeriod::AFTER => 'validityAfterMessage',
+            ValidityPeriod::FULL => 'validityFullMessage',
             default => null,
         };
         $custom = $customKey === null ? null : ($properties[$customKey] ?? null);
@@ -113,6 +114,11 @@ final class ValidityGate
         }
 
         return Text::_('COM_BREEZINGFORMSNG_VALIDITY_' . strtoupper($condition) . '_MESSAGE');
+    }
+
+    public function fullMessage(HTML_facileFormsProcessor $processor): string
+    {
+        return self::message(ValidityPeriod::FULL, $this->tree($processor)['properties'] ?? null);
     }
 
     /** The maximum number of records of the form, 0 without a limit. */

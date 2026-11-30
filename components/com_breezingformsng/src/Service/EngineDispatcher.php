@@ -82,6 +82,12 @@ final class EngineDispatcher
         }
     }
 
+    /** @param array<string, mixed> $engineContext */
+    public function preview(array $engineContext, int $formId): void
+    {
+        ($this->formRendererFactory)()->render($engineContext, $formId);
+    }
+
     private function isCallbackRequest(): bool
     {
         return $this->input->getBool('bfCaptcha', false)

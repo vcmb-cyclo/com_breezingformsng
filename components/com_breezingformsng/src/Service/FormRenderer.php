@@ -47,7 +47,7 @@ final class FormRenderer
     /**
      * @param array<string, mixed> $context
      */
-    public function render(array $context = []): void
+    public function render(array $context = [], ?int $previewFormId = null): void
     {
         global $ff_version, $ff_request, $ff_processor, $ff_target;
 
@@ -73,7 +73,7 @@ $left = 0;  // left margin in px (1)
 $top = 0;  // top margin in px (1)
 $suffix = '';  // CSS class suffix
 $parprv = '';  // private parameters
-$runmode = _FF_RUNMODE_FRONTEND;  // run mode: the site always runs in frontend mode, never from the request
+$runmode = $previewFormId === null ? _FF_RUNMODE_FRONTEND : _FF_RUNMODE_PREVIEW;
 $pagetitle = true;  // set page title
 $editable = 0;
 $editable_override = 0;
@@ -184,7 +184,7 @@ $ff_request = array();
         } // if
     }
 
-    if ($my_ff_params) {
+    if ($my_ff_params && $previewFormId === null) {
         // allow overriding by url params
         $formid = $this->application->getInput()->getString('ff_form', $formid);
 
@@ -209,6 +209,20 @@ $ff_request = array();
         $top = $this->application->getInput()->getInt('ff_top', $top);
         $suffix = $this->application->getInput()->getString('ff_suffix', $suffix);
     }
+
+        if ($previewFormId !== null) {
+            $formid = $previewFormId;
+            $page = $this->application->getInput()->getInt('ff_page', 1);
+            if (
+                $this->application->getInput()->getMethod() === 'POST'
+                && $this->application->getInput()->post->getCmd('ff_task') === 'submit'
+            ) {
+                if (!\Joomla\CMS\Session\Session::checkToken('post')) {
+                    throw new \RuntimeException('Invalid token', 403);
+                }
+                $task = 'submit';
+            }
+        }
 
     // load form
     $ok = true;

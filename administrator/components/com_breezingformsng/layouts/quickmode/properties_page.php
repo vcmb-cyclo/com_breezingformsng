@@ -44,7 +44,7 @@ use Joomla\CMS\Language\Text;
                                                 <input type="text" value="" id="bfPageName" />
                                             </div>
 
-                                            <div class="bfPropertyWrap bfng-field">
+                                            <div class="bfPropertyWrap bfng-field bfng-rich-preview-field">
                                                 <label class="bfPropertyLabel bfng-field__label"
                                                     title="<?php echo bf_tooltipText(Text::_('COM_BREEZINGFORMSNG_QM_PAGE_INTRO')); ?>"
                                                     for="bfPageIntro">

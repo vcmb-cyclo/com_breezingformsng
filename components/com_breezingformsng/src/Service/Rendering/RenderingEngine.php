@@ -500,8 +500,11 @@ final class RenderingEngine
 
         require_once JPATH_SITE . '/administrator/components/com_breezingformsng/libraries/crosstec/functions/helpers.php';
 
-        // CONTENTBUILDER BEGIN
-        $cbResult = $this->processor->cbCheckPermissions();
+        // Preview is an editor-only rendering, without ContentBuilder record access.
+        $preview = $this->processor->runmode === _FF_RUNMODE_PREVIEW;
+        $cbResult = $preview
+            ? ['form' => null, 'record' => null, 'frontend' => false, 'data' => null, 'full' => false]
+            : $this->processor->cbCheckPermissions();
 
         $cbForm = $cbResult['form'];
         $cbRecord = $cbResult['record'];
@@ -513,11 +516,11 @@ final class RenderingEngine
             return;
 
         // The validity period closes the form, or leaves its pages out of the navigation.
-        $closedMessage = (new ValidityGate())->apply($this->processor);
+        $closedMessage = $preview ? null : (new ValidityGate())->apply($this->processor);
 
         if ($closedMessage !== null) {
             echo '<div class="alert alert-info" role="status">'
-                . htmlspecialchars($closedMessage, ENT_QUOTES, 'UTF-8') . '</div>';
+                . nl2br(htmlspecialchars($closedMessage, ENT_QUOTES, 'UTF-8')) . '</div>';
             return;
         }
 

@@ -4,7 +4,18 @@
 
 ### Fixed
 
-- QuickMode: restore a small, consistent breathing room below the Properties tabs without structural line breaks.
+- Move forms in the displayed order across packages, including forms that share the same position.
+- restore a small, consistent breathing room below the Properties tabs without structural line breaks.
+- refresh the page titles in the validity selectors after a page is renamed.
+- open the administrator preview for forms linked to ContentBuilder.
+
+### Changed
+
+- Arrange the element selector into compact columns while keeping the security and action groups distinct.
+- align the date and record limit settings and offer a 100-character multiline message or a page for each condition.
+- let administrators preview the form outside its validity limits. Site Preview applies the same limits as the live form.
+- show larger page introductions and section descriptions, with clearer default titles and names for new pages.
+- explain validity conditions and their message or page choices with tooltips.
 
 ## 6.1.1-RC9
 

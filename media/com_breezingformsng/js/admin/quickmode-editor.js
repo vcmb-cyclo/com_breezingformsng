@@ -63,8 +63,10 @@ function saveText() {
 	} else if (item && item.properties.type == 'section') {
 		item.properties[keyDescription] = bfEditorGet();
 	}
-	if (parent.BFQMApp && typeof parent.BFQMApp.populatePageProperties == 'function') {
+	if (item && item.properties.type == 'page' && typeof parent.BFQMApp.populatePageProperties == 'function') {
 		parent.BFQMApp.populatePageProperties();
+	} else if (item && item.properties.type == 'section' && typeof parent.BFQMApp.populateSectionProperties == 'function') {
+		parent.BFQMApp.populateSectionProperties();
 	}
 	document.adminForm.submit();
 }
