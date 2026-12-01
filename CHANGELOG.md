@@ -1,5 +1,41 @@
 # Changelog
 
+## 6.1.1
+
+### Added
+
+- Set opening and closing dates and a record limit for a form, with a standard or custom message or a selected page for each condition.
+- Use new email, web address, GDPR consent, rating and anti-robot fields, plus sample forms demonstrating the available fields and appointment booking.
+- Find field types in a searchable, grouped selector that remembers recent choices.
+- Preview and edit fields on the website in administrator debug mode, and save the changes as a version with a note.
+- Add version notes to forms, scripts and pieces, and compare changes between saved form versions.
+- Inspect libraries, extensions and database issues in the administrator, including sortable lists and targeted audit repairs.
+- Add contextual help and an installation summary with extensions, release notes and sample forms.
+
+### Changed
+
+- Administrator Preview can open and submit a form outside its date and record limits; Site Preview follows the live form limits.
+- Make form validity controls, page and section editing, field selection and error messages clearer in the editor.
+- Improve form themes, dark mode and accessibility of field groups, validation feedback and administrator controls.
+- Keep debug mode enabled until an administrator turns it off, and offer bulk publish, unpublish and debug actions in the forms list.
+- Show sample data collapsed by default and improve the layout and labels of integrator and extension screens.
+- Disable the Salesforce and Dropbox plugins by default on new installations while preserving their state on updates.
+
+### Fixed
+
+- Move forms in their displayed order, including across packages and duplicate positions.
+- Refresh page titles in validity choices after renaming, and restore administrator preview for forms linked to ContentBuilder.
+- Save submissions atomically and prevent duplicate integrator updates; keep integration deliveries in a durable outbox.
+- Show field validation errors consistently and link them to the affected field.
+- Restore phone country selection, site widget translations and form theme colours.
+- Preserve edited descriptions, package import attribution and form data when a package operation is refused.
+- Correct audit results, installer completion and database collation handling during updates.
+
+### Security
+
+- Enforce administrator permissions on editing screens, script and piece access, and record exports.
+- Reject executable script files from every upload field and require create permission when copying forms, scripts and pieces.
+
 ## 6.1.1-RC10
 
 ### Fixed
