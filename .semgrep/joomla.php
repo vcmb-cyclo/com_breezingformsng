@@ -30,6 +30,10 @@ class ExampleModel
         $input->set('ff_name', $name);
         // ok: bfng-input-to-sql
         $app->getInput()->set('ff_name', $name);
+        // ok: bfng-input-to-sql
+        $app->getSession()->set('preview', $name);
+        // ok: bfng-input-to-sql
+        $input->cookie->set('preview_' . $name, '');
         // ruleid: bfng-input-to-sql
         $query->set('name = ' . $name);
     }

@@ -175,6 +175,7 @@ class FormModel extends AdminModel implements VersionableModelInterface
     /**
      * Move a form relative to the visible filtered list, independently of its package.
      */
+    #[\Override]
     public function reorder($pks, $delta = 0)
     {
         $id = (int) (array_values((array) $pks)[0] ?? 0);
