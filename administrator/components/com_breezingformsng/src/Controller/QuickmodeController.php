@@ -26,7 +26,10 @@ use Vcmb\Component\BreezingformsNG\Administrator\Model\FormOptionsModel;
 use Vcmb\Component\BreezingformsNG\Administrator\Model\QuickmodeModel;
 use Vcmb\Component\BreezingformsNG\Administrator\Service\ContentBuilderFormSync;
 use Vcmb\Component\BreezingformsNG\Administrator\Service\FormVersioning;
+use Vcmb\Component\BreezingformsNG\Site\Service\Rendering\PreviewTicket;
+use Joomla\CMS\Uri\Uri;
 
+/** @property CMSApplication $app */
 class QuickmodeController extends BaseController
 {
     /**
@@ -59,6 +62,49 @@ class QuickmodeController extends BaseController
 
         $this->app->getInput()->set('view', 'quickmode');
         return parent::display($cachable, $urlparams);
+    }
+
+    public function preview(): void
+    {
+        $user = $this->app->getIdentity();
+        if ($user === null || $user->guest || !$user->authorise('core.edit', 'com_breezingformsng')) {
+            throw new \RuntimeException(Text::_('JERROR_ALERTNOAUTHOR'), 403);
+        }
+
+        if (!$this->checkToken('get', false)) {
+            throw new \RuntimeException(Text::_('JINVALID_TOKEN'), 403);
+        }
+
+        $previewFormId = $this->app->getInput()->get->getInt('form', 0);
+        if ($previewFormId < 1) {
+            throw new \RuntimeException(Text::_('JGLOBAL_RESOURCE_NOT_FOUND'), 404);
+        }
+
+        $form = $this->getOptionsModel()->getForm($previewFormId);
+        if ($form === null || (int) $form->published !== 1) {
+            throw new \RuntimeException(Text::_('JGLOBAL_RESOURCE_NOT_FOUND'), 404);
+        }
+
+        $nonce = bin2hex(random_bytes(32));
+        $this->app->getInput()->cookie->set('bfng_preview_' . $previewFormId, $nonce, [
+            'expires' => time() + 3600,
+            'path' => Uri::root(true) ?: '/',
+            'secure' => Uri::getInstance()->isSSL(),
+            'httponly' => true,
+            'samesite' => 'Strict',
+        ]);
+        $ticket = PreviewTicket::issue($previewFormId, (string) $this->app->get('secret'), $nonce, time());
+        $this->app->setHeader('Cache-Control', 'no-store', true);
+        $this->app->setHeader('Referrer-Policy', 'no-referrer', true);
+        $action = htmlspecialchars(Uri::root() . 'index.php?option=com_breezingformsng&tmpl=component', ENT_QUOTES, 'UTF-8');
+        echo '<!doctype html><html><body><form id="bfPreviewStart" method="post" action="' . $action . '">'
+            . '<input type="hidden" name="bf_preview" value="' . htmlspecialchars($ticket, ENT_QUOTES, 'UTF-8') . '">'
+            . '</form><script src="' . htmlspecialchars(
+                Uri::root() . 'media/com_breezingformsng/js/admin/quickmode-preview-start.js',
+                ENT_QUOTES,
+                'UTF-8'
+            ) . '"></script></body></html>';
+        $this->app->close();
     }
 
     /**

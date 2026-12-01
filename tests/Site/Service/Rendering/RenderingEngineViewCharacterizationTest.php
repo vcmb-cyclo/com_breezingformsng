@@ -46,6 +46,10 @@ if (!defined('_FF_RUNMODE_BACKEND')) {
     define('_FF_RUNMODE_BACKEND', 1);
 }
 
+if (!defined('_FF_RUNMODE_PREVIEW')) {
+    define('_FF_RUNMODE_PREVIEW', 2);
+}
+
 if (!class_exists(HTML_facileFormsProcessor::class)) {
     require_once __DIR__ . '/../../../../components/com_breezingformsng/src/Support/processor_facade.php';
 }
@@ -189,6 +193,48 @@ final class RenderingEngineViewCharacterizationTest extends TestCase
 
         self::assertSame('', $html);
         self::assertSame(1, $processor->permissionChecks);
+    }
+
+    public function testSitePreviewShowsTheValidityMessageAndStopsBeforeFormPieces(): void
+    {
+        $processor = $this->makeProcessorReadyForCaptchaScript([]);
+        $processor->formrow->template_code = base64_encode(json_encode([
+            'properties' => [
+                'validityOpenDate' => '2099-01-01',
+                'validityBeforeMessage' => "Closed\n<soon>",
+            ],
+        ], JSON_THROW_ON_ERROR));
+        $processor->formrow->piece1cond = 2;
+        $processor->formrow->piece1code = 'before';
+
+        $html = $this->captureCaptchaScript($processor);
+
+        self::assertStringContainsString("Closed<br />\n&lt;soon&gt;", $html);
+        self::assertSame([], $processor->executedPieces);
+    }
+
+    public function testAdministratorPreviewRendersPastDateAndRecordLimitsWithFormPieces(): void
+    {
+        $processor = $this->makeProcessorReadyForCaptchaScript([]);
+        $processor->runmode = _FF_RUNMODE_PREVIEW;
+        $processor->formrow->template_code = base64_encode(json_encode([
+            'properties' => [
+                'themebootstrapThemeEngine' => 'bootstrap',
+                'validityOpenDate' => '2099-01-01',
+                'validityMaxRecords' => 1,
+                'validityBeforeMessage' => 'Closed',
+            ],
+        ], JSON_THROW_ON_ERROR));
+        $processor->formrow->piece1cond = 2;
+        $processor->formrow->piece1code = 'before';
+
+        $html = $this->captureCaptchaScript($processor);
+
+        self::assertStringContainsString('function bfCheckCaptcha()', $html);
+        self::assertStringNotContainsString('Closed', $html);
+        self::assertCount(1, $processor->executedPieces);
+        self::assertSame('before', $processor->executedPieces[0]['code']);
+        self::assertSame(0, $processor->permissionChecks);
     }
 
     public function testViewAbortsAfterBeforeFormPieceWhenPieceRequestsBury(): void

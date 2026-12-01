@@ -61,6 +61,9 @@ rules:
           - pattern-not: $jinput->set(...)
           - pattern-not: $APP->getInput()->set(...)
           - pattern-not: $APP->input->set(...)
+          # Session and cookie setters store state; they are not SQL SET clauses.
+          - pattern-not: $APP->getSession()->set(...)
+          - pattern-not: $INPUT->cookie->set(...)
           - focus-metavariable: $SQL
 
   - id: bfng-input-to-output

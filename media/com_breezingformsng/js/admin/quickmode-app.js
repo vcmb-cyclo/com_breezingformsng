@@ -1062,6 +1062,13 @@ import { QuickmodeTreeModel, getTreeKeyCommand } from 'com_breezingformsng.quick
                     function () {
                         var pageNumber = JQuery('#bfQuickModeRoot').children("ul").children("li").length == 0 ? 1 : JQuery('#bfQuickModeRoot').children("ul").children("li").length + 1;
                         var id = "bfQuickModePage" + pageNumber;
+                        var pageNameNumber = pageNumber;
+                        var pageNames = (appScope.dataObject.children || [])
+                            .map(function (page) { return String(page.properties?.name || '').toLowerCase(); });
+                        while (pageNames.includes(('Page' + pageNameNumber).toLowerCase())) {
+                            pageNameNumber++;
+                        }
+                        var pageTitle = BFQMConfig.labels['COM_BREEZINGFORMSNG_PAGE'].trim() + ' ' + pageNumber;
 
                         // taking care of thank you page if a new page is added
                         var item = appScope.findDataObjectItem('bfQuickModeRoot', appScope.dataObject);
@@ -1082,13 +1089,13 @@ import { QuickmodeTreeModel, getTreeKeyCommand } from 'com_breezingformsng.quick
                             properties: {
                                 type: 'page',
                                 pageNumber: pageNumber,
-                                title: BFQMConfig.labels['COM_BREEZINGFORMSNG_PAGE'] + pageNumber,
-                                name: 'page' + pageNumber,
+                                title: pageTitle,
+                                name: 'Page' + pageNameNumber,
                                 pageIntro: ''
                             },
                             state: "open",
                             data: {
-                                title: BFQMConfig.labels['COM_BREEZINGFORMSNG_PAGE'] + pageNumber,
+                                title: pageTitle,
                                 icon: BFQMConfig.iconBase + 'icon_page.png'
                             },
                             children: []

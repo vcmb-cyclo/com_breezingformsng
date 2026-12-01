@@ -75,7 +75,7 @@ use Joomla\CMS\Language\Text;
                                                 </label>
                                                 <input type="text" value="" id="bfSectionName" />
                                             </div>
-                                            <div class="bfPropertyWrap bfng-field">
+                                            <div class="bfPropertyWrap bfng-field bfng-rich-preview-field">
                                                 <label class="bfPropertyLabel bfng-field__label"
                                                     title="<?php echo bf_tooltipText(Text::_('COM_BREEZINGFORMSNG_QM_SECTION_DESCRIPTION')); ?>"
                                                     for="bfSectionDescription">
@@ -97,6 +97,9 @@ use Joomla\CMS\Language\Text;
                                                 <a href="#bfPropertiesDescriptionModal" data-bs-toggle="modal">
                                                     <?php echo Text::_('COM_BREEZINGFORMSNG_EDIT_DESCRIPTION'); ?>
                                                 </a>
+                                                <iframe id="bfSectionDescriptionPreview" class="bfng-page-intro-preview" sandbox=""
+                                                    title="<?php echo htmlspecialchars(Text::_('COM_BREEZINGFORMSNG_SECTION_DESCRIPTION'), ENT_QUOTES, 'UTF-8'); ?>"
+                                                    hidden></iframe>
 
                                             </div>
 

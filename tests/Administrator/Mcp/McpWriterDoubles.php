@@ -26,6 +26,7 @@ if (!class_exists(\Joomla\CMS\MVC\Model\AdminModel::class)) {
         . ' public function checkin($pk = null) { return true; }'
         . ' public function getName() { return "Form"; }'
         . ' public function setState($property, $value = null) { return null; }'
+        . ' public function reorder($pks, $delta = 0) { return true; }'
         . ' protected function canDelete($record) { return true; }'
         . '}'
     );

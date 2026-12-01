@@ -1,0 +1,1 @@
+document.getElementById('bfPreviewStart').submit();

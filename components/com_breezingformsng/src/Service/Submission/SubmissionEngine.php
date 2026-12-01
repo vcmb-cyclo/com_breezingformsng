@@ -1239,7 +1239,7 @@ final class SubmissionEngine
 
         // With a record limit, the submissions wait for each other until the record is stored:
         // one refused for lack of a place has uploaded no file and run no piece.
-        if (!$editing && $gate->limit($this->processor) > 0) {
+        if ($this->processor->runmode !== _FF_RUNMODE_PREVIEW && !$editing && $gate->limit($this->processor) > 0) {
             $lock = ValidityLock::acquire($this->processor->database, (int) $this->processor->form);
 
             if ($lock === null) {
@@ -1249,11 +1249,11 @@ final class SubmissionEngine
             }
         }
 
-        $refusal = $gate->refusal($this->processor, $editing);
+        $refusal = $this->processor->runmode === _FF_RUNMODE_PREVIEW ? null : $gate->refusal($this->processor, $editing);
 
         if ($refusal !== null) {
             echo '<div class="alert alert-warning" role="alert">'
-                . htmlspecialchars($refusal, ENT_QUOTES, 'UTF-8') . '</div>';
+                . nl2br(htmlspecialchars($refusal, ENT_QUOTES, 'UTF-8')) . '</div>';
             return;
         }
 
@@ -1438,7 +1438,7 @@ final class SubmissionEngine
 
                     if ($this->lastPlaceWasTaken()) {
                         echo '<div class="alert alert-warning" role="alert">'
-                            . htmlspecialchars((string) $this->processor->message, ENT_QUOTES, 'UTF-8') . '</div>';
+                            . nl2br(htmlspecialchars((string) $this->processor->message, ENT_QUOTES, 'UTF-8')) . '</div>';
                         return;
                     }
 

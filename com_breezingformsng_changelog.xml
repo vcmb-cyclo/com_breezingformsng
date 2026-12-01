@@ -3,10 +3,55 @@
     <changelog>
         <element>com_breezingformsng</element>
         <type>component</type>
+        <version>6.1.1</version>
+        <addition>
+            <item>Set opening and closing dates and a record limit for a form, with a standard or custom message or a selected page for each condition.</item>
+            <item>Use new email, web address, GDPR consent, rating and anti-robot fields, plus sample forms demonstrating the available fields and appointment booking.</item>
+            <item>Find field types in a searchable, grouped selector that remembers recent choices.</item>
+            <item>Preview and edit fields on the website in administrator debug mode, and save the changes as a version with a note.</item>
+            <item>Add version notes to forms, scripts and pieces, and compare changes between saved form versions.</item>
+            <item>Inspect libraries, extensions and database issues in the administrator, including sortable lists and targeted audit repairs.</item>
+            <item>Add contextual help and an installation summary with extensions, release notes and sample forms.</item>
+        </addition>
+        <change>
+            <item>Administrator Preview can open and submit a form outside its date and record limits; Site Preview follows the live form limits.</item>
+            <item>Make form validity controls, page and section editing, field selection and error messages clearer in the editor.</item>
+            <item>Improve form themes, dark mode and accessibility of field groups, validation feedback and administrator controls.</item>
+            <item>Keep debug mode enabled until an administrator turns it off, and offer bulk publish, unpublish and debug actions in the forms list.</item>
+            <item>Show sample data collapsed by default and improve the layout and labels of integrator and extension screens.</item>
+            <item>Disable the Salesforce and Dropbox plugins by default on new installations while preserving their state on updates.</item>
+        </change>
+        <fix>
+            <item>Move forms in their displayed order, including across packages and duplicate positions.</item>
+            <item>Refresh page titles in validity choices after renaming, and restore administrator preview for forms linked to ContentBuilder.</item>
+            <item>Save submissions atomically and prevent duplicate integrator updates; keep integration deliveries in a durable outbox.</item>
+            <item>Show field validation errors consistently and link them to the affected field.</item>
+            <item>Restore phone country selection, site widget translations and form theme colours.</item>
+            <item>Preserve edited descriptions, package import attribution and form data when a package operation is refused.</item>
+            <item>Correct audit results, installer completion and database collation handling during updates.</item>
+        </fix>
+        <security>
+            <item>Enforce administrator permissions on editing screens, script and piece access, and record exports.</item>
+            <item>Reject executable script files from every upload field and require create permission when copying forms, scripts and pieces.</item>
+        </security>
+    </changelog>
+    <changelog>
+        <element>com_breezingformsng</element>
+        <type>component</type>
         <version>6.1.1-RC10</version>
         <fix>
-            <item>QuickMode: restore a small, consistent breathing room below the Properties tabs without structural line breaks.</item>
+            <item>Move forms in the displayed order across packages, including forms that share the same position.</item>
+            <item>restore a small, consistent breathing room below the Properties tabs without structural line breaks.</item>
+            <item>refresh the page titles in the validity selectors after a page is renamed.</item>
+            <item>open the administrator preview for forms linked to ContentBuilder.</item>
         </fix>
+        <change>
+            <item>Arrange the element selector into compact columns while keeping the security and action groups distinct.</item>
+            <item>align the date and record limit settings and offer a 100-character multiline message or a page for each condition.</item>
+            <item>let administrators preview the form outside its validity limits. Site Preview applies the same limits as the live form.</item>
+            <item>show larger page introductions and section descriptions, with clearer default titles and names for new pages.</item>
+            <item>explain validity conditions and their message or page choices with tooltips.</item>
+        </change>
     </changelog>
     <changelog>
         <element>com_breezingformsng</element>
