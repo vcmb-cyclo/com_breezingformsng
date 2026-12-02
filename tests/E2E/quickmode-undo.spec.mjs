@@ -60,3 +60,51 @@ test('QuickMode restores the current field and its change markers with undo/redo
     await expect(label.locator('..')).toHaveClass(/bfng-field-modified/);
     await page.screenshot({ path: 'test-results/quickmode-undo-1536x864.png' });
 });
+
+async function openNewForm(page) {
+    await page.route('**/plg_system_guidedtours/**', (route) => route.abort());
+    await page.goto('administrator/index.php');
+    await loginAsAdmin(page);
+    const declineStatistics = page.getByRole('button', { name: 'No', exact: true });
+    if (await declineStatistics.isVisible()) {
+        await declineStatistics.click();
+    }
+    await page.goto('administrator/index.php?option=com_breezingformsng&task=quickmode.display&form=0');
+    await page.waitForFunction(() => window.BFQMApp?.selectedTreeElement);
+}
+
+test('Ctrl+Z in a field outside the history keeps the undo of the browser', async ({ page }) => {
+    await openNewForm(page);
+    const title = page.locator('#bfFormTitle');
+    await title.fill('Kept title');
+    await title.press('Tab');
+
+    // The form search is only shown in debug mode.
+    await page.evaluate(() => { document.querySelector('.bfng-form-search').hidden = false; });
+    const search = page.locator('#bfFormSearch');
+    await search.pressSequentially('abc');
+    await search.press('Control+z');
+
+    await expect(search).not.toHaveValue('abc');
+    await expect(title).toHaveValue('Kept title');
+});
+
+test('The undo and redo buttons share the history, a deleted page comes back', async ({ page }) => {
+    await openNewForm(page);
+    const nodes = page.locator('#bfElementExplorer li.jstree-node');
+    const before = await nodes.count();
+    await page.locator('#bfNewPageButton').click();
+    await expect(nodes).toHaveCount(before + 1);
+    await page.locator('#bfUndoButton').click();
+    await expect(nodes).toHaveCount(before);
+    await page.locator('#bfRedoButton').click();
+    await expect(nodes).toHaveCount(before + 1);
+
+    const pageId = await page.evaluate(() => window.BFQMApp.treeModel.getChildren(window.BFQMApp.dataObject).at(-1).attributes.id);
+    page.on('dialog', (dialog) => dialog.accept());
+    await page.locator(`[id="${pageId}"] > a`).click({ button: 'right' });
+    await page.locator('.vakata-context a').filter({ hasText: 'Delete' }).click();
+    await expect(nodes).toHaveCount(before);
+    await page.keyboard.press('Control+z');
+    await expect(nodes).toHaveCount(before + 1);
+});

@@ -148,6 +148,48 @@ import { QuickmodeTreeModel, getTreeKeyCommand } from 'com_breezingformsng.quick
                         this.updateControls();
                         appScope.refreshModificationIndicators();
                     },
+                    // Leaving a panel nobody typed in writes the defaults the node
+                    // did not hold yet: that is no change, and no step to undo.
+                    absorbDefaults: function () {
+                        if (this.index < 0) {
+                            return;
+                        }
+                        var current = this.clone(appScope.dataObject);
+                        var added = [];
+                        var onlyAdds = function (before, after, nodeId, path) {
+                            if (before === after) {
+                                return true;
+                            }
+                            if (!before || !after || typeof before !== 'object' || typeof after !== 'object'
+                                || (Array.isArray(after) && before.length !== after.length)) {
+                                return false;
+                            }
+                            if (after.attributes && after.attributes.id) {
+                                nodeId = after.attributes.id;
+                                path = [];
+                            }
+                            return Object.keys(before).every(function (key) { return key in after; })
+                                && Object.keys(after).every(function (key) {
+                                    if (key in before) {
+                                        return onlyAdds(before[key], after[key], nodeId, path.concat(key));
+                                    }
+                                    added.push({ nodeId: nodeId, path: path.concat(key), value: after[key] });
+                                    return true;
+                                });
+                        };
+                        if (!onlyAdds(this.snapshots[this.index], current, null, []) || !added.length) {
+                            return;
+                        }
+                        this.snapshots[this.index] = current;
+                        var originals = nodeIndex(this.baseline);
+                        added.forEach(function (addition) {
+                            var owner = originals.get(addition.nodeId);
+                            addition.path.slice(0, -1).forEach(function (key) { owner = owner && owner[key]; });
+                            if (owner) {
+                                owner[addition.path[addition.path.length - 1]] = addition.value;
+                            }
+                        });
+                    },
                     updateControls: function () {
                         JQuery('#bfUndoButton').prop('disabled', this.index <= 0);
                         JQuery('#bfRedoButton').prop('disabled', this.index < 0 || this.index >= this.snapshots.length - 1);
@@ -830,6 +872,10 @@ import { QuickmodeTreeModel, getTreeKeyCommand } from 'com_breezingformsng.quick
                             }
                         }
 
+                        if (!panelEdited) {
+                            appScope.history.absorbDefaults();
+                        }
+
                         appScope.selectedTreeElement = node;
                         panelEdited = false;
                         JQuery('#bfQuickModeRight .bfng-field-modified, #bfQuickModeRight .bfng-option-modified')
@@ -926,8 +972,20 @@ import { QuickmodeTreeModel, getTreeKeyCommand } from 'com_breezingformsng.quick
                     history.commitCurrent();
                     appScope.refreshModificationIndicators();
                 });
+                // A text field the history does not record keeps the undo of the
+                // browser, so do the dialogs and the Options tab.
+                var historyOwnsShortcut = function (target) {
+                    if (!target || !target.closest) {
+                        return true;
+                    }
+                    if (target.closest('#bfOptionsFieldsWrap, .modal, dialog') || target.isContentEditable) {
+                        return false;
+                    }
+                    return !target.matches('input:not([type="checkbox"]):not([type="radio"]):not([type="button"]), textarea')
+                        || target.closest('.bfProperties, .bfAdvanced') !== null;
+                };
                 document.addEventListener('keydown', function (event) {
-                    if (!(event.ctrlKey || event.metaKey) || event.altKey) {
+                    if (!(event.ctrlKey || event.metaKey) || event.altKey || !historyOwnsShortcut(event.target)) {
                         return;
                     }
                     if (event.key.toLowerCase() === 'z') {
