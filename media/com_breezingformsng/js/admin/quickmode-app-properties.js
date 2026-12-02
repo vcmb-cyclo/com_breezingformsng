@@ -2292,6 +2292,8 @@ JQuery(document).on('change', 'input[name="bfStripeReturnMode"]', function () {
                     var item = appScope.findDataObjectItem(appScope.selectedTreeElement.attributes.id, appScope.dataObject);
                     if (item) {
                         item.data.title = mdata.title;
+                        JQuery('#bfFormTitle').val(mdata.title);
+                        JQuery('#bfFormName').val(mdata.name);
                         JQuery('#bfFormTitleTrans').val(typeof mdata['title_translation'+BFQMConfig.lang] != "undefined" ? mdata['title_translation'+BFQMConfig.lang] : "");
 
                         JQuery('#bfElementAdvancedFadeIn').prop('checked', mdata.fadeIn);

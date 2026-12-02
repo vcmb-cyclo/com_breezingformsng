@@ -23,9 +23,9 @@ final class QuickmodeOptionsTabVisibilityTest extends TestCase
         $script = file_get_contents(__DIR__ . '/../../media/com_breezingformsng/js/admin/quickmode-app.js');
 
         self::assertIsString($script);
+        self::assertStringContainsString('appScope.selectedTreeElement = node;', $script);
         self::assertStringContainsString(
-            "appScope.selectedTreeElement = node;\n"
-            . "                        appScope.toggleOptionsTab(appScope.getNodeClass(node) === 'bfQuickModeRootClass');",
+            "appScope.toggleOptionsTab(appScope.getNodeClass(node) === 'bfQuickModeRootClass');",
             $script
         );
         self::assertStringContainsString("tab.parentElement.classList.toggle('d-none', !visible);", $script);

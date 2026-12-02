@@ -308,6 +308,16 @@ final class QuickmodeHtml
                             <i class="fa-solid fa-plus" aria-hidden="true"></i>
                             <?php echo Text::_('COM_BREEZINGFORMSNG_NEW_ELEMENT'); ?>
                         </button>
+                        <button type="button" class="bfng-btn bfng-btn--icon" id="bfUndoButton" disabled
+                            title="<?php echo htmlspecialchars(Text::_('COM_BREEZINGFORMSNG_QM_UNDO'), ENT_QUOTES, 'UTF-8'); ?>">
+                            <i class="fa-solid fa-rotate-left" aria-hidden="true"></i>
+                            <span class="visually-hidden"><?php echo Text::_('COM_BREEZINGFORMSNG_QM_UNDO'); ?></span>
+                        </button>
+                        <button type="button" class="bfng-btn bfng-btn--icon" id="bfRedoButton" disabled
+                            title="<?php echo htmlspecialchars(Text::_('COM_BREEZINGFORMSNG_QM_REDO'), ENT_QUOTES, 'UTF-8'); ?>">
+                            <i class="fa-solid fa-rotate-right" aria-hidden="true"></i>
+                            <span class="visually-hidden"><?php echo Text::_('COM_BREEZINGFORMSNG_QM_REDO'); ?></span>
+                        </button>
                     </form>
                     <div class="dropdown bfng-tree-toolbar__settings">
                         <button type="button" class="bfng-btn bfng-btn--ghost bfng-btn--icon" data-bs-toggle="dropdown" aria-expanded="false"

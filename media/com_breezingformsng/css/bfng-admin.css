@@ -254,6 +254,25 @@ a.bfng-seg__opt {
   color: var(--bfng-accent-700);
   font-weight: 600;
 }
+#bfElementExplorer .jstree-anchor.bfng-tree-modified {
+  background: #fff200;
+  box-shadow: inset 4px 0 #ffb900;
+  color: #4d3900;
+}
+#bfElementExplorer .jstree-anchor.bfng-tree-modified.jstree-clicked {
+  background: #ffd900;
+}
+/* Keep the change marker on the property that was edited, rather than on the
+   whole panel.  This also covers the classic form fields in the Options tab. */
+#bfQuickModeRight .bfng-field-modified,
+#bfQuickModeRight .bfng-option-modified {
+  background: #fff200;
+  box-shadow: inset 4px 0 #ffb900;
+}
+#bfQuickModeRight .bfng-field-modified :is(label, input, select, textarea),
+#bfQuickModeRight .bfng-option-modified :is(label, input, select, textarea) {
+  color: #4d3900 !important;
+}
 
 .bfng-tabs { border-bottom: 1px solid var(--bfng-border); gap: var(--bfng-space-4); }
 /* #menutab prefix: Bootstrap's own .nav-tabs .nav-link.active rule has
