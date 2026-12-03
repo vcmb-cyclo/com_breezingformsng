@@ -119,8 +119,8 @@ for (const [engine, choose] of Object.entries({
         // The radio is drawn as a switch: the input itself is hidden.
         await page.evaluate(() => document.getElementById('bfThemeBootstrapModeYes').click());
     },
-    classic: async (page) => page.locator('#bfThemeChoice').selectOption({ index: await page.evaluate(() => [...document
-        .querySelector('#bfThemeChoice').options].findIndex((option) => !option.value.startsWith('bootstrap:'))) }),
+    // Named: the order of the theme folders differs from one server to another.
+    classic: async (page) => page.locator('#bfThemeChoice').selectOption('classic:glossy_blue'),
 })) {
     test(`the help of a field opens by keyboard and by touch on the site, ${engine}`, async ({ page }) => {
         await openAdmin(page);
@@ -153,4 +153,17 @@ test('the help of a group of radio buttons opens from its legend, and the group 
     await checkHelp(page, page.getByRole('button', { name: 'Help: Email' }), HINT);
     const group = page.getByRole('group', { name: 'Email', exact: true });
     await expect(group).toHaveAccessibleDescription(new RegExp(HINT));
+});
+
+test('a classic theme that writes the help under the field keeps the field named', async ({ page }) => {
+    await openAdmin(page);
+    await createFormWithHint(page);
+    await page.locator('main [data-bs-toggle="tab"]:visible', { hasText: 'Advanced' }).first().click();
+    await page.locator('#bfThemeChoice').selectOption('classic:vcmb_j6');
+    await save(page);
+    const id = new URL(page.url()).searchParams.get('form');
+
+    await page.goto(`index.php?option=com_breezingformsng&view=form&ff_form=${id}`);
+    await expect(page.locator('.bfHint', { hasText: HINT })).toBeVisible();
+    await expect(page.getByRole('textbox', { name: 'Email', exact: true })).toHaveAccessibleDescription(new RegExp(HINT));
 });
