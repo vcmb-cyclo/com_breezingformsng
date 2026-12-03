@@ -18,7 +18,7 @@ namespace Vcmb\Component\BreezingformsNG\Site\Service\Rendering\QuickMode;
 final class QuickModeUploadScriptBuilder
 {
     /**
-     * @param array{extensions: string, maxBytes: int, multiple: bool} $options
+     * @param array{extensions: string, maxBytes: int, multiple: bool, ...} $options
      * @param array{choose: string, cancel: string, tooLarge: string, extension: string, failed: string} $messages
      */
     public function build(

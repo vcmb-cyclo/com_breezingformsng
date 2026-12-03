@@ -885,11 +885,11 @@ var toggleFieldsArray = ' . $this->toggleFields . ';
 "
                             . (new QuickModeUploadScriptBuilder())->build(
                                 (int) $this->p->form,
-                                (string) $mdata['bfName'],
-                                (int) $mdata['dbId'],
-                                (string) $this->flashUploadTicket,
+                                $mdata['bfName'],
+                                $mdata['dbId'],
+                                $this->flashUploadTicket,
                                 Route::link('site', 'index.php?option=com_breezingformsng&view=form', false),
-                                (string) $this->cancelImagePath,
+                                $this->cancelImagePath,
                                 $uploadOptions,
                                 false,
                                 $this->quickModeUploadMessages()
