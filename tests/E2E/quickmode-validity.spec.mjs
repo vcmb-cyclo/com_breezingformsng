@@ -231,7 +231,10 @@ test('QuickMode keeps titled validity pages and separates the administrator and 
     await showValidity(page);
     await page.fill('#bfValidityMaxRecords', '');
     await page.locator('#bfAntiSpamHoneypot').check();
-    await page.fill('#bfAntiSpamMinFillSeconds', '1');
+    // The server counts whole seconds and loading the form takes time: with a short minimum,
+    // an immediate submission may already be old enough.
+    const minFillSeconds = 10;
+    await page.fill('#bfAntiSpamMinFillSeconds', String(minFillSeconds));
     await page.fill('#bfAntiSpamMaxPerHour', '1');
     await save(page);
 
@@ -243,7 +246,7 @@ test('QuickMode keeps titled validity pages and separates the administrator and 
             await page.locator('[name="bfng_antispam_website"]').evaluate((field, value) => { field.value = value; }, honeypotValue);
         }
         if (waitForMinimum) {
-            await page.waitForTimeout(1100);
+            await page.waitForTimeout(minFillSeconds * 1000 + 100);
         }
         await page.evaluate(() => window.ff_switchpage(2));
         expect(await page.locator('[name="bfng_antispam_ticket"]').inputValue()).toBe(ticketBeforeNavigation);
