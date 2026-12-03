@@ -2294,6 +2294,17 @@ JQuery(document).on('change', 'input[name="bfStripeReturnMode"]', function () {
                         item.data.title = mdata.title;
                         JQuery('#bfFormTitle').val(mdata.title);
                         JQuery('#bfFormName').val(mdata.name);
+                        // Every field saveFormProperties() reads is refilled, or an undone
+                        // value would stay on screen and be saved again.
+                        JQuery('#bfFormDescription').val(mdata.description || '');
+                        JQuery('#bfFormMailRecipient').val(mdata.mailRecipient || '');
+                        JQuery('#bfFormMailNotification').prop(
+                            'checked',
+                            mdata.mailNotification === true || Number(mdata.mailNotification) > 0
+                        );
+                        JQuery('#bfThemeBootstrapVars').val(function () {
+                            return mdata.themebootstrapvars || this.defaultValue;
+                        });
                         JQuery('#bfFormTitleTrans').val(typeof mdata['title_translation'+BFQMConfig.lang] != "undefined" ? mdata['title_translation'+BFQMConfig.lang] : "");
 
                         JQuery('#bfElementAdvancedFadeIn').prop('checked', mdata.fadeIn);

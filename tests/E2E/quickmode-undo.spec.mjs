@@ -108,3 +108,40 @@ test('The undo and redo buttons share the history, a deleted page comes back', a
     await page.keyboard.press('Control+z');
     await expect(nodes).toHaveCount(before + 1);
 });
+
+test('Undo brings back the properties of the form shown in the panel', async ({ page }) => {
+    await openNewForm(page);
+    const fields = ['#bfFormDescription', '#bfFormMailRecipient'];
+    const originals = [];
+
+    for (const field of fields) {
+        originals.push(await page.locator(field).inputValue());
+    }
+
+    const notification = page.locator('#bfFormMailNotification');
+    const notified = await notification.isChecked();
+
+    await page.locator('#bfFormDescription').fill('A new description');
+    await page.locator('#bfFormDescription').press('Tab');
+    await page.locator('#bfFormMailRecipient').fill('undo@example.invalid');
+    await page.locator('#bfFormMailRecipient').press('Tab');
+    await notification.setChecked(!notified);
+
+    for (let step = 0; step < 3; step++) {
+        await page.locator('#bfUndoButton').click();
+    }
+
+    for (const [index, field] of fields.entries()) {
+        await expect(page.locator(field)).toHaveValue(originals[index]);
+    }
+
+    await expect(notification).toBeChecked({ checked: notified });
+
+    for (let step = 0; step < 3; step++) {
+        await page.locator('#bfRedoButton').click();
+    }
+
+    await expect(page.locator('#bfFormDescription')).toHaveValue('A new description');
+    await expect(page.locator('#bfFormMailRecipient')).toHaveValue('undo@example.invalid');
+    await expect(notification).toBeChecked({ checked: !notified });
+});
