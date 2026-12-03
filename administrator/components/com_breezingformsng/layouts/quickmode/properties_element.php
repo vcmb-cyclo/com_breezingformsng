@@ -172,7 +172,7 @@ use Joomla\CMS\Language\Text;
                                                     <input type="text" value="" maxlength="7" placeholder="#a15c07" id="bfElementTypeNumberInputRatingColor" />
                                                 </div>
                                                 <div class="bfPropertyWrap bfng-field">
-                                                    <label class="bfPropertyLabel bfng-field__label" title="<?php echo 'value'; ?>"
+                                                    <label class="bfPropertyLabel bfng-field__label"
                                                         for="bfElementTypeNumberInputValue">
                                                         <?php echo Text::_('COM_BREEZINGFORMSNG_ELEMENT_VALUE'); ?>
                                                     </label>
@@ -180,7 +180,6 @@ use Joomla\CMS\Language\Text;
                                                 </div>
                                                 <div class="bfPropertyWrap bfng-field">
                                                     <label class="bfPropertyLabel bfng-field__label"
-                                                        title="<?php echo 'placeholder'; ?>"
                                                         for="bfElementTypeNumberInputPlaceholder">
                                                         <?php echo Text::_('COM_BREEZINGFORMSNG_ELEMENT_TEXT_PLACEHOLDER'); ?>
                                                     </label>
@@ -188,7 +187,6 @@ use Joomla\CMS\Language\Text;
                                                 </div>
                                                 <div class="bfPropertyWrap bfTrans bfng-field">
                                                     <label class="bfPropertyLabel bfng-field__label"
-                                                        title="<?php echo 'translated placholder'; ?>"
                                                         for="bfElementTypeNumberInputPlaceholderTrans">
                                                         <?php echo 'translated placeholder'; ?>
                                                         <br /><em>(
@@ -206,7 +204,6 @@ use Joomla\CMS\Language\Text;
 
                                                     <div class="bfPropertyWrap bfng-field">
                                                         <label class="bfPropertyLabel bfng-field__label"
-                                                            title="<?php echo 'icon element'; ?>"
                                                             for="bfElementTypeNumberInputIcon">
                                                             <?php echo Text::_('COM_BREEZINGFORMSNG_ELEMENT_ICON'); ?>
                                                         </label>
