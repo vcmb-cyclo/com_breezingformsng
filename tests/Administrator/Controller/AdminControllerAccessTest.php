@@ -216,10 +216,29 @@ final class AdminControllerAccessTest extends TestCase
 
     public function testConvertingALegacyFormWorksWithBothRights(): void
     {
-        $result = $this->runTask('forms', 'convertLegacy', 'valid', 'core.create,core.edit', ['cid' => [3]]);
+        $result = $this->runTask(
+            'forms',
+            'convertLegacy',
+            'valid',
+            'core.create,core.edit',
+            ['cid' => [3], 'confirm_conversion' => 1]
+        );
 
         self::assertNull($result['stopped']);
         self::assertSame(['LegacyConversion::convert'], self::models($result['events']));
+    }
+
+    public function testConversionOpensAReportBeforeCreatingACopy(): void
+    {
+        $result = $this->runTask('forms', 'convertLegacy', 'valid', 'core.create,core.edit', ['cid' => [3]]);
+
+        self::assertNull($result['stopped']);
+        self::assertSame([], self::models($result['events']));
+        $redirects = array_values(
+            array_filter($result['events'], static fn (array $event): bool => isset($event['redirect']))
+        );
+        self::assertCount(1, $redirects);
+        self::assertStringContainsString('layout=conversion&id=3', $redirects[0]['redirect']);
     }
 
     public function testARecordFlagNeedsTheStateRight(): void

@@ -57,6 +57,8 @@ use Vcmb\Component\BreezingformsNG\Site\Service\Upload\UploadDirectoryProtection
 use Vcmb\Component\BreezingformsNG\Site\Service\Upload\UploadRuntime;
 use Vcmb\Component\BreezingformsNG\Site\Service\Security\HtmlSanitizer;
 use Vcmb\Component\BreezingformsNG\Site\Service\Security\RobotCheckStore;
+use Vcmb\Component\BreezingformsNG\Site\Service\Security\AntiSpam\AntiSpamPolicy;
+use Vcmb\Component\BreezingformsNG\Site\Service\Security\AntiSpam\SessionAntiSpamGuard;
 use Vcmb\Component\BreezingformsNG\Site\Service\Widget\ConsentProof;
 use Vcmb\Component\BreezingformsNG\Site\Service\Widget\WidgetValueValidator;
 use CB\Component\Contentbuilderng\Administrator\Helper\ContentbuilderngHelper;
@@ -1231,10 +1233,32 @@ final class SubmissionEngine
             return;
         }
 
-        // The validity period, before anything is stored, uploaded or mailed.
-        $gate = new ValidityGate();
+        $metadata = json_decode(bf_b64dec((string) $this->processor->formrow->template_code), true);
+        $antiSpam = AntiSpamPolicy::fromProperties(
+            is_array($metadata) && is_array($metadata['properties'] ?? null) ? $metadata['properties'] : []
+        );
+        $antiSpamGuard = new SessionAntiSpamGuard($this->processor->app->getSession());
         $editing = is_object($cbResult['form'] ?? null)
             && $this->processor->app->getInput()->getInt('cb_record_id', 0) > 0;
+
+        if ($this->processor->runmode !== _FF_RUNMODE_PREVIEW && !$editing) {
+            $input = $this->processor->app->getInput();
+            $antiSpamRefusal = $antiSpamGuard->refusal(
+                (int) $this->processor->form,
+                $input->getString('bfng_antispam_ticket', ''),
+                $input->getString('bfng_antispam_website', ''),
+                $antiSpam
+            );
+
+            if ($antiSpamRefusal !== null) {
+                echo '<div class="alert alert-warning" role="alert">'
+                    . Text::_('COM_BREEZINGFORMSNG_ANTISPAM_REFUSED') . '</div>';
+                return;
+            }
+        }
+
+        // The validity period, before anything is stored, uploaded or mailed.
+        $gate = new ValidityGate();
         $lock = null;
 
         // With a record limit, the submissions wait for each other until the record is stored:
@@ -1440,6 +1464,10 @@ final class SubmissionEngine
                         echo '<div class="alert alert-warning" role="alert">'
                             . nl2br(htmlspecialchars((string) $this->processor->message, ENT_QUOTES, 'UTF-8')) . '</div>';
                         return;
+                    }
+
+                    if ($this->processor->runmode !== _FF_RUNMODE_PREVIEW && !$editing) {
+                        $antiSpamGuard->recordSubmission((int) $this->processor->form, $antiSpam);
                     }
 
                     if ($this->processor->status == _FF_STATUS_OK) {

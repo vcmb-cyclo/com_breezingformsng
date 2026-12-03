@@ -450,6 +450,13 @@ class FormsController extends AdminController
             return;
         }
 
+        // The existing toolbar task first opens a read-only report. Only the
+        // explicit confirmation from that report creates the copy.
+        if ($this->input->post->getInt('confirm_conversion', 0) !== 1) {
+            $this->setRedirect(Route::_(self::LIST_URL . '&layout=conversion&id=' . $ids[0], false));
+            return;
+        }
+
         try {
             $model = $this->factory->createModel('LegacyConversion', 'Administrator', ['ignore_request' => true]);
             if (!$model instanceof LegacyConversionModel) {

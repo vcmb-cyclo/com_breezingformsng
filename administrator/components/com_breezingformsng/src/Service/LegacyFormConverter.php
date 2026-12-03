@@ -16,6 +16,53 @@ namespace Vcmb\Component\BreezingformsNG\Administrator\Service;
 final class LegacyFormConverter
 {
     /**
+     * Explain unsafe fields before any copy is written. Whole-form validation
+     * still decides convertibility, including duplicate names and radio groups.
+     *
+     * @param array<string, mixed> $form
+     * @param list<array<string, mixed>> $elements
+     * @return list<array{reason: string, id: int, name: string, type: string}>
+     */
+    public function inspect(array $form, array $elements): array
+    {
+        try {
+            $this->convert($form, $elements);
+            return [];
+        } catch (\DomainException $exception) {
+            $blockers = [$this->blocker($exception)];
+        }
+
+        // A whole-form failure stops at the first field. Report the other
+        // individually unsafe fields as well, without inferring their values.
+        foreach ($elements as $element) {
+            if (($element['type'] ?? '') === 'Radio Button') {
+                continue;
+            }
+            try {
+                $this->convert($form, [$element]);
+            } catch (\DomainException $exception) {
+                $blocker = $this->blocker($exception);
+                if ($blocker['id'] !== 0 && !in_array($blocker, $blockers, true)) {
+                    $blockers[] = $blocker;
+                }
+            }
+        }
+
+        return $blockers;
+    }
+
+    /** @return array{reason: string, id: int, name: string, type: string} */
+    private function blocker(\DomainException $exception): array
+    {
+        return [
+            'reason' => $exception->getMessage(),
+            'id' => $exception instanceof LegacyFormConversionException ? $exception->elementId : 0,
+            'name' => $exception instanceof LegacyFormConversionException ? $exception->elementName : '',
+            'type' => $exception instanceof LegacyFormConversionException ? $exception->elementType : '',
+        ];
+    }
+
+    /**
      * @param array<string, mixed> $form
      * @param list<array<string, mixed>> $elements
      * @return array<string, mixed>
@@ -140,7 +187,7 @@ final class LegacyFormConverter
         if (!in_array($type, ['Text', 'Select List'], true) && !empty($element['mailback'])) {
             throw new \DomainException('unsupported_options');
         }
-        if (($type === 'Textarea' || $type === 'Hidden Input') && !empty($element['flag1'])) {
+        if (in_array($type, ['Textarea', 'Hidden Input'], true) && !empty($element['flag1'])) {
             throw new \DomainException('unsupported_options');
         }
         // The meaning of flag2 differs between historical editors and types;

@@ -47,6 +47,8 @@ use Vcmb\Component\BreezingformsNG\Site\Service\Upload\TokenizedDirectoryResolve
 use Vcmb\Component\BreezingformsNG\Site\Service\Runtime\RuntimeAssetLoader;
 use Vcmb\Component\BreezingformsNG\Site\Service\Integration\ContentBuilderInstallation;
 use Vcmb\Component\BreezingformsNG\Site\Service\Rendering\Debug\FormDebugBar;
+use Vcmb\Component\BreezingformsNG\Site\Service\Security\AntiSpam\AntiSpamPolicy;
+use Vcmb\Component\BreezingformsNG\Site\Service\Security\AntiSpam\SessionAntiSpamGuard;
 
 /**
  * Page header, ContentBuilder path handling and form view rendering.
@@ -797,6 +799,24 @@ final class RenderingEngine
         $context = $this->buildFormContext();
         $routing = $this->hiddenFormFieldsBuilder()->routing($input->getString('return', ''), $input->getString('tmpl', ''), nl());
         $technical = $this->buildContentBuilderTechnicalFields();
+        if (!$preview) {
+            $antiSpam = AntiSpamPolicy::fromProperties($rootMdata);
+            if ($antiSpam->needsTicket() || $antiSpam->honeypot || $antiSpam->hasRateLimit()) {
+                $ticket = (new SessionAntiSpamGuard($this->processor->app->getSession()))
+                    ->issue(
+                        (int) $this->processor->form,
+                        existingTicket: $input->getString('bfng_antispam_ticket', '')
+                    );
+                $technical .= '<input type="hidden" name="bfng_antispam_ticket" value="'
+                    . htmlspecialchars($ticket, ENT_QUOTES, 'UTF-8') . '">' . nl();
+            }
+            if ($antiSpam->honeypot) {
+                $technical .= '<div aria-hidden="true" style="position:absolute;left:-10000px;width:1px;height:1px;overflow:hidden">'
+                    . '<label for="bfng_antispam_website">' . Text::_('COM_BREEZINGFORMSNG_ANTISPAM_WEBSITE') . '</label>'
+                    . '<input type="text" id="bfng_antispam_website" name="bfng_antispam_website"'
+                    . ' autocomplete="off" tabindex="-1"></div>' . nl();
+            }
+        }
         echo $this->formEnvelopeMarkupBuilder()->frontend(
             $this->hiddenFormFieldsBuilder()->context($context, indentc(1)),
             $this->hiddenFormFieldsBuilder()->submission((int) $this->processor->form, indentc(1), nl()),

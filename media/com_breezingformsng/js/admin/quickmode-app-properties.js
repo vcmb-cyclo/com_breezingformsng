@@ -2266,6 +2266,9 @@ JQuery(document).on('change', 'input[name="bfStripeReturnMode"]', function () {
                     mdata.rolloverColor = JQuery('#bfElementAdvancedRolloverColor').val();
                     mdata.toggleFields = JQuery('#bfElementAdvancedToggleFields').val();
                     window.bfngValidity.save(mdata, appScope.dataObject);
+                    mdata.antiSpamHoneypot = JQuery('#bfAntiSpamHoneypot').prop('checked');
+                    mdata.antiSpamMinFillSeconds = Math.max(0, Math.min(3600, parseInt(JQuery('#bfAntiSpamMinFillSeconds').val(), 10) || 0));
+                    mdata.antiSpamMaxPerHour = Math.max(0, Math.min(1000, parseInt(JQuery('#bfAntiSpamMaxPerHour').val(), 10) || 0));
                     var pagesSize = JQuery('#bfQuickModeRoot').children("ul").children("li").length;
                     if (mdata.lastPageThankYou && pagesSize > 1) {
                         mdata.submittedScriptCondidtion = 2;
@@ -2414,6 +2417,9 @@ JQuery(document).on('change', 'input[name="bfStripeReturnMode"]', function () {
                         JQuery('#bfElementAdvancedRolloverColor').val(mdata.rolloverColor);
                         JQuery('#bfElementAdvancedToggleFields').val(mdata.toggleFields);
                         window.bfngValidity.populate(mdata, appScope.dataObject, BFQMConfig.labels['COM_BREEZINGFORMSNG_PAGE']);
+                        JQuery('#bfAntiSpamHoneypot').prop('checked', mdata.antiSpamHoneypot === true);
+                        JQuery('#bfAntiSpamMinFillSeconds').val(mdata.antiSpamMinFillSeconds || 0);
+                        JQuery('#bfAntiSpamMaxPerHour').val(mdata.antiSpamMaxPerHour || 0);
                     }
                 }
             }

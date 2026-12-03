@@ -26,6 +26,7 @@ use Vcmb\Component\BreezingformsNG\Administrator\Helper\FormsAdvancedOptionsHtml
 use Vcmb\Component\BreezingformsNG\Administrator\Helper\HelpButton;
 use Vcmb\Component\BreezingformsNG\Administrator\Model\FormOptionsModel;
 use Vcmb\Component\BreezingformsNG\Administrator\Model\FormsModel;
+use Vcmb\Component\BreezingformsNG\Administrator\Model\LegacyConversionModel;
 use Vcmb\Component\BreezingformsNG\Administrator\Model\PackageFilter;
 use Vcmb\Component\BreezingformsNG\Administrator\Service\AuditUserNames;
 
@@ -39,6 +40,8 @@ class HtmlView extends \Vcmb\Component\BreezingformsNG\Administrator\View\Breezi
     /** @var array<string, mixed> */
     public array $activeFilters = [];
     public string $pkg = '';
+    /** @var array{id: int, title: string, convertible: bool, blockers: list<array{reason: string, id: int, name: string, type: string}>}|null */
+    public ?array $conversionReport = null;
     /** @var array<string, string> Names of the creators and last editors, by stored value */
     public array $authorNames = [];
     public ?\stdClass $form     = null;
@@ -69,6 +72,31 @@ class HtmlView extends \Vcmb\Component\BreezingformsNG\Administrator\View\Breezi
         }
 
         $factory = $component->getMVCFactory();
+
+        if ($layout === 'conversion') {
+            $user = $this->getCurrentUser();
+            if (
+                !$user->authorise('core.create', 'com_breezingformsng')
+                || !$user->authorise('core.edit', 'com_breezingformsng')
+            ) {
+                throw new NotAllowed(Text::_('JERROR_ALERTNOAUTHOR'), 403);
+            }
+
+            $id = $input->getInt('id', 0);
+            if ($id <= 0) {
+                throw new \RuntimeException(Text::_('COM_BREEZINGFORMSNG_FORMS_CONVERT_SELECT_ONE'), 400);
+            }
+
+            $model = $factory->createModel('LegacyConversion', 'Administrator', ['ignore_request' => true]);
+            if (!$model instanceof LegacyConversionModel) {
+                throw new \RuntimeException(Text::_('JERROR_AN_ERROR_HAS_OCCURRED'));
+            }
+
+            $this->conversionReport = $model->report($id);
+            $input->set('hidemainmenu', 1);
+            parent::display($tpl);
+            return;
+        }
 
         /** @var FormsModel $listModel */
         $listModel = $factory->createModel('Forms', 'Administrator', ['ignore_request' => true]);
@@ -211,9 +239,11 @@ class HtmlView extends \Vcmb\Component\BreezingformsNG\Administrator\View\Breezi
             // Only a form that is not in QuickMode format can be converted.
             $hasLegacyForms = array_filter($this->items, static fn (\stdClass $item): bool => !(int) ($item->is_quickmode ?? 0)) !== [];
 
-            if ($hasLegacyForms
+            if (
+                $hasLegacyForms
                 && $this->getCurrentUser()->authorise('core.create', 'com_breezingformsng')
-                && $this->getCurrentUser()->authorise('core.edit', 'com_breezingformsng')) {
+                && $this->getCurrentUser()->authorise('core.edit', 'com_breezingformsng')
+            ) {
                 ToolbarHelper::custom('forms.convertLegacy', 'copy', '', 'COM_BREEZINGFORMSNG_FORMS_CONVERT_LEGACY', true);
             }
             $user = $this->getCurrentUser();

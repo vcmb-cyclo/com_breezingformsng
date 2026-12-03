@@ -226,4 +226,52 @@ test('QuickMode keeps titled validity pages and separates the administrator and 
             await context.close();
         }
     }
+
+    // Anti-spam controls stay opt-in and are enforced before records are stored.
+    await showValidity(page);
+    await page.fill('#bfValidityMaxRecords', '');
+    await page.locator('#bfAntiSpamHoneypot').check();
+    // The server counts whole seconds and loading the form takes time: with a short minimum,
+    // an immediate submission may already be old enough.
+    const minFillSeconds = 10;
+    await page.fill('#bfAntiSpamMinFillSeconds', String(minFillSeconds));
+    await page.fill('#bfAntiSpamMaxPerHour', '1');
+    await save(page);
+
+    const submitPublicForm = async (honeypotValue = '', waitForMinimum = false) => {
+        await page.goto(`index.php?option=com_breezingformsng&ff_form=${formId}`);
+        const form = page.locator('form').first();
+        const ticketBeforeNavigation = await page.locator('[name="bfng_antispam_ticket"]').inputValue();
+        if (honeypotValue !== '') {
+            await page.locator('[name="bfng_antispam_website"]').evaluate((field, value) => { field.value = value; }, honeypotValue);
+        }
+        if (waitForMinimum) {
+            await page.waitForTimeout(minFillSeconds * 1000 + 100);
+        }
+        await page.evaluate(() => window.ff_switchpage(2));
+        expect(await page.locator('[name="bfng_antispam_ticket"]').inputValue()).toBe(ticketBeforeNavigation);
+        return form.evaluate(async (element) => {
+            const response = await fetch(element.action, { method: 'POST', body: new FormData(element) });
+            return { status: response.status, text: await response.text() };
+        });
+    };
+
+    let recordsBeforeAntiSpam = JSON.parse(db('form', formId)).records;
+    let refusal = await submitPublicForm('automated entry');
+    expect(refusal.status).toBe(200);
+    expect(refusal.text).toContain('This submission was refused by the anti-spam checks.');
+    expect(JSON.parse(db('form', formId)).records).toBe(recordsBeforeAntiSpam);
+
+    refusal = await submitPublicForm('', false);
+    expect(refusal.text).toContain('This submission was refused by the anti-spam checks.');
+    expect(JSON.parse(db('form', formId)).records).toBe(recordsBeforeAntiSpam);
+
+    const accepted = await submitPublicForm('', true);
+    expect(accepted.status).toBe(200);
+    recordsBeforeAntiSpam += 1;
+    expect(JSON.parse(db('form', formId)).records).toBe(recordsBeforeAntiSpam);
+
+    refusal = await submitPublicForm('', true);
+    expect(refusal.text).toContain('This submission was refused by the anti-spam checks.');
+    expect(JSON.parse(db('form', formId)).records).toBe(recordsBeforeAntiSpam);
 });
