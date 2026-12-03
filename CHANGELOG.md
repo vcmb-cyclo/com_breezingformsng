@@ -2,6 +2,21 @@
 
 Historical GitHub prerelease notes: [6.1.0 RCs](docs/release-archive/6.1.0-RC.md) and [6.1.1 RCs](docs/release-archive/6.1.1-RC.md). The Git tags remain available for code comparisons.
 
+## 6.1.2
+
+### Added
+
+- Undo and redo changes in the form editor, with buttons or Ctrl+Z and Ctrl+Y, and see which fields and items were modified.
+- Protect a form against spam with an optional hidden trap field, a minimum completion time and an hourly submission limit per session.
+- Review a report before converting a legacy form, with the items that block the conversion; the unpublished copy is created only after confirmation.
+- Mark the Advanced tab with an "S" when the selected field has an initialisation or action script.
+
+### Fixed
+
+- Save forms in the editor without freezing the browser, keeping the editor locked until the save ends.
+- Retry an editor save after a lost connection or temporary unavailability, with a Cancel button; after other failures, report the error and unlock the editor.
+- Keep the files of the former site uploads folder during updates, removing only unfinished upload fragments; the update stops if the folder cannot be protected.
+
 ## 6.1.1
 
 ### Added

@@ -3,6 +3,22 @@
     <changelog>
         <element>com_breezingformsng</element>
         <type>component</type>
+        <version>6.1.2</version>
+        <addition>
+            <item>Undo and redo changes in the form editor, with buttons or Ctrl+Z and Ctrl+Y, and see which fields and items were modified.</item>
+            <item>Protect a form against spam with an optional hidden trap field, a minimum completion time and an hourly submission limit per session.</item>
+            <item>Review a report before converting a legacy form, with the items that block the conversion; the unpublished copy is created only after confirmation.</item>
+            <item>Mark the Advanced tab with an "S" when the selected field has an initialisation or action script.</item>
+        </addition>
+        <fix>
+            <item>Save forms in the editor without freezing the browser, keeping the editor locked until the save ends.</item>
+            <item>Retry an editor save after a lost connection or temporary unavailability, with a Cancel button; after other failures, report the error and unlock the editor.</item>
+            <item>Keep the files of the former site uploads folder during updates, removing only unfinished upload fragments; the update stops if the folder cannot be protected.</item>
+        </fix>
+    </changelog>
+    <changelog>
+        <element>com_breezingformsng</element>
+        <type>component</type>
         <version>6.1.1</version>
         <addition>
             <item>Set opening and closing dates and a record limit for a form, with a standard or custom message or a selected page for each condition.</item>
