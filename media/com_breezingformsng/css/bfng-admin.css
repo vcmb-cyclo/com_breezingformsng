@@ -98,6 +98,12 @@
   width: auto;
   text-align: left;
 }
+/* The message of a save floats over the editor: it must hide what is under it. */
+#bfSaveQueue.bfng-message {
+  z-index: 1060;
+  background-color: var(--body-bg, #fff);
+  box-shadow: 0 0.5rem 1.5rem rgb(0 0 0 / 25%);
+}
 .bfng-message::before {
   font: normal normal 900 var(--bfng-fs-md)/1 "Font Awesome 6 Free";
   margin-right: var(--bfng-space-3);

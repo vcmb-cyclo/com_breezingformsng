@@ -1011,7 +1011,9 @@ import { QuickmodeTreeModel, getTreeKeyCommand } from 'com_breezingformsng.quick
                         || target.closest('.bfProperties, .bfAdvanced') !== null;
                 };
                 document.addEventListener('keydown', function (event) {
-                    if (!(event.ctrlKey || event.metaKey) || event.altKey || !historyOwnsShortcut(event.target)) {
+                    // A locked editor is being saved: its tree must not move.
+                    if (document.getElementById('bfQuickModeWrapper').inert
+                        || !(event.ctrlKey || event.metaKey) || event.altKey || !historyOwnsShortcut(event.target)) {
                         return;
                     }
                     if (event.key.toLowerCase() === 'z') {
@@ -1642,15 +1644,78 @@ import { QuickmodeTreeModel, getTreeKeyCommand } from 'com_breezingformsng.quick
                 }
             }
 
+            // The requests of a save run in the background, and the page reloads
+            // after the last one: whatever is edited in between would be lost.
+            function lockEditor(locked) {
+                document.querySelectorAll('#bfQuickModeWrapper, #subhead-container').forEach(function (element) {
+                    element.inert = locked;
+                });
+                document.body.style.cursor = locked ? 'progress' : '';
+            }
+
+            function showSaveMessage(text) {
+                JQuery('#bfSaveQueue')
+                    .text(text)
+                    .css({ display: '', visibility: 'visible' })
+                    .bfcenter();
+            }
+
+            function hideSaveMessage() {
+                JQuery('#bfSaveQueue').css({ display: 'none', visibility: 'hidden' });
+            }
+
+            // Nothing more will be sent: hand the editor back for a new try.
+            function endSave() {
+                lockEditor(false);
+                hideSaveMessage();
+                saveButtonClicked = false;
+            }
+
+            function treeSaveFailed() {
+                endSave();
+                Joomla.renderMessages({ error: [BFQMConfig.labels['COM_BREEZINGFORMSNG_QM_SAVE_FAILED']] });
+            }
+
+            // Only a failure that can pass by itself is worth sending again: no
+            // answer, or a server or gateway that is momentarily unavailable.
+            function retrySaveLater() {
+                var secs = 120;
+                var text = document.createElement('span');
+                var cancel = document.createElement('button');
+                var count = function () {
+                    text.textContent = BFQMConfig.labels['COM_BREEZINGFORMSNG_QM_SAVE_RETRY'].replace('%s', secs);
+                };
+                var timer = setInterval(function () {
+                    secs--;
+                    if (secs > 0) {
+                        count();
+                        return;
+                    }
+                    clearInterval(timer);
+                    postTheStuff();
+                }, 1000);
+
+                cancel.type = 'button';
+                cancel.className = 'bfng-btn ms-3';
+                cancel.textContent = BFQMConfig.labels['JCANCEL'];
+                cancel.addEventListener('click', function () {
+                    clearInterval(timer);
+                    endSave();
+                });
+
+                count();
+                showSaveMessage('');
+                JQuery('#bfSaveQueue').append(text, cancel).bfcenter();
+            }
+
             // The tree is saved at this point: say what is missing and allow a new try.
             function optionsSaveFailed(message) {
-                JQuery('#bfSaveQueue').css({ display: 'none', visibility: 'hidden' });
+                endSave();
                 var messages = [BFQMConfig.labels['COM_BREEZINGFORMSNG_QM_SAVE_FAILED']];
                 if (message) {
                     messages.push(message);
                 }
                 Joomla.renderMessages({ error: messages });
-                saveButtonClicked = false;
             }
 
             function submitOptionsTab(callback) {
@@ -1715,6 +1780,16 @@ import { QuickmodeTreeModel, getTreeKeyCommand } from 'com_breezingformsng.quick
                 };
                 postData[BFQMConfig.csrfToken] = '1';
 
+                lockEditor(true);
+
+                if (chunks.length > 1) {
+                    showSaveMessage(BFQMConfig.labels['COM_BREEZINGFORMSNG_QM_SAVE_PROGRESS']
+                        .replace('%1$s', chunki + 1)
+                        .replace('%2$s', chunks.length));
+                } else {
+                    hideSaveMessage();
+                }
+
                 JQuery.ajax({
                     type: 'POST',
                     url: 'index.php',
@@ -1728,58 +1803,44 @@ import { QuickmodeTreeModel, getTreeKeyCommand } from 'com_breezingformsng.quick
                             var activeTab = JQuery('#menutab > .tab-content > .tab-pane.active').attr('id');
                             var returnUrl = "index.php?option=com_breezingformsng&task=quickmode.display&form=" + encodeURIComponent(data) + "&active_language_code=" + encodeURIComponent(document.adminForm.active_language_code.value)
                                 + (activeTab ? "#" + activeTab : "");
-                            submitOptionsTab(function () {
-                                window.dispatchEvent(new Event('bfqm:saved'));
-                                // Only the hash would change, whatever the open tab: no reload,
-                                // an old version number and a Save button left locked.
-                                var target = new URL(returnUrl, location.href);
-                                if (target.pathname + target.search === location.pathname + location.search) {
-                                    location.hash = target.hash;
-                                    location.reload();
-                                } else {
-                                    location.href = returnUrl;
-                                }
-                            });
+                            // Whatever fails before the page leaves must not leave it locked.
+                            try {
+                                submitOptionsTab(function () {
+                                    window.dispatchEvent(new Event('bfqm:saved'));
+                                    // Only the hash would change, whatever the open tab: no reload,
+                                    // an old version number and a Save button left locked.
+                                    var target = new URL(returnUrl, location.href);
+                                    if (target.pathname + target.search === location.pathname + location.search) {
+                                        location.hash = target.hash;
+                                        location.reload();
+                                    } else {
+                                        location.href = returnUrl;
+                                    }
+                                });
+                            } catch (error) {
+                                window.console.error(error);
+                                optionsSaveFailed('');
+                            }
 
                         } else if (JQuery.trim(data) == '') {
-                            JQuery("#bfSaveQueue").get(0).textContent = BFQMConfig.labels['COM_BREEZINGFORMSNG_QM_SAVE_PROGRESS']
-                                .replace('%1$s', chunki + 1)
-                                .replace('%2$s', chunks.length - 1);
                             chunki++;
-                            setTimeout(postTheStuff, 100);
-
+                            postTheStuff();
                         } else {
-    // An answer that is neither the form id nor empty: say it and allow a new try.
-    JQuery("#bfSaveQueue").removeClass('bfng-message--info').addClass('bfng-message--danger')
-        .text(BFQMConfig.labels['COM_BREEZINGFORMSNG_QM_SAVE_FAILED'])
-        .css({ display: '', visibility: 'visible' });
-    saveButtonClicked = false;
-}
+                            // An answer that is neither the form id nor empty.
+                            treeSaveFailed();
+                        }
                     },
                     error: function (xhr) {
                         if (xhr.status === 409) {
-                            JQuery('#bfSaveQueue').css({ display: 'none', visibility: 'hidden' });
+                            endSave();
                             Joomla.renderMessages({ error: [Joomla.Text._('COM_BREEZINGFORMSNG_QM_SAVE_CONFLICT')] });
-                            saveButtonClicked = false;
-                            return;
+                        } else if ([0, 408, 429, 502, 503, 504].indexOf(xhr.status) !== -1) {
+                            // The editor stays locked: the same tree is sent again.
+                            retrySaveLater();
+                        } else {
+                            treeSaveFailed();
                         }
-
-                        JQuery("#bfSaveQueue").get(0).innerHTML = 'connection problem, trying again in 120 seconds, please wait...';
-                        var secs = 120;
-                        var clear = null;
-                        clear = setInterval(
-                            function () {
-                                JQuery("#bfSaveQueue").get(0).innerHTML = 'connection problem, trying again in ' + secs + ' seconds, please wait...';
-                                secs--;
-                                if (secs <= 0) {
-                                    clearInterval(clear);
-                                    setTimeout(postTheStuff, 100);
-                                }
-                            }
-                            , 1000);
-
-                    },
-                    async: false
+                    }
                 });
             }
 
@@ -1882,6 +1943,11 @@ import { QuickmodeTreeModel, getTreeKeyCommand } from 'com_breezingformsng.quick
 
                     e.preventDefault();
 
+                    // A keyboard shortcut still reaches the toolbar of a locked editor.
+                    if (document.getElementById('bfQuickModeWrapper').inert) {
+                        return;
+                    }
+
                     var form = document.adminForm;
 
                     switch (pressbutton) {
@@ -1929,30 +1995,11 @@ import { QuickmodeTreeModel, getTreeKeyCommand } from 'com_breezingformsng.quick
                             }
 
                             var cVal = JQuery[base + sixty_four](JSON.stringify(app.dataObject));
-                            JQuery.ajaxSetup({ async: false });
                             rndAdd = Math.random();
                             chunki = 0;
                             chunks = new Array();
-                            var chunk = '';
-                            if (cVal.length > 10000) {
-                                var cnt = 0;
-                                for (var i = 0; i < cVal.length; i++) {
-                                    chunk += cVal[i];
-                                    cnt++;
-                                    if (cnt == 20000 || (i + 1 == cVal.length && cnt + 1 < 20000)) {
-                                        chunks.push(chunk);
-                                        chunk = '';
-                                        cnt = 0;
-                                    }
-                                }
-                            } else {
-                                chunks.push(cVal);
-                            }
-
-                            if (chunks.length > 1) {
-                                JQuery("#bfSaveQueue").css("display", "");
-                                JQuery("#bfSaveQueue").bfcenter();
-                                JQuery("#bfSaveQueue").css("visibility", "visible");
+                            for (var i = 0; i < cVal.length; i += 20000) {
+                                chunks.push(cVal.slice(i, i + 20000));
                             }
 
                             postTheStuff();
