@@ -181,13 +181,20 @@ import { QuickmodeTreeModel, getTreeKeyCommand } from 'com_breezingformsng.quick
                             return;
                         }
                         this.snapshots[this.index] = current;
-                        var originals = nodeIndex(this.baseline);
+                        // The reference and every step get them: else the node would
+                        // look modified as soon as undo repaints the tree.
+                        var clone = this.clone;
+                        var states = [this.baseline].concat(this.snapshots).map(nodeIndex);
                         added.forEach(function (addition) {
-                            var owner = originals.get(addition.nodeId);
-                            addition.path.slice(0, -1).forEach(function (key) { owner = owner && owner[key]; });
-                            if (owner) {
-                                owner[addition.path[addition.path.length - 1]] = addition.value;
-                            }
+                            var key = addition.path[addition.path.length - 1];
+                            states.forEach(function (nodes) {
+                                var entry = nodes.get(addition.nodeId);
+                                var owner = entry && entry.node;
+                                addition.path.slice(0, -1).forEach(function (step) { owner = owner && owner[step]; });
+                                if (owner && !(key in owner)) {
+                                    owner[key] = clone(addition.value);
+                                }
+                            });
                         });
                     },
                     updateControls: function () {
