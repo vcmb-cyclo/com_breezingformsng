@@ -107,7 +107,7 @@ test.describe('legacy form conversion', () => {
             await reload;
             await page.waitForFunction(() => window.BFQMApp && window.BFQMApp.selectedTreeElement);
             const saved = snapshot(form.id);
-            // The converted copy belongs to QuickModeForms, so its options save
+            // The converted copy belongs to no package, so its options save
             // must not renumber the original legacy package.
             expect(saved.form).toEqual(before.form);
             expect(saved.elements).toEqual(before.elements);

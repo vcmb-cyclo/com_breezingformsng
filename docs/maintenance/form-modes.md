@@ -14,7 +14,7 @@ Frontend rendering now stops with a translated warning for those legacy form
 formats.
 
 The forms list offers an explicit conversion for a limited subset of legacy
-forms. It creates an unpublished QuickMode copy in `QuickModeForms`, with new
+forms. It creates an unpublished QuickMode copy outside any package, with new
 element IDs; the original form and its submissions remain separate. Text,
 textarea, checkbox, hidden input, simple select-list elements and unambiguous
 Classic Mode radio groups are supported. Easy Mode radio groups require manual
@@ -76,5 +76,5 @@ Site rendering, under `components/com_breezingformsng/`:
 ## Useful Searches
 
 ```sh
-rg -n "template_code_processed|QuickMode|QuickModeForms|task=quickmode" administrator components
+rg -n "template_code_processed|QuickMode|task=quickmode" administrator components
 ```

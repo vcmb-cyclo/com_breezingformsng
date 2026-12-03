@@ -158,7 +158,7 @@ trait BuildsFormWriter
             'autoheight' => 1,
             'emailntf' => 0,
             'emailadr' => '',
-            'package' => 'QuickModeForms',
+            'package' => '',
             'template_code_processed' => 'QuickMode',
         ]);
     }
