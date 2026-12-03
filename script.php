@@ -29,6 +29,7 @@ use Joomla\CMS\Log\Log;
 use Joomla\CMS\Table\Menu;
 use Vcmb\Component\BreezingformsNG\Administrator\Service\LibraryImportSummary;
 use Vcmb\Component\BreezingformsNG\Administrator\Service\InstallSummary;
+use Vcmb\Component\BreezingformsNG\Administrator\Service\LegacyUploadFolderCleanup;
 use Joomla\CMS\Uri\Uri;
 
 Log::addLogger(
@@ -3811,9 +3812,7 @@ class com_breezingformsngInstallerScript implements InstallerScriptInterface
             JPATH_ADMINISTRATOR . '/components/com_breezingformsng/libraries/jquery/jtree',
             // Unused CodeMirror 5 modes; the forms use Joomla's CodeMirror editor.
             JPATH_SITE . '/components/com_breezingformsng/libraries/codemirror',
-            // Chunked uploads are staged in Joomla's temporary folder and the
-            // QuickMode save cache lives under media/breezingforms.
-            JPATH_SITE . '/components/com_breezingformsng/uploads',
+            // The QuickMode save cache lives under media/breezingforms.
             JPATH_ADMINISTRATOR . '/components/com_breezingformsng/ajax_cache',
             // Folders a release shipped and a later one dropped. The six classic
             // skins formerly under themes/quickmode are left alone: a site may
@@ -3834,6 +3833,39 @@ class com_breezingformsngInstallerScript implements InstallerScriptInterface
             if (Folder::exists($directory) && Folder::delete($directory)) {
                 $this->log('Obsolete directory removed: ' . basename($directory));
             }
+        }
+
+        $this->removeLegacyUploadFragments();
+    }
+
+    /**
+     * Uploads are staged in Joomla's temporary folder now. The folder earlier versions used may
+     * also hold files of the site: only the fragments of unfinished uploads are removed.
+     */
+    private function removeLegacyUploadFragments(): void
+    {
+        $directory = JPATH_SITE . '/components/com_breezingformsng/uploads';
+
+        if (!is_dir($directory)) {
+            return;
+        }
+
+        try {
+            /** @psalm-suppress MissingFile The installer resolves this path from JPATH_ADMINISTRATOR at runtime. */
+            require_once JPATH_ADMINISTRATOR . '/components/com_breezingformsng/src/Service/LegacyUploadFolderCleanup.php';
+            $result = LegacyUploadFolderCleanup::clean($directory);
+
+            $this->log(sprintf(
+                'Old upload folder: %d temporary file(s) removed; %s.',
+                $result['removed'],
+                $result['kept'] ? 'the folder is kept, it holds other files' : 'the empty folder is removed'
+            ));
+
+            foreach ($result['failed'] as $path) {
+                $this->log('Old upload folder: could not remove ' . $path, Log::WARNING);
+            }
+        } catch (\Throwable $e) {
+            $this->log('The old upload folder could not be cleaned: ' . $e->getMessage(), Log::WARNING);
         }
     }
 
