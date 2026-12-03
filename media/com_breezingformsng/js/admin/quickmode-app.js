@@ -1746,15 +1746,15 @@ import { QuickmodeTreeModel, getTreeKeyCommand } from 'com_breezingformsng.quick
 }
                     },
                     error: function (xhr) {
-                        lockEditor(false);
-
                         if (xhr.status === 409) {
+                            lockEditor(false);
                             JQuery('#bfSaveQueue').css({ display: 'none', visibility: 'hidden' });
                             Joomla.renderMessages({ error: [Joomla.Text._('COM_BREEZINGFORMSNG_QM_SAVE_CONFLICT')] });
                             saveButtonClicked = false;
                             return;
                         }
 
+                        // Keep the serialized tree immutable while its automatic retry is pending.
                         JQuery("#bfSaveQueue").get(0).innerHTML = 'connection problem, trying again in 120 seconds, please wait...';
                         var secs = 120;
                         var clear = null;

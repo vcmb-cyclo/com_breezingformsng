@@ -55,3 +55,31 @@ test('a save in several requests leaves the page responsive and locks the editor
     await expect(wrapper).not.toHaveAttribute('inert');
     await expect(page.locator('#bfFormDescription')).toHaveValue(description);
 });
+
+test('a pending network retry keeps the serialized editor locked', async ({ page }) => {
+    await page.route('**/plg_system_guidedtours/**', (route) => route.abort());
+    await page.goto('administrator/index.php');
+    await loginAsAdmin(page);
+    const declineStatistics = page.getByRole('button', { name: 'No', exact: true });
+    if (await declineStatistics.isVisible()) {
+        await declineStatistics.click();
+    }
+    await page.goto('administrator/index.php?option=com_breezingformsng&task=quickmode.display&form=0');
+    await page.waitForFunction(() => window.BFQMApp?.selectedTreeElement);
+
+    const stamp = Date.now();
+    await page.locator('#bfFormName').fill(`RetryJourney${stamp}`);
+    await page.locator('#bfFormTitle').fill(`Retry journey ${stamp}`);
+
+    await page.route('**/index.php', async (route) => {
+        if ((route.request().postData() ?? '').includes('task=quickmode.doAjaxSave')) {
+            await route.abort();
+            return;
+        }
+        await route.continue();
+    });
+
+    await page.locator('joomla-toolbar-button[task="save"] button').click();
+    await expect(page.locator('#bfSaveQueue')).toContainText('connection problem');
+    await expect(page.locator('#bfQuickModeWrapper')).toHaveAttribute('inert');
+});
