@@ -342,6 +342,11 @@ switch ($argv[1] ?? '') {
         $db->query("DELETE FROM {$config->dbprefix}facileforms_elements WHERE form = {$id}");
         $db->query("DELETE FROM {$forms} WHERE id = {$id}");
         break;
+    case 'form-values':
+        // form-values <form id>: every submitted value of the form, in the order stored.
+        $rows = $db->query("SELECT s.name, s.value FROM {$config->dbprefix}facileforms_subrecords s JOIN {$config->dbprefix}facileforms_records r ON r.id = s.record WHERE r.form = {$id} ORDER BY s.id")->fetch_all(MYSQLI_ASSOC);
+        echo json_encode($rows);
+        break;
     case 'subrecords':
         // subrecords <record id>: the submitted values of a record, as name => value.
         $rows = $db->query("SELECT name, value FROM {$config->dbprefix}facileforms_subrecords WHERE record = {$id} ORDER BY id")->fetch_all(MYSQLI_ASSOC);

@@ -342,6 +342,7 @@ var toggleFieldsArray = ' . $this->toggleFields . ';
         }
 
         RuntimeAssetLoader::script($this->p->app, Uri::root(true) . '/media/com_breezingformsng/js/site/quickmode-submit-spinner.js');
+        RuntimeAssetLoader::script($this->p->app, Uri::root(true) . '/media/com_breezingformsng/js/site/quickmode-onepage-reply.js');
 
         $document->getWebAssetManager()->addInlineScript(
             $jQuery . '
@@ -362,10 +363,12 @@ var toggleFieldsArray = ' . $this->toggleFields . ';
                         });
 
                         ' . QuickModeAjaxSubmitScriptBuilder::build(
-                            (int) $this->p->form_id,
+                            (string) $this->p->form_id,
                             $has_last_page === 'true',
                             (string) json_encode(Text::_('COM_BREEZINGFORMSNG_ERROR')),
                             (string) json_encode(Text::_('COM_BREEZINGFORMSNG_PROCESS_SUBMITSUCCESS')),
+                            (string) json_encode(Text::_('COM_BREEZINGFORMSNG_SUBMIT_SAVED_WITH_ERROR')),
+                            (string) json_encode(Text::_('COM_BREEZINGFORMSNG_SUBMIT_UNCONFIRMED')),
                             (string) json_encode(Uri::getInstance()->toString()),
                             "\n"
                         ) . '

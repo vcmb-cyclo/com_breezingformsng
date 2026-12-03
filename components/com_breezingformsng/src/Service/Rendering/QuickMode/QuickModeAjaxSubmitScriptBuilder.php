@@ -17,66 +17,109 @@ namespace Vcmb\Component\BreezingformsNG\Site\Service\Rendering\QuickMode;
 /** Builds the OnePage AJAX submit callback. */
 final class QuickModeAjaxSubmitScriptBuilder
 {
+    /**
+     * @param string $formElementId HTML id of the form, "ff_form<id>".
+     * The messages and the redirect URL are JSON-encoded JavaScript strings.
+     */
     public static function build(
-        int $formId,
+        string $formElementId,
         bool $hasLastPage,
         string $errorMessage,
         string $successMessage,
+        string $savedWithErrorMessage,
+        string $unconfirmedMessage,
         string $redirectUrl,
         string $newline,
     ): string {
-        return '                        function bf_ajax_submit(){' . $newline .
-            '                            var url = JQuery("#' . $formId . '").attr("action"); // the script where '
-            . 'you handle the form input.'
-            . $newline .
-            '                            var posting = JQuery.post( url, JQuery("#' . $formId . '").serialize() );'
-            . $newline .
-            $newline .
-            '                            JQuery(".bfPage").css("pointer-events","none");' . $newline .
-            '                            JQuery(".bfPage").css("opacity","0.4");' . $newline .
-            '                            JQuery("#remodal-thankyou-msg").html("");' . $newline .
-            $newline .
-            '                            posting.fail(function(jqXHR, textStatus, errorThrown) {' . $newline .
-            '                                bfSubmitSpinner.stop();' . $newline .
-            '                                var err = ' . $errorMessage . ';' . $newline .
-            '                                alert( err + ": " + textStatus );' . $newline .
-            '                                console.log(errorThrown);' . $newline .
-            '                                console.log(jqXHR);' . $newline .
-            '                                if(typeof crbc_cart_url != "undefined"){' . $newline .
-            '                                    location.href = crbc_cart_url;' . $newline .
-            '                                }else{' . $newline .
-            '                                    location.href = ' . $redirectUrl . ';' . $newline .
-            '                                }' . $newline .
-            '                            });' . $newline .
-            $newline .
-            '                            posting.done(function( data ) {' . $newline .
-            '                                JQuery("#bfSubmitMessage").css("visibility","hidden");' . $newline .
-            '                                JQuery("#bfSubmitMessage").css("display","none");' . $newline .
-            '                                JQuery("#bfSubmitMessage").css("z-index","999999");' . $newline .
-            '                                if(' . ($hasLastPage ? 'true' : 'false') . '){' . $newline .
-            '                                    bfSubmitSpinner.stop();' . $newline .
-            '                                    var cloned = JQuery(".bfPage").last().clone();' . $newline .
-            '                                    JQuery("#remodal-thankyou-msg").html(JQuery(".bfPage").last().clone().'
-            . 'html());'
-            . $newline .
-            '                                    JQuery(cloned).remove();' . $newline .
-            '                                    ff_currentpage = JQuery(".bfPage").length + 1;' . $newline .
-            '                                    var inst = JQuery("[data-remodal-id=modal]").remodal();' . $newline .
-            '                                    inst.open();' . $newline .
-            $newline .
-            '                                }else{' . $newline .
-            '                                    alert(' . $successMessage . ');' . $newline .
-            '                                    JQuery(".bfPage").css("pointer-events","auto");' . $newline .
-            '                                    JQuery(".bfPage").css("opacity","1.0");' . $newline .
-            '                                    ff_currentpage = JQuery(".bfPage").length + 1;' . $newline .
-            '                                    bfSubmitSpinner.stop();' . $newline .
-            '                                    if(typeof crbc_cart_url != "undefined"){' . $newline .
-            '                                        location.href = crbc_cart_url;' . $newline .
-            '                                    }else{' . $newline .
-            '                                        location.href = ' . $redirectUrl . ';' . $newline .
-            '                                    }' . $newline .
-            '                                }' . $newline .
-            '                            });' . $newline .
-            '                        }' . $newline;
+        $form = 'JQuery("#' . $formElementId . '")';
+        $leave = [
+            'if(typeof crbc_cart_url != "undefined"){',
+            '    location.href = crbc_cart_url;',
+            '}else{',
+            '    location.href = ' . $redirectUrl . ';',
+            '}',
+        ];
+        $lines = [
+            // The form stays filled in: the visitor can correct it and send it again.
+            'function bf_submit_not_done(message){',
+            '    bfSubmitSpinner.stop();',
+            '    JQuery("#bfSubmitMessage").css("visibility","hidden").css("display","none");',
+            '    JQuery(".bfPage").css("pointer-events","auto");',
+            '    JQuery(".bfPage").css("opacity","1.0");',
+            '    JQuery(".bfCustomSubmitButton").prop("disabled", false);',
+            '    bf_restore_submitbutton();',
+            '    alert(message);',
+            '}',
+            'function bf_ajax_submit(){',
+            '    var url = ' . $form . '.attr("action"); // the script where you handle the form input.',
+            '    var transport = new XMLHttpRequest();',
+            '    var posting = JQuery.ajax({',
+            '        type: "POST",',
+            '        url: url,',
+            '        data: ' . $form . '.serialize(),',
+            '        dataType: "html",',
+            '        xhr: function(){ return transport; }',
+            '    });',
+            '',
+            '    JQuery(".bfPage").css("pointer-events","none");',
+            '    JQuery(".bfPage").css("opacity","0.4");',
+            '    JQuery("#remodal-thankyou-msg").html("");',
+            '',
+            '    posting.fail(function(jqXHR, textStatus, errorThrown) {',
+            '        console.log(errorThrown);',
+            '        console.log(jqXHR);',
+            '        bf_submit_not_done(' . $errorMessage . ' + ": " + textStatus);',
+            '    });',
+            '',
+            '    posting.done(function( data ) {',
+            '        JQuery("#bfSubmitMessage").css("visibility","hidden");',
+            '        JQuery("#bfSubmitMessage").css("display","none");',
+            '        JQuery("#bfSubmitMessage").css("z-index","999999");',
+            '        var reply = bfSubmitReply.read(data);',
+            '        if(reply.outcome === "unconfirmed"){',
+            // The server sent the visitor elsewhere (after-submission redirect): follow it.
+            '            var target = transport.responseURL;',
+            '            if(target && target.split("#")[0] !== new URL(url, location.href).href.split("#")[0]){',
+            '                location.href = target;',
+            '                return;',
+            '            }',
+            '            bf_submit_not_done(' . $unconfirmedMessage . ');',
+            '            return;',
+            '        }',
+            '        if(reply.outcome === "refused"){',
+            '            bf_submit_not_done(reply.message || ' . $unconfirmedMessage . ');',
+            '            return;',
+            '        }',
+            // A stored record must not be sent a second time: leave the form as after a success.
+            '        if(reply.outcome === "saved"){',
+            '            bfSubmitSpinner.stop();',
+            '            alert(' . $savedWithErrorMessage . ' + "\n\n" + reply.message);',
+            ...array_map(static fn (string $line): string => '            ' . $line, $leave),
+            '            return;',
+            '        }',
+            '        if(' . ($hasLastPage ? 'true' : 'false') . '){',
+            '            bfSubmitSpinner.stop();',
+            '            var cloned = JQuery(".bfPage").last().clone();',
+            '            JQuery("#remodal-thankyou-msg").html(JQuery(".bfPage").last().clone().html());',
+            '            JQuery(cloned).remove();',
+            '            ff_currentpage = JQuery(".bfPage").length + 1;',
+            '            var inst = JQuery("[data-remodal-id=modal]").remodal();',
+            '            inst.open();',
+            '        }else{',
+            '            alert(' . $successMessage . ');',
+            '            JQuery(".bfPage").css("pointer-events","auto");',
+            '            JQuery(".bfPage").css("opacity","1.0");',
+            '            ff_currentpage = JQuery(".bfPage").length + 1;',
+            '            bfSubmitSpinner.stop();',
+            ...array_map(static fn (string $line): string => '            ' . $line, $leave),
+            '        }',
+            '    });',
+            '}',
+        ];
+
+        return implode($newline, array_map(
+            static fn (string $line): string => $line === '' ? '' : '                        ' . $line,
+            $lines
+        )) . $newline;
     }
 }

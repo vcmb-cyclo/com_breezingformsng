@@ -22,16 +22,18 @@ final class QuickModeAjaxSubmitScriptBuilderTest extends TestCase
     public function testBuildsThankYouPageAjaxFlow(): void
     {
         $script = QuickModeAjaxSubmitScriptBuilder::build(
-            7,
+            'ff_form7',
             true,
             '"Error"',
             '"Success"',
+            '"Saved"',
+            '"Unconfirmed"',
             '"https://example.test/form"',
             "\n"
         );
 
         self::assertStringContainsString('function bf_ajax_submit(){', $script);
-        self::assertStringContainsString('JQuery.post( url, JQuery("#7").serialize() )', $script);
+        self::assertStringContainsString('data: JQuery("#ff_form7").serialize(),', $script);
         self::assertStringContainsString('if(true){', $script);
         self::assertStringContainsString('remodal();', $script);
         self::assertStringContainsString('alert("Success");', $script);
@@ -40,11 +42,39 @@ final class QuickModeAjaxSubmitScriptBuilderTest extends TestCase
 
     public function testBuildsDirectSuccessFlowWithoutThankYouPage(): void
     {
-        $script = QuickModeAjaxSubmitScriptBuilder::build(9, false, '"Error"', '"Success"', '"/form"', "\n");
+        $script = QuickModeAjaxSubmitScriptBuilder::build(
+            'ff_form9',
+            false,
+            '"Error"',
+            '"Success"',
+            '"Saved"',
+            '"Unconfirmed"',
+            '"/form"',
+            "\n"
+        );
 
         self::assertStringContainsString('if(false){', $script);
         self::assertStringContainsString('JQuery(".bfPage").css("pointer-events","auto");', $script);
         self::assertStringContainsString('alert("Success");', $script);
         self::assertStringContainsString('location.href = "/form";', $script);
+    }
+
+    public function testAnnouncesSuccessOnlyAfterReadingTheReply(): void
+    {
+        $script = QuickModeAjaxSubmitScriptBuilder::build(
+            'ff_form9',
+            false,
+            '"Error"',
+            '"Success"',
+            '"Saved"',
+            '"Unconfirmed"',
+            '"/form"',
+            "\n"
+        );
+
+        self::assertStringContainsString('var reply = bfSubmitReply.read(data);', $script);
+        self::assertStringContainsString('bf_submit_not_done("Unconfirmed");', $script);
+        self::assertStringContainsString('alert("Saved" + "\n\n" + reply.message);', $script);
+        self::assertLessThan(strpos($script, 'alert("Success");'), strpos($script, 'reply.outcome === "refused"'));
     }
 }
