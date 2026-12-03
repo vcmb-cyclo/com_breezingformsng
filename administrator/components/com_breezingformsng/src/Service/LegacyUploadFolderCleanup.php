@@ -21,6 +21,57 @@ final class LegacyUploadFolderCleanup
     private const FRAGMENT_SUFFIXES = ['_chunktmp', '_flashtmp'];
 
     /**
+     * Whether a manifest installed in this folder lists the upload folder among the site files.
+     * Joomla then deletes it, with everything in it, when the next package no longer lists it.
+     */
+    public static function isListedByInstalledManifest(string $manifestDirectory): bool
+    {
+        foreach (glob($manifestDirectory . '/*.xml') ?: [] as $file) {
+            $manifest = @simplexml_load_file($file);
+
+            if ($manifest === false || $manifest->getName() !== 'extension' || !isset($manifest->files)) {
+                continue;
+            }
+
+            foreach ($manifest->files->folder as $folder) {
+                if (trim((string) $folder) === 'uploads') {
+                    return true;
+                }
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * Moves the folder out of Joomla's reach while it replaces the files of the component.
+     *
+     * @return bool False when the folder is there and could not be moved.
+     */
+    public static function setAside(string $directory, string $aside): bool
+    {
+        if (!is_dir($directory)) {
+            return true;
+        }
+
+        return !file_exists($aside) && !is_link($aside) && @rename($directory, $aside);
+    }
+
+    /**
+     * Brings a folder set aside back, also after an update that stopped halfway.
+     *
+     * @return bool False when it is still aside.
+     */
+    public static function restore(string $directory, string $aside): bool
+    {
+        if (!is_dir($aside)) {
+            return true;
+        }
+
+        return !file_exists($directory) && !is_link($directory) && @rename($aside, $directory);
+    }
+
+    /**
      * @return array{removed: int, kept: bool, failed: list<string>} Fragments removed, whether the
      *         folder is still there, and the paths that could not be removed.
      */
@@ -134,6 +185,14 @@ final class LegacyUploadFolderCleanup
 
         $contents = @file_get_contents($path);
 
-        return $contents !== false && trim(strip_tags($contents)) === '';
+        if ($contents === false) {
+            return false;
+        }
+
+        // Only the bare skeleton of a page: a redirection, an image or a script is a page of the site.
+        $skeleton = '/<!doctype html[^>]*>|<!--.*?-->|<title>\s*<\/title>|<\/?(?:html|head)\s*>'
+            . '|<body(?:\s+bgcolor="[#a-z0-9]*")?\s*>|<\/body\s*>|\s+/is';
+
+        return preg_replace($skeleton, '', $contents) === '';
     }
 }

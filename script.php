@@ -3839,26 +3839,99 @@ class com_breezingformsngInstallerScript implements InstallerScriptInterface
     }
 
     /**
+     * Releases up to 6.1.0-RC07 list the upload folder in their manifest: Joomla would delete
+     * it, files of the site included, before this script can look into it. It is moved aside
+     * for the copy of the files; when that fails, the update is refused.
+     */
+    private function setAsideLegacyUploadFolder(InstallerAdapter $adapter): void
+    {
+        try {
+            /** @psalm-suppress MissingFile The class comes from the package being installed. */
+            require_once $adapter->getParent()->getPath('source')
+                . '/administrator/components/com_breezingformsng/src/Service/LegacyUploadFolderCleanup.php';
+
+            $installed = JPATH_ADMINISTRATOR . '/components/com_breezingformsng';
+
+            if (!LegacyUploadFolderCleanup::isListedByInstalledManifest($installed)) {
+                return;
+            }
+
+            [$directory, $aside] = $this->legacyUploadFolderPaths();
+
+            // A folder an interrupted update left aside comes back first.
+            LegacyUploadFolderCleanup::restore($directory, $aside);
+
+            if (!LegacyUploadFolderCleanup::setAside($directory, $aside)) {
+                $this->log(
+                    'The update is stopped: ' . $directory . ' could not be moved to ' . $aside
+                    . ', and Joomla would delete it. Check the permissions of both paths.',
+                    Log::ERROR,
+                    true
+                );
+            }
+        } catch (\Throwable $e) {
+            $message = 'The update is stopped: the old upload folder could not be protected: ';
+            $this->log($message . $e->getMessage(), Log::ERROR, true);
+        }
+    }
+
+    private function restoreLegacyUploadFolder(): void
+    {
+        [$directory, $aside] = $this->legacyUploadFolderPaths();
+
+        if (!is_dir($aside)) {
+            return;
+        }
+
+        try {
+            if (!class_exists(LegacyUploadFolderCleanup::class, false)) {
+                $service = '/components/com_breezingformsng/src/Service/LegacyUploadFolderCleanup.php';
+                /** @psalm-suppress MissingFile The installer resolves this path from JPATH_ADMINISTRATOR at runtime. */
+                require_once JPATH_ADMINISTRATOR . $service;
+            }
+
+            if (!LegacyUploadFolderCleanup::restore($directory, $aside)) {
+                $message = 'The old upload folder is still in ' . $aside . ': move its files back by hand.';
+                $this->log($message, Log::WARNING, true);
+            }
+        } catch (\Throwable $e) {
+            $this->log('The old upload folder is still in ' . $aside . ': ' . $e->getMessage(), Log::WARNING, true);
+        }
+    }
+
+    /** @return array{string, string} The old upload folder, and where it waits during an update. */
+    private function legacyUploadFolderPaths(): array
+    {
+        $component = JPATH_SITE . '/components/com_breezingformsng';
+
+        return [$component . '/uploads', $component . '/uploads-kept-during-update'];
+    }
+
+    /**
      * Uploads are staged in Joomla's temporary folder now. The folder earlier versions used may
      * also hold files of the site: only the fragments of unfinished uploads are removed.
      */
     private function removeLegacyUploadFragments(): void
     {
-        $directory = JPATH_SITE . '/components/com_breezingformsng/uploads';
+        [$directory] = $this->legacyUploadFolderPaths();
 
         if (!is_dir($directory)) {
             return;
         }
 
         try {
-            /** @psalm-suppress MissingFile The installer resolves this path from JPATH_ADMINISTRATOR at runtime. */
-            require_once JPATH_ADMINISTRATOR . '/components/com_breezingformsng/src/Service/LegacyUploadFolderCleanup.php';
+            if (!class_exists(LegacyUploadFolderCleanup::class, false)) {
+                $service = '/components/com_breezingformsng/src/Service/LegacyUploadFolderCleanup.php';
+                /** @psalm-suppress MissingFile The installer resolves this path from JPATH_ADMINISTRATOR at runtime. */
+                require_once JPATH_ADMINISTRATOR . $service;
+            }
+
             $result = LegacyUploadFolderCleanup::clean($directory);
 
             $this->log(sprintf(
                 'Old upload folder: %d temporary file(s) removed; %s.',
                 $result['removed'],
-                $result['kept'] ? 'the folder is kept, it holds other files' : 'the empty folder is removed'
+                $result['kept'] ? 'the folder is kept' : 'the empty folder is removed'
             ));
 
             foreach ($result['failed'] as $path) {
@@ -4682,6 +4755,11 @@ class com_breezingformsngInstallerScript implements InstallerScriptInterface
             $this->announceUtf8mb4Capability();
         }
 
+        // Last, so that a refused update leaves the folder where it is.
+        if ($type === 'update' && !$this->hasCriticalFailure()) {
+            $this->setAsideLegacyUploadFolder($adapter);
+        }
+
         return !$this->hasCriticalFailure();
     }
     /**
@@ -4692,6 +4770,11 @@ class com_breezingformsngInstallerScript implements InstallerScriptInterface
     public function postflight(string $type, InstallerAdapter $adapter): bool
     {
         $type = strtolower((string) $type);
+
+        // First: a later step may fail, and the folder of the site must be back before that.
+        if (in_array($type, ['install', 'update', 'discover_install'], true)) {
+            $this->restoreLegacyUploadFolder();
+        }
 
         // === LOG POUR DÉBOGAGE ===
         $this->log('Postflight installation method call, parameter : ' . $type . '.');

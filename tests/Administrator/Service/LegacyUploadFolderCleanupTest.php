@@ -10,6 +10,7 @@ declare(strict_types=1);
 
 namespace Vcmb\Component\BreezingformsNG\Tests\Administrator\Service;
 
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Vcmb\Component\BreezingformsNG\Administrator\Service\LegacyUploadFolderCleanup;
 
@@ -90,6 +91,75 @@ final class LegacyUploadFolderCleanupTest extends TestCase
         self::assertTrue($result['kept']);
         self::assertFileExists($index);
         self::assertSame($contents, file_get_contents($index));
+    }
+
+    /** @return iterable<string, array{string}> */
+    public static function pagesOfTheSite(): iterable
+    {
+        yield 'redirection' => ['<meta http-equiv="refresh" content="0;url=/">'];
+        yield 'image' => ['<html><body><img src="logo.png"></body></html>'];
+        yield 'script on the body' => ['<html><body onload="location=\'/\'"></body></html>'];
+        yield 'code' => ['<?php require "page.php"; ?>'];
+        yield 'title' => ['<!DOCTYPE html><title>Private</title>'];
+    }
+
+    #[DataProvider('pagesOfTheSite')]
+    public function testASmallPageOfTheSiteStays(string $contents): void
+    {
+        $this->write('uploads/index.html', $contents);
+
+        self::assertTrue(LegacyUploadFolderCleanup::clean($this->root . '/uploads')['kept']);
+        self::assertStringEqualsFile($this->root . '/uploads/index.html', $contents);
+    }
+
+    public function testTheBlankPagesOfEarlierReleasesAreRecognised(): void
+    {
+        $uploads = $this->root . '/uploads';
+        $this->write('uploads/index.html', "<!doctype html><title></title>\n");
+        $this->write('uploads/chunks/index.html', '<html><body bgcolor="#FFFFFF"></body></html>');
+
+        self::assertFalse(LegacyUploadFolderCleanup::clean($uploads)['kept']);
+    }
+
+    public function testOnlyAManifestListingTheFolderAmongTheSiteFilesCounts(): void
+    {
+        $this->write('manifest.xml', '<extension><files folder="site"><folder>src</folder></files>'
+            . '<administration><files><folder>uploads</folder></files></administration></extension>');
+        $this->write('config.xml', '<config><files><folder>uploads</folder></files></config>');
+
+        self::assertFalse(LegacyUploadFolderCleanup::isListedByInstalledManifest($this->root));
+
+        $this->write('old.xml', '<extension><files folder="components/com_breezingformsng">'
+            . '<folder>uploads</folder></files></extension>');
+
+        self::assertTrue(LegacyUploadFolderCleanup::isListedByInstalledManifest($this->root));
+    }
+
+    public function testAFolderSetAsideComesBackWithItsFiles(): void
+    {
+        $uploads = $this->root . '/uploads';
+        $aside = $this->root . '/aside';
+        $this->write('uploads/photo.jpg', 'a file of the site');
+
+        self::assertTrue(LegacyUploadFolderCleanup::setAside($uploads, $aside));
+        self::assertDirectoryDoesNotExist($uploads);
+        self::assertTrue(LegacyUploadFolderCleanup::restore($uploads, $aside));
+        self::assertStringEqualsFile($uploads . '/photo.jpg', 'a file of the site');
+        self::assertTrue(LegacyUploadFolderCleanup::restore($uploads, $aside));
+    }
+
+    public function testNothingIsOverwrittenWhenBothFoldersExist(): void
+    {
+        $uploads = $this->root . '/uploads';
+        $aside = $this->root . '/aside';
+        mkdir($aside);
+        $this->write('aside/earlier.txt', 'left by an earlier update');
+        $this->write('uploads/photo.jpg', 'a file of the site');
+
+        self::assertFalse(LegacyUploadFolderCleanup::setAside($uploads, $aside));
+        self::assertFalse(LegacyUploadFolderCleanup::restore($uploads, $aside));
+        self::assertFileExists($uploads . '/photo.jpg');
+        self::assertFileExists($aside . '/earlier.txt');
     }
 
     public function testLinksAreNeverFollowed(): void
