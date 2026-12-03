@@ -329,9 +329,8 @@ class FormOptionsModel extends BaseDatabaseModel
             ->from($db->quoteName('#__facileforms_forms'))
             ->order($db->quoteName('ordering') . ' ASC, ' . $db->quoteName('id') . ' ASC');
 
-        if ($pkg !== '') {
-            $q->where($db->quoteName('package') . ' = ' . $db->quote($pkg));
-        }
+        // The forms of no package are ordered among themselves too, as FormModel does.
+        $q->where($db->quoteName('package') . ' = ' . $db->quote($pkg));
 
         $ids = $db->setQuery($q)->loadColumn() ?: [];
         foreach (array_values($ids) as $pos => $rowId) {

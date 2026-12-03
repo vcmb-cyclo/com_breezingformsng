@@ -426,6 +426,23 @@ switch ($argv[1] ?? '') {
             'forms' => $db->query("SELECT name, script1code, script2code, piece1code, piece2code, piece3code, piece4code FROM {$forms} WHERE package = '{$package}'")->fetch_all(MYSQLI_ASSOC),
         ]);
         break;
+    case 'scripts-named':
+        // scripts-named <name>: every script of this name, with its package, state and code.
+        echo json_encode($db->query("SELECT id, package, name, published, code FROM {$config->dbprefix}facileforms_scripts WHERE name = '" . $db->real_escape_string($argv[2] ?? '') . "' ORDER BY id")->fetch_all(MYSQLI_ASSOC));
+        break;
+    case 'script-set':
+        // script-set <id> <column> <value>: one column of one script.
+        $db->query("UPDATE {$config->dbprefix}facileforms_scripts SET `" . $db->real_escape_string($argv[3] ?? '') . "` = '" . $db->real_escape_string($argv[4] ?? '') . "' WHERE id = {$id}");
+        break;
+    case 'script-delete':
+        $db->query("DELETE FROM {$config->dbprefix}facileforms_scripts WHERE id = {$id}");
+        break;
+    case 'script-packages':
+        // script-packages <form id>: "package/name" of every script the elements of a form call.
+        $scripts = $config->dbprefix . 'facileforms_scripts';
+        $rows = $db->query("SELECT DISTINCT CONCAT(s.package, '/', s.name) ref FROM {$config->dbprefix}facileforms_elements e JOIN {$scripts} s ON s.id IN (e.script1id, e.script2id, e.script3id) WHERE e.form = {$id} ORDER BY ref")->fetch_all(MYSQLI_ASSOC);
+        echo json_encode(array_column($rows, 'ref'));
+        break;
     case 'set-element':
         // set-element <form id> <name> <column> <value>: one column of an element of a disposable form.
         $db->query("UPDATE {$config->dbprefix}facileforms_elements SET `" . $db->real_escape_string($argv[4] ?? '') . "` = '" . $db->real_escape_string($argv[5] ?? '') . "' WHERE form = {$id} AND name = '" . $db->real_escape_string($argv[3] ?? '') . "'");

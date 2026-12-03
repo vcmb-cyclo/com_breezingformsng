@@ -111,7 +111,7 @@ class LegacyConversionModel extends BaseDatabaseModel
             unset($copy->id);
             $copy->name = $copyName;
             $copy->title = $copyTitle;
-            $copy->package = 'QuickModeForms';
+            $copy->package = '';
             $copy->published = 0;
             $copy->checked_out = null;
             $copy->checked_out_time = null;

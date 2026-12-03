@@ -33,6 +33,8 @@ final class PackageTransferModel extends BaseDatabaseModel
     public const NEW_PACKAGE_CHOICE = '__new__';
 
     private const FORMAT = 'breezingformsng-package';
+    /** Package of the standard library, which the update installs from stdlib.english.xml. */
+    private const STANDARD_LIBRARY = 'FF';
     /** Version 3 holds the template code of the forms in clear; 1 and 2, as the database stores it. */
     private const VERSION = 3;
     private const LIBRARY_COLUMNS = ['published', 'package', 'name', 'title', 'description', 'type', 'code', 'unit_tests'];
@@ -747,15 +749,16 @@ final class PackageTransferModel extends BaseDatabaseModel
                     continue;
                 }
                 $data = $this->only($row['data'], self::LIBRARY_COLUMNS);
-                $data['package'] = $package;
-                $id = $this->findId($table, $package, trim((string) ($data['name'] ?? '')));
+                $target = $this->libraryTarget($table, $data, $package);
+                $data['package'] = $target['package'];
+                $id = $target['id'];
                 if (is_int($row['source_id'] ?? null)) {
                     // A new item gets an id of its own, which no form of the site uses yet.
                     $libraryIds[$part][$row['source_id']] = $id > 0 ? $id : -1;
                 }
                 $this->comparedIds[$part][$position] = $id;
                 $statuses[$part][$position] = $id === 0 ? self::STATUS_NEW
-                    : ($this->rowMatches($table, $id, $data) ? self::STATUS_IDENTICAL : self::STATUS_REPLACE);
+                    : ($target['reused'] || $this->rowMatches($table, $id, $data) ? self::STATUS_IDENTICAL : self::STATUS_REPLACE);
             }
         }
 
@@ -1554,11 +1557,13 @@ final class PackageTransferModel extends BaseDatabaseModel
         $part = str_replace('#__facileforms_', '', $table);
         foreach ($rows as $position => $row) {
             $data = $this->only($row['data'], self::LIBRARY_COLUMNS);
-            $data['package'] = $package;
+            $target = $this->libraryTarget($table, $data, $package);
+            $data['package'] = $target['package'];
             $name = trim((string) ($data['name'] ?? ''));
-            $id = $this->findId($table, $package, $name);
+            $id = $target['id'];
             $this->assertNotWrittenTwice($table, $written, $id, $name);
-            if ($id > 0 && ($this->statuses[$part][$position] ?? null) === self::STATUS_IDENTICAL) {
+            // An item of the standard library which serves the file is never written.
+            if ($target['reused'] || ($id > 0 && ($this->statuses[$part][$position] ?? null) === self::STATUS_IDENTICAL)) {
                 $sourceIds[$row['source_id']] = $id;
                 $written[$id] = true;
                 $this->importSummary['items'][$part][] = [
@@ -1590,6 +1595,63 @@ final class PackageTransferModel extends BaseDatabaseModel
         }
 
         return $sourceIds;
+    }
+
+    /**
+     * Where an imported script or piece belongs. One the file takes from the
+     * standard library is not copied into the package of the file: the one of
+     * the site serves it when it is active and holds the same code, and it comes
+     * back to the standard library when the site has lost it. The standard
+     * library is never overwritten: other code, or an item the site has switched
+     * off or trashed, leaves it as it is and goes into the package of the file.
+     *
+     * @param array<string, mixed> $source The item, as the file holds it.
+     * @return array{package: string, id: int, reused: bool} The id is 0 for an item to create.
+     */
+    private function libraryTarget(string $table, array $source, string $package): array
+    {
+        $name = trim((string) ($source['name'] ?? ''));
+
+        if ($name !== '' && $package !== self::STANDARD_LIBRARY && ($source['package'] ?? null) === self::STANDARD_LIBRARY) {
+            $items = $this->standardLibraryItems($table, $name);
+
+            if ($items === []) {
+                return ['package' => self::STANDARD_LIBRARY, 'id' => 0, 'reused' => false];
+            }
+
+            $code = self::comparableCode($source['code'] ?? '');
+
+            foreach ($items as $item) {
+                if ((int) ($item['published'] ?? 0) === 1 && self::comparableCode($item['code'] ?? '') === $code) {
+                    return ['package' => self::STANDARD_LIBRARY, 'id' => (int) $item['id'], 'reused' => true];
+                }
+            }
+        }
+
+        return ['package' => $package, 'id' => $this->findId($table, $package, $name), 'reused' => false];
+    }
+
+    /** @return list<array<string, mixed>> */
+    private function standardLibraryItems(string $table, string $name): array
+    {
+        $db = $this->getDatabase();
+        $library = self::STANDARD_LIBRARY;
+        $query = $db->createQuery()
+            ->select($db->quoteName(['id', 'published', 'code']))
+            ->from($db->quoteName($table))
+            ->where($db->quoteName('package') . ' = :package')
+            ->where($db->quoteName('name') . ' = :name')
+            ->order($db->quoteName('id'))
+            ->bind(':package', $library)
+            ->bind(':name', $name);
+
+        return $this->assocRows($db->setQuery($query)->loadAssocList());
+    }
+
+    /** The code of two items is the same whatever its line endings and surrounding blank lines. */
+    private static function comparableCode(mixed $code): string
+    {
+        return trim(str_replace("\r\n", "\n", (string) $code));
     }
 
     /**

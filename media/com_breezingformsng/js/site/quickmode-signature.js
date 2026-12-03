@@ -40,7 +40,7 @@ function bfSignatureResizeCanvas(dbId, restoreArg) {
 
 	if (restoreArg !== false) {
 		pad.fromDataURL(data);
-		JQuery("#ff_elem" + dbId).val(data.replace("data:image/png;base64,", ""));
+		jQuery("#ff_elem" + dbId).val(data.replace("data:image/png;base64,", ""));
 	}
 
 	bfSignaturePads[dbId] = new SignaturePad(canvas, {
@@ -48,24 +48,24 @@ function bfSignatureResizeCanvas(dbId, restoreArg) {
 		penColor: "rgb(0,0,0)",
 		onEnd: function () {
 			var d = bfSignaturePads[dbId].toDataURL();
-			JQuery("#ff_elem" + dbId).val(d.replace("data:image/png;base64,", ""));
+			jQuery("#ff_elem" + dbId).val(d.replace("data:image/png;base64,", ""));
 		}
 	});
 }
 
 function bfSignatureReset(dbId) {
 	bfSignaturePads[dbId].clear();
-	JQuery("#ff_elem" + dbId).val("");
+	jQuery("#ff_elem" + dbId).val("");
 }
 
 function bfSignatureInit(dbId) {
-	JQuery(document).ready(function () {
+	jQuery(document).ready(function () {
 		var canvas = document.querySelector("#bfSignature" + dbId + " canvas");
 		bfSignatureCanvases[dbId] = canvas;
 		if (canvas == null) return;
 
 		// trouble on mobile devices, thinks swiping is resize...
-		JQuery(window).on("resize", function (e) {
+		jQuery(window).on("resize", function (e) {
 			bfSignatureResizeCanvas(dbId, e);
 		});
 
