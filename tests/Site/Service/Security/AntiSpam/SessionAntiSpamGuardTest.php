@@ -75,6 +75,16 @@ final class SessionAntiSpamGuardTest extends TestCase
         self::assertNull($guard->refusal(12, '', '', $policy, 100));
     }
 
+    public function testHoneypotOnlyPolicyDoesNotRequireATicket(): void
+    {
+        $guard = $this->guard();
+        $policy = AntiSpamPolicy::fromProperties(['antiSpamHoneypot' => true]);
+
+        self::assertFalse($policy->needsTicket());
+        self::assertNull($guard->refusal(12, '', '', $policy, 100));
+        self::assertSame('honeypot', $guard->refusal(12, '', 'automated entry', $policy, 100));
+    }
+
     public function testMinimumFillTimeUsesAServerIssuedPerFormTicket(): void
     {
         $guard = $this->guard();
@@ -117,6 +127,17 @@ final class SessionAntiSpamGuardTest extends TestCase
         self::assertSame('rate_limited', $guard->refusal(12, '', '', $policy, 111));
         self::assertNull($guard->refusal(13, '', '', $policy, 111));
         self::assertNull($guard->refusal(12, '', '', $policy, 160));
+    }
+
+    public function testRateLimitOnlyPolicyDoesNotRequireATicket(): void
+    {
+        $guard = $this->guard();
+        $policy = AntiSpamPolicy::fromProperties(['antiSpamMaxPerHour' => 1]);
+
+        self::assertFalse($policy->needsTicket());
+        self::assertNull($guard->refusal(12, '', '', $policy, 100));
+        $guard->recordSubmission(12, $policy, 100);
+        self::assertSame('rate_limited', $guard->refusal(12, '', '', $policy, 101));
     }
 
     public function testInvalidPolicyCannotDisableOneHalfOfRateLimit(): void

@@ -801,7 +801,7 @@ final class RenderingEngine
         $technical = $this->buildContentBuilderTechnicalFields();
         if (!$preview) {
             $antiSpam = AntiSpamPolicy::fromProperties($rootMdata);
-            if ($antiSpam->needsTicket()) {
+            if ($antiSpam->needsTicket() || $antiSpam->honeypot || $antiSpam->hasRateLimit()) {
                 $ticket = (new SessionAntiSpamGuard($this->processor->app->getSession()))
                     ->issue(
                         (int) $this->processor->form,
