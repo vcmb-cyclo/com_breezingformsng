@@ -13,7 +13,7 @@ test('the Dashboard combines About before the former Tools content', async ({ br
         await page.goto(`${ADMIN}?option=com_breezingformsng&view=packages`);
 
         const extensions = page.locator(
-            '#toolbar-dashboard_extensions a, joomla-toolbar-button[id="toolbar-dashboard_extensions"] a'
+            '#toolbar-dashboard_extensions a, joomla-toolbar-button[id="toolbar-dashboard_extensions"] a, a:has-text("Manage extensions")'
         ).first();
         await expect(extensions).toBeVisible();
         await expect(extensions).toHaveAttribute('href', /task=about\.display.*view=about.*layout=extensions/);
