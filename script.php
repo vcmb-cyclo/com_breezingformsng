@@ -3733,6 +3733,24 @@ class com_breezingformsngInstallerScript implements InstallerScriptInterface
                 . 'QuickModeUploadFileAddedHandlerBuilder.php',
             JPATH_SITE . '/components/com_breezingformsng/src/Service/Rendering/QuickMode/'
                 . 'QuickModeUploadQueueEntryScriptBuilder.php',
+            JPATH_SITE . '/components/com_breezingformsng/src/Service/Rendering/QuickMode/'
+                . 'QuickModeUploadBasePathBuilder.php',
+            JPATH_SITE . '/components/com_breezingformsng/src/Service/Rendering/QuickMode/'
+                . 'QuickModeUploadCancelScriptBuilder.php',
+            JPATH_SITE . '/components/com_breezingformsng/src/Service/Rendering/QuickMode/'
+                . 'QuickModeUploadCompletedScriptBuilder.php',
+            JPATH_SITE . '/components/com_breezingformsng/src/Service/Rendering/QuickMode/'
+                . 'QuickModeUploadConfigurationBuilder.php',
+            JPATH_SITE . '/components/com_breezingformsng/src/Service/Rendering/QuickMode/'
+                . 'QuickModeUploadEntryCallbacksBuilder.php',
+            JPATH_SITE . '/components/com_breezingformsng/src/Service/Rendering/QuickMode/'
+                . 'QuickModeUploadProgressScriptBuilder.php',
+            JPATH_SITE . '/components/com_breezingformsng/src/Service/Rendering/QuickMode/'
+                . 'QuickModeUploadQueueItemMarkupBuilder.php',
+            JPATH_SITE . '/components/com_breezingformsng/src/Service/Rendering/QuickMode/'
+                . 'QuickModeUploadThumbnailScriptBuilder.php',
+            JPATH_SITE . '/components/com_breezingformsng/src/Service/Rendering/QuickMode/'
+                . 'QuickModeUploadValidationScriptBuilder.php',
             JPATH_SITE . '/components/com_breezingformsng/src/Service/Upload/PaymentCacheCleaner.php',
             JPATH_SITE . '/components/com_breezingformsng/src/Service/Upload/TemporaryUploadFileCleaner.php',
             // Libraries removed from the site.
@@ -3742,6 +3760,9 @@ class com_breezingformsngInstallerScript implements InstallerScriptInterface
             JPATH_SITE . '/components/com_breezingformsng/libraries/jquery/jq-ui.min.js',
             JPATH_SITE . '/components/com_breezingformsng/libraries/jquery/expressInstall.swf',
             JPATH_SITE . '/components/com_breezingformsng/libraries/jquery/plupload/Moxie.swf',
+            JPATH_SITE . '/components/com_breezingformsng/libraries/jquery/plupload/moxie.js',
+            JPATH_SITE . '/components/com_breezingformsng/libraries/jquery/plupload/plupload.js',
+            JPATH_SITE . '/media/com_breezingformsng/js/site/quickmode-plupload-compat.js',
             JPATH_SITE . '/components/com_breezingformsng/libraries/jquery/tooltip.css',
             JPATH_SITE . '/components/com_breezingformsng/libraries/jquery/tooltip.js',
             JPATH_SITE . '/components/com_breezingformsng/libraries/jquery/validationEngine.jquery.css',

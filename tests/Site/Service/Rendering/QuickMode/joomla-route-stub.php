@@ -31,5 +31,10 @@ if (!class_exists(Route::class, false)) {
         {
             return $route;
         }
+
+        public static function link(string $client, string $url, bool $xhtml = true): string
+        {
+            return '/' . $url;
+        }
     }
 }

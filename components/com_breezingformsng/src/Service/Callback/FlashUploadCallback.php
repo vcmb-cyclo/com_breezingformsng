@@ -24,9 +24,11 @@ use Vcmb\Component\BreezingformsNG\Site\Service\Upload\TemporaryUploadDirectory;
 use Vcmb\Component\BreezingformsNG\Site\Service\Upload\FlashChunkAssembler;
 use Vcmb\Component\BreezingformsNG\Site\Service\Upload\FlashUploadSizeValidator;
 use Vcmb\Component\BreezingformsNG\Site\Service\Upload\UploadDirectoryProtection;
+use Vcmb\Component\BreezingformsNG\Site\Service\Upload\UploadExtensionPolicy;
 
 /**
- * Chunked (legacy flash) upload endpoint (flashUpload=1).
+ * Chunked upload endpoint of the file fields (flashUpload=1). A stored chunk, or a removed file, is
+ * acknowledged by the X-BreezingForms-Upload header: an answer without it means nothing was done.
  */
 final class FlashUploadCallback
 {
@@ -51,12 +53,13 @@ final class FlashUploadCallback
         $this->application->sendHeaders();
     $input = $this->application->getInput();
     $uploadedFile = $input->files->get('Filedata', [], 'array');
-    if (is_numeric($input->getString('form', '')) && $uploadedFile !== [] && $this->isUploadTarget($input)) {
+    $removal = $input->getInt('remove', 0) === 1;
+    if (is_numeric($input->getString('form', '')) && ($uploadedFile !== [] || $removal) && $this->isUploadTarget($input)) {
 
         $formId = $input->getInt('form', -1);
         $itemName = $input->getString('itemName', '');
         $query = $db->createQuery()
-            ->select(['form.id', 'form.template_code_processed', 'form.template_code'])
+            ->select(['form.id', 'form.template_code_processed', 'form.template_code', 'element.data2'])
             ->from($db->quoteName('#__facileforms_forms', 'form'))
             ->from($db->quoteName('#__facileforms_elements', 'element'))
             ->where('form.id = :formId')
@@ -70,6 +73,22 @@ final class FlashUploadCallback
         $objectList = $db->loadObjectList();
         $formIdCount = count($objectList);
         if ($formIdCount > 0) {
+            $name = bf_sanitizeFilename($input->getString('name', 'unknown'));
+            $allowedExtensions = array_values(array_filter(
+                explode(',', strtolower(str_replace(' ', '', trim((string) $objectList[0]->data2)))),
+                static fn(string $extension): bool => $extension !== ''
+            ));
+            if (!$removal && !(new UploadExtensionPolicy())->isAccepted($name, $allowedExtensions)) {
+                echo Text::sprintf(
+                    'COM_BREEZINGFORMSNG_UPLOAD_EXTENSION_NOT_ALLOWED_DETAIL',
+                    basename(str_replace('\\', '/', $input->getString('name', 'unknown'))),
+                    $allowedExtensions !== []
+                        ? implode(', ', $allowedExtensions)
+                        : Text::_('COM_BREEZINGFORMSNG_UPLOAD_EXTENSION_EXECUTABLE_FILES')
+                );
+                $this->application->close();
+            }
+
             $tempFile = (string) ($uploadedFile['tmp_name'] ?? '');
             $temporaryUploads = new TemporaryUploadDirectory((string) $this->application->get('tmp_path'));
             $targetPath = $temporaryUploads->path();
@@ -87,8 +106,17 @@ final class FlashUploadCallback
                     $offset = max(0, $input->getInt('chunk', 0)) * FlashUploadSizeValidator::CHUNK_BYTES;
                 }
 
-                $targetFile = str_replace('//', '/', $targetPath) . 'chunks/' . $offset . '_' . bf_sanitizeFilename($input->getString('name', 'unknown')) . '_' . $input->getString('itemName', '') . '_' . $input->getString('bfFlashUploadTicket', '') . '_' . $secureTicket . '_chunktmp';
-                $finaltargetFile = str_replace('//', '/', $targetPath) . bf_sanitizeFilename($input->getString('name', 'unknown')) . '_' . $input->getString('itemName', '') . '_' . $input->getString('bfFlashUploadTicket', '') . '_' . $secureTicket . '_flashtmp';
+                $suffix = '_' . $input->getString('itemName', '') . '_' . $input->getString('bfFlashUploadTicket', '') . '_' . $secureTicket;
+                $targetFile = str_replace('//', '/', $targetPath) . 'chunks/' . $offset . '_' . $name . $suffix . '_chunktmp';
+                $finaltargetFile = str_replace('//', '/', $targetPath) . $name . $suffix . '_flashtmp';
+
+                if ($removal) {
+                    // The visitor took the file back: it must not join the submission.
+                    if (!is_file($finaltargetFile) || File::delete($finaltargetFile)) {
+                        $this->acknowledge();
+                    }
+                    $this->application->close();
+                }
 
                 $dataObject = json_decode(bf_b64dec($objectList[0]->template_code), true);
                 $dataObject = \is_array($dataObject) ? $dataObject : [];
@@ -113,6 +141,7 @@ final class FlashUploadCallback
                     }
 
                     File::delete($targetFile);
+                    $this->acknowledge();
                 }
             } else {
                 echo Text::_('COM_BREEZINGFORMSNG_PROCESS_UPLOADFAILED');
@@ -137,6 +166,12 @@ final class FlashUploadCallback
         return preg_match('/^[0-9a-f]{32}$/', $ticket) === 1
             && array_key_exists($ticket, $tickets)
             && preg_match('#[/\\\\\x00]|\.\.#', $input->getString('itemName', '')) !== 1;
+    }
+
+    private function acknowledge(): void
+    {
+        $this->application->setHeader('X-BreezingForms-Upload', 'ok', true);
+        $this->application->sendHeaders();
     }
 
     private function chunkAssembler(): FlashChunkAssembler
