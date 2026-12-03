@@ -306,7 +306,33 @@ import { QuickmodeTreeModel, getTreeKeyCommand } from 'com_breezingformsng.quick
                         !== JSON.stringify({ attributes: original.node.attributes, data: original.node.data, properties: original.node.properties });
                 };
 
+                // Marks the Advanced tab when the selected element runs a script
+                // of its own there: initialisation or action.
+                this.refreshScriptBadge = function () {
+                    var badge = document.getElementById('bfScriptBadge');
+                    var selected = appScope.selectedTreeElement;
+
+                    if (!badge) {
+                        return;
+                    }
+
+                    var properties = selected && appScope.getNodeClass(selected) === 'bfQuickModeElementClass'
+                        ? selected.properties || {}
+                        : {};
+                    var names = [['initCondition', 'bfInitScript'], ['actionCondition', 'bfActionScript']]
+                        .filter(function (script) { return Number(properties[script[0]]) > 0; })
+                        .map(function (script) {
+                            return document.querySelector('#' + script[1] + ' legend').textContent.trim();
+                        })
+                        .join(', ');
+
+                    badge.hidden = names === '';
+                    badge.title = names;
+                    badge.setAttribute('aria-label', names);
+                };
+
                 this.refreshModificationIndicators = function () {
+                    appScope.refreshScriptBadge();
                     var selected = appScope.selectedTreeElement;
                     var instance = JQuery('#bfElementExplorer').jstree(true);
                     if (instance && selected) {

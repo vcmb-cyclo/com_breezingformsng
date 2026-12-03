@@ -407,6 +407,7 @@ final class QuickmodeHtml
                                     aria-controls="fragment-2" aria-selected="false"
                                     onclick="JQuery('.bfFadingMessage').css('display', 'none')">
                                     <?php echo Text::_('COM_BREEZINGFORMSNG_ADVANCED') ?>
+                                    <span id="bfScriptBadge" class="bfng-tabs__script" role="img" hidden>S</span>
                                 </button>
                             </li>
                             <li class="nav-item" role="presentation">

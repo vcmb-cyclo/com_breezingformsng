@@ -275,6 +275,21 @@ a.bfng-seg__opt {
 }
 
 .bfng-tabs { border-bottom: 1px solid var(--bfng-border); gap: var(--bfng-space-4); }
+.bfng-tabs__script {
+  background: var(--bfng-accent-500);
+  border-radius: 50%;
+  color: var(--bfng-surface);
+  display: inline-block;
+  font-size: 0.85em;
+  font-weight: 700;
+  height: 1.7em;
+  line-height: 1.7em;
+  margin-inline-start: var(--bfng-space-3);
+  text-align: center;
+  width: 1.7em;
+}
+/* display above would otherwise win over the hidden attribute. */
+.bfng-tabs__script[hidden] { display: none; }
 /* #menutab prefix: Bootstrap's own .nav-tabs .nav-link.active rule has
    the same class-only specificity as a bare .bfng-tabs .nav-link.active
    would, and sets color/background from --bs-emphasis-color/--bs-body-bg
