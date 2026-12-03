@@ -10,3 +10,15 @@
 .bfFadingClass {
     display: none;
 }
+
+/* A queued file name may be wider than a phone. The legacy theme fixes the
+   progress overlay at 350px, including no padding in its width. */
+#bfFileQueue,
+.bfFileQueueItem {
+    box-sizing: border-box;
+    max-width: 100%;
+}
+
+.bfFileQueueItem {
+    overflow-wrap: anywhere;
+}

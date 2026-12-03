@@ -53,6 +53,7 @@
                 <referencedFunction name="bf_tooltipText"/>
                 <referencedFunction name="bf_sendNotificationByPaymentCache"/>
                 <referencedFunction name="bf_b64dec"/>
+                <referencedFunction name="bf_sanitizeFilename"/>
             </errorLevel>
         </UndefinedFunction>
         <UndefinedConstant>
