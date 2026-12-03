@@ -70,6 +70,28 @@ final class LegacyUploadFolderCleanupTest extends TestCase
         self::assertFileExists($this->root . '/uploads/index.html');
     }
 
+    public function testAnUnreadableNonEmptyPageIsNotTreatedAsBlank(): void
+    {
+        $index = $this->root . '/uploads/index.html';
+        $contents = '<html><body>Site page</body></html>';
+        $this->write('uploads/index.html', $contents);
+
+        if (!chmod($index, 0200) || is_readable($index)) {
+            chmod($index, 0600);
+            self::markTestSkipped('This runtime cannot make a file unreadable by its current user.');
+        }
+
+        try {
+            $result = LegacyUploadFolderCleanup::clean($this->root . '/uploads');
+        } finally {
+            chmod($index, 0600);
+        }
+
+        self::assertTrue($result['kept']);
+        self::assertFileExists($index);
+        self::assertSame($contents, file_get_contents($index));
+    }
+
     public function testLinksAreNeverFollowed(): void
     {
         mkdir($this->root . '/elsewhere');

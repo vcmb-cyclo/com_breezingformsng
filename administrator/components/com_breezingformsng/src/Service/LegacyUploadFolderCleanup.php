@@ -122,10 +122,18 @@ final class LegacyUploadFolderCleanup
 
     private static function isBlankPage(string $path): bool
     {
-        if (is_link($path) || !is_file($path) || filesize($path) > 200) {
+        if (is_link($path) || !is_file($path)) {
             return false;
         }
 
-        return trim(strip_tags((string) file_get_contents($path))) === '';
+        $size = @filesize($path);
+
+        if ($size === false || $size > 200) {
+            return false;
+        }
+
+        $contents = @file_get_contents($path);
+
+        return $contents !== false && trim(strip_tags($contents)) === '';
     }
 }
