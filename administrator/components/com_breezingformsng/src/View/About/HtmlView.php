@@ -124,14 +124,6 @@ class HtmlView extends BaseHtmlView
                 ->listCheck(false);
         }
 
-        if (!in_array($layout, ['extensions', 'audit', 'statistics', 'trash', 'log'], true)) {
-            // The audit, the statistics, the trash and the install log are on the Tools page.
-            $toolbar->linkButton('about_extensions')
-                ->url(Route::_('index.php?option=com_breezingformsng&task=about.display&view=about&layout=extensions', false))
-                ->text('COM_BREEZINGFORMSNG_ABOUT_EXTENSIONS')
-                ->icon('fa-solid fa-puzzle-piece');
-        }
-
         if ($user->authorise('core.admin', 'com_breezingformsng') || $user->authorise('core.options', 'com_breezingformsng')) {
             ToolbarHelper::preferences('com_breezingformsng');
         }
