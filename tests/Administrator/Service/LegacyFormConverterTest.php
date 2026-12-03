@@ -15,6 +15,28 @@ use Vcmb\Component\BreezingformsNG\Administrator\Service\LegacyFormConversionExc
 
 final class LegacyFormConverterTest extends TestCase
 {
+    public function testReportListsBlockingElementsWithoutDroppingTheOtherFields(): void
+    {
+        $elements = [
+            ['id' => 11, 'page' => 1, 'published' => 1, 'type' => 'Graphic Button', 'name' => 'button'],
+            ['id' => 12, 'page' => 1, 'published' => 1, 'type' => 'Text', 'name' => 'scripted', 'script3id' => 7],
+            ['id' => 13, 'page' => 1, 'published' => 1, 'type' => 'Text', 'name' => 'safe'],
+        ];
+
+        self::assertSame([
+            ['reason' => 'unsupported_type', 'id' => 11, 'name' => 'button', 'type' => 'Graphic Button'],
+            ['reason' => 'unsupported_scripts', 'id' => 12, 'name' => 'scripted', 'type' => 'Text'],
+        ], (new LegacyFormConverter())->inspect(['pages' => 1], $elements));
+    }
+
+    public function testNumberInputsRemainBlockedByTheReducedConversionScope(): void
+    {
+        $element = ['id' => 21, 'page' => 1, 'published' => 1, 'type' => 'Number Input',
+            'name' => 'quantity', 'title' => 'Quantity', 'data1' => '2.5'];
+
+        self::assertSame('unsupported_type', (new LegacyFormConverter())->inspect(['pages' => 1], [$element])[0]['reason']);
+    }
+
     public function testConvertsPagesAndFieldsWithoutReusingDatabaseIds(): void
     {
         $tree = (new LegacyFormConverter())->convert(

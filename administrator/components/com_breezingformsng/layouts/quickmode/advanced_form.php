@@ -277,6 +277,29 @@ use Joomla\CMS\Language\Text;
                                             </div>
                                             <p class="form-text"><?php echo Text::_('COM_BREEZINGFORMSNG_VALIDITY_HINT'); ?></p>
 
+                                            <legend><?php echo Text::_('COM_BREEZINGFORMSNG_ANTISPAM_TITLE'); ?></legend>
+                                            <p class="form-text"><?php echo Text::_('COM_BREEZINGFORMSNG_ANTISPAM_HINT'); ?></p>
+                                            <div class="bfPropertyWrap bfng-field">
+                                                <label class="form-check-label" for="bfAntiSpamHoneypot">
+                                                    <input class="form-check-input" type="checkbox" id="bfAntiSpamHoneypot">
+                                                    <?php echo Text::_('COM_BREEZINGFORMSNG_ANTISPAM_HONEYPOT'); ?>
+                                                </label>
+                                            </div>
+                                            <div class="bfPropertyWrap bfng-field">
+                                                <label class="bfPropertyLabel bfng-field__label" for="bfAntiSpamMinFillSeconds">
+                                                    <?php echo Text::_('COM_BREEZINGFORMSNG_ANTISPAM_MIN_SECONDS'); ?>
+                                                </label>
+                                                <input class="form-control w-auto" type="number" id="bfAntiSpamMinFillSeconds"
+                                                    min="0" max="3600" step="1" value="0">
+                                            </div>
+                                            <div class="bfPropertyWrap bfng-field">
+                                                <label class="bfPropertyLabel bfng-field__label" for="bfAntiSpamMaxPerHour">
+                                                    <?php echo Text::_('COM_BREEZINGFORMSNG_ANTISPAM_MAX_PER_HOUR'); ?>
+                                                </label>
+                                                <input class="form-control w-auto" type="number" id="bfAntiSpamMaxPerHour"
+                                                    min="0" max="1000" step="1" value="0">
+                                            </div>
+
                                             <legend>
                                                 <?php echo Text::_('COM_BREEZINGFORMSNG_ADVANCED_FORM_OTHER'); ?>
                                             </legend>

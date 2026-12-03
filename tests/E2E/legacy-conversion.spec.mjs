@@ -30,7 +30,7 @@ test.describe('legacy form conversion', () => {
         await page.close();
     });
 
-    const convert = async (form) => {
+    const openReport = async (form) => {
         await page.goto(`${admin}?option=com_breezingformsng&view=forms`);
         const search = page.locator('#filter_search');
         await search.fill(form.name);
@@ -44,6 +44,30 @@ test.describe('legacy form conversion', () => {
         await expect(button).toBeVisible();
         await Promise.all([page.waitForNavigation(), button.click()]);
     };
+
+    const convert = async (form) => {
+        await openReport(form);
+        const confirm = page.getByRole('button', { name: /create unpublished quickmode copy/i });
+        if (await confirm.isVisible()) {
+            await Promise.all([page.waitForNavigation(), confirm.click()]);
+        }
+    };
+
+    test('shows a convertibility report and creates no copy before confirmation', async () => {
+        const form = fixture('classic');
+        const before = snapshot(form.id);
+        await openReport(form);
+
+        await expect(page.getByRole('heading', { name: 'Legacy form conversion report' })).toBeVisible();
+        await expect(page.getByText('This form can be copied to QuickMode.')).toBeVisible();
+        await expect(page.getByText('The original form and its submissions will remain unchanged.')).toBeVisible();
+        expect(snapshot(form.id)).toEqual(before);
+
+        await page.getByRole('button', { name: /create unpublished quickmode copy/i }).click();
+        await expect(page.locator('joomla-alert[type="success"], .alert-success'))
+            .toContainText('An unpublished QuickMode copy was created');
+        expect(snapshot(form.id).copies).toHaveLength(1);
+    });
 
     for (const mode of ['easy', 'classic']) {
         test(`converts a simple ${mode} form as a separate unpublished copy`, async () => {
@@ -101,10 +125,12 @@ test.describe('legacy form conversion', () => {
         const form = fixture('unsupported');
         const before = snapshot(form.id);
         await convert(form);
-        const warning = page.locator('joomla-alert[type="warning"], .alert-warning');
-        await expect(warning).toContainText(/unsupported element|cannot be converted/i);
-        await expect(warning).toContainText('<img src=x onerror=alert(1)>');
-        await expect(warning.locator('img')).toHaveCount(0);
+        const report = page.locator('.alert-warning');
+        await expect(report).toContainText(/cannot be converted automatically/i);
+        const blockerDetails = page.locator('#j-main-container ul');
+        await expect(blockerDetails).toContainText('<img src=x onerror=alert(1)>');
+        await expect(page.locator('#j-main-container img')).toHaveCount(0);
+        await expect(page.getByRole('button', { name: /create unpublished quickmode copy/i })).toHaveCount(0);
         expect(snapshot(form.id)).toEqual(before);
     });
 
@@ -114,8 +140,8 @@ test.describe('legacy form conversion', () => {
         db('legacy-template-create', form.name);
         try {
             await convert(form);
-            await expect(page.locator('joomla-alert[type="warning"], .alert-warning'))
-                .toContainText(/template/i);
+            await expect(page.locator('.alert-warning')).toContainText(/cannot be converted automatically/i);
+            await expect(page.locator('li')).toContainText(/template/i);
             expect(snapshot(form.id)).toEqual(before);
         } finally {
             db('legacy-template-remove', form.name);
@@ -126,8 +152,8 @@ test.describe('legacy form conversion', () => {
         const form = fixture('notifications');
         const before = snapshot(form.id);
         await convert(form);
-        await expect(page.locator('joomla-alert[type="warning"], .alert-warning'))
-            .toContainText(/settings|options/i);
+        await expect(page.locator('.alert-warning')).toContainText(/cannot be converted automatically/i);
+        await expect(page.locator('li')).toContainText(/settings|options/i);
         expect(snapshot(form.id)).toEqual(before);
     });
 
@@ -225,7 +251,8 @@ test.describe('legacy form conversion', () => {
         const form = fixture('radio-ambiguous');
         const before = snapshot(form.id);
         await convert(form);
-        await expect(page.locator('joomla-alert[type="warning"], .alert-warning')).toBeVisible();
+        await expect(page.locator('.alert-warning')).toContainText(/cannot be converted automatically/i);
+        await expect(page.locator('li')).toContainText(/settings|options/i);
         expect(snapshot(form.id)).toEqual(before);
     });
 
