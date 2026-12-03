@@ -363,15 +363,15 @@ var toggleFieldsArray = ' . $this->toggleFields . ';
                         });
 
                         ' . QuickModeAjaxSubmitScriptBuilder::build(
-                            (string) $this->p->form_id,
-                            $has_last_page === 'true',
-                            (string) json_encode(Text::_('COM_BREEZINGFORMSNG_ERROR')),
-                            (string) json_encode(Text::_('COM_BREEZINGFORMSNG_PROCESS_SUBMITSUCCESS')),
-                            (string) json_encode(Text::_('COM_BREEZINGFORMSNG_SUBMIT_SAVED_WITH_ERROR')),
-                            (string) json_encode(Text::_('COM_BREEZINGFORMSNG_SUBMIT_UNCONFIRMED')),
-                            (string) json_encode(Uri::getInstance()->toString()),
-                            "\n"
-                        ) . '
+                (string) $this->p->form_id,
+                $has_last_page === 'true',
+                (string) json_encode(Text::_('COM_BREEZINGFORMSNG_ERROR')),
+                (string) json_encode(Text::_('COM_BREEZINGFORMSNG_PROCESS_SUBMITSUCCESS')),
+                (string) json_encode(Text::_('COM_BREEZINGFORMSNG_SUBMIT_SAVED_WITH_ERROR')),
+                (string) json_encode(Text::_('COM_BREEZINGFORMSNG_SUBMIT_UNCONFIRMED')),
+                (string) json_encode(Uri::getInstance()->toString()),
+                "\n"
+            ) . '
 
                         ' . (new QuickModeOnePageCallbackScriptBuilder())->restoreSubmitButton("\n") . '
 
