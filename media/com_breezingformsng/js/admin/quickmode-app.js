@@ -985,7 +985,9 @@ import { QuickmodeTreeModel, getTreeKeyCommand } from 'com_breezingformsng.quick
                         || target.closest('.bfProperties, .bfAdvanced') !== null;
                 };
                 document.addEventListener('keydown', function (event) {
-                    if (!(event.ctrlKey || event.metaKey) || event.altKey || !historyOwnsShortcut(event.target)) {
+                    // A locked editor is being saved: its tree must not move.
+                    if (document.getElementById('bfQuickModeWrapper').inert
+                        || !(event.ctrlKey || event.metaKey) || event.altKey || !historyOwnsShortcut(event.target)) {
                         return;
                     }
                     if (event.key.toLowerCase() === 'z') {
@@ -1616,8 +1618,18 @@ import { QuickmodeTreeModel, getTreeKeyCommand } from 'com_breezingformsng.quick
                 }
             }
 
+            // The requests of a save run in the background, and the page reloads
+            // after the last one: whatever is edited in between would be lost.
+            function lockEditor(locked) {
+                document.querySelectorAll('#bfQuickModeWrapper, #subhead-container').forEach(function (element) {
+                    element.inert = locked;
+                });
+                document.body.style.cursor = locked ? 'progress' : '';
+            }
+
             // The tree is saved at this point: say what is missing and allow a new try.
             function optionsSaveFailed(message) {
+                lockEditor(false);
                 JQuery('#bfSaveQueue').css({ display: 'none', visibility: 'hidden' });
                 var messages = [BFQMConfig.labels['COM_BREEZINGFORMSNG_QM_SAVE_FAILED']];
                 if (message) {
@@ -1689,6 +1701,8 @@ import { QuickmodeTreeModel, getTreeKeyCommand } from 'com_breezingformsng.quick
                 };
                 postData[BFQMConfig.csrfToken] = '1';
 
+                lockEditor(true);
+
                 JQuery.ajax({
                     type: 'POST',
                     url: 'index.php',
@@ -1720,9 +1734,10 @@ import { QuickmodeTreeModel, getTreeKeyCommand } from 'com_breezingformsng.quick
                                 .replace('%1$s', chunki + 1)
                                 .replace('%2$s', chunks.length - 1);
                             chunki++;
-                            setTimeout(postTheStuff, 100);
+                            postTheStuff();
 
                         } else {
+    lockEditor(false);
     // An answer that is neither the form id nor empty: say it and allow a new try.
     JQuery("#bfSaveQueue").removeClass('bfng-message--info').addClass('bfng-message--danger')
         .text(BFQMConfig.labels['COM_BREEZINGFORMSNG_QM_SAVE_FAILED'])
@@ -1731,6 +1746,8 @@ import { QuickmodeTreeModel, getTreeKeyCommand } from 'com_breezingformsng.quick
 }
                     },
                     error: function (xhr) {
+                        lockEditor(false);
+
                         if (xhr.status === 409) {
                             JQuery('#bfSaveQueue').css({ display: 'none', visibility: 'hidden' });
                             Joomla.renderMessages({ error: [Joomla.Text._('COM_BREEZINGFORMSNG_QM_SAVE_CONFLICT')] });
@@ -1752,8 +1769,7 @@ import { QuickmodeTreeModel, getTreeKeyCommand } from 'com_breezingformsng.quick
                             }
                             , 1000);
 
-                    },
-                    async: false
+                    }
                 });
             }
 
@@ -1856,6 +1872,11 @@ import { QuickmodeTreeModel, getTreeKeyCommand } from 'com_breezingformsng.quick
 
                     e.preventDefault();
 
+                    // A keyboard shortcut still reaches the toolbar of a locked editor.
+                    if (document.getElementById('bfQuickModeWrapper').inert) {
+                        return;
+                    }
+
                     var form = document.adminForm;
 
                     switch (pressbutton) {
@@ -1903,24 +1924,11 @@ import { QuickmodeTreeModel, getTreeKeyCommand } from 'com_breezingformsng.quick
                             }
 
                             var cVal = JQuery[base + sixty_four](JSON.stringify(app.dataObject));
-                            JQuery.ajaxSetup({ async: false });
                             rndAdd = Math.random();
                             chunki = 0;
                             chunks = new Array();
-                            var chunk = '';
-                            if (cVal.length > 10000) {
-                                var cnt = 0;
-                                for (var i = 0; i < cVal.length; i++) {
-                                    chunk += cVal[i];
-                                    cnt++;
-                                    if (cnt == 20000 || (i + 1 == cVal.length && cnt + 1 < 20000)) {
-                                        chunks.push(chunk);
-                                        chunk = '';
-                                        cnt = 0;
-                                    }
-                                }
-                            } else {
-                                chunks.push(cVal);
+                            for (var i = 0; i < cVal.length; i += 20000) {
+                                chunks.push(cVal.slice(i, i + 20000));
                             }
 
                             if (chunks.length > 1) {
