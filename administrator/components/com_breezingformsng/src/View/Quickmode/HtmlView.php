@@ -188,6 +188,20 @@ class HtmlView extends BaseHtmlView
         $wa->useStyle('com_breezingformsng.jstree3-style');
         $wa->useStyle('com_breezingformsng.admin-style');
         $wa->useStyle('com_breezingformsng.custom-style');
+        $wa->useScript('bootstrap.popover');
+        $wa->registerAndUseStyle(
+            'com_breezingformsng.field-help',
+            'media/com_breezingformsng/css/bfng-help.css',
+            ['version' => 'auto']
+        );
+        $wa->registerAndUseScript(
+            'com_breezingformsng.field-help',
+            'media/com_breezingformsng/js/bfng-help.js',
+            ['version' => 'auto'],
+            ['defer' => true],
+            ['core']
+        );
+        Text::script('COM_BREEZINGFORMSNG_FIELD_HELP');
         $wa->useScript('com_breezingformsng.jquery-alias');
         $wa->useScript('com_breezingformsng.jstree3');
         $wa->useScript('bootstrap.tab');

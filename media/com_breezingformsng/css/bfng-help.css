@@ -1,0 +1,49 @@
+/* The "?" button that opens the help of a field (js/bfng-help.js), on the site and in the form editor. */
+
+/* Form themes, shipped or home made, style every button of a form: !important keeps this one a small mark. */
+button.bfng-help[type="button"][aria-expanded] {
+    display: inline-flex !important;
+    flex: none;
+    float: none !important;
+    align-items: center;
+    justify-content: center;
+    width: 24px !important;
+    min-width: 24px !important;
+    height: 24px !important;
+    min-height: 24px !important;
+    margin: 0 0.25em 0 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+    border-radius: 50% !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    color: inherit !important;
+    font: inherit;
+    line-height: 1 !important;
+    text-shadow: none !important;
+    vertical-align: middle;
+    cursor: help;
+}
+
+button.bfng-help:focus-visible {
+    outline: 2px solid currentcolor;
+    outline-offset: 1px;
+}
+
+button.bfng-help i {
+    margin: 0;
+    pointer-events: none;
+}
+
+button.bfng-help--drawn::before {
+    content: "?";
+    display: inline-block;
+    width: 1.35em;
+    height: 1.35em;
+    border: 1px solid currentcolor;
+    border-radius: 50%;
+    font-size: 0.8em;
+    font-weight: 700;
+    line-height: 1.35em;
+    text-align: center;
+}

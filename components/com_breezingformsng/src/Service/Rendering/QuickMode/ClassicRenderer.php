@@ -21,6 +21,7 @@ namespace Vcmb\Component\BreezingformsNG\Site\Service\Rendering\QuickMode;
 use HTML_facileFormsProcessor;
 use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Uri\Uri;
+use Vcmb\Component\BreezingformsNG\Site\Service\Runtime\FieldHelpAssets;
 use Vcmb\Component\BreezingformsNG\Site\Service\Runtime\RuntimeAssetLoader;
 use Vcmb\Component\BreezingformsNG\Site\Service\Widget\WidgetAssets;
 use Vcmb\Component\BreezingformsNG\Site\Service\Widget\WidgetFieldBuilder;
@@ -250,6 +251,7 @@ class ClassicRenderer
         $document->getWebAssetManager()->useScript('jquery');
         RuntimeAssetLoader::style($this->p->app, Uri::root(true) . '/media/com_breezingformsng/css/site/quickmode-runtime.css');
         HTMLHelper::_('bootstrap.tooltip', '.hasTooltip');
+        FieldHelpAssets::register($this->p->app);
         $document->getWebAssetManager()->addInlineStyle('
 .bfInline{
 float:left;

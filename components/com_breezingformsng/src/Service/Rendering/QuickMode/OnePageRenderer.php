@@ -20,6 +20,7 @@ use HTML_facileFormsProcessor;
 use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Editor\Editor;
 use Joomla\CMS\Uri\Uri;
+use Vcmb\Component\BreezingformsNG\Site\Service\Runtime\FieldHelpAssets;
 use Vcmb\Component\BreezingformsNG\Site\Service\Runtime\RuntimeAssetLoader;
 use Vcmb\Component\BreezingformsNG\Site\Service\Widget\WidgetAssets;
 use Vcmb\Component\BreezingformsNG\Site\Service\Widget\WidgetFieldBuilder;
@@ -305,6 +306,7 @@ class OnePageRenderer
         $document = $this->p->app->getDocument() ?? throw new \RuntimeException('The document is not available.');
         $document->getWebAssetManager()->useScript('jquery');
         HTMLHelper::_('bootstrap.tooltip', '.hasTooltip');
+        FieldHelpAssets::register($this->p->app);
         RuntimeAssetLoader::script($this->p->app, Uri::root(true) . '/media/com_breezingformsng/js/site/quickmode-tooltip-init.js');
 
         $jQuery = 'var JQuery = jQuery;' . "\n";

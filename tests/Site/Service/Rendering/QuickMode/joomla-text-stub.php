@@ -30,5 +30,9 @@ if (!class_exists(Text::class, false)) {
         {
             return $key;
         }
+
+        public static function script(string $key): void
+        {
+        }
     }
 }
