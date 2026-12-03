@@ -11,8 +11,19 @@
     const SOURCES = '.bfQuickMode :is(label, legend) .hasTooltip, .bfQuickMode :is(label, legend).hasTooltip,'
         + ' #bfQuickModeWrapper label[title], [data-bfng-help]';
 
-    const plainText = (html) => (new DOMParser()
-        .parseFromString(String(html).replace(/<br\s*\/?>/gi, ' '), 'text/html').body.textContent || '')
+    // The text of a help, for screen readers: read from the string, which is never handed to the HTML parser.
+    const ENTITIES = { amp: '&', lt: '<', gt: '>', quot: '"', apos: '\'', nbsp: ' ' };
+    const decode = (match, name) => {
+        if (name[0] !== '#') {
+            return ENTITIES[name.toLowerCase()] ?? match;
+        }
+        const code = name[1].toLowerCase() === 'x' ? parseInt(name.slice(2), 16) : parseInt(name.slice(1), 10);
+        return code <= 0x10ffff ? String.fromCodePoint(code) : match;
+    };
+    const plainText = (html) => String(html)
+        .split(/<br\b[^<>]*>/i).join(' ')
+        .split(/<\/?[a-z!][^<>]*>/i).join('')
+        .replace(/&(#x[0-9a-f]+|#\d+|[a-z]+);/gi, decode)
         .replace(/\s+/g, ' ').trim();
 
     let count = 0;
