@@ -66,11 +66,13 @@ function bfShowErrors(error) {
             continue;
         }
 
-        // ff_validation concatenates these same messages, sometimes without newlines.
-        var aggregateIndex = aggregate.indexOf(rawMessage);
-        var precedingText = aggregate.slice(aggregate.lastIndexOf("\n", aggregateIndex) + 1, aggregateIndex);
-        if (aggregateIndex !== -1 && !/^\d+ - $/.test(precedingText)) {
-            aggregate = aggregate.slice(0, aggregateIndex) + "\n" + aggregate.slice(aggregateIndex + rawMessage.length);
+        // ff_validation concatenates these same messages, sometimes without newlines,
+        // each after the number of its field: both leave the list, the field keeps the message.
+        var aggregateIndex = aggregate.indexOf(message);
+        if (aggregateIndex !== -1) {
+            var precedingText = aggregate.slice(aggregate.lastIndexOf("\n", aggregateIndex) + 1, aggregateIndex);
+            var start = /^\d+ - $/.test(precedingText) ? aggregateIndex - precedingText.length : aggregateIndex;
+            aggregate = aggregate.slice(0, start) + "\n" + aggregate.slice(aggregateIndex + message.length);
         }
 
         var existing = fieldErrors.find(function (fieldError) {
@@ -134,7 +136,8 @@ function bfShowErrors(error) {
         });
 
         var feedback = document.createElement("div");
-        feedback.className = "invalid-feedback bf-field-error";
+        // d-block: the message follows the group of the field, where Bootstrap would hide it.
+        feedback.className = "invalid-feedback bf-field-error d-block";
         feedback.id = feedbackId;
         feedback.textContent = fieldError.message;
         field.append(feedback);
