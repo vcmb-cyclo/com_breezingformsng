@@ -145,3 +145,41 @@ test('Undo brings back the properties of the form shown in the panel', async ({ 
     await expect(page.locator('#bfFormMailRecipient')).toHaveValue('undo@example.invalid');
     await expect(notification).toBeChecked({ checked: !notified });
 });
+
+test('Undo does not mark a page that was only visited', async ({ page }) => {
+    await openNewForm(page);
+    const select = async (id) => {
+        await page.locator(`[id="${id}"] > a`).click();
+        await page.waitForFunction((nodeId) => window.BFQMApp.selectedTreeElement.attributes.id === nodeId, id);
+    };
+    await page.locator('#bfNewPageButton').click();
+    await select('bfQuickModeRoot');
+    await page.locator('#bfNewPageButton').click();
+    await page.waitForFunction(() => window.BFQMApp.treeModel.find('bfQuickModePage2'));
+    await select('bfQuickModeRoot');
+    // Like a form stored earlier: page 2 does not hold all its settings yet.
+    await page.evaluate(() => {
+        const properties = window.BFQMApp.treeModel.find('bfQuickModePage2').properties;
+        delete properties.title;
+        delete properties.title_translation;
+        delete properties.name;
+        window.BFQMApp.history.initialize();
+    });
+
+    const change = async (value) => {
+        await page.locator('#bfPageTitle').fill(value);
+        await page.locator('#bfPageTitle').press('Tab');
+    };
+    await select('bfQuickModePage1');
+    await change('First change');
+    await select('bfQuickModePage2');
+    await select('bfQuickModePage1');
+    await change('Second change');
+
+    const visited = page.locator('[id="bfQuickModePage2"] > a');
+    for (const button of ['#bfUndoButton', '#bfUndoButton', '#bfRedoButton', '#bfRedoButton']) {
+        await page.locator(button).click();
+        await expect(visited).toBeVisible();
+        await expect(visited).not.toHaveClass(/bfng-tree-modified/);
+    }
+});
