@@ -204,7 +204,7 @@ jobs:
           container="$(docker create joomla:6.2.0-php8.4-apache)"
           mkdir -p joomla-stubs
           docker cp "${container}:/usr/src/joomla/libraries" joomla-stubs/libraries
-          docker rm "${container}"
+          docker rm -v "${container}"
 
       - name: Run PHPStan
         run: vendor/bin/phpstan analyse -c phpstan.neon.dist --no-progress --error-format=github
