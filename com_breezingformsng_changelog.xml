@@ -3,6 +3,39 @@
     <changelog>
         <element>com_breezingformsng</element>
         <type>component</type>
+        <version>6.1.2-RC1</version>
+        <addition>
+            <item>Undo and redo changes in the form editor, with buttons or Ctrl+Z and Ctrl+Y, and see which fields and items were modified.</item>
+            <item>Protect a form against spam with an optional hidden trap field, a minimum completion time and an hourly submission limit per session.</item>
+            <item>Review a report before converting a legacy form, with the items that block the conversion; the unpublished copy is created only after confirmation.</item>
+            <item>Mark the Advanced tab with an "S" when the selected field has an initialisation or action script.</item>
+            <item>Set the minimum, maximum and step of number fields through MCP, and reorder fields and pages.</item>
+            <item>Make lists, radio buttons and number fields required through MCP, with a server check on submission.</item>
+        </addition>
+        <change>
+            <item>Merge the About and Tools screens into a Dashboard.</item>
+            <item>Upload files with a built-in uploader that replaces Plupload.</item>
+            <item>Open field help with a "?" button, using the keyboard or touch.</item>
+            <item>Sample forms share the common script library instead of importing copies; new and converted forms are no longer assigned to a package.</item>
+        </change>
+        <fix>
+            <item>Store submissions of one-page forms, which 6.1.0 and 6.1.1 reported as sent without saving them.</item>
+            <item>Confirm a one-page submission only when the server reports it saved; otherwise show the problem and keep the entries.</item>
+            <item>Save forms in the editor without freezing the browser, keeping the editor locked until the save ends.</item>
+            <item>Retry an editor save after a lost connection or temporary unavailability, with a Cancel button; after other failures, report the error and unlock the editor.</item>
+            <item>Keep the files of the former site uploads folder during updates, removing only unfinished upload fragments; the update stops if the folder cannot be protected.</item>
+            <item>Hold the form when an upload fails, so the file can be sent again or removed.</item>
+            <item>Fix upload errors on sites whose home page lists featured articles.</item>
+            <item>Show validation errors under their fields, without internal numbers in the summary.</item>
+            <item>Restore the keyboard focus outline in the form editor.</item>
+            <item>Start the signature field of the demonstration form with the Bootstrap theme.</item>
+            <item>Add submit, cancel and page buttons to forms created through MCP.</item>
+            <item>Update a form through MCP without sending its title.</item>
+        </fix>
+    </changelog>
+    <changelog>
+        <element>com_breezingformsng</element>
+        <type>component</type>
         <version>6.1.1</version>
         <addition>
             <item>Set opening and closing dates and a record limit for a form, with a standard or custom message or a selected page for each condition.</item>
