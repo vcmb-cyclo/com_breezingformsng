@@ -2,7 +2,7 @@
 
 Historical GitHub prerelease notes: [6.1.0 RCs](docs/release-archive/6.1.0-RC.md) and [6.1.1 RCs](docs/release-archive/6.1.1-RC.md). The Git tags remain available for code comparisons.
 
-## 6.1.2
+## 6.1.2-RC1
 
 ### Added
 
@@ -11,11 +11,25 @@ Historical GitHub prerelease notes: [6.1.0 RCs](docs/release-archive/6.1.0-RC.md
 - Review a report before converting a legacy form, with the items that block the conversion; the unpublished copy is created only after confirmation.
 - Mark the Advanced tab with an "S" when the selected field has an initialisation or action script.
 
+### Changed
+
+- Merge the About and Tools screens into a Dashboard.
+- Upload files with a built-in uploader that replaces Plupload.
+- Open field help with a "?" button, using the keyboard or touch.
+- Sample forms share the common script library instead of importing copies; new and converted forms are no longer assigned to a package.
+
 ### Fixed
 
 - Save forms in the editor without freezing the browser, keeping the editor locked until the save ends.
 - Retry an editor save after a lost connection or temporary unavailability, with a Cancel button; after other failures, report the error and unlock the editor.
 - Keep the files of the former site uploads folder during updates, removing only unfinished upload fragments; the update stops if the folder cannot be protected.
+- Hold the form when an upload fails, so the file can be sent again or removed.
+- Fix upload errors on sites whose home page lists featured articles.
+- Show validation errors under their fields, without internal numbers in the summary.
+- Restore the keyboard focus outline in the form editor.
+- Start the signature field of the demonstration form with the Bootstrap theme.
+- Add submit, cancel and page buttons to forms created through MCP.
+- Update a form through MCP without sending its title.
 
 ## 6.1.1
 
