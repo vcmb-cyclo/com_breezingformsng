@@ -169,17 +169,12 @@ test('an optional upload field with a file: the file is stored with the record',
     // A fresh installation has no folder for the uploads: it is made here, owned by the web server.
     execFileSync('docker', ['exec', CONTAINER, 'install', '-d', '-o', 'www-data', '-g', 'www-data', '/var/www/html/media/breezingforms/uploads']);
     await visit(browser, formId, async (visitor, announced) => {
-        // Known defect of the upload itself: it posts "option" in the body only, which Joomla 6.2
-        // answers with a 404. The address is completed here: this journey is about the form that follows.
         let uploads = 0;
-        await visitor.route('**/index.php', (route) => {
-            if (!(route.request().headers()['content-type'] ?? '').startsWith('multipart/form-data')
-                || route.request().url().includes('/component/')) {
-                return route.continue();
+        visitor.on('request', (request) => {
+            if (request.method() === 'POST'
+                && (request.headers()['content-type'] ?? '').startsWith('multipart/form-data')) {
+                uploads++;
             }
-            uploads++;
-
-            return route.continue({ url: new URL('/index.php?option=com_breezingformsng', route.request().url()).href });
         });
         const chooser = visitor.waitForEvent('filechooser');
         await visitor.locator('[id^="bfPickFiles"]').first().click();

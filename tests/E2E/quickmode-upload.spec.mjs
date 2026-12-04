@@ -116,7 +116,6 @@ test.describe('the upload of files on the site', () => {
     const send = (page) => page.locator('#bfSubmitButton, .bfSubmitButton').filter({ visible: true }).first().click();
     const records = () => Number(db('records-count', String(form)));
     const stored = () => sh("find /var/www/html -type f -path '*upload*' -name '*e2eup*' | sort");
-    const temporary = () => sh("find /var/www/html/tmp -type f -name '*e2eup*_flashtmp' | sort");
     const clearStored = () => sh("find /var/www/html -type f -path '*upload*' -name '*e2eup*' -delete");
 
     test.beforeAll(async ({ browser }) => {
@@ -190,13 +189,11 @@ test.describe('the upload of files on the site', () => {
 
             await send(page);
             if (engine === 'onepage') {
-                // The records of a one-page form are not checked here: it stores none, with or without a file.
                 await expect.poll(() => alerts.length, { timeout: 30000 }).toBe(1);
-            } else {
-                await expect.poll(records, { timeout: 30000 }).toBe(before + 1);
             }
+            await expect.poll(records, { timeout: 30000 }).toBe(before + 1);
             expect(chunks.length, '250 000 bytes make three chunks, plus one for the image').toBe(4);
-            const files = engine === 'onepage' ? temporary() : stored();
+            const files = stored();
             expect(files).toContain('e2eupbig');
             expect(files).toContain('e2eupimage');
             expect(files).not.toContain('e2eupdropped');
