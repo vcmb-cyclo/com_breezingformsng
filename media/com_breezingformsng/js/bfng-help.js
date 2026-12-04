@@ -112,11 +112,17 @@
             }
         };
 
-        // A help opened by a click or a tap stays while the pointer rests on another label.
+        // A help opened by a click or a tap stays while the pointer rests on another label. The pointer has
+        // to move: a label the page scrolls under it, as the keyboard goes down a form, takes nothing.
+        let entered = false;
         source.addEventListener('mouseenter', () => {
-            if (!shown?.isPinned()) {
+            entered = true;
+        });
+        source.addEventListener('mousemove', () => {
+            if (entered && !shown?.isPinned()) {
                 show();
             }
+            entered = false;
         });
         source.addEventListener('mouseleave', () => {
             if (!pinned && document.activeElement !== button) {
