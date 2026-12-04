@@ -2828,7 +2828,6 @@ class com_breezingformsngInstallerScript implements InstallerScriptInterface
                     'view=packages',
                     [],
                 ],
-                ['COM_BREEZINGFORMSNG_ABOUT', 'breezingformsng-about', 'task=about.display&view=about', []],
             ];
 
             $checked = 0;
@@ -2902,6 +2901,8 @@ class com_breezingformsngInstallerScript implements InstallerScriptInterface
                     . $db->quote('breezingformsng-import-export')
                     . ', '
                     . $db->quote('breezingformsng-packages')
+                    . ', '
+                    . $db->quote('breezingformsng-about')
                     . ')'
                 );
             $db->setQuery($query)->execute();
