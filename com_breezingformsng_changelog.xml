@@ -9,6 +9,8 @@
             <item>Protect a form against spam with an optional hidden trap field, a minimum completion time and an hourly submission limit per session.</item>
             <item>Review a report before converting a legacy form, with the items that block the conversion; the unpublished copy is created only after confirmation.</item>
             <item>Mark the Advanced tab with an "S" when the selected field has an initialisation or action script.</item>
+            <item>Set the minimum, maximum and step of number fields through MCP, and reorder fields and pages.</item>
+            <item>Make lists, radio buttons and number fields required through MCP, with a server check on submission.</item>
         </addition>
         <change>
             <item>Merge the About and Tools screens into a Dashboard.</item>

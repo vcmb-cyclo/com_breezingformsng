@@ -10,6 +10,8 @@ Historical GitHub prerelease notes: [6.1.0 RCs](docs/release-archive/6.1.0-RC.md
 - Protect a form against spam with an optional hidden trap field, a minimum completion time and an hourly submission limit per session.
 - Review a report before converting a legacy form, with the items that block the conversion; the unpublished copy is created only after confirmation.
 - Mark the Advanced tab with an "S" when the selected field has an initialisation or action script.
+- Set the minimum, maximum and step of number fields through MCP, and reorder fields and pages.
+- Make lists, radio buttons and number fields required through MCP, with a server check on submission.
 
 ### Changed
 
