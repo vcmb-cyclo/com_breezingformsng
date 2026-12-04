@@ -49,8 +49,16 @@ async function save(page) {
     await page.waitForFunction(() => window.BFQMApp?.selectedTreeElement);
 }
 
+// What a finger touches: the mark the theme shows, or the text of the label when there is none.
+async function touchTarget(button) {
+    return await button.evaluate((node) => node.classList.contains('bfng-help--unseen'))
+        ? button.locator('xpath=following-sibling::bfng-name[1]')
+        : button;
+}
+
 // Opens by focus, closes with Escape, opens by Enter, then opens and closes by tapping.
 async function checkHelp(page, button, text) {
+    const target = await touchTarget(button);
     const bubble = page.locator('.tooltip.show');
     await button.focus();
     await expect(bubble).toContainText(text);
@@ -62,9 +70,9 @@ async function checkHelp(page, button, text) {
     await page.keyboard.press('Escape');
     await button.blur();
     await expect(bubble).toHaveCount(0);
-    await button.tap();
+    await target.tap();
     await expect(bubble).toContainText(text);
-    await button.tap();
+    await target.tap();
     await expect(bubble).toHaveCount(0);
 }
 
@@ -93,12 +101,30 @@ test('every help of the form editor opens by keyboard and by touch', async ({ pa
             await expect(page.locator('.tooltip.show'), `${state} ${index} one bubble`).toHaveCount(1);
             await button.blur();
             await expanded('false', 'blur');
-            await button.tap();
+            const target = await touchTarget(button);
+            await target.tap();
             await expanded('true', 'tap');
-            await button.tap();
+            await target.tap();
             await expanded('false', 'second tap');
         }
     };
+
+    // The editor has no mark of its own: no label is moved or widened by the button.
+    const boxes = () => page.evaluate(() => [...document.querySelectorAll('#bfQuickModeWrapper :is(label, [data-bfng-help])')]
+        .map((node) => node.getBoundingClientRect())
+        .map((box) => [box.x, box.y, box.width, box.height].map(Math.round).join(' ')));
+    await expect(page.locator('#bfQuickModeWrapper .bfng-help:not(.bfng-help--unseen)')).toHaveCount(0);
+    const withButtons = await boxes();
+    const style = await page.addStyleTag({ content: 'button.bfng-help.bfng-help--unseen[type="button"][aria-expanded] { display: none !important; }' });
+    expect(await boxes()).toEqual(withButtons);
+    await style.evaluate((node) => node.remove());
+    // Reached by the keyboard, the help frames the text of its label.
+    await page.locator('label[for="bfFormTitle"] .bfng-help').focus();
+    await page.keyboard.press('Shift+Tab');
+    await page.keyboard.press('Tab');
+    await expect(page.locator('label[for="bfFormTitle"] bfng-name')).toHaveCSS('outline-style', 'solid');
+    await page.screenshot({ path: 'test-results/field-help-editor-focus.png' });
+    await page.locator('label[for="bfFormTitle"] .bfng-help').blur();
 
     await openShown('form properties');
     await page.locator('main [data-bs-toggle="tab"]:visible', { hasText: 'Advanced' }).first().click();
@@ -136,9 +162,16 @@ for (const [engine, choose] of Object.entries({
         await page.goto(`index.php?option=com_breezingformsng&view=form&ff_form=${id}`);
         const button = page.getByRole('button', { name: 'Help: Email' });
         await expect(button).toBeVisible();
+        // The mark of the theme stays as large as it was: the button adds nothing around it.
+        expect(await button.evaluate((node) => {
+            const mark = node.firstElementChild.getBoundingClientRect();
+            const box = node.getBoundingClientRect();
+
+            return Math.abs(box.width - mark.width);
+        })).toBeLessThanOrEqual(1);
         await checkHelp(page, button, HINT);
         await expect(page.getByRole('textbox', { name: 'Email', exact: true })).toHaveAccessibleDescription(new RegExp(HINT));
-        await button.tap();
+        await (await touchTarget(button)).tap();
         await expect(page.locator('.tooltip.show')).toBeVisible();
         await page.screenshot({ path: `test-results/field-help-${engine}-375.png` });
         expect(problems).toEqual([]);

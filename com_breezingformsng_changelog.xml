@@ -3,6 +3,22 @@
     <changelog>
         <element>com_breezingformsng</element>
         <type>component</type>
+        <version>6.1.2-RC2</version>
+        <change>
+            <item>Show field help without adding a "?" mark: hover the label, reach it with the keyboard, or tap its underlined text.</item>
+            <item>Start the Advanced tabs of the form editor as high as the Options tab.</item>
+            <item>Name the thank you page setting "Thank you page".</item>
+            <item>Show how many changes are unsaved in the form editor and the script editor.</item>
+            <item>Name the Joomla menu entry, the breadcrumb and the screens "Dashboard" instead of "Tools" and "About".</item>
+            <item>Show the version information beside the presentation at the top of the dashboard.</item>
+            <item>Make the form editor denser: settings stand two by line, with fewer blank lines and smaller margins.</item>
+            <item>Stop reporting unsaved changes after moving quickly between items in the form editor.</item>
+            <item>Remove the undo and redo buttons above the form tree; undo and redo stay available with Ctrl+Z and Ctrl+Y.</item>
+        </change>
+    </changelog>
+    <changelog>
+        <element>com_breezingformsng</element>
+        <type>component</type>
         <version>6.1.2-RC1</version>
         <addition>
             <item>Undo and redo changes in the form editor, with buttons or Ctrl+Z and Ctrl+Y, and see which fields and items were modified.</item>

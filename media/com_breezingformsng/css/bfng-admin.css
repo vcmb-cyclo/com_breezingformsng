@@ -812,3 +812,65 @@ a.bfng-seg__opt {
 .bf-library-select .choices__list[aria-expanded="true"] {
     position: relative;
 }
+
+/* Dense form editor: the settings stand two by two where the panel is wide enough, so that a
+   screen of 1570px holds them without scrolling. */
+#bfQuickModeWrapper #menutab .tab-pane { container-type: inline-size; }
+#bfQuickModeWrapper #menutab > .tab-content > .tab-pane > div { padding-block: var(--bfng-space-2); }
+#bfQuickModeWrapper #menutab .tab-pane fieldset { padding-block: 0; margin-block: 0; }
+#bfQuickModeWrapper #menutab .tab-pane legend { margin-block: var(--bfng-space-3) var(--bfng-space-2); padding-bottom: 2px; }
+#bfQuickModeWrapper #menutab .bfng-field { padding-block: 3px; margin-block: 0; }
+#bfQuickModeWrapper #menutab .bfng-field textarea:not([rows]) { height: 3.6rem; }
+#bfQuickModeWrapper #bfElementIdBadge { margin-bottom: 0 !important; }
+@container (min-width: 44rem) {
+  /* A panel hidden by the editor carries an inline style, which wins over these rules. */
+  #bfQuickModeWrapper #menutab :is(.bfProperties, .bfAdvanced) :is(div, fieldset):has(> .bfng-field):not([hidden]),
+  #bfQuickModeWrapper #menutab :is(.bfProperties, .bfAdvanced):has(> .bfng-field) {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: var(--bfng-space-5);
+    align-content: start;
+  }
+  #bfQuickModeWrapper #menutab :is(.bfProperties, .bfAdvanced) :has(> .bfng-field) > :not(.bfng-field),
+  #bfQuickModeWrapper #menutab :is(.bfProperties, .bfAdvanced) .bfng-field:is(.bfng-rich-preview-field, :has(table, .js-editor-tinymce, joomla-editor-codemirror)) {
+    grid-column: 1 / -1;
+  }
+  #bfQuickModeWrapper #menutab .bfng-field[hidden] { display: none; }
+  /* The settings read together start their line. */
+  #bfQuickModeWrapper #menutab .bfng-field:has(> :is(#bfElementTypeTextSize, #bfElementTypeNumberInputSize)),
+  #bfQuickModeWrapper #menutab .bfng-field:has(> label[for="bfCancelIncludeYes"]) { grid-column-start: 1; }
+  #bfQuickModeWrapper #menutab :is(.bfProperties, .bfAdvanced) .bfng-field__label { width: 140px; padding-right: var(--bfng-space-2); }
+  #bfQuickModeWrapper #menutab :is(.bfProperties, .bfAdvanced) .bfng-field > :is(input[type="text"], input[type="password"], textarea, select, .bfng-type-select) {
+    width: calc(100% - 145px);
+    min-width: 0;
+    max-width: calc(100% - 145px);
+  }
+  #bfQuickModeWrapper #menutab :is(.bfProperties, .bfAdvanced) .bfng-field__help { margin-inline-start: 145px; }
+}
+/* The margins Joomla leaves around the page cost the editor a line of settings each. */
+body:has(#bfQuickModeWrapper) main { padding-block: var(--bfng-space-3) !important; margin-block: var(--bfng-space-3) !important; }
+body:has(#bfQuickModeWrapper) .container-fluid.container-main { padding-bottom: 0 !important; }
+body:has(#bfQuickModeWrapper) section#content { padding-block: 0 !important; }
+#bfQuickModeWrapper #menutab > .tab-content { padding-bottom: 0; }
+#bfOptionsFieldsWrap .row.mb-3 { margin-bottom: 0 !important; padding-block: 3px; align-items: center; }
+@container (min-width: 44rem) {
+  #bfOptionsFieldsWrap div:has(> .row.mb-3) {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: var(--bfng-space-5);
+    align-content: start;
+  }
+  /* A pane of the inner tabs stays hidden until it is chosen. */
+  #bfOptionsFieldsWrap .tab-pane:not(.active):has(> .row.mb-3),
+  #bfOptionsFieldsWrap joomla-tab-element:not([active]):has(> .row.mb-3) { display: none; }
+  #bfOptionsFieldsWrap div:has(> .row.mb-3) > :not(.row.mb-3),
+  #bfOptionsFieldsWrap .row.mb-3:has(textarea, table, joomla-editor-codemirror) { grid-column: 1 / -1; }
+  #bfOptionsFieldsWrap .row.mb-3.d-none, #bfOptionsFieldsWrap .row.mb-3[hidden] { display: none !important; }
+}
+#bfQuickModeWrapper { padding-top: var(--bfng-space-3); }
+#bfOptionsFieldsWrap .row.mb-3 > .col-sm-9:has(input[type="radio"]) { display: flex; flex-wrap: wrap; align-items: center; gap: var(--bfng-space-3); }
+#bfOptionsFieldsWrap .row.mb-3 > .col-sm-9:has(input[type="radio"]) input:not([type="radio"], [type="checkbox"]) { width: 6rem !important; flex: 0 0 auto; }
+/* A condition and its response keep the whole width, line under line. */
+#bfQuickModeWrapper #menutab .bfng-validity-row { grid-column: 1 / -1; }
+/* A help bubble never stands between the pointer and a neighbouring setting. */
+body:has(#bfQuickModeWrapper) > .tooltip { pointer-events: none; }

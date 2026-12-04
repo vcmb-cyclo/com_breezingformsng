@@ -2,6 +2,23 @@
 
 Historical GitHub prerelease notes: [6.1.0 RCs](docs/release-archive/6.1.0-RC.md) and [6.1.1 RCs](docs/release-archive/6.1.1-RC.md). The Git tags remain available for code comparisons.
 
+## 6.1.2-RC2
+
+### Changed
+
+- Show field help without adding a "?" mark: hover the label, reach it with the keyboard, or tap its underlined text.
+- Start the Advanced tabs of the form editor as high as the Options tab.
+- Name the thank you page setting "Thank you page".
+- Show how many changes are unsaved in the form editor and the script editor.
+- Name the Joomla menu entry, the breadcrumb and the screens "Dashboard" instead of "Tools" and "About".
+- Show the version information beside the presentation at the top of the dashboard.
+- Make the form editor denser: settings stand two by line, with fewer blank lines and smaller margins.
+
+### Fixed
+
+- Stop reporting unsaved changes after moving quickly between items in the form editor.
+- Remove the undo and redo buttons above the form tree; undo and redo stay available with Ctrl+Z and Ctrl+Y.
+
 ## 6.1.2-RC1
 
 ### Added

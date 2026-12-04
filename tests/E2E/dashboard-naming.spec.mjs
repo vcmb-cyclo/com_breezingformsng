@@ -1,0 +1,31 @@
+import { test, expect } from '@playwright/test';
+import { loginAsAdmin } from './login.mjs';
+
+for (const [width, height] of [[1280, 720], [1536, 864]]) {
+    test(`the dashboard is named so, and shows the version beside the presentation, ${width}px`, async ({ page }) => {
+        await page.setViewportSize({ width, height });
+        await page.route('**/plg_system_guidedtours/**', (route) => route.abort());
+        await page.goto('administrator/index.php');
+        await loginAsAdmin(page);
+        await page.goto('administrator/index.php?option=com_breezingformsng&view=packages');
+
+        const menu = page.locator('#sidebarmenu a[href*="com_breezingformsng&view=packages"]');
+        await expect(menu).toHaveText(/^\s*Dashboard\s*$/);
+        await expect(page.locator('.page-title')).toContainText('Dashboard');
+
+        const intro = await page.locator('.bf-about-intro').boundingBox();
+        const version = await page.locator('.bf-about-version-card').boundingBox();
+        expect(version.x).toBeGreaterThan(intro.x + intro.width - 1);
+        expect(Math.abs(version.y - intro.y)).toBeLessThanOrEqual(1);
+        expect(await page.evaluate(() => [...document.querySelectorAll('.bf-about-version-tile')]
+            .every((tile) => tile.scrollWidth <= tile.clientWidth))).toBe(true);
+        await page.screenshot({ path: `test-results/dashboard-${width}.png` });
+
+        await page.locator('#toolbar-dashboard_extensions a, a#toolbar-dashboard_extensions, a[href*="layout=extensions"]').first().click();
+        const title = page.locator('.page-title');
+        await expect(title).toContainText(/Dashboard.*Extensions/s);
+        await expect(title).not.toContainText('About');
+        await title.getByRole('link', { name: 'Dashboard' }).click();
+        await expect(page).toHaveURL(/view=packages/);
+    });
+}

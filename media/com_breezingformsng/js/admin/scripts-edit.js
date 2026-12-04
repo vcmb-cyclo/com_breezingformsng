@@ -98,17 +98,16 @@ function checkIdentifier(value, name)
 				};
 			}
 
-			function isEditDirty() {
+			function countEditChanges() {
 				var initialState = __bfOpts.initialState || {};
 				var currentState = getCurrentEditState();
-				var keys = Object.keys(initialState);
-				for (var i = 0; i < keys.length; i++) {
-					var key = keys[i];
-					if (normalizeUnitTestsValue(currentState[key]) !== normalizeUnitTestsValue(initialState[key])) {
-						return true;
-					}
-				}
-				return false;
+				return Object.keys(initialState).filter(function (key) {
+					return normalizeUnitTestsValue(currentState[key]) !== normalizeUnitTestsValue(initialState[key]);
+				}).length;
+			}
+
+			function isEditDirty() {
+				return countEditChanges() > 0;
 			}
 
 			function isEditTestBlocked() {
@@ -136,7 +135,13 @@ function checkIdentifier(value, name)
 			function syncEditDirtyBadge() {
 				var badge = document.getElementById('bf-edit-script-dirty-badge');
 				if (badge) {
-					badge.hidden = !isEditDirty();
+					var count = countEditChanges();
+					var label = count === 1 ? Joomla.Text._('COM_BREEZINGFORMSNG_QM_UNSAVED_CHANGES_ONE')
+						: Joomla.Text._('COM_BREEZINGFORMSNG_QM_UNSAVED_CHANGES_COUNT').replace('%d', String(count));
+					badge.hidden = count === 0;
+					if (count > 0 && badge.textContent !== label) {
+						badge.textContent = label;
+					}
 				}
 			}
 

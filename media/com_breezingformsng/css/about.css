@@ -1,5 +1,20 @@
 /* BreezingForms NG - vue administration about. */
 
+/* The version information stands beside the presentation, and goes under it when the screen is too narrow. */
+.bf-about-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: stretch;
+    gap: 1rem;
+}
+.bf-about-top > .bf-about-intro {
+    flex: 0 1 23rem;
+}
+.bf-about-top > .bf-about-version-card {
+    flex: 1 1 30rem;
+    min-width: 0;
+    container-type: inline-size;
+}
 .bf-about-intro {
     display: flex;
     align-items: center;
@@ -121,7 +136,7 @@
     align-items: center;
     justify-content: space-between;
     gap: .5rem;
-    padding: 1rem 2rem;
+    padding: .5rem 1rem;
 }
 .bf-about-version-title {
     color: var(--bs-emphasis-color);
@@ -154,15 +169,15 @@
 .bf-about-version-grid {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 1rem;
-    padding: 1rem;
+    gap: .75rem;
+    padding: 0 .75rem .75rem;
 }
 .bf-about-version-tile {
     display: flex;
     flex-direction: column;
     gap: .35rem;
     position: relative;
-    padding: 1.1rem 1rem;
+    padding: .6rem .75rem;
     border: 1px solid var(--bf-version-line);
     border-top: .2rem solid var(--bf-accent-color);
     border-radius: 0;
@@ -197,12 +212,12 @@ a.bf-about-version-sub {
     color: var(--bs-link-color);
     text-decoration: underline;
 }
-@media (max-width: 991.98px) {
+@container (max-width: 40rem) {
     .bf-about-version-grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 }
-@media (max-width: 575.98px) {
+@container (max-width: 20rem) {
     .bf-about-version-grid {
         grid-template-columns: 1fr;
     }

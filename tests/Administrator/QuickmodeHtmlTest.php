@@ -36,15 +36,13 @@ final class QuickmodeHtmlTest extends TestCase
         self::assertSame([], QuickmodeHtml::decodeJsonArray('{invalid'));
     }
 
-    public function testTreeToolbarProvidesUndoAndRedoControls(): void
+    public function testTreeToolbarShowsNoUndoOrRedoButton(): void
     {
         $template = (string) file_get_contents(
             dirname(__DIR__, 2) . '/administrator/components/com_breezingformsng/src/Helper/QuickmodeHtml.php'
         );
 
-        self::assertStringContainsString('id="bfUndoButton"', $template);
-        self::assertStringContainsString('id="bfRedoButton"', $template);
-        self::assertStringContainsString("COM_BREEZINGFORMSNG_QM_UNDO", $template);
-        self::assertStringContainsString("COM_BREEZINGFORMSNG_QM_REDO", $template);
+        self::assertStringNotContainsString('id="bfUndoButton"', $template);
+        self::assertStringNotContainsString('id="bfRedoButton"', $template);
     }
 }

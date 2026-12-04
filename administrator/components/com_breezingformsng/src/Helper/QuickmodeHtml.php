@@ -210,6 +210,9 @@ final class QuickmodeHtml
         $wa->useScript('com_breezingformsng.quickmode-options-toggle');
         $wa->useScript('com_breezingformsng.jquery-restore');
         $wa->useScript('com_breezingformsng.quickmode-form-dirty');
+        Text::script('COM_BREEZINGFORMSNG_QM_UNSAVED_CHANGES');
+        Text::script('COM_BREEZINGFORMSNG_QM_UNSAVED_CHANGES_COUNT');
+        Text::script('COM_BREEZINGFORMSNG_QM_UNSAVED_CHANGES_ONE');
 
         $wa->addInlineScript(self::buildConfigScript(
             $iconBase,
@@ -309,16 +312,6 @@ final class QuickmodeHtml
                             title="<?php echo htmlspecialchars(Text::_('COM_BREEZINGFORMSNG_NEW_ELEMENT_DESC'), ENT_QUOTES, 'UTF-8'); ?>">
                             <i class="fa-solid fa-plus" aria-hidden="true"></i>
                             <?php echo Text::_('COM_BREEZINGFORMSNG_NEW_ELEMENT'); ?>
-                        </button>
-                        <button type="button" class="bfng-btn bfng-btn--icon" id="bfUndoButton" disabled
-                            title="<?php echo htmlspecialchars(Text::_('COM_BREEZINGFORMSNG_QM_UNDO'), ENT_QUOTES, 'UTF-8'); ?>">
-                            <i class="fa-solid fa-rotate-left" aria-hidden="true"></i>
-                            <span class="visually-hidden"><?php echo Text::_('COM_BREEZINGFORMSNG_QM_UNDO'); ?></span>
-                        </button>
-                        <button type="button" class="bfng-btn bfng-btn--icon" id="bfRedoButton" disabled
-                            title="<?php echo htmlspecialchars(Text::_('COM_BREEZINGFORMSNG_QM_REDO'), ENT_QUOTES, 'UTF-8'); ?>">
-                            <i class="fa-solid fa-rotate-right" aria-hidden="true"></i>
-                            <span class="visually-hidden"><?php echo Text::_('COM_BREEZINGFORMSNG_QM_REDO'); ?></span>
                         </button>
                     </form>
                     <div class="dropdown bfng-tree-toolbar__settings">
