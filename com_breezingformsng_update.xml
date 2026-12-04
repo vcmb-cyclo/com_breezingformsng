@@ -7,15 +7,15 @@
 		<element>com_breezingformsng</element>
 		<type>component</type>
 		<client>1</client>
-		<version>6.1.1</version>
+		<version>6.1.2-RC1</version>
 		<infourl title="BreezingForms NG">https://breezingforms-ng.vcmb.fr/</infourl>
 		<changelogurl>https://raw.githubusercontent.com/vcmb-cyclo/com_breezingformsng/main/com_breezingformsng_changelog.xml</changelogurl>
 		<downloads>
-			<downloadurl type="full" format="zip">https://github.com/vcmb-cyclo/com_breezingformsng/releases/download/v6.1.1/com_breezingformsng-6.1.1.zip</downloadurl>
+			<downloadurl type="full" format="zip">https://github.com/vcmb-cyclo/com_breezingformsng/releases/download/v6.1.2-RC1/com_breezingformsng-6.1.2-RC1.zip</downloadurl>
 		</downloads>
-		<sha256>110a4a42b7c8d1aa1c8e4380627da16a95664901a2c54e93c0abc2771141cfba</sha256>
+		<sha256>1289626ea14f2f58b73e6c9fc0d673967700fa1cf1679a05a46875afb0a26fd5</sha256>
 		<tags>
-			<tag>stable</tag>
+			<tag>rc</tag>
 		</tags>
 		<maintainer>XDA+GIL</maintainer>
 		<maintainerurl>https://breezingforms-ng.vcmb.fr</maintainerurl>
