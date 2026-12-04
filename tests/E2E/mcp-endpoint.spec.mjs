@@ -323,6 +323,58 @@ test.describe('MCP endpoint', () => {
         })).status()).toBe(405);
     });
 
+    test('a visitor pages through and sends a form created through MCP', async ({ browser, baseURL }) => {
+        const name = `e2e_mcp_visitor_${Date.now()}`;
+        const title = 'MCP visitor journey';
+        const created = await callTool(20, 'bfng_create_form', {
+            name, title, fields: [{ type: 'text', name: 'email', label: 'Email', required: true }],
+        });
+        expect(created.isError).toBe(false);
+        const formId = created.structuredContent.id;
+        expect((await callTool(21, 'bfng_update_form', { id: formId, title, published: true })).isError).toBe(false);
+
+        const context = await browser.newContext({ baseURL });
+        const visitor = await context.newPage();
+        const open = () => visitor.goto(`index.php?option=com_breezingformsng&ff_form=${formId}`);
+        const records = () => Number(db('records-count', String(formId)));
+        const send = visitor.getByRole('button', { name: 'Submit', exact: true });
+        const next = visitor.getByRole('button', { name: 'Next', exact: true });
+        const previous = visitor.getByRole('button', { name: 'Previous', exact: true });
+        const email = visitor.getByRole('textbox', { name: 'Email' });
+
+        // One page: a send button, no paging, and the required field still holds the form back.
+        await open();
+        await expect(send).toBeVisible();
+        await expect(next).toHaveCount(0);
+        await expect(previous).toHaveCount(0);
+        await send.click();
+        await expect(visitor.locator('.bfErrorMessage')).toBeVisible();
+        expect(records()).toBe(0);
+        await email.fill('visitor@example.invalid');
+        await send.click();
+        await expect.poll(records).toBe(1);
+
+        // A page added afterwards is reached with the paging buttons; the send button moves to it.
+        expect((await callTool(22, 'bfng_manage_form_fields', {
+            id: formId, add_pages: 1, add: [{ type: 'textarea', name: 'message', label: 'Message', page: 2 }],
+        })).isError).toBe(false);
+        await open();
+        await expect(send).toBeHidden();
+        await email.fill('visitor@example.invalid');
+        await next.click();
+        const message = visitor.getByRole('textbox', { name: 'Message' });
+        await expect(message).toBeVisible();
+        await previous.click();
+        await expect(email).toHaveValue('visitor@example.invalid');
+        await next.click();
+        await message.fill('Hello');
+        await send.click();
+        await expect.poll(records).toBe(2);
+
+        await context.close();
+        expect((await callTool(23, 'bfng_trash_form', { id: formId })).isError).toBe(false);
+    });
+
     test('a disabled plugin closes the endpoint', async () => {
         plugin('0');
         expect([404, 406]).toContain((await send({ id: 1, method: 'ping' })).status());
