@@ -10,6 +10,7 @@ namespace Vcmb\Component\BreezingformsNG\Administrator\Mcp;
 
 \defined('_JEXEC') or die;
 
+use Joomla\CMS\Language\Text;
 use Vcmb\Component\BreezingformsNG\Administrator\Model\FormOptionsModel;
 use Vcmb\Component\BreezingformsNG\Administrator\Model\QuickmodeModel;
 
@@ -63,6 +64,16 @@ final class McpQuickModeTree
                 'mailRecipient' => '',
                 'submittedScriptCondidtion' => -1,
                 'bfngManaged' => true,
+                // Without these the site prints no button: same defaults and labels as a new form of the editor.
+                'submitInclude' => true,
+                'submitLabel' => Text::_('COM_BREEZINGFORMSNG_QM_DEFAULT_SUBMIT'),
+                'cancelInclude' => false,
+                'cancelLabel' => Text::_('COM_BREEZINGFORMSNG_QM_DEFAULT_RESET'),
+                // Pages may be added later: the buttons only appear once there is a page to go to.
+                'pagingInclude' => true,
+                'pagingNextLabel' => Text::_('COM_BREEZINGFORMSNG_PROCESS_PAGENEXT'),
+                'pagingPrevLabel' => Text::_('COM_BREEZINGFORMSNG_PROCESS_PAGEPREV'),
+                'useDefaultErrors' => true,
             ],
             'children' => [[
                 'attributes' => ['id' => 'bfQuickModePage1'],

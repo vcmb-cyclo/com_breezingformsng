@@ -132,6 +132,8 @@ final class McpFormWriterTest extends TestCase
         self::assertSame(0, $saved[0], 'A new form has no id yet.');
         self::assertSame(0, $saved[2], 'A form created through MCP is not published.');
         self::assertSame('contact', $saved[1]['properties']['name']);
+        self::assertTrue($saved[1]['properties']['submitInclude'], 'A visitor must be able to send the form.');
+        self::assertTrue($saved[1]['properties']['pagingInclude'], 'A page added later must be reachable.');
         $names = array_map(static fn (array $node): string => $node['properties']['bfName'], $saved[1]['children'][0]['children']);
         self::assertSame(['email', 'msg', 'phone'], $names);
         self::assertSame('phone', $saved[1]['children'][0]['children'][2]['properties']['widget']);

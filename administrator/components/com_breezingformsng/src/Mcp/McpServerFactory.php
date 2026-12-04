@@ -49,6 +49,10 @@ final class McpServerFactory
             throw new \RuntimeException('The BreezingForms NG form models are unavailable.');
         }
 
+        // The API application loads no component language: new forms store their button labels from it.
+        Factory::getApplication()->getLanguage()
+            ->load('com_breezingformsng', JPATH_ADMINISTRATOR . '/components/com_breezingformsng');
+
         $writer = new McpFormWriter($db, $options, $forms, $quickmode);
 
         return new McpServer(

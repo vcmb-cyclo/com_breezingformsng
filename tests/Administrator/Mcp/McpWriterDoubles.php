@@ -13,6 +13,8 @@ namespace Vcmb\Component\BreezingformsNG\Tests\Administrator\Mcp;
 use Joomla\Database\DatabaseInterface;
 
 require_once __DIR__ . '/McpTestDoubles.php';
+// A new form takes its button labels from Text.
+require_once __DIR__ . '/../../Site/Service/Rendering/QuickMode/joomla-text-stub.php';
 
 // The component models extend Joomla classes that are not installed with the unit tests:
 // minimal parents let PHPUnit build doubles of the models.
