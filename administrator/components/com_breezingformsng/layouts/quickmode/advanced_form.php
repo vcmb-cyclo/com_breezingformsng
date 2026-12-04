@@ -69,7 +69,6 @@ use Joomla\CMS\Language\Text;
                                                 <legend>
                                                     <?php echo Text::_('COM_BREEZINGFORMSNG_THEME_BOOTSTRAP_SETTINGS'); ?>
                                                 </legend>
-                                                <br />
                                                 <div class="bfPropertyWrap bfng-field" hidden>
                                                     <label class="bfPropertyLabel bfng-field__label"
                                                         title="<?php echo bf_tooltipText(Text::_('COM_BREEZINGFORMSNG_QM_THEME_BOOTSTRAP')); ?>"

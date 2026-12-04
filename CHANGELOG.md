@@ -12,6 +12,7 @@ Historical GitHub prerelease notes: [6.1.0 RCs](docs/release-archive/6.1.0-RC.md
 - Show how many changes are unsaved in the form editor and the script editor.
 - Name the Joomla menu entry, the breadcrumb and the screens "Dashboard" instead of "Tools" and "About".
 - Show the version information beside the presentation at the top of the dashboard.
+- Make the form editor denser: settings stand two by line, with fewer blank lines and smaller margins.
 
 ### Fixed
 

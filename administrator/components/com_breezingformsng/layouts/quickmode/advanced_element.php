@@ -1030,7 +1030,6 @@ use Joomla\CMS\Language\Text;
                                         </fieldset>
 
                                         <fieldset id="bfInitScript" style="display:none">
-                                            <br />
                                             <legend>
                                                 <?php echo Text::_('COM_BREEZINGFORMSNG_ADVANCED_ELEMENT_INITSCRIPT'); ?>
                                             </legend>
@@ -1103,7 +1102,6 @@ use Joomla\CMS\Language\Text;
                                         </fieldset>
 
                                         <fieldset id="bfActionScript" style="display:none">
-                                            <br />
                                             <legend>
                                                 <?php echo Text::_('COM_BREEZINGFORMSNG_ADVANCED_ELEMENT_ACTIONSCRIPT'); ?>
                                             </legend>
