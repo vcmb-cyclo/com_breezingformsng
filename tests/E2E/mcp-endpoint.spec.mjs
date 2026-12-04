@@ -23,6 +23,12 @@ test.describe('MCP endpoint', () => {
     let token;
     let page;
 
+    let orderFormId;
+    const records = (id) => Number(db('records-count', String(id)));
+    // The QuickMode settings of each field, by name.
+    const settings = async (id) => Object.fromEntries((await callTool(50, 'bfng_get_form', { id }))
+        .structuredContent.elements.map((element) => [element.name, element.quickmode_settings]));
+
     // The "Enable MCP" switch of the BreezingForms NG options.
     // The MCP status of the Configuration page of BreezingForms NG.
     const status = async () => {
@@ -291,6 +297,172 @@ test.describe('MCP endpoint', () => {
         // The throwaway Joomla is left without a visible form created by this journey.
         const cleanedUp = await callTool(15, 'bfng_trash_form', { id: formId });
         expect(cleanedUp.structuredContent).toEqual({ id: formId, state: 'trashed' });
+    });
+
+    test('number fields and required answers are written, then enforced by the browser and the server', async ({ browser }) => {
+        const created = await callTool(20, 'bfng_create_form', {
+            name: `e2e_mcp_order_${Date.now()}`,
+            title: 'MCP order journey',
+            fields: [
+                { type: 'number', name: 'qty', label: 'Quantity', min: '1', max: '10', step: '1', default_value: '2' },
+                {
+                    type: 'select', name: 'topic', label: 'Topic', required: true, required_message: 'Pick a topic.',
+                    options: [{ label: 'Choose', value: '' }, { label: 'Sales', value: 'sales' }],
+                },
+                {
+                    type: 'radio', name: 'reply', label: 'Reply', required: true, required_message: 'Pick a reply.',
+                    options: [{ label: 'Mail', value: 'mail' }, { label: 'Phone', value: 'phone' }],
+                },
+                { type: 'text', name: 'phone', label: 'Phone', widget: 'phone' },
+                { type: 'number', name: 'seats', label: 'Seats', required: true, required_message: 'Give the seats.' },
+            ],
+        });
+        expect(created.isError, JSON.stringify(created)).toBe(false);
+        orderFormId = created.structuredContent.id;
+
+        for (const [change, message] of [
+            [{ step: '0' }, 'greater than zero'],
+            [{ min: '11' }, 'cannot exceed'],
+            [{ max: '1' }, 'between the minimum'],
+        ]) {
+            const refused = await callTool(21, 'bfng_manage_form_fields', { id: orderFormId, update: [{ name: 'qty', ...change }] });
+            expect(refused.isError).toBe(true);
+            expect(JSON.stringify(refused)).toContain(message);
+        }
+        const changed = await callTool(22, 'bfng_manage_form_fields', {
+            id: orderFormId,
+            add_pages: 1,
+            add: [{ type: 'number', name: 'age', label: 'Age', page: 2, min: '0', step: '0.5' }],
+            update: [{ name: 'qty', max: '20', step: '2' }],
+        });
+        expect(changed.isError, JSON.stringify(changed)).toBe(false);
+        const saved = await settings(orderFormId);
+        expect(saved.qty).toEqual(expect.objectContaining({ minimum: '1', maximum: '20', step: '2', initial_value: '2' }));
+        expect(saved.age).toEqual(expect.objectContaining({ minimum: '0', maximum: '', step: '0.5' }));
+        expect(saved.topic.required).toBe(true);
+        expect(saved.reply.required).toBe(true);
+        expect(saved.seats.required).toBe(true);
+        const published = await callTool(23, 'bfng_update_form', { id: orderFormId, title: 'MCP order journey', published: true });
+        expect(published.isError, JSON.stringify(published)).toBe(false);
+
+        // The server, without any script of the page.
+        const url = `index.php?option=com_breezingformsng&ff_form=${orderFormId}`;
+        const submit = async (values) => {
+            const visitor = await request.newContext({ baseURL: process.env.BFNG_E2E_URL });
+            const html = await (await visitor.get(url)).text();
+            const action = html.match(new RegExp(`<form[^>]*name="ff_form${orderFormId}"[^>]*>`))[0].match(/action="([^"]+)"/)[1];
+            const token = html.match(/name="([0-9a-f]{32})"\s+value="1"/)[1];
+            const body = await (await visitor.post(action.replaceAll('&amp;', '&'), {
+                form: { ff_task: 'submit', ff_form: String(orderFormId), [token]: '1', ...values },
+            })).text();
+            await visitor.dispose();
+
+            return body;
+        };
+        // The warning of the server, not the same message held by the script of the form.
+        const refusal = (message) => new RegExp(`class="alert alert-warning" role="alert">\\s*${message}`);
+        expect(await submit({ 'ff_nm_topic[]': '', 'ff_nm_reply[]': 'mail' })).toMatch(refusal('Pick a topic.'));
+        expect(await submit({ 'ff_nm_topic[]': 'sales' })).toMatch(refusal('Pick a reply.'));
+        expect(await submit({ 'ff_nm_topic[]': 'sales', 'ff_nm_reply[]': 'mail', 'ff_nm_seats[]': '' }))
+            .toMatch(refusal('Give the seats.'));
+        expect(records(orderFormId)).toBe(0);
+        await submit({ 'ff_nm_qty[]': '4', 'ff_nm_topic[]': 'sales', 'ff_nm_reply[]': 'phone', 'ff_nm_seats[]': '0' });
+        expect(records(orderFormId)).toBe(1);
+
+        // The browser: nothing leaves the page while a required choice is empty.
+        const visitorPage = await browser.newPage();
+        const messages = [];
+        visitorPage.on('dialog', async (dialog) => {
+            messages.push(dialog.message());
+            await dialog.dismiss();
+        });
+        let posted = 0;
+        visitorPage.on('request', (sent) => {
+            posted += sent.method() === 'POST' && (sent.postData() ?? '').includes('ff_task') ? 1 : 0;
+        });
+        await visitorPage.goto(url);
+        // Both required choices and the required number are on the first of the two pages.
+        await visitorPage.getByRole('button', { name: 'Next', exact: true }).click();
+        const shown = async () => `${messages.join(' ')} ${await visitorPage.locator('body').innerText()}`;
+        await expect.poll(shown).toContain('Pick a topic.');
+        expect(await shown()).toContain('Pick a reply.');
+        expect(await shown()).toContain('Give the seats.');
+        expect(posted).toBe(0);
+        expect(records(orderFormId)).toBe(1);
+        await visitorPage.close();
+    });
+
+    test('fields and pages are reordered on a form with submissions, which keep their values', async () => {
+        const read = async () => (await callTool(30, 'bfng_get_form', { id: orderFormId })).structuredContent;
+        const record = JSON.parse(db('record', 'last', String(orderFormId)));
+        const values = db('subrecords', String(record.id));
+        // QuickMode adds hidden rows of its own for its submit controls.
+        const own = (form) => form.elements.filter((element) => !element.name.startsWith('bfFakeName'));
+        const before = await read();
+        const beforeSettings = await settings(orderFormId);
+        const rules = [{ target: 'reply', source: 'topic', operator: 'equals', value: 'sales', visible: true }];
+        expect((await callTool(31, 'bfng_manage_form_fields', { id: orderFormId, visibility_rules: rules })).isError).toBe(false);
+
+        const stale = await callTool(32, 'bfng_manage_form_fields', {
+            id: orderFormId, expected_version: before.version, page_order: [2, 1],
+        });
+        expect(stale.isError).toBe(true);
+        expect(JSON.stringify(stale)).toContain('now at version');
+
+        const reorder = async (change) => callTool(33, 'bfng_manage_form_fields', {
+            id: orderFormId, expected_version: (await read()).version, ...change,
+        });
+        for (const [change, message] of [
+            [{ page_order: [2] }, 'exactly once'],
+            [{ page_order: [2, 2] }, 'exactly once'],
+            [{ field_order: [{ page: 1, fields: ['qty', 'topic'] }] }, 'exactly once'],
+            [{ field_order: [{ page: 1, fields: ['reply', 'topic', 'qty', 'phone', 'seats'] }] }, 'visibility rule'],
+        ]) {
+            const refused = await reorder(change);
+            expect(refused.isError).toBe(true);
+            expect(JSON.stringify(refused)).toContain(message);
+        }
+
+        const fields = await reorder({ field_order: [{ page: 1, fields: ['phone', 'topic', 'reply', 'seats', 'qty'] }] });
+        expect(fields.isError, JSON.stringify(fields)).toBe(false);
+        const pages = await reorder({ page_order: [2, 1] });
+        expect(pages.isError, JSON.stringify(pages)).toBe(false);
+
+        const after = await read();
+        expect(own(after).map((element) => [element.name, element.page])).toEqual([
+            ['age', 1], ['phone', 2], ['topic', 2], ['reply', 2], ['seats', 2], ['qty', 2],
+        ]);
+        expect(own(after).map((element) => element.id).sort()).toEqual(own(before).map((element) => element.id).sort());
+        expect(await settings(orderFormId)).toEqual(beforeSettings);
+        expect(after.visibility_rules).toEqual(rules);
+        expect(db('subrecords', String(record.id))).toBe(values);
+        expect(records(orderFormId)).toBe(1);
+    });
+
+    test('an account without the edit permission cannot write', async () => {
+        const group = '6';
+        db('create-user', 'e2e_mcp_manager', 'E2e-Mcp-Manager-123!', group);
+        db('api-access', group, '1');
+        db('component-rules', JSON.stringify({ 'core.manage': { [group]: 1 }, 'core.edit': { [group]: 0 } }));
+        try {
+            const headers = { Authorization: `Bearer ${db('api-token', 'e2e_mcp_manager')}` };
+            const version = (await callTool(40, 'bfng_get_form', { id: orderFormId })).structuredContent.version;
+            const response = await send({
+                id: 41,
+                method: 'tools/call',
+                params: { name: 'bfng_manage_form_fields', arguments: { id: orderFormId, expected_version: version, page_order: [2, 1] } },
+            }, headers);
+            expect(response.status()).toBe(200);
+            const refused = await response.json();
+            expect(refused.error ?? refused.result.isError).toBeTruthy();
+            const listed = await (await send({ id: 42, method: 'tools/list' }, headers)).json();
+            expect(listed.result.tools.map((tool) => tool.name)).not.toContain('bfng_manage_form_fields');
+            expect((await callTool(43, 'bfng_get_form', { id: orderFormId })).structuredContent.version).toBe(version);
+        } finally {
+            db('component-rules', '{}');
+            db('api-access', group, '0');
+            await callTool(44, 'bfng_trash_form', { id: orderFormId });
+        }
     });
 
     test('a partial update keeps what it leaves out, and an empty title is refused', async () => {

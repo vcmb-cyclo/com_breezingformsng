@@ -19,6 +19,8 @@ use Vcmb\Component\BreezingformsNG\Administrator\Model\QuickmodeModel;
 use Vcmb\Component\BreezingformsNG\Administrator\Service\ContentBuilderFormSync;
 use Vcmb\Component\BreezingformsNG\Administrator\Service\FormVersioning;
 use Vcmb\Component\BreezingformsNG\Administrator\Service\ItemName;
+use Vcmb\Component\BreezingformsNG\Site\Service\Submission\RequiredAnswerValidator;
+use Vcmb\Component\BreezingformsNG\Site\Service\Widget\WidgetOptions;
 
 /**
  * Creates forms and applies bounded, permission-checked updates through MCP.
@@ -230,7 +232,7 @@ final class McpFormWriter
 
     /**
      * @param array<string, mixed> $arguments
-     * @return array{id: int, added: list<string>, updated: list<string>, removed: list<string>, pages_added: int, pages_updated: list<int>, pages_removed: list<int>, visibility_rules_updated: bool, visibility_rule_count: int, field_count: int, versioned: bool, contentbuilder_synced: bool, warnings?: list<string>}
+     * @return array{id: int, added: list<string>, updated: list<string>, removed: list<string>, pages_added: int, pages_updated: list<int>, pages_removed: list<int>, visibility_rules_updated: bool, visibility_rule_count: int, pages_reordered: bool, field_pages_reordered: list<int>, field_count: int, version: ?int, versioned: bool, contentbuilder_synced: bool, warnings?: list<string>}
      * @throws ToolException
      */
     public function manageFields(array $arguments, User $user): array
@@ -263,6 +265,35 @@ final class McpFormWriter
         $form = $this->options->getForm($id);
         if ($form === null || (int) $form->published === -2) {
             throw new ToolException('Form not found or cannot be edited.');
+        }
+
+        $reorderPages = array_key_exists('page_order', $arguments);
+        $reorderFields = array_key_exists('field_order', $arguments);
+        $reorder = $reorderPages || $reorderFields;
+        // The server fills the arguments left out with their empty default: only a real change counts.
+        $changes = array_filter(
+            array_diff_key($arguments, ['id' => 1, 'expected_version' => 1, 'page_order' => 1, 'field_order' => 1]),
+            static fn (mixed $value, string $name): bool => $name === 'visibility_rules' || ($value !== 0 && $value !== []),
+            ARRAY_FILTER_USE_BOTH
+        );
+        if ($reorder && $changes !== []) {
+            throw new ToolException('Reorder in a call of its own, without other field or page changes.');
+        }
+        if ($reorderPages && $reorderFields) {
+            throw new ToolException('Reorder pages and fields in separate calls so page numbers remain unambiguous.');
+        }
+        if (array_key_exists('expected_version', $arguments)) {
+            if (!is_int($arguments['expected_version']) || $arguments['expected_version'] < 0) {
+                throw new ToolException('The expected version must be the version number returned when reading the form.');
+            }
+            if ($arguments['expected_version'] !== (int) ($form->version ?? 0)) {
+                throw new ToolException(sprintf(
+                    'The form is now at version %d; read it again and retry.',
+                    (int) ($form->version ?? 0)
+                ));
+            }
+        } elseif ($reorder) {
+            throw new ToolException('Give the expected_version returned when reading the form to reorder it.');
         }
 
         $tree = $this->managedTree($id);
@@ -325,7 +356,7 @@ final class McpFormWriter
         if (
             $add === [] && $updates === [] && $removals === [] && $pagesToAdd === 0
             && $pagesToRemove === [] && $pageIntroByNumber === []
-            && !$visibilityRulesProvided
+            && !$visibilityRulesProvided && !$reorder
         ) {
             throw new ToolException('Give at least one field or page change to make.');
         }
@@ -377,6 +408,13 @@ final class McpFormWriter
             if ($change === []) {
                 throw new ToolException('Give a new name, type, label, placeholder or field setting for each field update.');
             }
+            $isNumber = ($current[$key]['bfType'] ?? '') === 'bfNumberInput';
+            if (!$isNumber && array_intersect_key($change, ['min' => 1, 'max' => 1, 'step' => 1]) !== []) {
+                throw new ToolException('Minimum, maximum and step settings are only supported on number fields.');
+            }
+            if ($isNumber && array_intersect_key($change, ['min' => 1, 'max' => 1, 'step' => 1, 'default_value' => 1]) !== []) {
+                $change = $this->normalizeNumberChange($change, $current[$key]);
+            }
             if (isset($change['type'])) {
                 if (
                     !in_array($change['type'], ['text', 'textarea'], true)
@@ -418,7 +456,11 @@ final class McpFormWriter
                 $choiceType = $current[$key]['bfType'];
                 $allowMultipleSelections = $choiceType === 'bfCheckboxGroup'
                     || ($choiceType === 'bfSelect' && (bool) ($change['multiple'] ?? $current[$key]['multiple']));
-                $change['options'] = $this->normalizeChoices($change['options'], $allowMultipleSelections);
+                $change['options'] = $this->normalizeChoices(
+                    $change['options'],
+                    $allowMultipleSelections,
+                    $choiceType === 'bfSelect' && !$allowMultipleSelections
+                );
                 if ($change['options'] === []) {
                     throw new ToolException('Choice fields must keep at least one option.');
                 }
@@ -436,10 +478,10 @@ final class McpFormWriter
             }
             if (array_key_exists('default_value', $change)) {
                 if (
-                    !in_array($current[$key]['bfType'] ?? '', ['bfTextfield', 'bfTextarea'], true)
+                    !in_array($current[$key]['bfType'] ?? '', ['bfTextfield', 'bfTextarea', 'bfNumberInput'], true)
                     || !is_string($change['default_value']) || mb_strlen($change['default_value']) > 4000
                 ) {
-                    throw new ToolException('A default value can only be set on text or textarea fields and is limited to 4000 characters.');
+                    throw new ToolException('A default value can only be set on text, textarea or number fields and is limited to 4000 characters.');
                 }
                 $this->assertPlainText($change['default_value']);
             }
@@ -453,10 +495,10 @@ final class McpFormWriter
             }
             if (
                 array_key_exists('readonly', $change)
-                && (!in_array($current[$key]['bfType'] ?? '', ['bfTextfield', 'bfTextarea'], true)
+                && (!in_array($current[$key]['bfType'] ?? '', ['bfTextfield', 'bfTextarea', 'bfNumberInput'], true)
                     || !is_bool($change['readonly']))
             ) {
-                throw new ToolException('Only text and textarea fields support the read-only setting.');
+                throw new ToolException('Only text, textarea and number fields support the read-only setting.');
             }
             $currentFieldType = $current[$key]['bfType'] ?? '';
             $targetFieldType = $change['type'] ?? match ($currentFieldType) {
@@ -501,6 +543,17 @@ final class McpFormWriter
                     || !empty($current[$key]['mailbackAsSender']) || !empty($current[$key]['mailbackfile']))
             ) {
                 throw new ToolException('A field with scripts, validation, password or mailback settings cannot change type through MCP.');
+            }
+            if (($current[$key]['bfType'] ?? '') === 'bfRadioGroup') {
+                $isRequired = $change['requiredConfig']['required']
+                    ?? ($current[$key][RequiredAnswerValidator::MARKER] ?? false) === true;
+                if ($isRequired && (isset($change['options']) || isset($change['requiredConfig']))) {
+                    $this->input->assertRequirableRadio(
+                        isset($change['options'])
+                            ? count($change['options'])
+                            : $this->storedChoiceCount($current[$key])
+                    );
+                }
             }
             foreach (['label', 'placeholder'] as $property) {
                 if (array_key_exists($property, $change)) {
@@ -619,7 +672,7 @@ final class McpFormWriter
                     if (array_key_exists('widget', $change)) {
                         $node['properties']['widget'] = $change['widget'];
                     }
-                    foreach (['size', 'width', 'height'] as $property) {
+                    foreach (['size', 'width', 'height', 'min', 'max', 'step'] as $property) {
                         if (array_key_exists($property, $change)) {
                             $node['properties'][$property] = $change[$property];
                         }
@@ -764,6 +817,19 @@ final class McpFormWriter
                 $tree['properties']['toggleFields'] = $rewritten;
             }
         }
+        if ($reorder) {
+            /** @var list<QuickModePage> $resultPages Nothing was added or removed: a reorder comes alone. */
+            $before = $resultPages;
+            if ($reorderPages) {
+                $this->assertPagesCanBeReordered($form, $originalTree, $arguments['page_order']);
+                $resultPages = McpReorder::pages($resultPages, $arguments['page_order']);
+            } else {
+                $resultPages = McpReorder::fields($resultPages, $arguments['field_order']);
+            }
+            if (trim($this->stringValue($tree['properties']['toggleFields'] ?? '')) !== '') {
+                McpReorder::assertRulesKept($before, $resultPages, $existingVisibility);
+            }
+        }
         $tree['properties']['name'] = (string) $form->name;
         $tree['properties']['title'] = (string) $form->title;
         $tree['properties']['description'] = (string) $form->description;
@@ -777,6 +843,7 @@ final class McpFormWriter
 
         $transactionStarted = false;
         $warnings = [];
+        $version = null;
 
         try {
             $lockedForm = $this->options->getForm($id);
@@ -803,7 +870,7 @@ final class McpFormWriter
             $this->quickmode->save($id, $tree, (int) $form->published, false);
             $warnings = $this->codeWarnings();
             try {
-                $versioning->record($id);
+                $version = $versioning->record($id);
                 $versioned = true;
             } catch (\Throwable) {
                 $versioned = false;
@@ -831,7 +898,10 @@ final class McpFormWriter
             'pages_removed' => $pagesRemoved,
             'visibility_rules_updated' => $visibilityRulesProvided,
             'visibility_rule_count' => $visibilityRulesProvided ? count($visibilityRules) : 0,
+            'pages_reordered' => $reorderPages,
+            'field_pages_reordered' => $reorderFields ? array_column($arguments['field_order'], 'page') : [],
             'field_count' => count($allFields),
+            'version' => $version,
             'versioned' => $versioned,
             'contentbuilder_synced' => $contentBuilderSynced,
         ] + $warnings;
@@ -920,13 +990,13 @@ final class McpFormWriter
         }
     }
 
-    /** @return list<array{type: string, name: string, label: string, placeholder: string, hint: string, size: string, width: string, height: string, default_value: string, max_length: int, readonly: bool, widget: string, options: list<array{label: string, value: string, selected: bool}>, multiple: bool, checked: bool, value: string, required: bool, required_message: string, page: int}> */
+    /** @return list<array{type: string, name: string, label: string, placeholder: string, hint: string, size: string, width: string, height: string, default_value: string, max_length: int, min: string, max: string, step: string, readonly: bool, widget: string, options: list<array{label: string, value: string, selected: bool}>, multiple: bool, checked: bool, value: string, required: bool, required_message: string, page: int}> */
     private function normalizeFields(mixed $fields): array
     {
         return $this->input->normalizeFields($fields);
     }
 
-    /** @param list<array{type: string, name: string, label: string, placeholder: string, hint: string, size: string, width: string, height: string, default_value: string, max_length: int, readonly: bool, widget: string, options: list<array{label: string, value: string, selected: bool}>, multiple: bool, checked: bool, value: string, required: bool, required_message: string, page: int}> $fields
+    /** @param list<array{type: string, name: string, label: string, placeholder: string, hint: string, size: string, width: string, height: string, default_value: string, max_length: int, min: string, max: string, step: string, readonly: bool, widget: string, options: list<array{label: string, value: string, selected: bool}>, multiple: bool, checked: bool, value: string, required: bool, required_message: string, page: int}> $fields
      *  @return array<string, mixed>
      */
     private function quickmodeTree(string $name, string $title, string $description, array $fields, string $pageIntro): array
@@ -934,7 +1004,7 @@ final class McpFormWriter
         return $this->tree->create($name, $title, $description, $fields, $pageIntro);
     }
 
-    /** @param array{type: string, name: string, label: string, placeholder: string, hint: string, size: string, width: string, height: string, default_value: string, max_length: int, readonly: bool, widget: string, options: list<array{label: string, value: string, selected: bool}>, multiple: bool, checked: bool, value: string, required: bool, required_message: string, page: int} $field
+    /** @param array{type: string, name: string, label: string, placeholder: string, hint: string, size: string, width: string, height: string, default_value: string, max_length: int, min: string, max: string, step: string, readonly: bool, widget: string, options: list<array{label: string, value: string, selected: bool}>, multiple: bool, checked: bool, value: string, required: bool, required_message: string, page: int} $field
      *  @return array<string, mixed>
      */
     private function elementNode(array $field, int $order): array
@@ -967,9 +1037,84 @@ final class McpFormWriter
     }
 
     /** @return list<array{label: string, value: string, selected: bool}> */
-    private function normalizeChoices(mixed $choices, bool $allowMultipleSelections = true): array
+    private function normalizeChoices(mixed $choices, bool $allowMultipleSelections = true, bool $allowEmptyFirst = false): array
     {
-        return $this->input->normalizeChoices($choices, $allowMultipleSelections);
+        return $this->input->normalizeChoices($choices, $allowMultipleSelections, $allowEmptyFirst);
+    }
+
+    /**
+     * Checks the number settings a change leaves behind. A field badly configured in
+     * the editor stays editable as long as its number settings are not touched.
+     *
+     * @param array<mixed> $change
+     * @param array<string, mixed> $current
+     * @return array<mixed>
+     * @throws ToolException
+     */
+    private function normalizeNumberChange(array $change, array $current): array
+    {
+        if (WidgetOptions::widget($current) !== '') {
+            throw new ToolException('The bounds and value of a number field that uses a widget are set in the QuickMode editor.');
+        }
+        foreach (['min' => 'minimum', 'max' => 'maximum', 'step' => 'step'] as $property => $setting) {
+            if (array_key_exists($property, $change)) {
+                $change[$property] = McpNumberSettings::number($change[$property], $setting, $property !== 'step');
+            }
+        }
+        if (array_key_exists('default_value', $change)) {
+            $change['default_value'] = McpNumberSettings::number($change['default_value'], 'initial value');
+        }
+        McpNumberSettings::assertConsistent(
+            $this->stringValue($change['min'] ?? $current['min'] ?? ''),
+            $this->stringValue($change['max'] ?? $current['max'] ?? ''),
+            $this->stringValue($change['step'] ?? $current['step'] ?? '1'),
+            $this->stringValue($change['default_value'] ?? $current['value'] ?? '')
+        );
+
+        return $change;
+    }
+
+    /** @param array<string, mixed> $properties */
+    private function storedChoiceCount(array $properties): int
+    {
+        $lines = explode("\n", str_replace("\r", '', $this->stringValue($properties['group'] ?? '')));
+
+        return count(array_filter($lines, static fn (string $line): bool => count(explode(';', $line)) === 3));
+    }
+
+    /**
+     * Page numbers are what the thank-you page and custom code refer to.
+     *
+     * @param QuickModeTree $tree
+     * @throws ToolException
+     */
+    private function assertPagesCanBeReordered(\stdClass $form, array $tree, mixed $order): void
+    {
+        $pageCount = count($tree['children']);
+        if (
+            $pageCount > 1 && !empty($tree['properties']['lastPageThankYou'])
+            && (!is_array($order) || end($order) !== $pageCount)
+        ) {
+            throw new ToolException('The last page is the thank-you page of this form and must stay last.');
+        }
+
+        $code = trim($this->stringValue($tree['properties']['submittedScriptCode'] ?? ''));
+        foreach (['script1', 'script2', 'piece1', 'piece2', 'piece3', 'piece4'] as $slot) {
+            $code .= empty($form->{$slot . 'id'}) ? '' : 'library';
+            $code .= trim((string) ($form->{$slot . 'code'} ?? ''));
+        }
+        foreach ($tree['children'] as $page) {
+            foreach ($page['children'] as $node) {
+                foreach (['validationCode', 'initCode', 'actionCode'] as $property) {
+                    $code .= trim($this->stringValue($node['properties'][$property] ?? ''));
+                }
+            }
+        }
+        if ($code !== '') {
+            throw new ToolException(
+                'Pages cannot be reordered while the form has custom scripts or pieces, which may refer to page numbers.'
+            );
+        }
     }
 
     /** @param list<array{label: string, value: string, selected: bool}> $choices */
@@ -1050,12 +1195,15 @@ final class McpFormWriter
 
     /** @param array<string, mixed> $change
      *  @param array<string, mixed> $current
-     *  @return array{required: bool, message: string}
+     *  @return array{required: bool, message: string, requested: bool}
      */
     private function normalizeRequiredChange(array $change, array $current): array
     {
-        if (!in_array($current['bfType'] ?? '', ['bfTextfield', 'bfTextarea'], true)) {
-            throw new ToolException('Only text and textarea fields can use the required setting.');
+        if (!in_array($current['bfType'] ?? '', ['bfTextfield', 'bfTextarea', 'bfNumberInput', 'bfSelect', 'bfRadioGroup'], true)) {
+            throw new ToolException('Only text, textarea, number, select and radio fields can use the required setting.');
+        }
+        if (($current['bfType'] ?? '') === 'bfNumberInput' && WidgetOptions::widget($current) !== '') {
+            throw new ToolException('The required setting of a number field that uses a widget is set in the QuickMode editor.');
         }
 
         $validationFunction = $this->stringValue($current['validationFunctionName'] ?? '');
@@ -1092,14 +1240,23 @@ final class McpFormWriter
             $this->requiredValidationScriptId();
         }
 
-        return ['required' => $required, 'message' => $message];
+        return ['required' => $required, 'message' => $message, 'requested' => ($change['required'] ?? null) === true];
     }
 
     /** @param array<string, mixed> $properties
-     *  @param array{required: bool, message: string} $configuration
+     *  @param array{required: bool, message: string, requested: bool} $configuration
      */
     private function applyRequiredConfiguration(array &$properties, array $configuration): void
     {
+        if (in_array($properties['bfType'] ?? '', RequiredAnswerValidator::TYPES, true)) {
+            if ($configuration['requested']) {
+                $properties[RequiredAnswerValidator::MARKER] = true;
+            } elseif (!$configuration['required']) {
+                unset($properties[RequiredAnswerValidator::MARKER]);
+            }
+            $properties['required'] = $configuration['required'];
+        }
+
         if ($configuration['required']) {
             $properties['validationId'] = $this->requiredValidationScriptId();
             $properties['validationCode'] = '';

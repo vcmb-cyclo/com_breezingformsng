@@ -211,6 +211,35 @@ final class SubmissionEngine
     }
 
     /**
+     * @param array<mixed> $tree The QuickMode structure of the form.
+     *
+     * @return string|null The message to show when a required select, radio or number field has no answer.
+     */
+    private function unansweredRequiredField(array $tree): ?string
+    {
+        $input = $this->processor->app->getInput();
+        $missing = (new RequiredAnswerValidator())->firstUnanswered(
+            $tree,
+            static fn (string $name): array => array_values(array_map(
+                static fn (mixed $value): string => is_scalar($value) ? (string) $value : '',
+                $input->post->get('ff_nm_' . $name, [], 'array')
+            ))
+        );
+
+        if ($missing === null) {
+            return null;
+        }
+
+        $message = '';
+        $this->processor->getFieldTranslated('validationMessage', $missing['name'], $message);
+        $message = (string) $message !== '' ? (string) $message : $missing['message'];
+
+        return trim($message) !== ''
+            ? $message
+            : Text::sprintf('COM_BREEZINGFORMSNG_REQUIRED_ANSWER_MISSING', $missing['label']);
+    }
+
+    /**
      * The values of a consent box are replaced by the proof of the consent; any other box keeps its own.
      *
      * @param array<int|string, string> $values
@@ -1253,6 +1282,18 @@ final class SubmissionEngine
             if ($antiSpamRefusal !== null) {
                 echo '<div class="alert alert-warning" role="alert" data-bfng-refusal>'
                     . Text::_('COM_BREEZINGFORMSNG_ANTISPAM_REFUSED') . '</div>';
+                return;
+            }
+        }
+
+        // A required field left unanswered, before anything is stored, uploaded or mailed. ContentBuilder
+        // disables the fields a user may not edit, so its forms are left to the browser.
+        if (!$this->processor->app->getInput()->getInt('cb_form_id', 0) && is_array($metadata)) {
+            $unanswered = $this->unansweredRequiredField($metadata);
+
+            if ($unanswered !== null) {
+                echo '<div class="alert alert-warning" role="alert">'
+                    . nl2br(htmlspecialchars($unanswered, ENT_QUOTES, 'UTF-8')) . '</div>';
                 return;
             }
         }
