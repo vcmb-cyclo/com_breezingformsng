@@ -19,7 +19,7 @@ const firstLine = (page) => page.evaluate(() => {
     return -1;
 });
 
-test('the Advanced tab starts as high as the Options tab', async ({ page }) => {
+test('the Advanced tab starts as high as the Options tab, and the thank you page is named shortly', async ({ page }) => {
     await page.route('**/plg_system_guidedtours/**', (route) => route.abort());
     await page.goto('administrator/index.php');
     await loginAsAdmin(page);
@@ -32,6 +32,8 @@ test('the Advanced tab starts as high as the Options tab', async ({ page }) => {
     await reloaded;
     await page.waitForFunction(() => window.BFQMApp?.selectedTreeElement);
     await page.locator('#bfQuickModeRoot > a').click();
+
+    await expect(page.getByText('Thank you page', { exact: true })).toBeVisible();
 
     const open = async (name) => {
         const tab = page.locator('main [data-bs-toggle="tab"]:visible', { hasText: name }).first();

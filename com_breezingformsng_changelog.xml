@@ -7,6 +7,7 @@
         <change>
             <item>Show field help without adding a "?" mark: hover the label, reach it with the keyboard, or tap its underlined text.</item>
             <item>Start the Advanced tabs of the form editor as high as the Options tab.</item>
+            <item>Name the thank you page setting "Thank you page".</item>
         </change>
     </changelog>
     <changelog>
