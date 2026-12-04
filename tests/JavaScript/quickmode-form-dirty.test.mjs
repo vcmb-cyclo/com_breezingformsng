@@ -29,7 +29,11 @@ const context = {
     JoomlaEditor: { get: (id) => editorInstances.get(id) },
     Set,
     URLSearchParams,
-    window: { BFQMApp: app, addEventListener(name, callback) { windowEvents.set(name, callback); } },
+    window: {
+        BFQMApp: app,
+        Joomla: { Text: { _: (key) => (key.endsWith('_COUNT') ? '%d changes' : key.endsWith('_ONE') ? '1 change' : 'changes') } },
+        addEventListener(name, callback) { windowEvents.set(name, callback); },
+    },
     document: {
         forms: { bfForm: form },
         getElementById: () => badge,
@@ -108,6 +112,13 @@ assert.equal(badge.hidden, true, 'reverting the tree edit clears the badge');
 option.value = 'Changed';
 tick();
 assert.equal(badge.hidden, false, 'editing form options is detected');
+assert.equal(badge.textContent, '1 change', 'one changed option is counted once');
+app.dataObject.properties.title = 'Edited form';
+app.dataObject.children.push({ attributes: { id: 'added' }, properties: {}, children: [] });
+tick();
+assert.equal(badge.textContent, '3 changes', 'a setting, an option and an added node are three changes');
+app.dataObject.properties.title = 'Form';
+app.dataObject.children.pop();
 option.value = 'Original';
 tick();
 assert.equal(badge.hidden, true, 'reverting an option clears the badge');
@@ -122,3 +133,19 @@ windowEvents.get('bfqm:saved')();
 const savedLeave = { prevented: false, preventDefault() { this.prevented = true; } };
 windowEvents.get('beforeunload')(savedLeave);
 assert.equal(savedLeave.prevented, false, 'successful save navigation is allowed');
+
+// A page removed before another one numbers the remaining one again: one change, not several.
+const page = (number, title, child) => ({
+    attributes: { id: `bfQuickModePage${number}`, class: 'bfQuickModePageClass' },
+    properties: { pageNumber: number, title, name: `Page${number}` },
+    children: [{ attributes: { id: child, class: 'bfQuickModeElementClass' }, properties: { label: child }, children: [] }],
+});
+const rootNode = (...children) => ({ attributes: { id: 'bfQuickModeRoot' }, properties: {}, children });
+const counted = (before, after) => {
+    const scope = { ...context, document: { addEventListener() {}, getElementById: () => null } };
+    runInNewContext(source.replace("document.addEventListener('DOMContentLoaded', function () {", 'globalThis.start = (function () {')
+        .replace('var form = document.forms.bfForm;', 'globalThis.count = (a, b) => treeChanges(a, b).total; var form = null;') + ';start();', scope);
+    return scope.count(before, after);
+};
+assert.equal(counted(rootNode(page(1, 'A', 'a'), page(2, 'B', 'b')), rootNode(page(1, 'B', 'b'))), 1, 'removing a page');
+assert.equal(counted(rootNode(page(1, 'A', 'a'), page(2, 'B', 'b')), rootNode(page(1, 'B', 'b'), page(2, 'A', 'a'))), 1, 'moving a page');

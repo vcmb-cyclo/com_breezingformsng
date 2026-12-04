@@ -71,9 +71,105 @@ document.addEventListener('DOMContentLoaded', function () {
                     value = field.value;
                 }
             }
-            return [field.id || field.name, value];
+            // The radio buttons of one choice count as a single setting.
+            return [field.id || field.name, value, field.type === 'radio' && field.name || field.id || field.name];
         });
         return JSON.stringify(fields);
+    }
+
+    // Settings whose value differs between two states of the same fields.
+    function changedFields(before, after) {
+        var values = new Map(JSON.parse(before).map(function (field) { return [field[0], JSON.stringify(field[1])]; }));
+        return new Set(JSON.parse(after).filter(function (field) {
+            return field[0] && values.has(field[0]) && values.get(field[0]) !== JSON.stringify(field[1]);
+        }).map(function (field) { return field[2]; })).size;
+    }
+
+    function listNodes(root) {
+        var list = [];
+        (function visit(node, parent) {
+            var entry = { node: node, parent: parent, id: node.attributes?.id, kind: node.attributes?.class, children: [] };
+            list.push(entry);
+            parent?.children.push(entry);
+            (node.children || []).forEach(function (child) { visit(child, entry); });
+        }(root, null));
+        return list;
+    }
+
+    // Pages are numbered again when one is moved or removed: they are recognised
+    // by what they hold, then by their title.
+    function matchNodes(before, after) {
+        var matches = new Map([[after[0], before[0]]]);
+        var free = new Set(before.slice(1));
+        function isPage(entry) { return entry.kind === 'bfQuickModePageClass'; }
+        function shared(left, right) {
+            var ids = new Set(left.children.map(function (child) { return child.id; }));
+            return right.children.filter(function (child) { return ids.has(child.id); }).length;
+        }
+        function pair(entry, test) {
+            if (matches.has(entry)) {
+                return;
+            }
+            var found = Array.from(free).filter(function (other) { return isPage(other) === isPage(entry) && test(other); })
+                .sort(function (left, right) { return shared(right, entry) - shared(left, entry); })[0];
+            if (found) {
+                matches.set(entry, found);
+                free.delete(found);
+            }
+        }
+        var pages = after.filter(isPage);
+        pages.forEach(function (entry) { pair(entry, function (other) { return shared(other, entry) > 0; }); });
+        pages.forEach(function (entry) {
+            pair(entry, function (other) { return other.node.properties?.title === entry.node.properties?.title; });
+        });
+        after.forEach(function (entry) { pair(entry, function (other) { return other.id === entry.id; }); });
+        return matches;
+    }
+
+    // Length of the longest run already in order: the other siblings were moved.
+    function inOrder(positions) {
+        var tails = [];
+        positions.forEach(function (position) {
+            var index = tails.findIndex(function (tail) { return tail > position; });
+            tails[index < 0 ? tails.length : index] = position;
+        });
+        return tails.length;
+    }
+
+    // One change for each node added, removed or moved, and one for each setting of a node.
+    function treeChanges(reference, current) {
+        var before = listNodes(reference);
+        var after = listNodes(current);
+        var matches = matchNodes(before, after);
+        var kept = new Set(matches.values());
+        var pagesChanged = reference.children?.length !== current.children?.length;
+        var byId = new Map();
+        var total = after.filter(function (entry) { return !matches.has(entry) && matches.has(entry.parent); }).length
+            + before.filter(function (entry) { return !kept.has(entry) && kept.has(entry.parent); }).length;
+
+        matches.forEach(function (original, entry) {
+            var old = original.node.properties || {};
+            var now = entry.node.properties || {};
+            var settings = Array.from(new Set(Object.keys(old).concat(Object.keys(now)))).filter(function (key) {
+                // Written by the editor itself when pages are added, moved or removed.
+                if (key === 'pageNumber' || entry.id !== original.id && key === 'name' && /^page\d+$/i.test(now.name)
+                    || pagesChanged && !entry.parent && /^submittedScript(Code|Condidtion)$/.test(key)) {
+                    return false;
+                }
+                return JSON.stringify(old[key]) !== JSON.stringify(now[key]);
+            }).length;
+            byId.set(entry.id, settings);
+            total += settings;
+
+            if (entry.parent && matches.get(entry.parent) !== original.parent) {
+                total++;
+            }
+            var positions = entry.children.filter(function (child) { return matches.get(child)?.parent === original; })
+                .map(function (child) { return original.children.indexOf(matches.get(child)); });
+            total += positions.length - inOrder(positions);
+        });
+
+        return { total: total, byId: byId };
     }
 
     // quickmode-app.js creates BFQMApp during the load event. Capturing the
@@ -98,6 +194,30 @@ document.addEventListener('DOMContentLoaded', function () {
     var totalTicks = 0;
     var saved = false;
     var userEdited = false;
+
+    function showBadge(visible, count) {
+        badge.hidden = !visible;
+        var text = window.Joomla?.Text;
+        if (!visible || !text) {
+            return;
+        }
+        // Without anything left to count (a value typed back), the badge keeps its plain wording.
+        var label = count === 0 ? text._('COM_BREEZINGFORMSNG_QM_UNSAVED_CHANGES')
+            : count === 1 ? text._('COM_BREEZINGFORMSNG_QM_UNSAVED_CHANGES_ONE')
+                : text._('COM_BREEZINGFORMSNG_QM_UNSAVED_CHANGES_COUNT').replace('%d', String(count));
+        if (badge.textContent !== label) {
+            badge.textContent = label;
+        }
+    }
+
+    function countChanges(options, node, nodeId) {
+        // The history holds the saved tree, completed with the defaults the panels write.
+        var reference = window.BFQMApp.history?.baseline || JSON.parse(initialTree);
+        var tree = treeChanges(reference, window.BFQMApp.dataObject);
+        // A value being typed is not in the tree yet.
+        var typed = changedFields(selectedNodeState, node);
+        return tree.total + changedFields(initialOptions, options) + Math.max(0, typed - (tree.byId.get(nodeId) || 0));
+    }
 
     function sync() {
         if (!window.BFQMApp) {
@@ -126,7 +246,8 @@ document.addEventListener('DOMContentLoaded', function () {
                 selectedNode = nodeId;
                 selectedNodeState = node;
                 previousTree = tree;
-                badge.hidden = !userEdited && structure === initialStructure;
+                var early = userEdited || structure !== initialStructure;
+                showBadge(early, early ? countChanges(options, node, nodeId) : 0);
             }
 
             return;
@@ -144,8 +265,9 @@ document.addEventListener('DOMContentLoaded', function () {
         }
         nodeEdited = node !== selectedNodeState;
         previousTree = tree;
-        badge.hidden = !userEdited && options === initialOptions && tree === initialTree
-            && structure === initialStructure && node === selectedNodeState;
+        var visible = userEdited || options !== initialOptions || tree !== initialTree
+            || structure !== initialStructure || node !== selectedNodeState;
+        showBadge(visible, visible ? countChanges(options, node, nodeId) : 0);
     }
 
     function onFieldEdit(event) {

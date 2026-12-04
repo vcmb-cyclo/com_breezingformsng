@@ -210,6 +210,9 @@ final class QuickmodeHtml
         $wa->useScript('com_breezingformsng.quickmode-options-toggle');
         $wa->useScript('com_breezingformsng.jquery-restore');
         $wa->useScript('com_breezingformsng.quickmode-form-dirty');
+        Text::script('COM_BREEZINGFORMSNG_QM_UNSAVED_CHANGES');
+        Text::script('COM_BREEZINGFORMSNG_QM_UNSAVED_CHANGES_COUNT');
+        Text::script('COM_BREEZINGFORMSNG_QM_UNSAVED_CHANGES_ONE');
 
         $wa->addInlineScript(self::buildConfigScript(
             $iconBase,

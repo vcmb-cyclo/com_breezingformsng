@@ -9,6 +9,7 @@ Historical GitHub prerelease notes: [6.1.0 RCs](docs/release-archive/6.1.0-RC.md
 - Show field help without adding a "?" mark: hover the label, reach it with the keyboard, or tap its underlined text.
 - Start the Advanced tabs of the form editor as high as the Options tab.
 - Name the thank you page setting "Thank you page".
+- Show how many changes are unsaved in the form editor and the script editor.
 
 ### Fixed
 
