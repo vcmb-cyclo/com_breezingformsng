@@ -3,6 +3,14 @@
     <changelog>
         <element>com_breezingformsng</element>
         <type>component</type>
+        <version>6.1.2-RC2</version>
+        <change>
+            <item>Show field help without adding a "?" mark: hover the label, reach it with the keyboard, or tap its underlined text.</item>
+        </change>
+    </changelog>
+    <changelog>
+        <element>com_breezingformsng</element>
+        <type>component</type>
         <version>6.1.2-RC1</version>
         <addition>
             <item>Undo and redo changes in the form editor, with buttons or Ctrl+Z and Ctrl+Y, and see which fields and items were modified.</item>

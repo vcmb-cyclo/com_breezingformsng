@@ -1,8 +1,9 @@
 /*
  * Help of a field reachable by keyboard and touch (site forms and form editor).
  *
- * Hovering the label still shows the bubble. A "?" button added inside it opens the same bubble on
- * focus, Enter, Space or a tap; Escape, a second activation or a tap elsewhere closes it.
+ * Hovering the label still shows the bubble. A button added inside it opens the same bubble on focus,
+ * Enter, Space or a tap; Escape, a second activation or a tap elsewhere closes it. It takes no room:
+ * it holds the icon or picture the theme already shows, or else stays unseen and the text is tapped.
  */
 (() => {
     'use strict';
@@ -53,8 +54,8 @@
         text.id = `${id}-name`;
         if (name === '' && host && host !== source) {
             // Classic engine: the trigger is only a picture, followed by the text of the label.
-            button.classList.add('bfng-help--drawn');
-            source.replaceChildren(button);
+            button.append(...source.childNodes);
+            source.append(button);
             text.append(...[...host.childNodes].filter((node) => node !== source));
             host.append(text);
         } else {
@@ -64,7 +65,7 @@
                 icon.setAttribute('aria-hidden', 'true');
                 button.append(icon);
             } else {
-                button.classList.add('bfng-help--drawn');
+                button.classList.add('bfng-help--unseen');
             }
             source.append(button, text);
         }
@@ -122,18 +123,46 @@
                 hide();
             }
         });
+        // While the label itself is pressed, the focus leaving the button does not close the help: the click decides.
+        let pressed = false;
+        source.addEventListener('pointerdown', (event) => {
+            pressed = !button.contains(event.target);
+        });
+        ['click', 'pointercancel'].forEach((type) => source.addEventListener(type, () => {
+            pressed = false;
+        }));
         button.addEventListener('focus', show);
-        button.addEventListener('blur', hide);
-        button.addEventListener('click', (event) => {
-            event.preventDefault();
-            event.stopPropagation();
+        button.addEventListener('blur', () => {
+            if (!pressed) {
+                hide();
+            }
+        });
+        const toggle = () => {
             if (pinned) {
                 hide();
             } else {
                 show();
                 pinned = true;
             }
+        };
+        button.addEventListener('click', (event) => {
+            event.preventDefault();
+            event.stopPropagation();
+            toggle();
         });
+        if (button.classList.contains('bfng-help--unseen')) {
+            // A finger or a pen opens the help from the text. The label keeps its own effect.
+            let touched = false;
+            source.addEventListener('pointerdown', (event) => {
+                touched = event.pointerType !== 'mouse';
+            });
+            source.addEventListener('click', (event) => {
+                // A label without "for" passes the click on to the button, which answers it.
+                if (touched && host?.control !== button && !event.target.closest('a, button, input, select, textarea')) {
+                    toggle();
+                }
+            });
+        }
         document.addEventListener('keydown', (event) => {
             if (event.key === 'Escape' && open) {
                 event.preventDefault();
