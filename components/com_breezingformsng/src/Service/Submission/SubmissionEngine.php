@@ -1198,7 +1198,7 @@ final class SubmissionEngine
                 Log::WARNING,
                 'com_breezingformsng'
             );
-            echo '<div class="alert alert-warning">'
+            echo '<div class="alert alert-warning" data-bfng-refusal>'
                 . Text::_('COM_BREEZINGFORMSNG_SOFORT_FORM_UNAVAILABLE')
                 . '</div>';
             return;
@@ -1251,7 +1251,7 @@ final class SubmissionEngine
             );
 
             if ($antiSpamRefusal !== null) {
-                echo '<div class="alert alert-warning" role="alert">'
+                echo '<div class="alert alert-warning" role="alert" data-bfng-refusal>'
                     . Text::_('COM_BREEZINGFORMSNG_ANTISPAM_REFUSED') . '</div>';
                 return;
             }
@@ -1267,7 +1267,7 @@ final class SubmissionEngine
             $lock = ValidityLock::acquire($this->processor->database, (int) $this->processor->form);
 
             if ($lock === null) {
-                echo '<div class="alert alert-warning" role="alert">'
+                echo '<div class="alert alert-warning" role="alert" data-bfng-refusal>'
                     . htmlspecialchars(ValidityGate::message('busy'), ENT_QUOTES, 'UTF-8') . '</div>';
                 return;
             }
@@ -1276,7 +1276,7 @@ final class SubmissionEngine
         $refusal = $this->processor->runmode === _FF_RUNMODE_PREVIEW ? null : $gate->refusal($this->processor, $editing);
 
         if ($refusal !== null) {
-            echo '<div class="alert alert-warning" role="alert">'
+            echo '<div class="alert alert-warning" role="alert" data-bfng-refusal>'
                 . nl2br(htmlspecialchars($refusal, ENT_QUOTES, 'UTF-8')) . '</div>';
             return;
         }
@@ -1430,7 +1430,7 @@ final class SubmissionEngine
                 Log::WARNING,
                 'com_breezingformsng'
             );
-            echo '<div class="alert alert-warning">'
+            echo '<div class="alert alert-warning" data-bfng-refusal>'
                 . Text::_('COM_BREEZINGFORMSNG_STRIPE_AMOUNT_INVALID')
                 . '</div>';
             return;
@@ -1442,7 +1442,7 @@ final class SubmissionEngine
                 Log::WARNING,
                 'com_breezingformsng'
             );
-            echo '<div class="alert alert-warning">'
+            echo '<div class="alert alert-warning" data-bfng-refusal>'
                 . Text::_('COM_BREEZINGFORMSNG_STRIPE_AMOUNT_INVALID')
                 . '</div>';
             return;
@@ -1461,8 +1461,9 @@ final class SubmissionEngine
                     $lock?->release();
 
                     if ($this->lastPlaceWasTaken()) {
-                        echo '<div class="alert alert-warning" role="alert">'
-                            . nl2br(htmlspecialchars((string) $this->processor->message, ENT_QUOTES, 'UTF-8')) . '</div>';
+                        echo '<div class="alert alert-warning" role="alert" data-bfng-refusal>'
+                            . nl2br(htmlspecialchars((string) $this->processor->message, ENT_QUOTES, 'UTF-8'))
+                            . '</div>';
                         return;
                     }
 

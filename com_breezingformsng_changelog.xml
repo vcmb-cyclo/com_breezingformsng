@@ -17,6 +17,8 @@
             <item>Sample forms share the common script library instead of importing copies; new and converted forms are no longer assigned to a package.</item>
         </change>
         <fix>
+            <item>Store submissions of one-page forms, which 6.1.0 and 6.1.1 reported as sent without saving them.</item>
+            <item>Confirm a one-page submission only when the server reports it saved; otherwise show the problem and keep the entries.</item>
             <item>Save forms in the editor without freezing the browser, keeping the editor locked until the save ends.</item>
             <item>Retry an editor save after a lost connection or temporary unavailability, with a Cancel button; after other failures, report the error and unlock the editor.</item>
             <item>Keep the files of the former site uploads folder during updates, removing only unfinished upload fragments; the update stops if the folder cannot be protected.</item>

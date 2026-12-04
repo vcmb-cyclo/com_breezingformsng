@@ -190,13 +190,11 @@ test.describe('the upload of files on the site', () => {
 
             await send(page);
             if (engine === 'onepage') {
-                // The records of a one-page form are not checked here: it stores none, with or without a file.
                 await expect.poll(() => alerts.length, { timeout: 30000 }).toBe(1);
-            } else {
-                await expect.poll(records, { timeout: 30000 }).toBe(before + 1);
             }
+            await expect.poll(records, { timeout: 30000 }).toBe(before + 1);
             expect(chunks.length, '250 000 bytes make three chunks, plus one for the image').toBe(4);
-            const files = engine === 'onepage' ? temporary() : stored();
+            const files = stored();
             expect(files).toContain('e2eupbig');
             expect(files).toContain('e2eupimage');
             expect(files).not.toContain('e2eupdropped');
@@ -264,10 +262,8 @@ test.describe('the upload of files on the site', () => {
 
             await page.unrouteAll();
             await send(page);
-            await expect.poll(() => (engine === 'onepage' ? temporary() : stored()), { timeout: 30000 }).toContain('e2eupretry');
-            if (engine !== 'onepage') {
-                await expect.poll(records, { timeout: 30000 }).toBe(before + 1);
-            }
+            await expect.poll(records, { timeout: 30000 }).toBe(before + 1);
+            expect(stored()).toContain('e2eupretry');
         });
     }
 

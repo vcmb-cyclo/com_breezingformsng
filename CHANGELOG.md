@@ -20,6 +20,8 @@ Historical GitHub prerelease notes: [6.1.0 RCs](docs/release-archive/6.1.0-RC.md
 
 ### Fixed
 
+- Store submissions of one-page forms, which 6.1.0 and 6.1.1 reported as sent without saving them.
+- Confirm a one-page submission only when the server reports it saved; otherwise show the problem and keep the entries.
 - Save forms in the editor without freezing the browser, keeping the editor locked until the save ends.
 - Retry an editor save after a lost connection or temporary unavailability, with a Cancel button; after other failures, report the error and unlock the editor.
 - Keep the files of the former site uploads folder during updates, removing only unfinished upload fragments; the update stops if the folder cannot be protected.
