@@ -144,6 +144,37 @@ final class FormOptionsCodeGuardTest extends TestCase
         self::assertSame([], $result['written']);
     }
 
+    public function testAPartialUpdateWithoutATitleWritesOnlyWhatItGives(): void
+    {
+        foreach ([['published' => 1], ['width' => 90, 'widthmode' => 1], ['emailntf' => 1, 'emailadr' => 'a@example.invalid']] as $data) {
+            $result = $this->save(7, 'core.edit,core.edit.state', $data);
+
+            self::assertNull($result['error'], json_encode($data));
+            self::assertSame(
+                array_map(strval(...), $data),
+                array_diff_key($result['written'], ['modified' => 0, 'modified_by' => 0, 'ordering' => 0])
+            );
+        }
+    }
+
+    public function testAnEmptyTitleIsRefused(): void
+    {
+        foreach (['', '   ', null] as $title) {
+            $result = $this->save(7, 'core.edit', ['title' => $title]);
+
+            self::assertSame('RuntimeException', $result['error'][0], json_encode($title));
+            self::assertSame([], $result['written']);
+        }
+    }
+
+    public function testANewFormWithoutATitleIsRefused(): void
+    {
+        $result = $this->save(0, 'core.create', ['name' => 'guard_test']);
+
+        self::assertSame('RuntimeException', $result['error'][0]);
+        self::assertSame([], $result['written']);
+    }
+
     public function testANewFormWithAnInvalidNameIsRefused(): void
     {
         foreach (['contact-us', "abc\n", ''] as $name) {

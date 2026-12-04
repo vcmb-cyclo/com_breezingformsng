@@ -782,7 +782,8 @@ class QuickmodeModel extends BaseDatabaseModel
             $placeholders[] = ':modified';
             $placeholders[] = ':modifiedBy';
 
-            $package    = 'QuickModeForms';
+            // A new form belongs to no package until its administrator gives it one.
+            $package    = '';
             $class1     = '';
             $width      = 400;
             $height     = 500;

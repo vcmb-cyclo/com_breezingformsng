@@ -426,9 +426,55 @@ switch ($argv[1] ?? '') {
             'forms' => $db->query("SELECT name, script1code, script2code, piece1code, piece2code, piece3code, piece4code FROM {$forms} WHERE package = '{$package}'")->fetch_all(MYSQLI_ASSOC),
         ]);
         break;
+    case 'scripts-named':
+        // scripts-named <name>: every script of this name, with its package, state and code.
+        echo json_encode($db->query("SELECT id, package, name, published, code FROM {$config->dbprefix}facileforms_scripts WHERE name = '" . $db->real_escape_string($argv[2] ?? '') . "' ORDER BY id")->fetch_all(MYSQLI_ASSOC));
+        break;
+    case 'script-set':
+        // script-set <id> <column> <value>: one column of one script.
+        $db->query("UPDATE {$config->dbprefix}facileforms_scripts SET `" . $db->real_escape_string($argv[3] ?? '') . "` = '" . $db->real_escape_string($argv[4] ?? '') . "' WHERE id = {$id}");
+        break;
+    case 'script-delete':
+        $db->query("DELETE FROM {$config->dbprefix}facileforms_scripts WHERE id = {$id}");
+        break;
+    case 'script-packages':
+        // script-packages <form id>: "package/name" of every script the elements of a form call.
+        $scripts = $config->dbprefix . 'facileforms_scripts';
+        $rows = $db->query("SELECT DISTINCT CONCAT(s.package, '/', s.name) ref FROM {$config->dbprefix}facileforms_elements e JOIN {$scripts} s ON s.id IN (e.script1id, e.script2id, e.script3id) WHERE e.form = {$id} ORDER BY ref")->fetch_all(MYSQLI_ASSOC);
+        echo json_encode(array_column($rows, 'ref'));
+        break;
     case 'set-element':
         // set-element <form id> <name> <column> <value>: one column of an element of a disposable form.
         $db->query("UPDATE {$config->dbprefix}facileforms_elements SET `" . $db->real_escape_string($argv[4] ?? '') . "` = '" . $db->real_escape_string($argv[5] ?? '') . "' WHERE form = {$id} AND name = '" . $db->real_escape_string($argv[3] ?? '') . "'");
+        break;
+    case 'file-field':
+        // file-field <form id> <field name> <classic|bootstrap|onepage> <json properties>: the display engine of a
+        // disposable QuickMode form and the stored settings of one of its file fields.
+        $form = $db->query("SELECT template_code FROM {$forms} WHERE id = {$id}")->fetch_assoc();
+        $tree = json_decode(base64_decode($form['template_code']), true, 512, JSON_THROW_ON_ERROR);
+        $field = $argv[3] ?? '';
+        $engine = $argv[4] ?? 'classic';
+        $properties = json_decode($argv[5] ?? '{}', true, 512, JSON_THROW_ON_ERROR);
+        $tree['properties']['themebootstrapThemeEngine'] = $engine === 'classic' ? '' : 'bootstrap';
+        $tree['properties']['themebootstrapMode'] = $engine === 'onepage';
+        $apply = static function (array &$node) use (&$apply, $field, $properties): void {
+            if (($node['properties']['bfName'] ?? '') === $field) {
+                $node['properties'] = array_merge($node['properties'], $properties);
+            }
+            foreach ($node['children'] ?? [] as $key => $child) {
+                $apply($node['children'][$key]);
+            }
+        };
+        $apply($tree);
+        $code = base64_encode(json_encode($tree, JSON_THROW_ON_ERROR));
+        $db->query("UPDATE {$forms} SET template_code = '{$code}' WHERE id = {$id}");
+        if (isset($properties['allowedFileExtensions'])) {
+            $db->query("UPDATE {$config->dbprefix}facileforms_elements SET data2 = '" . $db->real_escape_string($properties['allowedFileExtensions']) . "' WHERE form = {$id} AND name = '" . $db->real_escape_string($field) . "'");
+        }
+        break;
+    case 'script-id':
+        // script-id <name>: a script of the library.
+        echo (int) $db->query("SELECT id FROM {$config->dbprefix}facileforms_scripts WHERE name = '" . $db->real_escape_string($argv[2] ?? '') . "' LIMIT 1")->fetch_assoc()['id'];
         break;
     case 'element':
         // element <form id> <name>: one element of a form, as stored.

@@ -23,11 +23,13 @@ cleanup() {
     fi
 
     if [[ "${KEEP_RENAME_CONTAINERS:-0}" == "1" ]]; then
-        echo "Containers kept: ${web_container}, ${db_container}" >&2
+        echo "Containers kept: ${web_container}, ${db_container}; network: ${network}" >&2
+        echo "Remove them with: docker rm -f -v ${web_container} ${db_container} && docker network rm ${network}" >&2
         return "${exit_status}"
     fi
 
-    docker rm -f "${web_container}" "${db_container}" >/dev/null 2>&1 || true
+    # -v also removes the anonymous volumes both images declare; named volumes are left alone.
+    docker rm -f -v "${web_container}" "${db_container}" >/dev/null 2>&1 || true
     docker network rm "${network}" >/dev/null 2>&1 || true
     return "${exit_status}"
 }

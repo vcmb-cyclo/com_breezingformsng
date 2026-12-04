@@ -88,6 +88,11 @@ $renderTile = static function (array $tile) use ($layoutUrl): string {
     return '<a id="' . $tile['id'] . '" class="' . $classes . '" href="' . $url . '">' . $inner . '</a>';
 };
 ?>
+<?php
+/** @psalm-suppress MissingFile Joomla resolves this administrator component path at runtime. */
+require JPATH_COMPONENT_ADMINISTRATOR . '/tmpl/about/default.php';
+?>
+
 <div class="row g-3">
     <div class="col-lg-6 d-flex flex-column gap-3">
         <section class="card" id="bf-tools-maintenance" aria-labelledby="bf-tools-maintenance-title">

@@ -79,14 +79,7 @@
     <file>components/com_breezingformsng/src/Service/Rendering/QuickMode/QuickModePreviousPageValidationBuilder.php</file>
     <file>components/com_breezingformsng/src/Service/Rendering/QuickMode/QuickModeProgressMarkupBuilder.php</file>
     <file>components/com_breezingformsng/src/Service/Rendering/QuickMode/QuickModeSubmitValidationBuilder.php</file>
-    <file>components/com_breezingformsng/src/Service/Rendering/QuickMode/QuickModeUploadCancelScriptBuilder.php</file>
-    <file>components/com_breezingformsng/src/Service/Rendering/QuickMode/QuickModeUploadCompletedScriptBuilder.php</file>
-    <file>components/com_breezingformsng/src/Service/Rendering/QuickMode/QuickModeUploadConfigurationBuilder.php</file>
-    <file>components/com_breezingformsng/src/Service/Rendering/QuickMode/QuickModeUploadEntryCallbacksBuilder.php</file>
-    <file>components/com_breezingformsng/src/Service/Rendering/QuickMode/QuickModeUploadProgressScriptBuilder.php</file>
-    <file>components/com_breezingformsng/src/Service/Rendering/QuickMode/QuickModeUploadQueueItemMarkupBuilder.php</file>
-    <file>components/com_breezingformsng/src/Service/Rendering/QuickMode/QuickModeUploadThumbnailScriptBuilder.php</file>
-    <file>components/com_breezingformsng/src/Service/Rendering/QuickMode/QuickModeUploadValidationScriptBuilder.php</file>
+    <file>components/com_breezingformsng/src/Service/Rendering/QuickMode/QuickModeUploadScriptBuilder.php</file>
     <file>components/com_breezingformsng/src/Service/Upload/UploadFileCleaner.php</file>
     <file>components/com_breezingformsng/src/Service/Rendering/QuickMode/QuickModeSelectBuilder.php</file>
     <file>components/com_breezingformsng/src/Service/Rendering/QuickMode/QuickModeMaxLengthCounterBuilder.php</file>
@@ -108,7 +101,6 @@
     <file>components/com_breezingformsng/src/Service/Rendering/QuickMode/QuickModeDeactivationScriptBuilder.php</file>
     <file>components/com_breezingformsng/src/Service/Rendering/QuickMode/QuickModeHtmlTextareaScriptBuilder.php</file>
     <file>components/com_breezingformsng/src/Service/Rendering/QuickMode/QuickModeReCaptchaInitScriptBuilder.php</file>
-    <file>components/com_breezingformsng/src/Service/Rendering/QuickMode/QuickModeUploadBasePathBuilder.php</file>
     <file>components/com_breezingformsng/src/Service/Rendering/QuickMode/QuickModeSubmittedValueHydrator.php</file>
     <file>components/com_breezingformsng/src/Service/Notification/MailTemplateResolver.php</file>
     <file>components/com_breezingformsng/src/Service/Callback/CaptchaCallback.php</file>

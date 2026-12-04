@@ -11,8 +11,7 @@
 //   node scripts/sync-vendor.mjs --check    fail when a copy differs
 //   --root <directory>                      keep the copies under that directory
 //
-// Files with a local change (pickadate) or without an npm source (Plupload)
-// are not managed here: see docs/maintenance/js-libraries-migration-plan.md.
+// Files with a local change (pickadate) are not managed here: see docs/maintenance/js-libraries-migration-plan.md.
 import { copyFileSync, existsSync, mkdirSync, readFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';

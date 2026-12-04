@@ -20,7 +20,9 @@ namespace Vcmb\Component\BreezingformsNG\Site\Service\Rendering\QuickMode;
 
 use HTML_facileFormsProcessor;
 use Joomla\CMS\HTML\HTMLHelper;
+use Joomla\CMS\Router\Route;
 use Joomla\CMS\Uri\Uri;
+use Vcmb\Component\BreezingformsNG\Site\Service\Runtime\FieldHelpAssets;
 use Vcmb\Component\BreezingformsNG\Site\Service\Runtime\RuntimeAssetLoader;
 use Vcmb\Component\BreezingformsNG\Site\Service\Widget\WidgetAssets;
 use Vcmb\Component\BreezingformsNG\Site\Service\Widget\WidgetFieldBuilder;
@@ -243,13 +245,12 @@ class ClassicRenderer
 	    ');
 
         if ($this->hasFlashUpload) {
-            RuntimeAssetLoader::script($this->p->app, Uri::root(true) . '/components/com_breezingformsng/libraries/jquery/plupload/moxie.js');
-            RuntimeAssetLoader::script($this->p->app, Uri::root(true) . '/components/com_breezingformsng/libraries/jquery/plupload/plupload.js');
-            RuntimeAssetLoader::script($this->p->app, Uri::root(true) . '/media/com_breezingformsng/js/site/quickmode-plupload-compat.js');
+            RuntimeAssetLoader::script($this->p->app, Uri::root(true) . '/media/com_breezingformsng/js/site/quickmode-upload.js');
         }
         $document->getWebAssetManager()->useScript('jquery');
         RuntimeAssetLoader::style($this->p->app, Uri::root(true) . '/media/com_breezingformsng/css/site/quickmode-runtime.css');
         HTMLHelper::_('bootstrap.tooltip', '.hasTooltip');
+        FieldHelpAssets::register($this->p->app);
         $document->getWebAssetManager()->addInlineStyle('
 .bfInline{
 float:left;
@@ -1523,14 +1524,9 @@ float:left;
         $mdata = $this->normalizeClassicFieldData($mdata);
                     $flashUploader = '';
         if ($mdata['flashUploader'] || $mdata['html5']) {
-            $base = (new QuickModeUploadBasePathBuilder())->build(Uri::base());
-
             echo '<input type="hidden" id="flashUpload' . $mdata['bfName'] . '" name="flashUpload' . $mdata['bfName'] . '" value="bfFlashFileQueue' . $mdata['dbId'] . '"/>' . "\n";
             $this->hasFlashUpload = true;
             $uploadOptions = $this->quickModeUploadOptionsBuilder()->build($mdata);
-            $exts = $uploadOptions['extensions'];
-            $bytes = $uploadOptions['maxFileSize'];
-            $multiSelection = $uploadOptions['multiSelection'];
             $flashUploader = "
                                                         <label id=\"bfUploadContainer" . $mdata['dbId'] . "\">
 							<img alt=\"\" style=\"cursor: pointer;\" id=\"bfPickFiles" . $mdata['dbId'] . "\" src=\"" . $this->uploadImagePath . "\" width=\"" . $uploadOptions['buttonWidth'] . "\" height=\"" . $uploadOptions['buttonHeight'] . "\"/>
@@ -1538,51 +1534,18 @@ float:left;
                                                         </label>
                                                         <span id=\"bfUploader" . $mdata['bfName'] . "\"></span>
                                                         <div class=\"bfFlashFileQueueClass\" id=\"bfFlashFileQueue" . $mdata['dbId'] . "\"></div>
-                                                        <script type=\"text/javascript\">
-                                                        <!--
-							bfFlashUploaders.push('ff_elem" . $mdata['dbId'] . "');
-                                                        var bfFlashFileQueue" . $mdata['dbId'] . " = {};
-" . QuickModeUploadThumbnailScriptBuilder::build(chr(10)) . "
-                                                        JQuery(document).ready(
-                                                            function() {
-" . (new QuickModeUploadConfigurationBuilder())->build(
-    (int) $this->p->form,
-    (string) $mdata['bfName'],
-    (string) $this->flashUploadTicket,
-    (string) $base,
-    (int) $mdata['dbId'],
-    (string) $exts,
-    (string) $multiSelection,
-    (string) json_encode(Text::_('COM_BREEZINGFORMSNG_CHOOSE_FILE'))
-) . "
-" . QuickModeUploadEntryCallbacksBuilder::build(
-    (int) $mdata['dbId'],
-    (string) $this->cancelImagePath,
-    false,
-    false,
-    (string) $multiSelection,
-    (int) $uploadOptions['maxBytes'],
-    (string) $exts,
-    Text::_('COM_BREEZINGFORMSNG_UPLOAD_FILE_TOO_LARGE_DETAIL'),
-    Text::_('COM_BREEZINGFORMSNG_UPLOAD_EXTENSION_NOT_ALLOWED_DETAIL')
-) . "
-                                                                        // disable the button if no multi upload
-                                                                        if( " . $multiSelection . " == false ){
-                                                                            var the_size = JQuery('#bfFlashFileQueue" . $mdata['dbId'] . " .bfFileQueueItem').length;
-                                                                            if( the_size > 0 ){
-                                                                                JQuery('#bfPickFiles" . $mdata['dbId'] . "').css('display','none');
-                                                                                JQuery('#bfPickFiles" . $mdata['dbId'] . "holder').css('display','block');
-                                                                            }
-                                                                        }
-                                                                });
-" . QuickModeUploadProgressScriptBuilder::build(chr(10)) . "
-" . QuickModeUploadCompletedScriptBuilder::build(chr(10)) . "
-                                                                uploader.init();
-                                                                bfUploaders.push(uploader);
-                                                            });
-							//-->
-                                                        </script>
-							";
+"
+                            . (new QuickModeUploadScriptBuilder())->build(
+                                (int) $this->p->form,
+                                $mdata['bfName'],
+                                $mdata['dbId'],
+                                $this->flashUploadTicket,
+                                Route::link('site', 'index.php?option=com_breezingformsng&view=form', false),
+                                $this->cancelImagePath,
+                                $uploadOptions,
+                                true,
+                                $this->quickModeUploadMessages()
+                            );
             echo QuickModeFileInputBuilder::build(
                 $tabIndex . $onclick . $onblur . $onchange . $onfocus . $onselect . $readonly,
                 'hidden',
@@ -1951,5 +1914,19 @@ float:left;
          */
 
         return (new QuickModeToggleFieldsParser())->parse($this->classicString($code, 'toggleFields'));
+    }
+
+    /**
+     * @return array{choose: string, cancel: string, tooLarge: string, extension: string, failed: string}
+     */
+    private function quickModeUploadMessages(): array
+    {
+        return [
+            'choose' => Text::_('COM_BREEZINGFORMSNG_CHOOSE_FILE'),
+            'cancel' => Text::_('JCANCEL'),
+            'tooLarge' => Text::_('COM_BREEZINGFORMSNG_UPLOAD_FILE_TOO_LARGE_DETAIL'),
+            'extension' => Text::_('COM_BREEZINGFORMSNG_UPLOAD_EXTENSION_NOT_ALLOWED_DETAIL'),
+            'failed' => Text::_('COM_BREEZINGFORMSNG_PROCESS_UPLOADFAILED'),
+        ];
     }
 }

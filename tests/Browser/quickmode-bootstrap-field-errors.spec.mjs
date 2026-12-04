@@ -172,3 +172,29 @@ test('under the fields only, the summary keeps just the errors without a field',
     await expect(page.locator('.bfErrorMessage li')).toHaveText(['The form is closed.']);
     await expect(page.locator('.bfErrorMessage strong')).toHaveCount(0);
 });
+
+test('one empty field gives one visible message under it and one line in the summary', async ({ page }) => {
+    await page.setContent(`
+        <form class="bfQuickMode">
+            <div class="bfErrorMessage" data-title-singular="1 field to correct" data-title-plural="%d fields to correct"></div>
+            <div class="bfElemWrap">
+                <div class="bf-form-group"><input id="ff_elem16" name="ff_nm_field[]"></div>
+            </div>
+        </form>
+    `);
+    // The rule of Bootstrap: a feedback shows only next to the invalid field, ours sits after its group.
+    await page.addStyleTag({ content: '.invalid-feedback { display: none; } .d-block { display: block !important; }' });
+    await page.addScriptTag({ path: 'media/com_breezingformsng/js/site/quickmode-error-alerts-bootstrap.js' });
+    await page.evaluate(() => {
+        window.bfShowDefaultErrors = true;
+        window.bfErrorPageScoped = false;
+        window.ff_getElementByName = (name) => document.querySelector(`[name="ff_nm_${name}[]"]`);
+        // As ff_validation() builds them: the message of the field, and the list with the field number.
+        window.inlineErrorElements = [['field', 'Required value.\n']];
+        window.bfShowErrors('16 - Required value.\nThe form is closed.\n');
+    });
+
+    await expect(page.locator('#ff_elem16Feedback')).toBeVisible();
+    await expect(page.locator('.bfErrorMessage li')).toHaveText(['Required value.', 'The form is closed.']);
+    await expect(page.locator('.bfErrorMessage strong')).toHaveText('2 fields to correct');
+});

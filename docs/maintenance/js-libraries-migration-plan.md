@@ -18,7 +18,7 @@ entre bump de version et remplacement complet.
 
 | Librairie | Version vendorisée | Fichiers appelants | Verdict après vérification amont | Effort |
 |---|---|---|---|---|
-| **Plupload** (Moxiecode/Ephox) | 3.1.2 (2018) | 4 (`*Renderer.php` QuickMode) | Code JS identique octet pour octet à la dernière release amont (v3.1.5, tag GitHub 2021) — **déjà à jour fonctionnellement**. Seuls les binaires Flash/Silverlight (`Moxie.swf`, `Moxie.xap`) sont morts (Flash Player n'existe plus dans aucun navigateur). | 🟢 Trivial — suppression de fichiers morts uniquement |
+| **Plupload / mOxie** (Moxiecode/Ephox) | 3.1.2 / 1.5.8 → **supprimées** | 0 après migration | En-tête AGPLv3 dans un composant GPL-2.0-or-later : remplacées par `quickmode-upload.js`, écrit dans le projet (envoi par morceaux, même point d'entrée serveur). Les trois fichiers sont retirés des sites par l'installateur. | ✅ Fait (ticket 248) |
 | **Remodal** | 1.1.1 | 1 (à identifier dans les templates QuickMode) | `latest` npm = 1.1.1, publié 2017 — **déjà à jour**, projet quasi à l'arrêt mais rien à bumper | ⚪ Aucune action possible |
 | **pickadate.js** (amsul) | 3.6.4 (2019) | 4 | `latest` stable npm = 3.6.4 — **déjà à jour**. Les versions 5.0.0-alpha/prealpha existent mais sont non stables, projet non maintenu depuis 2019 | ⚪ Aucune action possible sans réécriture complète |
 | **Ladda** (hakimel) | 1.0.6 (2018) → **supprimée** | 0 après migration (indicateur du bouton d'envoi du mode OnePage) | La 2.x n'est livrée qu'en module ES (`import {Spinner} from 'spin.js'`), sans build chargeable par `<script>` ni plugin jQuery : la montée de version exigeait un bundler. Remplacée par l'indicateur `spinner-border` de Bootstrap 5, piloté par `quickmode-submit-spinner.js` (`bfSubmitSpinner.bind()` / `.stop()`) | ✅ Fait |
@@ -56,7 +56,7 @@ Deux librairies vendorisées sont identiques, octet par octet, aux paquets npm d
 - `npm run vendor:sync` recopie les fichiers depuis `node_modules` ; `npm run vendor:check` échoue si une copie s'en écarte. La CI exécute ce contrôle (étape « Check the vendored libraries managed by npm »).
 - Mise à jour : une PR Dependabot change `package.json` et `package-lock.json` ; le contrôle échoue tant que `npm run vendor:sync` n'a pas été lancé et son résultat commité. Ne jamais modifier à la main un fichier géré.
 - Font Awesome 4.7.0 n'était chargé par rien : la copie de `media/com_breezingformsng/font-awesome` est supprimée (et retirée des sites par l'installateur). Le site s'appuie sur le Font Awesome 6 de Joomla (ressource web `fontawesome`), que les rendus QuickMode chargent eux-mêmes.
-- Hors du dispositif : pickadate (patch local du commit 837e95bd, à réappliquer après toute mise à jour), Plupload et moxie (identiques à l'étiquette GitHub `v3.1.5`, pas à npm, qui s'arrête à 2.3.9) et `LICENSE-MIT` de jsTree (mêmes lignes, fins de ligne différentes).
+- Hors du dispositif : pickadate (patch local du commit 837e95bd, à réappliquer après toute mise à jour) et `LICENSE-MIT` de jsTree (mêmes lignes, fins de ligne différentes).
 
 ## intl-tel-input (widget téléphone international)
 
@@ -69,5 +69,6 @@ Deux librairies vendorisées sont identiques, octet par octet, aux paquets npm d
 ## Notes de vérification
 
 - Vérifications faites via le registre npm et les tags GitHub officiels (Remodal, pickadate, Plupload, Ladda) le 2026-07-24.
-- Plupload : le fichier vendorisé `plupload.js` est byte-for-byte identique au source du tag GitHub `v3.1.5` malgré l'en-tête `v3.1.2` — aucune évolution fonctionnelle entre ces tags.
+- Avis de sécurité (OSV et GitHub Advisories, 2026-12-03, recherche par nom de paquet, sans audit du code) : seul [GHSA-rp2c-jrgp-cvr8](https://github.com/advisories/GHSA-rp2c-jrgp-cvr8) (CVE-2021-23562, Plupload < 2.3.9), qui ne visait pas la version embarquée ; rien pour mOxie, pickadate 3.6.4 ni Remodal 1.1.1, qui ne sont pas remplacés pour leur seul âge.
+- Avant leur retrait, `plupload.js` avait le même contenu que `js/plupload.dev.js` aux étiquettes `v3.1.2` et `v3.1.5` ; `moxie.js` différait de `v3.1.5` d'une ligne (correction locale du commit 837e95bd).
 - Pour les librairies marquées "aucune action possible", revérifier périodiquement (une fois par an) au cas où le projet reprendrait vie ou qu'un fork actif apparaîtrait.

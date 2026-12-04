@@ -205,8 +205,10 @@ final class HtmlView extends BaseHtmlView
             $this->canConfigure = $this->getCurrentUser()->authorise('core.admin', 'com_breezingformsng');
             HTMLHelper::_('bootstrap.collapse');
             $this->getDocument()->getWebAssetManager()
+                ->useStyle('com_breezingformsng.about-style')
                 ->useStyle('com_breezingformsng.mcp-status')
                 ->useStyle('com_breezingformsng.tools-samples-style')
+                ->useScript('com_breezingformsng.about')
                 ->useScript('com_breezingformsng.tools-audit')
                 ->useScript('com_breezingformsng.tools-samples');
             foreach (
@@ -319,6 +321,10 @@ final class HtmlView extends BaseHtmlView
                 break;
 
             default:
+                $toolbar->linkButton('dashboard_extensions')
+                    ->url(Route::_('index.php?option=com_breezingformsng&task=about.display&view=about&layout=extensions', false))
+                    ->text('COM_BREEZINGFORMSNG_ABOUT_EXTENSIONS')
+                    ->icon('fa-solid fa-puzzle-piece');
                 // Last: Joomla right-aligns Options and every button after it.
                 if ($user->authorise('core.admin', 'com_breezingformsng') || $user->authorise('core.options', 'com_breezingformsng')) {
                     $toolbar->preferences('com_breezingformsng');

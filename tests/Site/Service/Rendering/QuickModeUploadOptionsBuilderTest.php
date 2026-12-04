@@ -22,9 +22,8 @@ final class QuickModeUploadOptionsBuilderTest extends TestCase
         self::assertSame(
             [
                 'extensions' => 'jpg,png',
-                'maxFileSize' => "max_file_size : '2048',",
-                'maxBytes' => '2048',
-                'multiSelection' => 'false',
+                'maxBytes' => 2048,
+                'multiple' => false,
                 'buttonWidth' => '96',
                 'buttonHeight' => '48',
             ],
@@ -46,9 +45,8 @@ final class QuickModeUploadOptionsBuilderTest extends TestCase
         self::assertSame(
             [
                 'extensions' => '',
-                'maxFileSize' => '',
-                'maxBytes' => '0',
-                'multiSelection' => 'false',
+                'maxBytes' => 0,
+                'multiple' => false,
                 'buttonWidth' => '64',
                 'buttonHeight' => '64',
             ],
@@ -57,9 +55,8 @@ final class QuickModeUploadOptionsBuilderTest extends TestCase
         self::assertSame(
             [
                 'extensions' => 'pdf',
-                'maxFileSize' => '',
-                'maxBytes' => '0',
-                'multiSelection' => 'true',
+                'maxBytes' => 0,
+                'multiple' => true,
                 'buttonWidth' => '64',
                 'buttonHeight' => '64',
             ],
@@ -74,9 +71,8 @@ final class QuickModeUploadOptionsBuilderTest extends TestCase
         self::assertSame(
             [
                 'extensions' => '',
-                'maxFileSize' => '',
-                'maxBytes' => '0',
-                'multiSelection' => 'false',
+                'maxBytes' => 0,
+                'multiple' => false,
                 'buttonWidth' => '72',
                 'buttonHeight' => '80',
             ],
@@ -92,9 +88,8 @@ final class QuickModeUploadOptionsBuilderTest extends TestCase
         self::assertSame(
             [
                 'extensions' => '',
-                'maxFileSize' => '',
-                'maxBytes' => '0',
-                'multiSelection' => 'false',
+                'maxBytes' => 0,
+                'multiple' => false,
                 'buttonWidth' => '64',
                 'buttonHeight' => '64',
             ],

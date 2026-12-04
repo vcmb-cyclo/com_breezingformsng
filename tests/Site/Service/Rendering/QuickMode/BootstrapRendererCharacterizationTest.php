@@ -30,6 +30,7 @@ if (!class_exists(HTML_facileFormsProcessor::class)) {
 
 require_once __DIR__ . '/QuickModeDomTrait.php';
 require_once __DIR__ . '/joomla-htmlhelper-stub.php';
+require_once __DIR__ . '/joomla-route-stub.php';
 require_once __DIR__ . '/joomla-text-stub.php';
 require_once __DIR__ . '/joomla-uri-stub.php';
 require_once __DIR__ . '/joomla-cmsapplication-stub.php';

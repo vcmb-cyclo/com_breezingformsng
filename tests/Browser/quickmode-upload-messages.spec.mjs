@@ -2,26 +2,31 @@ import { execFileSync } from 'node:child_process';
 import { test, expect } from '@playwright/test';
 
 test('upload validation identifies the file, limit and allowed extensions as text', async ({ page }) => {
-    const php = String.raw`require 'components/com_breezingformsng/src/Service/Rendering/QuickMode/QuickModeUploadValidationScriptBuilder.php'; echo Vcmb\Component\BreezingformsNG\Site\Service\Rendering\QuickMode\QuickModeUploadValidationScriptBuilder::build(4, 'jpg,png', 'File %1$s exceeds %2$s bytes', 'File %1$s: allowed %2$s', "\n");`;
-    const script = execFileSync('php', ['-r', php], { encoding: 'utf8' });
+    const alerts = [];
+    page.on('dialog', (dialog) => { alerts.push(dialog.message()); dialog.accept(); });
+    await page.setContent(`<span id="bfUploadContainer5"><button type="button" id="bfPickFiles5">Choose</button></span>
+        <div id="bfFlashFileQueue5"></div><div id="bfFileQueue"></div>`);
+    await page.addScriptTag({ content: 'var bfUploaders = []; var bfFlashUploadersLength = 0;' });
+    await page.addScriptTag({ path: 'media/com_breezingformsng/js/site/quickmode-upload.js' });
+    await page.evaluate(() => window.bfCreateUploader({
+        elementId: 5, formId: 1, fieldName: 'f', ticket: 't', url: '/', cancelImage: '', extensions: ['jpg', 'png'],
+        maxBytes: 4, multiple: true, hideWhenFull: false,
+        messages: {
+            choose: 'Choose', cancel: 'Cancel', failed: 'Failed',
+            tooLarge: 'File %1$s exceeds %2$s bytes', extension: 'File %1$s: allowed %2$s',
+        },
+    }));
 
-    const messages = await page.evaluate((generated) => {
-        const alerts = [];
-        const validate = new Function('files', 'i', 'JQuery', 'bfUploadImageThumb', 'alerts', `
-            var error = false;
-            var bfFlashUploadersLength = 0;
-            var alert = (message) => alerts.push(message);
-            ${generated}
-        `);
-        const files = [{ id: 'first', name: 'C:\\fakepath\\a%2$s<img>.exe', size: 5 }];
-        validate(files, 0, () => ({ remove() {} }), () => {}, alerts);
-        return alerts;
-    }, script);
+    const input = page.locator('#bfUploadInput5');
+    await input.setInputFiles({ name: 'a%2$s<img>.jpg', mimeType: 'image/jpeg', buffer: Buffer.from('12345') });
+    await input.setInputFiles({ name: 'b<img>.exe', mimeType: 'application/octet-stream', buffer: Buffer.from('1') });
 
-    expect(messages).toEqual([
-        'File a%2$s<img>.exe exceeds 4 bytes',
-        'File a%2$s<img>.exe: allowed jpg, png',
+    await expect.poll(() => alerts).toEqual([
+        'File a%2$s<img>.jpg exceeds 4 bytes',
+        'File b<img>.exe: allowed jpg, png',
     ]);
+    await expect(page.locator('.bfFileQueueItem')).toHaveCount(0);
+    expect(await page.evaluate(() => window.bfFlashUploadersLength)).toBe(0);
 });
 
 test('standard file validation escapes filenames before showing an inline error', async ({ page }) => {

@@ -461,7 +461,7 @@ test.describe('security, as the site really answers', () => {
             const ticket = form.html.match(/name="bfFlashUploadTicket" value="([0-9a-f]{32})"/)[1];
             const before = strays();
 
-            for (const name of ['../../../../evil.php', '..\\..\\evil.php', '/etc/passwd', 'evil.php%00.txt']) {
+            for (const name of ['../../../../evil.pdf', '..\\..\\evil.pdf', '/etc/passwd.pdf', 'evil.php%00.pdf']) {
                 const response = await upload({ bfFlashUploadTicket: ticket }, name);
                 expect(response.status(), name).toBe(200);
             }
@@ -478,7 +478,21 @@ test.describe('security, as the site really answers', () => {
             }
             // The path and the null byte are gone from the names: only their file name is left.
             expect([...new Set(stored.map((file) => file.split('/').pop().split('_attachment_')[0]))].sort())
-                .toEqual(['evil.php', 'evilphp00.txt', 'passwd']);
+                .toEqual(['evil.pdf', 'evilphp00.pdf', 'passwd.pdf']);
+        });
+
+        test('a script, or a type the field does not list, is refused from the first chunk and stores nothing', async () => {
+            const ticket = form.html.match(/name="bfFlashUploadTicket" value="([0-9a-f]{32})"/)[1];
+            const before = tmpFiles();
+
+            for (const name of ['../../../../evil.php', '/etc/passwd', 'notes.txt']) {
+                const response = await upload({ bfFlashUploadTicket: ticket }, name);
+                expect(response.headers()['x-breezingforms-upload'], name).toBeUndefined();
+                expect(await response.text(), name).not.toBe('');
+            }
+
+            expect(tmpFiles()).toBe(before);
+            expect(strays()).toBe('');
         });
     });
 

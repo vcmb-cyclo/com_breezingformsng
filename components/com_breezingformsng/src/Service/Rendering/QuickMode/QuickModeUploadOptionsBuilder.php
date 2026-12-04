@@ -18,20 +18,15 @@ final class QuickModeUploadOptionsBuilder
      * @param array<string, mixed> $data
      * @return array{
      *     extensions: string,
-     *     maxFileSize: string,
-     *     maxBytes: string,
-     *     multiSelection: string,
+     *     maxBytes: int,
+     *     multiple: bool,
      *     buttonWidth: string,
      *     buttonHeight: string
      * }
      */
     public function build(array $data): array
     {
-        $extensions = implode(',', explode(',', (string) ($data['allowedFileExtensions'] ?? '')));
         $bytes = $data['flashUploaderBytes'] ?? null;
-        $maxBytes = is_numeric($bytes) && $bytes > 0 ? (string) (int) $bytes : '0';
-        $maxFileSize = $maxBytes !== '0' ? "max_file_size : '" . $maxBytes . "'," : '';
-        $multiSelection = !empty($data['flashUploaderMulti']) ? 'true' : 'false';
         $buttonWidth = is_numeric($data['flashUploaderWidth'] ?? null) && $data['flashUploaderWidth'] > 0
             ? (string) (int) $data['flashUploaderWidth']
             : '64';
@@ -40,10 +35,9 @@ final class QuickModeUploadOptionsBuilder
             : '64';
 
         return [
-            'extensions' => $extensions,
-            'maxFileSize' => $maxFileSize,
-            'maxBytes' => $maxBytes,
-            'multiSelection' => $multiSelection,
+            'extensions' => (string) ($data['allowedFileExtensions'] ?? ''),
+            'maxBytes' => is_numeric($bytes) && $bytes > 0 ? (int) $bytes : 0,
+            'multiple' => !empty($data['flashUploaderMulti']),
             'buttonWidth' => $buttonWidth,
             'buttonHeight' => $buttonHeight,
         ];
