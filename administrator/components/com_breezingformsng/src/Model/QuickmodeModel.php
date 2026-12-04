@@ -187,6 +187,44 @@ class QuickmodeModel extends BaseDatabaseModel
         return $this->ignoredCodeColumns;
     }
 
+    /** @return list<array{key: string, labelKey?: string, label?: string, groupKey: string, labelArgument?: string}> */
+    public function getUserValueOptions(): array
+    {
+        $context = 'com_users.user';
+        $options = [
+            ['key' => 'user.id', 'labelKey' => 'COM_BREEZINGFORMSNG_QM_USER_VALUE_ID', 'groupKey' => 'COM_BREEZINGFORMSNG_QM_USER_VALUE_GROUP_IDENTITY'],
+            ['key' => 'user.name', 'labelKey' => 'COM_BREEZINGFORMSNG_QM_USER_VALUE_NAME', 'groupKey' => 'COM_BREEZINGFORMSNG_QM_USER_VALUE_GROUP_IDENTITY'],
+            ['key' => 'user.email', 'labelKey' => 'COM_BREEZINGFORMSNG_QM_USER_VALUE_EMAIL', 'groupKey' => 'COM_BREEZINGFORMSNG_QM_USER_VALUE_GROUP_IDENTITY'],
+            ['key' => 'profile.address1', 'labelKey' => 'COM_BREEZINGFORMSNG_QM_USER_VALUE_PROFILE_ADDRESS', 'groupKey' => 'COM_BREEZINGFORMSNG_QM_USER_VALUE_GROUP_PROFILE'],
+            ['key' => 'profile.city', 'labelKey' => 'COM_BREEZINGFORMSNG_QM_USER_VALUE_PROFILE_CITY', 'groupKey' => 'COM_BREEZINGFORMSNG_QM_USER_VALUE_GROUP_PROFILE'],
+            ['key' => 'profile.postal_code', 'labelKey' => 'COM_BREEZINGFORMSNG_QM_USER_VALUE_PROFILE_POSTAL_CODE', 'groupKey' => 'COM_BREEZINGFORMSNG_QM_USER_VALUE_GROUP_PROFILE'],
+            ['key' => 'profile.phone', 'labelKey' => 'COM_BREEZINGFORMSNG_QM_USER_VALUE_PROFILE_PHONE', 'groupKey' => 'COM_BREEZINGFORMSNG_QM_USER_VALUE_GROUP_PROFILE'],
+            ['key' => 'date.datetime', 'labelKey' => 'COM_BREEZINGFORMSNG_QM_USER_VALUE_CURRENT_DATETIME', 'groupKey' => 'COM_BREEZINGFORMSNG_QM_USER_VALUE_GROUP_DATETIME'],
+        ];
+
+        $query = $this->db->createQuery()
+            ->select($this->db->quoteName(['name', 'title']))
+            ->from($this->db->quoteName('#__fields'))
+            ->where($this->db->quoteName('context') . ' = :context')
+            ->where($this->db->quoteName('state') . ' = 1')
+            ->order($this->db->quoteName('title') . ' ASC')
+            ->bind(':context', $context, ParameterType::STRING);
+
+        foreach ($this->db->setQuery($query)->loadObjectList() ?: [] as $field) {
+            $name = trim((string) ($field->name ?? ''));
+
+            if ($name !== '') {
+                $options[] = [
+                    'key' => 'field.' . $name,
+                    'label' => (string) ($field->title ?: $name),
+                    'groupKey' => 'COM_BREEZINGFORMSNG_QM_USER_VALUE_GROUP_CUSTOM',
+                ];
+            }
+        }
+
+        return $options;
+    }
+
     /**
      * A user without the code permission keeps the code of the elements, the file
      * path of a payment download and the script run after the submission as they

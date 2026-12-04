@@ -28,9 +28,10 @@
     text-align: left;
 }
 .bf-about-intro-links {
-    margin-top: .55rem;
+    margin-top: .35rem;
     display: flex;
-    gap: .5rem;
+    align-items: center;
+    gap: .25rem;
     flex-wrap: wrap;
 }
 .bf-about-intro-link {
@@ -44,7 +45,7 @@
     letter-spacing: .01em;
     text-decoration: none;
     border-radius: 999px;
-    padding: .55rem .8rem;
+    padding: .35rem .7rem;
     transition: transform .16s ease, box-shadow .16s ease, opacity .16s ease;
 }
 .bf-about-intro-link:hover,
@@ -69,8 +70,6 @@
     background: none;
     border: 0;
     box-shadow: none;
-    padding-left: .2rem;
-    padding-right: .2rem;
     text-decoration: none;
 }
 .bf-about-github-stars {
@@ -114,6 +113,7 @@
     border: 1px solid var(--bf-version-line);
     border-radius: 0;
     overflow: hidden;
+    margin-top: 1rem;
 }
 .bf-about-version-header {
     display: flex;
@@ -122,6 +122,9 @@
     justify-content: space-between;
     gap: .5rem;
     padding: 1rem 2rem;
+}
+.bf-about-version-accordion-body {
+    padding: 0 1rem 1rem;
 }
 .bf-about-version-title {
     color: var(--bs-emphasis-color);

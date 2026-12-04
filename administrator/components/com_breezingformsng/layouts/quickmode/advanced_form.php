@@ -285,14 +285,14 @@ use Joomla\CMS\Language\Text;
                                                     <?php echo Text::_('COM_BREEZINGFORMSNG_ANTISPAM_HONEYPOT'); ?>
                                                 </label>
                                             </div>
-                                            <div class="bfPropertyWrap bfng-field">
+                                            <div class="bfPropertyWrap bfng-field bfng-field--inline-control">
                                                 <label class="bfPropertyLabel bfng-field__label" for="bfAntiSpamMinFillSeconds">
                                                     <?php echo Text::_('COM_BREEZINGFORMSNG_ANTISPAM_MIN_SECONDS'); ?>
                                                 </label>
                                                 <input class="form-control w-auto" type="number" id="bfAntiSpamMinFillSeconds"
                                                     min="0" max="3600" step="1" value="0">
                                             </div>
-                                            <div class="bfPropertyWrap bfng-field">
+                                            <div class="bfPropertyWrap bfng-field bfng-field--inline-control">
                                                 <label class="bfPropertyLabel bfng-field__label" for="bfAntiSpamMaxPerHour">
                                                     <?php echo Text::_('COM_BREEZINGFORMSNG_ANTISPAM_MAX_PER_HOUR'); ?>
                                                 </label>

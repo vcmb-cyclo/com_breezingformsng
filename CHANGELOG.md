@@ -2,6 +2,24 @@
 
 Historical GitHub prerelease notes: [6.1.0 RCs](docs/release-archive/6.1.0-RC.md) and [6.1.1 RCs](docs/release-archive/6.1.1-RC.md). The Git tags remain available for code comparisons.
 
+## 6.1.2-RC2
+
+### Added
+
+- Set a field's default value from the current Joomla user's account, profile or custom profile fields, or the current date and time, using a searchable grouped selector.
+- Highlight the proposed user value that matches a generated PHP default value.
+
+### Changed
+
+- Let stored PHP values call `UserValueResolver::current()` without exposing the component's namespace.
+- Keep the optional anti-spam timing and hourly submission-limit controls on one line each.
+- Tighten Dashboard project-link spacing and clarify the developer credit.
+- Group version metadata and the PHP/JavaScript library lists in a collapsed-by-default Dashboard accordion.
+
+### Fixed
+
+- Avoid an undefined-variable warning when the form editor renders without user-value options.
+
 ## 6.1.2-RC1
 
 ### Added

@@ -1,0 +1,112 @@
+<?php
+/**
+ * @package BreezingFormsNG
+ * @copyright Copyright (C) 2024-2026 by XDA+GIL
+ * @license GNU General Public License version 2 or later; see LICENSE.txt
+ */
+
+declare(strict_types=1);
+
+namespace Vcmb\Component\BreezingformsNG\Site\Service\User;
+
+\defined('_JEXEC') or die;
+
+use Joomla\CMS\Factory;
+use Joomla\CMS\User\UserHelper;
+use Joomla\Component\Fields\Administrator\Helper\FieldsHelper;
+
+/** Resolves a permitted value from the current Joomla user for a form default. */
+final class UserValueResolver
+{
+    /**
+     * The value is resolved at form rendering time, never when the form is saved.
+     * Keys are user fields, profile fields, custom fields and date.datetime.
+     */
+    public static function current(string $key): string
+    {
+        $application = Factory::getApplication();
+
+        if ($key === 'date.datetime') {
+            $timezone = new \DateTimeZone((string) $application->getConfig()->get('offset', 'UTC'));
+
+            return (new \DateTimeImmutable('now', $timezone))->format('Y-m-d\\TH:i');
+        }
+
+        $user = $application->getIdentity();
+
+        if ((int) $user->id === 0) {
+            return '';
+        }
+
+        if (str_starts_with($key, 'user.')) {
+            return self::userValue($user, substr($key, 5));
+        }
+
+        if (str_starts_with($key, 'profile.')) {
+            return self::profileValue((int) $user->id, substr($key, 8));
+        }
+
+        if (str_starts_with($key, 'field.')) {
+            return self::customFieldValue($user, substr($key, 6));
+        }
+
+        return '';
+    }
+
+    private static function userValue(object $user, string $property): string
+    {
+        if (!in_array($property, ['id', 'name', 'username', 'email'], true)) {
+            return '';
+        }
+
+        return (string) $user->get($property, '');
+    }
+
+    private static function profileValue(int $userId, string $key): string
+    {
+        if ($key === '') {
+            return '';
+        }
+
+        $profile = UserHelper::getProfile($userId);
+
+        return self::stringValue($profile->profile[$key] ?? '');
+    }
+
+    private static function customFieldValue(object $user, string $name): string
+    {
+        if ($name === '') {
+            return '';
+        }
+
+        foreach (FieldsHelper::getFields('com_users.user', $user, true) as $field) {
+            if (($field->name ?? '') === $name) {
+                return self::customFieldOutputValue($field);
+            }
+        }
+
+        return '';
+    }
+
+    private static function customFieldOutputValue(object $field): string
+    {
+        if (in_array((string) ($field->type ?? ''), ['list', 'radio', 'checkboxes'], true)) {
+            return html_entity_decode(
+                self::stringValue($field->value ?? ''),
+                ENT_QUOTES | ENT_HTML5,
+                'UTF-8'
+            );
+        }
+
+        return self::stringValue($field->rawvalue ?? $field->value ?? '');
+    }
+
+    private static function stringValue(mixed $value): string
+    {
+        if (is_array($value)) {
+            return implode(';', array_map(static fn (mixed $item): string => trim((string) $item), $value));
+        }
+
+        return trim((string) $value);
+    }
+}

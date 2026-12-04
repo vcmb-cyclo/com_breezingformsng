@@ -187,6 +187,40 @@ test('keeps the three last choices at hand', async ({ page }) => {
     await expect(group(page, 'Recent')).toHaveCount(0);
 });
 
+test('marks the user value referenced by the PHP default in the enhanced selector', async ({ page }) => {
+    await page.setContent(`<!doctype html><html><body>
+        <input id="defaultValue" value="">
+        <label for="userValues">Available values</label>
+        <span class="bfng-type-select bfng-user-value-picker">
+            <select id="userValues" data-bfng-type-panel data-bfng-type-user-values
+                data-bfng-user-value-target="#defaultValue" data-current-value-label="Current default value"
+                data-search-label="Search a value" data-recent-label="Recent" data-empty-label="None found">
+                <option value="">Available values</option>
+                <optgroup label="Custom fields" data-bfng-user-custom-fields>
+                    <option value="field.civilite">Civilité</option>
+                    <option value="field.ville">Ville</option>
+                </optgroup>
+            </select>
+        </span>
+    </body></html>`);
+    await page.addStyleTag({ path: 'media/com_breezingformsng/css/bfng-admin.css' });
+    await page.addScriptTag({ path: 'media/com_breezingformsng/js/admin/quickmode-type-menu.js' });
+    await page.locator('#defaultValue').fill('<?php return \\Vcmb\\Component\\BreezingformsNG\\Site\\Service\\User\\UserValueResolver::current("field.civilite"); ?>');
+    await page.locator('#userValuesButton').click();
+
+    const current = page.getByRole('option', { name: 'Civilité — Current default value' });
+    await expect(current).toHaveClass(/bfng-type-menu__option--current-user-value/);
+    await expect(current).toHaveAttribute('aria-selected', 'true');
+    await expect(page.getByRole('option', { name: 'Ville' })).not.toHaveClass(/bfng-type-menu__option--current-user-value/);
+
+    await page.locator('#userValuesButton').click();
+    await page.locator('#defaultValue').fill("<?php return UserValueResolver::current('field.ville'); ?>");
+    await page.locator('#userValuesButton').click();
+    await expect(page.getByRole('option', { name: 'Ville — Current default value' }))
+        .toHaveClass(/bfng-type-menu__option--current-user-value/);
+    await expect(page.getByRole('option', { name: 'Civilité' })).not.toHaveClass(/bfng-type-menu__option--current-user-value/);
+});
+
 test('reads the select again at each opening and closes outside', async ({ page }) => {
     await open(page);
     await page.evaluate(() => {

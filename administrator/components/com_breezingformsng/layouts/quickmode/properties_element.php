@@ -9,7 +9,43 @@ defined('_JEXEC') or die;
 
 /** @var string $active_language_code */
 /** @var bool $isAzureBootstrapTheme */
+/** @var list<array{key: string, labelKey?: string, label?: string, groupKey: string, labelArgument?: string}> $userValueOptions */
 use Joomla\CMS\Language\Text;
+
+$userValueOptions = isset($userValueOptions) && is_array($userValueOptions) ? $userValueOptions : [];
+
+$userValuePicker = static function (string $target) use ($userValueOptions): void {
+    if ($userValueOptions === []) {
+        return;
+    }
+    $groupedOptions = [];
+    foreach ($userValueOptions as $option) {
+        $groupedOptions[$option['groupKey']][] = $option;
+    }
+    ?>
+    <span class="bfng-type-select bfng-type-select--form bfng-user-value-picker">
+        <select id="bfUserValue-<?php echo htmlspecialchars($target, ENT_QUOTES, 'UTF-8'); ?>"
+            data-bfng-type-panel
+            data-bfng-type-user-values
+            data-storage-key="bfng-user-value-recent"
+            data-search-label="<?php echo htmlspecialchars(Text::_('COM_BREEZINGFORMSNG_QM_USER_VALUE_SEARCH'), ENT_QUOTES, 'UTF-8'); ?>"
+            data-recent-label="<?php echo htmlspecialchars(Text::_('COM_BREEZINGFORMSNG_QM_USER_VALUE_RECENT'), ENT_QUOTES, 'UTF-8'); ?>"
+            data-empty-label="<?php echo htmlspecialchars(Text::_('COM_BREEZINGFORMSNG_QM_USER_VALUE_NONE'), ENT_QUOTES, 'UTF-8'); ?>"
+            data-current-value-label="<?php echo htmlspecialchars(Text::_('COM_BREEZINGFORMSNG_QM_USER_VALUE_CURRENT'), ENT_QUOTES, 'UTF-8'); ?>"
+            data-bfng-user-value-target="#<?php echo htmlspecialchars($target, ENT_QUOTES, 'UTF-8'); ?>"
+            aria-label="<?php echo htmlspecialchars(Text::_('COM_BREEZINGFORMSNG_QM_USER_VALUE'), ENT_QUOTES, 'UTF-8'); ?>">
+            <option value=""><?php echo Text::_('COM_BREEZINGFORMSNG_QM_USER_VALUE_SELECT'); ?></option>
+            <?php foreach ($groupedOptions as $groupKey => $options) : ?>
+                <optgroup label="<?php echo htmlspecialchars(Text::_($groupKey), ENT_QUOTES, 'UTF-8'); ?>"<?php echo $groupKey === 'COM_BREEZINGFORMSNG_QM_USER_VALUE_GROUP_CUSTOM' ? ' data-bfng-user-custom-fields' : ''; ?>>
+                    <?php foreach ($options as $option) : ?>
+                        <option value="<?php echo htmlspecialchars($option['key'], ENT_QUOTES, 'UTF-8'); ?>"><?php echo htmlspecialchars(isset($option['label']) ? $option['label'] : (isset($option['labelArgument']) ? Text::sprintf($option['labelKey'], $option['labelArgument']) : Text::_($option['labelKey'])), ENT_QUOTES, 'UTF-8'); ?></option>
+                    <?php endforeach; ?>
+                </optgroup>
+            <?php endforeach; ?>
+        </select>
+    </span>
+    <?php
+};
 ?>
                                     <div class="bfProperties" id="bfElementProperties" style="display:none">
                                         <span class="badge bg-secondary mb-2" id="bfElementIdBadge" hidden title="<?php echo htmlspecialchars(Text::_('COM_BREEZINGFORMSNG_ELEMENT_ID_BADGE'), ENT_QUOTES, 'UTF-8'); ?>"></span>
@@ -259,7 +295,10 @@ use Joomla\CMS\Language\Text;
                                                         for="bfElementTypeHiddenValue">
                                                         <?php echo Text::_('COM_BREEZINGFORMSNG_ELEMENT_VALUE'); ?>
                                                     </label>
-                                                    <input type="text" value="" id="bfElementTypeHiddenValue" />
+                                                    <span class="bfng-user-value-control">
+                                                        <input type="text" value="" id="bfElementTypeHiddenValue" />
+                                                        <?php $userValuePicker('bfElementTypeHiddenValue'); ?>
+                                                    </span>
                                                 </div>
                                             </div>
                                             <!-- HIDDEN END -->
@@ -360,7 +399,10 @@ use Joomla\CMS\Language\Text;
                                                         for="bfElementTypeTextValue">
                                                         <?php echo Text::_('COM_BREEZINGFORMSNG_ELEMENT_VALUE'); ?>
                                                     </label>
-                                                    <input type="text" value="" id="bfElementTypeTextValue" />
+                                                    <span class="bfng-user-value-control">
+                                                        <input type="text" value="" id="bfElementTypeTextValue" />
+                                                        <?php $userValuePicker('bfElementTypeTextValue'); ?>
+                                                    </span>
                                                 </div>
 
                                                 <div class="bfPropertyWrap bfTrans bfng-field">
@@ -587,7 +629,10 @@ use Joomla\CMS\Language\Text;
                                                         for="bfElementTypeTextareaValue">
                                                         <?php echo Text::_('COM_BREEZINGFORMSNG_ELEMENT_VALUE'); ?>
                                                     </label>
-                                                    <textarea id="bfElementTypeTextareaValue"></textarea>
+                                                    <span class="bfng-user-value-control">
+                                                        <textarea id="bfElementTypeTextareaValue"></textarea>
+                                                        <?php $userValuePicker('bfElementTypeTextareaValue'); ?>
+                                                    </span>
                                                 </div>
 
                                                 <div class="bfPropertyWrap bfTrans bfng-field">

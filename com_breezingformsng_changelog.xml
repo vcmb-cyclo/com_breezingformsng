@@ -3,6 +3,24 @@
     <changelog>
         <element>com_breezingformsng</element>
         <type>component</type>
+        <version>6.1.2-RC2</version>
+        <addition>
+            <item>Set a field's default value from the current Joomla user's account, profile or custom profile fields, or the current date and time, using a searchable grouped selector.</item>
+            <item>Highlight the proposed user value that matches a generated PHP default value.</item>
+        </addition>
+        <change>
+            <item>Let stored PHP values call UserValueResolver::current() without exposing the component's namespace.</item>
+            <item>Keep the optional anti-spam timing and hourly submission-limit controls on one line each.</item>
+            <item>Tighten Dashboard project-link spacing and clarify the developer credit.</item>
+            <item>Group version metadata and the PHP/JavaScript library lists in a collapsed-by-default Dashboard accordion.</item>
+        </change>
+        <fix>
+            <item>Avoid an undefined-variable warning when the form editor renders without user-value options.</item>
+        </fix>
+    </changelog>
+    <changelog>
+        <element>com_breezingformsng</element>
+        <type>component</type>
         <version>6.1.2-RC1</version>
         <addition>
             <item>Undo and redo changes in the form editor, with buttons or Ctrl+Z and Ctrl+Y, and see which fields and items were modified.</item>

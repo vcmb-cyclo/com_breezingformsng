@@ -28,10 +28,11 @@ final class StoredPhpExecutor
      */
     public function execute(object $scope, string $code, array $variables = []): mixed
     {
-        $executor = function () use ($code, $variables) {
+        $preparedCode = self::prepareCode($code);
+        $executor = function () use ($preparedCode, $variables) {
             extract($variables, EXTR_SKIP | EXTR_REFS);
 
-            return eval($code);
+            return eval($preparedCode);
         };
 
         return $executor->call($scope);
@@ -45,10 +46,11 @@ final class StoredPhpExecutor
         mixed $id,
         mixed $pane
     ): mixed {
-        $executor = function () use ($code, $name, $type, $id, $pane) {
+        $preparedCode = self::prepareCode($code);
+        $executor = function () use ($preparedCode, $name, $type, $id, $pane) {
             $ret = '';
 
-            return eval($code);
+            return eval($preparedCode);
         };
 
         return $executor->call($processor);
@@ -66,8 +68,9 @@ final class StoredPhpExecutor
         object &$coldef,
         mixed $value
     ): mixed {
-        $executor = function () use ($code, &$elem, &$row, &$coldef, $value) {
-            return eval($code);
+        $preparedCode = self::prepareCode($code);
+        $executor = function () use ($preparedCode, &$elem, &$row, &$coldef, $value) {
+            return eval($preparedCode);
         };
 
         return $executor->call($processor);
@@ -87,14 +90,24 @@ final class StoredPhpExecutor
         array &$valrows,
         array &$coldefs
     ): array {
-        $executor = function () use ($code, &$elem, &$valrows, &$coldefs): array {
+        $preparedCode = self::prepareCode($code);
+        $executor = function () use ($preparedCode, &$elem, &$valrows, &$coldefs): array {
             $ret = null;
             $rows = [];
-            eval($code);
+            eval($preparedCode);
 
             return $rows;
         };
 
         return $executor->call($processor);
+    }
+
+    private static function prepareCode(string $code): string
+    {
+        if (!str_contains($code, 'UserValueResolver::') || str_contains($code, '\\UserValueResolver::')) {
+            return $code;
+        }
+
+        return 'use Vcmb\\Component\\BreezingformsNG\\Site\\Service\\User\\UserValueResolver; ' . $code;
     }
 }

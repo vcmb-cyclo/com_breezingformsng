@@ -175,6 +175,7 @@ final class QuickmodeHtml
         $optionsPieceAfter = $advancedOptions['pieceAfter'] ?? [];
         $optionsPieceBeginSubmit = $advancedOptions['pieceBeginSubmit'] ?? [];
         $optionsPieceEndSubmit = $advancedOptions['pieceEndSubmit'] ?? [];
+        $userValueOptions = $advancedOptions['userValueOptions'] ?? [];
 
         /** @var CMSApplication $app */
         $app = Factory::getApplication();
