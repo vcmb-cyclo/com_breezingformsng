@@ -116,6 +116,7 @@ test.describe('the upload of files on the site', () => {
     const send = (page) => page.locator('#bfSubmitButton, .bfSubmitButton').filter({ visible: true }).first().click();
     const records = () => Number(db('records-count', String(form)));
     const stored = () => sh("find /var/www/html -type f -path '*upload*' -name '*e2eup*' | sort");
+    const temporary = () => sh("find /var/www/html/tmp -type f -name '*e2eup*_flashtmp' | sort");
     const clearStored = () => sh("find /var/www/html -type f -path '*upload*' -name '*e2eup*' -delete");
 
     test.beforeAll(async ({ browser }) => {
