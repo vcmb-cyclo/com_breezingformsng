@@ -36,8 +36,8 @@ final class CreateFormTool implements McpTool
     #[\Override]
     public function description(): string
     {
-        return 'Creates an unpublished BreezingForms NG form with an optional plain-text first-page introduction and up to 30 text, textarea, select, radio, checkbox-group or checkbox fields. Text fields can use safe email, URL, phone, date/time, country or address widgets. '
-            . 'Text and textarea fields can use the standard non-empty validation; custom scripts, other validations, integrations, file uploads, payments and notification destinations are not configured.';
+        return 'Creates an unpublished BreezingForms NG form with an optional plain-text first-page introduction and up to 30 text, textarea, number, select, radio, checkbox-group or checkbox fields. Text fields can use safe email, URL, phone, date/time, country or address widgets. '
+            . 'Text, textarea, number, select and radio fields can use the standard non-empty validation; custom scripts, other validations, integrations, file uploads, payments and notification destinations are not configured.';
     }
 
     #[\Override]
@@ -58,7 +58,7 @@ final class CreateFormTool implements McpTool
                     'items' => [
                         'type' => 'object',
                         'properties' => [
-                            'type' => ['type' => 'string', 'enum' => ['text', 'textarea', 'select', 'radio', 'checkbox_group', 'checkbox'], 'description' => 'Field type.'],
+                            'type' => ['type' => 'string', 'enum' => ['text', 'textarea', 'number', 'select', 'radio', 'checkbox_group', 'checkbox'], 'description' => 'Field type.'],
                             'widget' => ['type' => 'string', 'enum' => ['email', 'url', 'phone', 'datetime', 'country', 'address'], 'description' => 'Optional email, URL, phone, date/time, country or address widget for a text field. Widget-specific options are not configured through MCP.'],
                             'name' => ['type' => 'string', 'minLength' => 1, 'maxLength' => 100, 'description' => 'Field name, starting with a letter; letters, numbers and underscores only.'],
                             'label' => ['type' => 'string', 'minLength' => 1, 'maxLength' => 255, 'description' => 'Plain-text field label.'],
@@ -67,24 +67,27 @@ final class CreateFormTool implements McpTool
                             'size' => ['type' => 'string', 'maxLength' => 20, 'description' => 'Optional text-field width, for example 240px, 80%, 18rem or auto.'],
                             'width' => ['type' => 'string', 'maxLength' => 20, 'description' => 'Optional textarea width, for example 480px, 100% or 30rem.'],
                             'height' => ['type' => 'string', 'maxLength' => 20, 'description' => 'Optional textarea height, for example 120px or 8rem.'],
-                            'default_value' => ['type' => 'string', 'maxLength' => 4000, 'description' => 'Optional plain-text initial value for a text or textarea field.'],
+                            'default_value' => ['type' => 'string', 'maxLength' => 4000, 'description' => 'Optional initial value of a text, textarea or number field; plain text, or a decimal number.'],
+                            'min' => ['type' => 'string', 'maxLength' => 32, 'description' => 'Optional decimal minimum of a number field, such as "0" or "-1.5".'],
+                            'max' => ['type' => 'string', 'maxLength' => 32, 'description' => 'Optional decimal maximum of a number field.'],
+                            'step' => ['type' => 'string', 'minLength' => 1, 'maxLength' => 32, 'description' => 'Positive decimal step of a number field; defaults to "1".'],
                             'max_length' => ['type' => 'integer', 'minimum' => 0, 'maximum' => 10000, 'description' => 'Optional maximum characters for a text or textarea field; 0 means unlimited.'],
-                            'readonly' => ['type' => 'boolean', 'description' => 'Whether a text or textarea field is read-only.'],
+                            'readonly' => ['type' => 'boolean', 'description' => 'Whether a text, textarea or number field is read-only.'],
                             'multiple' => ['type' => 'boolean', 'description' => 'Allow multiple selected values on a select field.'],
                             'checked' => ['type' => 'boolean', 'description' => 'Initial checked state for a checkbox field.'],
                             'value' => ['type' => 'string', 'maxLength' => 255, 'description' => 'Submitted value for a checkbox field; defaults to "1".'],
-                            'required' => ['type' => 'boolean', 'description' => 'Make a text or textarea field required.'],
+                            'required' => ['type' => 'boolean', 'description' => 'Make a text, textarea, number, select or radio field required. A required radio field needs at least two choices.'],
                             'required_message' => ['type' => 'string', 'maxLength' => 255, 'description' => 'Optional plain-text message shown when a required field is empty.'],
                             'options' => [
                                 'type' => 'array',
                                 'maxItems' => 30,
                                 'default' => [],
-                                'description' => 'Choices for select, radio and checkbox_group fields; each value must be unique.',
+                                'description' => 'Choices for select, radio and checkbox_group fields; each value must be unique. The first choice of a single select may have an empty value: a "choose" entry that does not count as an answer.',
                                 'items' => [
                                     'type' => 'object',
                                     'properties' => [
                                         'label' => ['type' => 'string', 'minLength' => 1, 'maxLength' => 255],
-                                        'value' => ['type' => 'string', 'minLength' => 1, 'maxLength' => 255],
+                                        'value' => ['type' => 'string', 'maxLength' => 255],
                                         'selected' => ['type' => 'boolean', 'default' => false],
                                     ],
                                     'required' => ['label', 'value'],
