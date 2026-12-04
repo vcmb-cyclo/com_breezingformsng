@@ -21,7 +21,6 @@ use Joomla\CMS\Language\Text;
                                         </div>
                                     </div>
                                     <div class="bfAdvanced" id="bfElementAdvanced" style="display:none">
-                                        <br />
                                         <fieldset>
                                             <legend>
                                                 <?php echo Text::_('COM_BREEZINGFORMSNG_ADVANCED_ELEMENT_OPTIONS'); ?>

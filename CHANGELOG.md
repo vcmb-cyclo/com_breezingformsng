@@ -7,6 +7,7 @@ Historical GitHub prerelease notes: [6.1.0 RCs](docs/release-archive/6.1.0-RC.md
 ### Changed
 
 - Show field help without adding a "?" mark: hover the label, reach it with the keyboard, or tap its underlined text.
+- Start the Advanced tabs of the form editor as high as the Options tab.
 
 ## 6.1.2-RC1
 

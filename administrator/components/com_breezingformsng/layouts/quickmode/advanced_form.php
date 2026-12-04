@@ -15,7 +15,6 @@ use Joomla\CMS\Language\Text;
                                     <div class="bfAdvanced" id="bfPageAdvanced" style="display:none">
                                     </div>
                                     <div class="bfAdvanced" id="bfFormAdvanced" style="display:none">
-                                        <br />
                                         <!--
                                             The "Plus d'options" link that used to live here
                                             (navigating to forms.edit&advanced=1) was repatriated

@@ -6,6 +6,7 @@
         <version>6.1.2-RC2</version>
         <change>
             <item>Show field help without adding a "?" mark: hover the label, reach it with the keyboard, or tap its underlined text.</item>
+            <item>Start the Advanced tabs of the form editor as high as the Options tab.</item>
         </change>
     </changelog>
     <changelog>
