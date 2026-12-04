@@ -68,8 +68,8 @@ final class StoredPhpExecutorTest extends TestCase
         };
 
         self::assertSame(
-            \Vcmb\Component\BreezingformsNG\Site\Service\User\UserValueResolver::class,
-            (new StoredPhpExecutor())->execute($scope, 'return UserValueResolver::class;')
+            true,
+            (new StoredPhpExecutor())->execute($scope, "return is_callable([UserValueResolver::class, 'current']);")
         );
     }
 }

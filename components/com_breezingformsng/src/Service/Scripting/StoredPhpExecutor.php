@@ -12,7 +12,7 @@ namespace Vcmb\Component\BreezingformsNG\Site\Service\Scripting;
 
 \defined('_JEXEC') or die;
 
-use Closure;
+use Vcmb\Component\BreezingformsNG\Site\Service\User\UserValueResolver as CurrentUserValueResolver;
 
 /**
  * Executes trusted PHP stored by Super Users while preserving the historical
@@ -28,11 +28,11 @@ final class StoredPhpExecutor
      */
     public function execute(object $scope, string $code, array $variables = []): mixed
     {
-        $preparedCode = self::prepareCode($code);
-        $executor = function () use ($preparedCode, $variables) {
+        self::registerUserValueResolverAlias();
+        $executor = function () use ($code, $variables) {
             extract($variables, EXTR_SKIP | EXTR_REFS);
 
-            return eval($preparedCode);
+            return eval($code);
         };
 
         return $executor->call($scope);
@@ -46,11 +46,11 @@ final class StoredPhpExecutor
         mixed $id,
         mixed $pane
     ): mixed {
-        $preparedCode = self::prepareCode($code);
-        $executor = function () use ($preparedCode, $name, $type, $id, $pane) {
+        self::registerUserValueResolverAlias();
+        $executor = function () use ($code, $name, $type, $id, $pane) {
             $ret = '';
 
-            return eval($preparedCode);
+            return eval($code);
         };
 
         return $executor->call($processor);
@@ -68,9 +68,9 @@ final class StoredPhpExecutor
         object &$coldef,
         mixed $value
     ): mixed {
-        $preparedCode = self::prepareCode($code);
-        $executor = function () use ($preparedCode, &$elem, &$row, &$coldef, $value) {
-            return eval($preparedCode);
+        self::registerUserValueResolverAlias();
+        $executor = function () use ($code, &$elem, &$row, &$coldef, $value) {
+            return eval($code);
         };
 
         return $executor->call($processor);
@@ -90,11 +90,11 @@ final class StoredPhpExecutor
         array &$valrows,
         array &$coldefs
     ): array {
-        $preparedCode = self::prepareCode($code);
-        $executor = function () use ($preparedCode, &$elem, &$valrows, &$coldefs): array {
+        self::registerUserValueResolverAlias();
+        $executor = function () use ($code, &$elem, &$valrows, &$coldefs): array {
             $ret = null;
             $rows = [];
-            eval($preparedCode);
+            eval($code);
 
             return $rows;
         };
@@ -102,12 +102,13 @@ final class StoredPhpExecutor
         return $executor->call($processor);
     }
 
-    private static function prepareCode(string $code): string
+    private static function registerUserValueResolverAlias(): void
     {
-        if (!str_contains($code, 'UserValueResolver::') || str_contains($code, '\\UserValueResolver::')) {
-            return $code;
-        }
+        // Evaluated snippets do not inherit this file's namespace imports.
+        $alias = 'UserValueResolver';
 
-        return 'use Vcmb\\Component\\BreezingformsNG\\Site\\Service\\User\\UserValueResolver; ' . $code;
+        if (!class_exists($alias, false)) {
+            class_alias(CurrentUserValueResolver::class, $alias);
+        }
     }
 }

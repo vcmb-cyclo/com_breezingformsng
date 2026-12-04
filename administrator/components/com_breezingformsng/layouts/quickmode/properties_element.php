@@ -38,7 +38,7 @@ $userValuePicker = static function (string $target) use ($userValueOptions): voi
             <?php foreach ($groupedOptions as $groupKey => $options) : ?>
                 <optgroup label="<?php echo htmlspecialchars(Text::_($groupKey), ENT_QUOTES, 'UTF-8'); ?>"<?php echo $groupKey === 'COM_BREEZINGFORMSNG_QM_USER_VALUE_GROUP_CUSTOM' ? ' data-bfng-user-custom-fields' : ''; ?>>
                     <?php foreach ($options as $option) : ?>
-                        <option value="<?php echo htmlspecialchars($option['key'], ENT_QUOTES, 'UTF-8'); ?>"><?php echo htmlspecialchars(isset($option['label']) ? $option['label'] : (isset($option['labelArgument']) ? Text::sprintf($option['labelKey'], $option['labelArgument']) : Text::_($option['labelKey'])), ENT_QUOTES, 'UTF-8'); ?></option>
+                        <option value="<?php echo htmlspecialchars($option['key'], ENT_QUOTES, 'UTF-8'); ?>"><?php echo htmlspecialchars(isset($option['label']) ? $option['label'] : (isset($option['labelArgument']) ? Text::sprintf($option['labelKey'] ?? '', $option['labelArgument']) : Text::_($option['labelKey'] ?? '')), ENT_QUOTES, 'UTF-8'); ?></option>
                     <?php endforeach; ?>
                 </optgroup>
             <?php endforeach; ?>

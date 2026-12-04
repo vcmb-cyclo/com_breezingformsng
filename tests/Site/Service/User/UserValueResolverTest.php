@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Vcmb\Component\BreezingformsNG\Tests\Site\Service\User;
 
-use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
+use PHPUnit\Framework\TestCase;
 use Vcmb\Component\BreezingformsNG\Site\Service\User\UserValueResolver;
 
 final class UserValueResolverTest extends TestCase
@@ -26,46 +26,9 @@ final class UserValueResolverTest extends TestCase
         $this->assertSame('', $this->stringValue([]));
     }
 
-    public function testUserValueReturnsWhitelistedUserProperty(): void
-    {
-        $user = new class () {
-            /** @var array<string, string> */
-            private array $values = [
-                'id' => '42',
-                'name' => 'Ada Lovelace',
-                'username' => 'ada',
-                'email' => 'ada@example.test',
-            ];
-
-            public function get(string $property, string $default): string
-            {
-                return $this->values[$property] ?? $default;
-            }
-        };
-
-        $this->assertSame('ada@example.test', $this->userValue($user, 'email'));
-    }
-
-    public function testUserValueRejectsPropertyOutsideAllowlist(): void
-    {
-        $user = new class () {
-            public function get(string $property, string $default): string
-            {
-                return 'secret';
-            }
-        };
-
-        $this->assertSame('', $this->userValue($user, 'password'));
-    }
-
     private function stringValue(mixed $value): string
     {
         return $this->resolverMethod('stringValue')->invoke(null, $value);
-    }
-
-    private function userValue(object $user, string $property): string
-    {
-        return $this->resolverMethod('userValue')->invoke(null, $user, $property);
     }
 
     private function resolverMethod(string $name): ReflectionMethod

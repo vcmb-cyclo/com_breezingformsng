@@ -1,4 +1,5 @@
 <?php
+
 /**
  * @package BreezingFormsNG
  * @copyright Copyright (C) 2024-2026 by XDA+GIL
@@ -12,6 +13,7 @@ namespace Vcmb\Component\BreezingformsNG\Site\Service\User;
 \defined('_JEXEC') or die;
 
 use Joomla\CMS\Factory;
+use Joomla\CMS\User\User;
 use Joomla\CMS\User\UserHelper;
 use Joomla\Component\Fields\Administrator\Helper\FieldsHelper;
 
@@ -27,14 +29,15 @@ final class UserValueResolver
         $application = Factory::getApplication();
 
         if ($key === 'date.datetime') {
-            $timezone = new \DateTimeZone((string) $application->getConfig()->get('offset', 'UTC'));
+            $timezoneName = $application->get('offset', 'UTC');
+            $timezone = new \DateTimeZone(is_string($timezoneName) && $timezoneName !== '' ? $timezoneName : 'UTC');
 
             return (new \DateTimeImmutable('now', $timezone))->format('Y-m-d\\TH:i');
         }
 
         $user = $application->getIdentity();
 
-        if ((int) $user->id === 0) {
+        if ($user === null || (int) $user->id === 0) {
             return '';
         }
 
@@ -53,7 +56,7 @@ final class UserValueResolver
         return '';
     }
 
-    private static function userValue(object $user, string $property): string
+    private static function userValue(User $user, string $property): string
     {
         if (!in_array($property, ['id', 'name', 'username', 'email'], true)) {
             return '';
@@ -73,7 +76,7 @@ final class UserValueResolver
         return self::stringValue($profile->profile[$key] ?? '');
     }
 
-    private static function customFieldValue(object $user, string $name): string
+    private static function customFieldValue(User $user, string $name): string
     {
         if ($name === '') {
             return '';

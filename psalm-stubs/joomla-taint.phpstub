@@ -38,6 +38,22 @@ namespace Joomla\Input {
     }
 }
 
+namespace Joomla\Component\Fields\Administrator\Helper {
+    class FieldsHelper
+    {
+        /** @return list<object> */
+        public static function getFields(
+            string $context,
+            ?object $item = null,
+            int|bool $prepareValue = false,
+            ?array $valuesToOverride = null,
+            bool $includeSubformFields = false
+        ): array {
+            return [];
+        }
+    }
+}
+
 namespace Joomla\Database {
     // The code gets the database and its queries through these interfaces:
     // Psalm checks a call against the declared type.

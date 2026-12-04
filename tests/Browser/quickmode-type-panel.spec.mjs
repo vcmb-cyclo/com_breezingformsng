@@ -208,17 +208,21 @@ test('marks the user value referenced by the PHP default in the enhanced selecto
     await page.locator('#defaultValue').fill('<?php return \\Vcmb\\Component\\BreezingformsNG\\Site\\Service\\User\\UserValueResolver::current("field.civilite"); ?>');
     await page.locator('#userValuesButton').click();
 
-    const current = page.getByRole('option', { name: 'Civilité — Current default value' });
+    const current = page.locator('#userValuesPanel [role="option"][data-value="field.civilite"]');
     await expect(current).toHaveClass(/bfng-type-menu__option--current-user-value/);
     await expect(current).toHaveAttribute('aria-selected', 'true');
-    await expect(page.getByRole('option', { name: 'Ville' })).not.toHaveClass(/bfng-type-menu__option--current-user-value/);
+    await expect(current).toHaveAttribute('aria-label', 'Civilité — Current default value');
+    await expect(page.locator('#userValuesPanel [role="option"][data-value="field.ville"]'))
+        .not.toHaveClass(/bfng-type-menu__option--current-user-value/);
 
     await page.locator('#userValuesButton').click();
     await page.locator('#defaultValue').fill("<?php return UserValueResolver::current('field.ville'); ?>");
     await page.locator('#userValuesButton').click();
-    await expect(page.getByRole('option', { name: 'Ville — Current default value' }))
-        .toHaveClass(/bfng-type-menu__option--current-user-value/);
-    await expect(page.getByRole('option', { name: 'Civilité' })).not.toHaveClass(/bfng-type-menu__option--current-user-value/);
+    const currentVille = page.locator('#userValuesPanel [role="option"][data-value="field.ville"]');
+    await expect(currentVille).toHaveClass(/bfng-type-menu__option--current-user-value/);
+    await expect(currentVille).toHaveAttribute('aria-label', 'Ville — Current default value');
+    await expect(page.locator('#userValuesPanel [role="option"][data-value="field.civilite"]'))
+        .not.toHaveClass(/bfng-type-menu__option--current-user-value/);
 });
 
 test('reads the select again at each opening and closes outside', async ({ page }) => {
