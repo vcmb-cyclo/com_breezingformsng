@@ -225,6 +225,8 @@ You choose a type in the **Type** panel of the element properties. It shows four
 
 **Drop zone.** Lets visitors drag files onto the field or browse for them, with the prompt "Drop files here or browse". It is meant for the standard upload mode.
 
+**HTML5 upload.** With Use HTML5 upload or Use Flash upload (legacy), and always in the one-page layout, files are listed with their size and a thumbnail for pictures, and are sent in 100 KiB pieces when the form is submitted. A file of a wrong type or too large is announced and not listed. If sending fails, the form is not submitted: submit again to retry, or cancel the file.
+
 **Allowed file extensions.** Comma-separated, for example `pdf,jpg,png`. Case and spaces do not matter. Every file of the field is checked, not only the first. If the list is empty, any file is allowed except the ones below. If the list is set, the last extension of the file name must be in it.
 
 **Files always refused**, whatever the list says:

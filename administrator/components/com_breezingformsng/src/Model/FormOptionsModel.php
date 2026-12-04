@@ -212,12 +212,11 @@ class FormOptionsModel extends BaseDatabaseModel
             }
         }
 
-        $title = trim((string) ($data['title'] ?? ''));
-        if ($title === '') {
+        // A partial update that leaves the title or the name out keeps the stored one.
+        if (($id === 0 || array_key_exists('title', $data)) && trim((string) ($data['title'] ?? '')) === '') {
             throw new \RuntimeException(Text::_('COM_BREEZINGFORMSNG_FORMS_TITLEEMPTY'));
         }
 
-        // A partial update that leaves the name out keeps the stored one.
         // A stored name that is posted back unchanged is not revalidated: a legacy name stays saveable.
         $nameProblem = $id === 0 || array_key_exists('name', $data)
             ? ItemName::problemOnSave((string) ($data['name'] ?? ''), $id > 0 ? (string) ($this->getForm($id)->name ?? '') : null)

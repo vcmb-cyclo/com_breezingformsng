@@ -466,6 +466,35 @@ switch ($argv[1] ?? '') {
         // set-element <form id> <name> <column> <value>: one column of an element of a disposable form.
         $db->query("UPDATE {$config->dbprefix}facileforms_elements SET `" . $db->real_escape_string($argv[4] ?? '') . "` = '" . $db->real_escape_string($argv[5] ?? '') . "' WHERE form = {$id} AND name = '" . $db->real_escape_string($argv[3] ?? '') . "'");
         break;
+    case 'file-field':
+        // file-field <form id> <field name> <classic|bootstrap|onepage> <json properties>: the display engine of a
+        // disposable QuickMode form and the stored settings of one of its file fields.
+        $form = $db->query("SELECT template_code FROM {$forms} WHERE id = {$id}")->fetch_assoc();
+        $tree = json_decode(base64_decode($form['template_code']), true, 512, JSON_THROW_ON_ERROR);
+        $field = $argv[3] ?? '';
+        $engine = $argv[4] ?? 'classic';
+        $properties = json_decode($argv[5] ?? '{}', true, 512, JSON_THROW_ON_ERROR);
+        $tree['properties']['themebootstrapThemeEngine'] = $engine === 'classic' ? '' : 'bootstrap';
+        $tree['properties']['themebootstrapMode'] = $engine === 'onepage';
+        $apply = static function (array &$node) use (&$apply, $field, $properties): void {
+            if (($node['properties']['bfName'] ?? '') === $field) {
+                $node['properties'] = array_merge($node['properties'], $properties);
+            }
+            foreach ($node['children'] ?? [] as $key => $child) {
+                $apply($node['children'][$key]);
+            }
+        };
+        $apply($tree);
+        $code = base64_encode(json_encode($tree, JSON_THROW_ON_ERROR));
+        $db->query("UPDATE {$forms} SET template_code = '{$code}' WHERE id = {$id}");
+        if (isset($properties['allowedFileExtensions'])) {
+            $db->query("UPDATE {$config->dbprefix}facileforms_elements SET data2 = '" . $db->real_escape_string($properties['allowedFileExtensions']) . "' WHERE form = {$id} AND name = '" . $db->real_escape_string($field) . "'");
+        }
+        break;
+    case 'script-id':
+        // script-id <name>: a script of the library.
+        echo (int) $db->query("SELECT id FROM {$config->dbprefix}facileforms_scripts WHERE name = '" . $db->real_escape_string($argv[2] ?? '') . "' LIMIT 1")->fetch_assoc()['id'];
+        break;
     case 'element':
         // element <form id> <name>: one element of a form, as stored.
         echo json_encode($db->query("SELECT * FROM {$config->dbprefix}facileforms_elements WHERE form = {$id} AND name = '" . $db->real_escape_string($argv[3] ?? '') . "'")->fetch_assoc());
