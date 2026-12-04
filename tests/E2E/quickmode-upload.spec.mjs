@@ -261,10 +261,8 @@ test.describe('the upload of files on the site', () => {
 
             await page.unrouteAll();
             await send(page);
-            await expect.poll(() => (engine === 'onepage' ? temporary() : stored()), { timeout: 30000 }).toContain('e2eupretry');
-            if (engine !== 'onepage') {
-                await expect.poll(records, { timeout: 30000 }).toBe(before + 1);
-            }
+            await expect.poll(records, { timeout: 30000 }).toBe(before + 1);
+            expect(stored()).toContain('e2eupretry');
         });
     }
 
