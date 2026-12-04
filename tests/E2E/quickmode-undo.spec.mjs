@@ -89,15 +89,22 @@ test('Ctrl+Z in a field outside the history keeps the undo of the browser', asyn
     await expect(title).toHaveValue('Kept title');
 });
 
-test('The undo and redo buttons share the history, a deleted page comes back', async ({ page }) => {
+// Away from a text field, so that the keys reach the history of the form.
+async function history(page, keys) {
+    await page.evaluate(() => document.activeElement?.blur());
+    await page.keyboard.press(keys);
+}
+
+test('The tree has no undo button, the keys bring a deleted page back', async ({ page }) => {
     await openNewForm(page);
     const nodes = page.locator('#bfElementExplorer li.jstree-node');
+    await expect(page.locator('#bfUndoButton, #bfRedoButton')).toHaveCount(0);
     const before = await nodes.count();
     await page.locator('#bfNewPageButton').click();
     await expect(nodes).toHaveCount(before + 1);
-    await page.locator('#bfUndoButton').click();
+    await history(page, 'Control+z');
     await expect(nodes).toHaveCount(before);
-    await page.locator('#bfRedoButton').click();
+    await history(page, 'Control+y');
     await expect(nodes).toHaveCount(before + 1);
 
     const pageId = await page.evaluate(() => window.BFQMApp.treeModel.getChildren(window.BFQMApp.dataObject).at(-1).attributes.id);
@@ -128,7 +135,7 @@ test('Undo brings back the properties of the form shown in the panel', async ({ 
     await notification.setChecked(!notified);
 
     for (let step = 0; step < 3; step++) {
-        await page.locator('#bfUndoButton').click();
+        await history(page, 'Control+z');
     }
 
     for (const [index, field] of fields.entries()) {
@@ -138,7 +145,7 @@ test('Undo brings back the properties of the form shown in the panel', async ({ 
     await expect(notification).toBeChecked({ checked: notified });
 
     for (let step = 0; step < 3; step++) {
-        await page.locator('#bfRedoButton').click();
+        await history(page, 'Control+y');
     }
 
     await expect(page.locator('#bfFormDescription')).toHaveValue('A new description');
@@ -177,8 +184,8 @@ test('Undo does not mark a page that was only visited', async ({ page }) => {
     await change('Second change');
 
     const visited = page.locator('[id="bfQuickModePage2"] > a');
-    for (const button of ['#bfUndoButton', '#bfUndoButton', '#bfRedoButton', '#bfRedoButton']) {
-        await page.locator(button).click();
+    for (const keys of ['Control+z', 'Control+z', 'Control+y', 'Control+y']) {
+        await history(page, keys);
         await expect(visited).toBeVisible();
         await expect(visited).not.toHaveClass(/bfng-tree-modified/);
     }

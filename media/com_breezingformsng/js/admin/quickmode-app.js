@@ -128,7 +128,6 @@ import { QuickmodeTreeModel, getTreeKeyCommand } from 'com_breezingformsng.quick
                         this.snapshots = [snapshot];
                         this.index = 0;
                         this.baseline = this.clone(snapshot);
-                        this.updateControls();
                         appScope.refreshModificationIndicators();
                     },
                     capture: function () {
@@ -145,7 +144,6 @@ import { QuickmodeTreeModel, getTreeKeyCommand } from 'com_breezingformsng.quick
                             this.snapshots.shift();
                         }
                         this.index = this.snapshots.length - 1;
-                        this.updateControls();
                         appScope.refreshModificationIndicators();
                     },
                     // Leaving a panel nobody typed in writes the defaults the node
@@ -197,10 +195,6 @@ import { QuickmodeTreeModel, getTreeKeyCommand } from 'com_breezingformsng.quick
                             });
                         });
                     },
-                    updateControls: function () {
-                        JQuery('#bfUndoButton').prop('disabled', this.index <= 0);
-                        JQuery('#bfRedoButton').prop('disabled', this.index < 0 || this.index >= this.snapshots.length - 1);
-                    },
                     restore: function (index) {
                         if (index < 0 || index >= this.snapshots.length) {
                             return;
@@ -214,7 +208,6 @@ import { QuickmodeTreeModel, getTreeKeyCommand } from 'com_breezingformsng.quick
                         appScope.selectedTreeElement = null;
                         panelEdited = false;
                         this.index = index;
-                        this.updateControls();
                         appScope.refreshTree(function () {
                             appScope.selectTreeBranch(appScope.treeModel.find(selectedId) ? selectedId : 'bfQuickModeRoot');
                             appScope.refreshModificationIndicators();
@@ -979,8 +972,6 @@ import { QuickmodeTreeModel, getTreeKeyCommand } from 'com_breezingformsng.quick
                         appScope.refreshTree();
                     });
 
-                JQuery('#bfUndoButton').on('click', function () { history.undo(); });
-                JQuery('#bfRedoButton').on('click', function () { history.redo(); });
                 // Property values only reach dataObject when the panel is committed.
                 // Paint the current selection immediately while typing, then commit
                 // on change so the history and the tree stay in sync without
