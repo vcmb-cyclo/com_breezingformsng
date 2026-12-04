@@ -149,17 +149,22 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
     function onFieldEdit(event) {
-        // Programmatic population while browsing nodes must stay clean.
-        // A real field edit must still warn even during baseline settling.
-        if (event.isTrusted !== false) {
-            userEdited = true;
+        // Programmatic population while browsing nodes must stay clean: reading
+        // the panel while it is being filled would take it, half empty, as its
+        // clean state. The next tick reads it once filled.
+        if (event.isTrusted === false) {
+            return;
         }
+        // A real field edit must still warn even during baseline settling.
+        userEdited = true;
         sync();
     }
 
     form.addEventListener('input', onFieldEdit);
     form.addEventListener('change', onFieldEdit);
     window.addEventListener('bfqm:ready', sync);
+    window.addEventListener('bfqm:leaving', sync);
+    window.addEventListener('bfqm:selected', sync);
     window.addEventListener('load', sync);
     window.addEventListener('bfqm:saved', function () { saved = true; });
     window.addEventListener('beforeunload', function (event) {

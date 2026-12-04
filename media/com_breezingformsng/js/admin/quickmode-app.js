@@ -851,6 +851,10 @@ import { QuickmodeTreeModel, getTreeKeyCommand } from 'com_breezingformsng.quick
                         // buttons would silently be lost on every node change.
                         var node = appScope.treeModel.find(data.node.id);
 
+                        // The badge reads the panel before and after it changes node:
+                        // two selections can follow each other faster than its timer.
+                        window.dispatchEvent(new CustomEvent('bfqm:leaving'));
+
                         if (appScope.selectedTreeElement && appScope.selectedTreeElement !== node) {
                             var previousId = appScope.selectedTreeElement.attributes.id;
 
@@ -936,6 +940,7 @@ import { QuickmodeTreeModel, getTreeKeyCommand } from 'com_breezingformsng.quick
                         appScope.rememberPropertyBaseline();
                         appScope.restoreModifiedPropertyFields();
                         appScope.refreshModificationIndicators();
+                        window.dispatchEvent(new CustomEvent('bfqm:selected'));
                     })
                     .on('ready.jstree', function () {
                         // core.worker (on by default) parses the initial data

@@ -49,6 +49,8 @@ for (let index = 0; index < 8; index++) tick();
 assert.equal(badge.hidden, true, 'the initial form is clean');
 
 app.selectedTreeElement = { attributes: { id: 'second' } };
+// A script fills the panel and says so field by field: the half filled panel is not read.
+form.events.get('change')({ isTrusted: false });
 nodeField.value = 'custom';
 nodeEditor.value = 'second node';
 app.dataObject.properties.normalized = '';
