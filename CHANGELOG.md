@@ -10,6 +10,8 @@ Historical GitHub prerelease notes: [6.1.0 RCs](docs/release-archive/6.1.0-RC.md
 - Start the Advanced tabs of the form editor as high as the Options tab.
 - Name the thank you page setting "Thank you page".
 - Show how many changes are unsaved in the form editor and the script editor.
+- Name the Joomla menu entry, the breadcrumb and the screens "Dashboard" instead of "Tools" and "About".
+- Show the version information beside the presentation at the top of the dashboard.
 
 ### Fixed
 

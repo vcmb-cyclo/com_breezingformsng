@@ -99,7 +99,7 @@ class HtmlView extends BaseHtmlView
 
         if ($layout === 'extensions') {
             $toolbar->linkButton('about_extensions_back')
-                ->url(Route::_('index.php?option=com_breezingformsng&task=about.display&view=about', false))
+                ->url(Route::_('index.php?option=com_breezingformsng&view=packages', false))
                 ->text('JTOOLBAR_BACK')
                 ->icon('fa-solid fa-arrow-left');
             // The Extensions Manager of Joomla, on the BreezingForms extensions.
