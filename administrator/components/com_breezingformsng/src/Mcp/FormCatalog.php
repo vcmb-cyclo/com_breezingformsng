@@ -26,7 +26,7 @@ final class FormCatalog
     /** Texts longer than this are cut, and said to be. */
     public const MAX_TEXT = 2000;
 
-    private const FORM_COLUMNS = ['id', 'name', 'title', 'description', 'published', 'package', 'pages', 'created', 'modified'];
+    private const FORM_COLUMNS = ['id', 'name', 'title', 'description', 'published', 'package', 'pages', 'created', 'modified', 'version'];
 
     private const FORM_SETTINGS = ['emailntf', 'emaillog', 'emailxml', 'dblog', 'double_opt', 'prevmode', 'width', 'widthmode', 'height', 'heightmode', 'autoheight'];
 
@@ -147,6 +147,7 @@ final class FormCatalog
             'editor' => self::intValue($row['quickmode'] ?? null) === 1 ? 'quickmode' : 'classic',
             'created' => $row['created'] === null ? null : self::stringValue($row['created']),
             'modified' => $row['modified'] === null ? null : self::stringValue($row['modified']),
+            'version' => self::intValue($row['version'] ?? null),
             'settings' => [],
             'record_count' => $this->countBy('#__facileforms_records', [self::intValue($row['id'] ?? null)])[self::intValue($row['id'] ?? null)] ?? 0,
         ];
@@ -270,12 +271,19 @@ final class FormCatalog
                 'help_hint' => self::text(is_string($properties['hint'] ?? null) ? $properties['hint'] : ''),
                 'read_only' => !empty($properties['readonly']),
             ];
+            if ($type === 'bfNumberInput') {
+                foreach (['initial_value' => 'value', 'minimum' => 'min', 'maximum' => 'max', 'step' => 'step'] as $setting => $property) {
+                    $element['quickmode_settings'][$setting] = self::text($properties[$property] ?? '');
+                }
+            }
             if (in_array($type, ['bfTextfield', 'bfTextarea'], true)) {
                 $length = $type === 'bfTextfield' ? ($properties['maxLength'] ?? 0) : ($properties['maxlength'] ?? 0);
                 $element['quickmode_settings']['initial_value'] = self::text(
                     is_string($properties['value'] ?? null) ? $properties['value'] : ''
                 );
                 $element['quickmode_settings']['maximum_length'] = is_numeric($length) ? (int) $length : 0;
+            }
+            if (in_array($type, ['bfTextfield', 'bfTextarea', 'bfNumberInput', 'bfSelect', 'bfRadioGroup'], true)) {
                 $validationName = is_string($properties['validationFunctionName'] ?? null)
                     ? $properties['validationFunctionName'] : '';
                 $validationCode = is_string($properties['validationCode'] ?? null)

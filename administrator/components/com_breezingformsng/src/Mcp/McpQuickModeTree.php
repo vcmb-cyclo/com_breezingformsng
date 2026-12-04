@@ -12,6 +12,7 @@ namespace Vcmb\Component\BreezingformsNG\Administrator\Mcp;
 
 use Vcmb\Component\BreezingformsNG\Administrator\Model\FormOptionsModel;
 use Vcmb\Component\BreezingformsNG\Administrator\Model\QuickmodeModel;
+use Vcmb\Component\BreezingformsNG\Site\Service\Submission\RequiredAnswerValidator;
 
 /**
  * Builds and validates the bounded QuickMode tree handled by MCP writes.
@@ -42,7 +43,7 @@ final class McpQuickModeTree
     }
 
     /**
-     * @param list<array{type: string, name: string, label: string, placeholder: string, hint: string, size: string, width: string, height: string, default_value: string, max_length: int, readonly: bool, widget: string, options: list<array{label: string, value: string, selected: bool}>, multiple: bool, checked: bool, value: string, required: bool, required_message: string, page: int}> $fields
+     * @param list<array{type: string, name: string, label: string, placeholder: string, hint: string, size: string, width: string, height: string, default_value: string, max_length: int, min: string, max: string, step: string, readonly: bool, widget: string, options: list<array{label: string, value: string, selected: bool}>, multiple: bool, checked: bool, value: string, required: bool, required_message: string, page: int}> $fields
      * @return array<string, mixed>
      */
     public function create(string $name, string $title, string $description, array $fields, string $pageIntro): array
@@ -73,7 +74,7 @@ final class McpQuickModeTree
     }
 
     /**
-     * @param array{type: string, name: string, label: string, placeholder: string, hint: string, size: string, width: string, height: string, default_value: string, max_length: int, readonly: bool, widget: string, options: list<array{label: string, value: string, selected: bool}>, multiple: bool, checked: bool, value: string, required: bool, required_message: string, page: int} $field
+     * @param array{type: string, name: string, label: string, placeholder: string, hint: string, size: string, width: string, height: string, default_value: string, max_length: int, min: string, max: string, step: string, readonly: bool, widget: string, options: list<array{label: string, value: string, selected: bool}>, multiple: bool, checked: bool, value: string, required: bool, required_message: string, page: int} $field
      * @return array<string, mixed>
      */
     public function element(array $field, int $order): array
@@ -81,6 +82,7 @@ final class McpQuickModeTree
         $type = match ($field['type']) {
             'text' => 'bfTextfield',
             'textarea' => 'bfTextarea',
+            'number' => 'bfNumberInput',
             'select' => 'bfSelect',
             'radio' => 'bfRadioGroup',
             'checkbox_group' => 'bfCheckboxGroup',
@@ -125,6 +127,13 @@ final class McpQuickModeTree
             $properties['showMaxlengthCounter'] = true;
             $properties['width'] = $field['width'];
             $properties['height'] = $field['height'];
+        } elseif ($type === 'bfNumberInput') {
+            $properties['maxLength'] = '';
+            $properties['size'] = '';
+            $properties['range'] = false;
+            $properties['min'] = $field['min'];
+            $properties['max'] = $field['max'];
+            $properties['step'] = $field['step'];
         }
         if ($type === 'bfSelect') {
             $properties['multiple'] = $field['multiple'];
@@ -142,6 +151,11 @@ final class McpQuickModeTree
             $properties['validationFunctionName'] = 'ff_valuenotempty';
             $properties['validationCondition'] = 1;
             $properties['validationMessage'] = $field['required_message'];
+            if (in_array($type, RequiredAnswerValidator::TYPES, true)) {
+                // Shows the asterisk, and asks the server to check the answer as well as the browser.
+                $properties['required'] = true;
+                $properties[RequiredAnswerValidator::MARKER] = true;
+            }
         }
 
         return [
@@ -218,7 +232,7 @@ final class McpQuickModeTree
                 if (
                     !is_string($nodeId) || isset($quickmodeIds[$nodeId])
                     || ($properties['type'] ?? null) !== 'element'
-                    || !in_array($properties['bfType'] ?? null, ['bfTextfield', 'bfTextarea', 'bfSelect', 'bfRadioGroup', 'bfCheckboxGroup', 'bfCheckbox'], true)
+                    || !in_array($properties['bfType'] ?? null, ['bfTextfield', 'bfTextarea', 'bfNumberInput', 'bfSelect', 'bfRadioGroup', 'bfCheckboxGroup', 'bfCheckbox'], true)
                     || array_diff($requiredProperties, array_keys($properties)) !== []
                     || !is_array($node['children'] ?? null) || $node['children'] !== []
                 ) {
@@ -229,7 +243,9 @@ final class McpQuickModeTree
                 if (
                     $dbId <= 0 || isset($elementIds[$dbId]) || $fieldName === '' || mb_strlen($fieldName) > 255
                     || preg_match('/[\x00-\x1F\x7F]/u', $fieldName)
-                    || !is_string($properties['value']) || !is_string($properties['label'])
+                    || !(is_string($properties['value'])
+                        || ($properties['bfType'] === 'bfNumberInput' && (is_int($properties['value']) || is_float($properties['value']))))
+                    || !is_string($properties['label'])
                     || mb_strlen($properties['label']) > 255
                     || mb_strlen($this->input->stringValue($properties['placeholder'] ?? '')) > 255
                 ) {

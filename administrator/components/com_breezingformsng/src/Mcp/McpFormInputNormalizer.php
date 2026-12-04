@@ -56,7 +56,7 @@ final class McpFormInputNormalizer
     }
 
     /**
-     * @return list<array{type: string, name: string, label: string, placeholder: string, hint: string, size: string, width: string, height: string, default_value: string, max_length: int, readonly: bool, widget: string, options: list<array{label: string, value: string, selected: bool}>, multiple: bool, checked: bool, value: string, required: bool, required_message: string, page: int}>
+     * @return list<array{type: string, name: string, label: string, placeholder: string, hint: string, size: string, width: string, height: string, default_value: string, max_length: int, min: string, max: string, step: string, readonly: bool, widget: string, options: list<array{label: string, value: string, selected: bool}>, multiple: bool, checked: bool, value: string, required: bool, required_message: string, page: int}>
      * @throws ToolException
      */
     public function normalizeFields(mixed $fields): array
@@ -84,14 +84,24 @@ final class McpFormInputNormalizer
             $maxLength = $field['max_length'] ?? 0;
             $readOnly = $field['readonly'] ?? false;
             $widget = $this->normalizeEditableWidget($field['widget'] ?? '');
-            if (!in_array($type, ['text', 'textarea', 'select', 'radio', 'checkbox_group', 'checkbox'], true)) {
-                throw new ToolException('Supported field types are text, textarea, select, radio, checkbox_group and checkbox.');
+            if (!in_array($type, ['text', 'textarea', 'number', 'select', 'radio', 'checkbox_group', 'checkbox'], true)) {
+                throw new ToolException('Supported field types are text, textarea, number, select, radio, checkbox_group and checkbox.');
             }
             if (
                 mb_strlen($defaultValue) > 4000
-                || (array_key_exists('default_value', $field) && !in_array($type, ['text', 'textarea'], true))
+                || (array_key_exists('default_value', $field) && !in_array($type, ['text', 'textarea', 'number'], true))
             ) {
-                throw new ToolException('Default values are limited to 4000 characters and are only supported on text or textarea fields.');
+                throw new ToolException('Default values are limited to 4000 characters and are only supported on text, textarea or number fields.');
+            }
+            if ($type !== 'number' && array_intersect_key($field, ['min' => 1, 'max' => 1, 'step' => 1]) !== []) {
+                throw new ToolException('Minimum, maximum and step settings are only supported on number fields.');
+            }
+            $minimum = McpNumberSettings::number($field['min'] ?? '', 'minimum');
+            $maximum = McpNumberSettings::number($field['max'] ?? '', 'maximum');
+            $step = McpNumberSettings::number($field['step'] ?? '1', 'step', false);
+            if ($type === 'number') {
+                McpNumberSettings::assertConsistent($minimum, $maximum, $step, $defaultValue);
+                $defaultValue = trim($defaultValue);
             }
             if ($widget !== '' && $type !== 'text') {
                 throw new ToolException('Widgets can only be used on text fields.');
@@ -130,8 +140,8 @@ final class McpFormInputNormalizer
             ) {
                 throw new ToolException('Maximum length must be from 0 to 10000 and can only be set on text or textarea fields.');
             }
-            if (!is_bool($readOnly) || (array_key_exists('readonly', $field) && !in_array($type, ['text', 'textarea'], true))) {
-                throw new ToolException('Only text and textarea fields support the read-only setting.');
+            if (!is_bool($readOnly) || (array_key_exists('readonly', $field) && !in_array($type, ['text', 'textarea', 'number'], true))) {
+                throw new ToolException('Only text, textarea and number fields support the read-only setting.');
             }
             if (!preg_match('/^[A-Za-z][A-Za-z0-9_]{0,99}$/D', $name)) {
                 throw new ToolException('Field names must start with a letter and contain only letters, numbers and underscores.');
@@ -159,9 +169,9 @@ final class McpFormInputNormalizer
             $required = $field['required'] ?? false;
             if (
                 !is_bool($required) || ((array_key_exists('required', $field) || array_key_exists('required_message', $field))
-                && !in_array($type, ['text', 'textarea'], true))
+                && !in_array($type, ['text', 'textarea', 'number', 'select', 'radio'], true))
             ) {
-                throw new ToolException('Only text and textarea fields can use the required setting.');
+                throw new ToolException('Only text, textarea, number, select and radio fields can use the required setting.');
             }
             $requiredMessage = $field['required_message'] ?? '';
             if (!is_string($requiredMessage) || mb_strlen($requiredMessage) > 255) {
@@ -176,12 +186,15 @@ final class McpFormInputNormalizer
                 $this->requiredValidationScriptId();
             }
             $allowMultipleSelections = $type === 'checkbox_group' || ($type === 'select' && $multiple);
-            $choices = $this->normalizeChoices($field['options'] ?? [], $allowMultipleSelections);
+            $choices = $this->normalizeChoices($field['options'] ?? [], $allowMultipleSelections, $type === 'select' && !$multiple);
             if (in_array($type, ['select', 'radio', 'checkbox_group'], true) && $choices === []) {
                 throw new ToolException('Select, radio and checkbox_group fields need at least one choice.');
             }
-            if (in_array($type, ['text', 'textarea', 'checkbox'], true) && $choices !== []) {
-                throw new ToolException('Text, textarea and checkbox fields cannot have choice options.');
+            if (in_array($type, ['text', 'textarea', 'number', 'checkbox'], true) && $choices !== []) {
+                throw new ToolException('Text, textarea, number and checkbox fields cannot have choice options.');
+            }
+            if ($required && $type === 'radio') {
+                $this->assertRequirableRadio(count($choices));
             }
             $page = $field['page'] ?? 1;
             if (!is_int($page) || $page < 1) {
@@ -204,6 +217,9 @@ final class McpFormInputNormalizer
                 'height' => $height,
                 'default_value' => $defaultValue,
                 'max_length' => $maxLength,
+                'min' => $minimum,
+                'max' => $maximum,
+                'step' => $step,
                 'readonly' => $readOnly,
                 'widget' => $widget,
                 'options' => $choices,
@@ -248,8 +264,25 @@ final class McpFormInputNormalizer
         return $intro;
     }
 
-    /** @return list<array{label: string, value: string, selected: bool}> */
-    public function normalizeChoices(mixed $choices, bool $allowMultipleSelections = true): array
+    /**
+     * The browser reads the value of a lone radio button even when it is not ticked,
+     * so the non-empty validation would always pass.
+     *
+     * @throws ToolException
+     */
+    public function assertRequirableRadio(int $choiceCount): void
+    {
+        if ($choiceCount < 2) {
+            throw new ToolException('A required radio field needs at least two choices.');
+        }
+    }
+
+    /**
+     * @param bool $allowEmptyFirst Whether the first choice may have an empty value: the "choose" entry of a
+     *                              single select, which does not count as an answer.
+     * @return list<array{label: string, value: string, selected: bool}>
+     */
+    public function normalizeChoices(mixed $choices, bool $allowMultipleSelections = true, bool $allowEmptyFirst = false): array
     {
         if (!is_array($choices) || !array_is_list($choices) || count($choices) > 30) {
             throw new ToolException('Choice options must be a list of at most 30 items.');
@@ -272,7 +305,8 @@ final class McpFormInputNormalizer
             if (!$allowMultipleSelections && $selectedCount > 1) {
                 throw new ToolException('Select fields and radio groups can have at most one initially selected choice.');
             }
-            foreach ([$label, $value] as $text) {
+            $emptyChoose = $allowEmptyFirst && $normalized === [] && $value === '';
+            foreach ($emptyChoose ? [$label] : [$label, $value] as $text) {
                 if ($text === '' || mb_strlen($text) > 255 || preg_match('/[;\r\n\x00]/u', $text)) {
                     throw new ToolException('Choice labels and values must be non-empty plain text of at most 255 characters without semicolons or line breaks.');
                 }

@@ -38,8 +38,8 @@ exige `core.delete` et `core.edit.state`; la restauration exige
 
 - `bfng_list_forms` : liste paginée des formulaires (recherche, état,
   `limit`, `offset`).
-- `bfng_get_form` : un formulaire par ID ou par nom, avec ses réglages et ses
-  éléments. Pour QuickMode, chaque élément inclut aussi les réglages sûrs comme
+- `bfng_get_form` : un formulaire par ID ou par nom, avec sa version, ses
+  réglages et ses éléments. Pour QuickMode, chaque élément inclut aussi les réglages sûrs comme
   l’aide, les dimensions, la valeur initiale, la longueur maximale, le mode
   lecture seule et l’état obligatoire (`null` si une validation personnalisée
   empêche de le déterminer). Les pages donnent leur introduction en texte brut ;
@@ -75,13 +75,14 @@ exige `core.delete` et `core.edit.state`; la restauration exige
   tables et d’extensions restent dans le rapport.
 - `bfng_create_form` : crée un formulaire dépublié avec le nom interne, le
   titre, une description facultative, une introduction en texte brut pour la
-  première page et jusqu’à 30 champs texte, zone de texte, liste simple ou
-  multiple, radio, groupe de cases à cocher ou case à cocher.
+  première page et jusqu’à 30 champs texte, zone de texte, nombre, liste simple
+  ou multiple, radio, groupe de cases à cocher ou case à cocher.
   Les noms de champ sont uniques et les libellés, espaces réservés et choix
   sont du texte brut. Les choix peuvent définir les valeurs initiales, une case
   peut être précochée et une liste peut accepter plusieurs réponses. Les champs
-  texte et zone de texte peuvent être obligatoires ou en lecture seule, avec un
-  message facultatif, une indication d’aide, une valeur initiale, une longueur
+  texte, zone de texte, nombre, liste et radio peuvent être obligatoires, avec un message
+  facultatif (voir « Champs obligatoires »). Les champs texte, zone de texte et
+  nombre peuvent être en lecture seule, avec une indication d’aide, une valeur initiale, une longueur
   maximale et des dimensions de présentation. Les dimensions acceptent seulement
   des valeurs CSS simples en px, %, em, rem, ch, vw ou vh, ou `auto`.
   Seule la validation standard « valeur non vide » est disponible. Les scripts
@@ -98,8 +99,8 @@ exige `core.delete` et `core.edit.state`; la restauration exige
   formulaires supprimés ne peuvent pas être modifiés. Le verrouillage et
   l’historique Joomla sont appliqués comme lors d’une sauvegarde dans
   l’administration.
-- `bfng_manage_form_fields` : ajoute, modifie ou supprime des champs texte,
-  zone de texte, liste, radio, groupe de cases à cocher et cases à cocher sur
+- `bfng_manage_form_fields` : ajoute, modifie, supprime ou réordonne des champs
+  texte, zone de texte, nombre, liste, radio, groupe de cases à cocher et cases à cocher sur
   les formulaires QuickMode compatibles. La modification peut changer entre
   texte et zone de texte, régler le libellé, l’espace réservé, le caractère
   obligatoire ou en lecture seule, l’indication d’aide, les dimensions, la valeur
@@ -122,7 +123,9 @@ exige `core.delete` et `core.edit.state`; la restauration exige
   refusés. Les
   scripts personnalisés et réglages existants sont préservés et ne peuvent pas
   être modifiés avec cet outil. L’outil ne gère que la validation standard de
-  champ obligatoire pour les champs texte et zone de texte. L’opération est
+  champ obligatoire pour les champs texte, zone de texte, nombre, liste et radio.
+  `expected_version` (la version lue par `bfng_get_form`) fait refuser la
+  modification si le formulaire a une autre version. L’opération est
   verrouillée, versionnée et synchronisée avec
   les vues ContentBuilder NG associées.
   Les champs texte peuvent aussi activer les widgets courriel, URL, téléphone,
@@ -135,6 +138,43 @@ exige `core.delete` et `core.edit.state`; la restauration exige
   champ est égale ou différente d’un texte simple. Les règles existantes dont
   la structure ne peut pas être préservée sont refusées, sans modification du
   formulaire.
+### Champs numériques
+
+`min`, `max`, `step` et la valeur initiale sont des nombres décimaux donnés en
+texte. Sont refusés : un pas nul ou négatif, un minimum supérieur au maximum et
+une valeur initiale hors bornes. Un champ déjà mal réglé dans l’éditeur reste
+modifiable tant que ces réglages ne sont pas touchés ; ceux d’un champ à widget
+(note), caractère obligatoire compris, se règlent dans l’éditeur. Les bornes ne
+sont pas contrôlées par le serveur à l’envoi.
+
+### Ordre des champs et des pages
+
+- `field_order` donne, pour une ou plusieurs pages, tous leurs champs une seule
+  fois dans le nouvel ordre ; `page_order` donne tous les numéros de page une
+  seule fois. Un ordre incomplet ou avec doublon est refusé.
+- Un réordonnancement se fait dans un appel à part et exige `expected_version`.
+  Il est permis quand le formulaire a des soumissions : les valeurs
+  enregistrées ne changent pas.
+- Il est refusé si un champ testé par une règle de visibilité passait sous le
+  champ qu’elle affiche ou masque, ou si les règles ne sont pas lisibles par
+  MCP.
+- Un ordre des pages est aussi refusé s’il déplace la page de remerciement, ou
+  si le formulaire a des scripts ou pièces de formulaire, ou du code propre à un
+  champ, qui peuvent désigner des numéros de page.
+
+### Champs obligatoires
+
+- Un groupe radio obligatoire a au moins deux choix.
+- La première option d’une liste simple peut avoir une valeur vide (entrée
+  « Choisir ») : la laisser sélectionnée ne compte pas comme une réponse.
+- Une liste, un groupe radio ou un champ numérique rendu obligatoire par MCP
+  est contrôlé par le navigateur et par le serveur ; zéro est une réponse. Les champs obligatoires réglés auparavant
+  restent contrôlés par le navigateur seul.
+- Le serveur n’exige pas un champ que les règles de visibilité ont pu masquer
+  (seule une règle qui l’affiche et correspond aux réponses prouve qu’il était
+  visible), un champ placé dans une section, ni les champs d’un envoi passant
+  par ContentBuilder NG.
+
 - `bfng_trash_form` et `bfng_restore_form` : déplacent un formulaire dans la
   corbeille Joomla, puis le restaurent à l’état dépublié. Le déplacement à la
   corbeille conserve le formulaire et ses soumissions ; aucune suppression

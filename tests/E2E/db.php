@@ -360,6 +360,25 @@ switch ($argv[1] ?? '') {
         $db->query("INSERT INTO {$map} (user_id, group_id) VALUES ({$userId}, " . (int) ($argv[4] ?? 2) . ')');
         echo $userId;
         break;
+    case 'api-access':
+        // api-access <group id> <0|1>: lets the group log in to the API and hold a Joomla API token.
+        $group = (int) ($argv[2] ?? 0);
+        $allowed = ($argv[3] ?? '') === '1';
+        $assets = $config->dbprefix . 'assets';
+        $rules = json_decode($db->query("SELECT rules FROM {$assets} WHERE name = 'root.1'")->fetch_assoc()['rules'], true);
+        unset($rules['core.login.api'][$group]);
+        if ($allowed) {
+            $rules['core.login.api'][$group] = 1;
+        }
+        $db->query("UPDATE {$assets} SET rules = '" . $db->real_escape_string(json_encode($rules)) . "' WHERE name = 'root.1'");
+        $extensions = $config->dbprefix . 'extensions';
+        $where = "type = 'plugin' AND folder = 'user' AND element = 'token'";
+        $params = json_decode($db->query("SELECT params FROM {$extensions} WHERE {$where}")->fetch_assoc()['params'], true) ?: [];
+        $groups = array_diff(array_map('intval', (array) ($params['allowedUserGroups'] ?? [8])), [$group]);
+        $params['allowedUserGroups'] = array_values($allowed ? [...$groups, $group] : $groups);
+        $db->query("UPDATE {$extensions} SET params = '" . $db->real_escape_string(json_encode($params)) . "' WHERE {$where}");
+        echo 'ok';
+        break;
     case 'component-rules':
         // component-rules <json>: the permissions of the component, as the Permissions tab stores them.
         $db->query("UPDATE {$config->dbprefix}assets SET rules = '" . $db->real_escape_string($argv[2] ?? '{}') . "' WHERE name = 'com_breezingformsng'");
