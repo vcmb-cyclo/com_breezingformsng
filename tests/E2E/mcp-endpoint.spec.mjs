@@ -293,6 +293,44 @@ test.describe('MCP endpoint', () => {
         expect(cleanedUp.structuredContent).toEqual({ id: formId, state: 'trashed' });
     });
 
+    test('a partial update keeps what it leaves out, and an empty title is refused', async () => {
+        const name = `e2e_mcp_partial_${Date.now()}`;
+        const created = await callTool(16, 'bfng_create_form', { name, title: 'MCP partial update' });
+        expect(created.isError).toBe(false);
+        const formId = created.structuredContent.id;
+
+        const published = await callTool(17, 'bfng_update_form', { id: formId, published: true });
+        expect(published.isError).toBe(false);
+        expect(published.structuredContent).toEqual(expect.objectContaining({
+            name, title: 'MCP partial update', published: true,
+        }));
+
+        const resized = await callTool(18, 'bfng_update_form', { id: formId, widthmode: 1, width: 80 });
+        expect(resized.isError).toBe(false);
+
+        const notified = await callTool(19, 'bfng_update_form', {
+            id: formId, email_notifications: true, notification_recipient: 'mcp@example.invalid',
+        });
+        expect(notified.isError).toBe(false);
+
+        const described = await callTool(20, 'bfng_update_form', { id: formId, description: 'Changed alone.' });
+        expect(described.isError).toBe(false);
+
+        // A title of blanks passes the input schema: the writer refuses it.
+        const blank = await callTool(21, 'bfng_update_form', { id: formId, title: '   ' });
+        expect(blank.isError).toBe(true);
+        expect(JSON.stringify(blank)).toContain('Form title must not be empty.');
+
+        const saved = await callTool(22, 'bfng_get_form', { id: formId });
+        expect(saved.structuredContent).toEqual(expect.objectContaining({
+            name, title: 'MCP partial update', published: true,
+            settings: expect.objectContaining({ notification_address_set: true, width: 80, widthmode: 1 }),
+        }));
+
+        const cleanedUp = await callTool(23, 'bfng_trash_form', { id: formId });
+        expect(cleanedUp.structuredContent).toEqual({ id: formId, state: 'trashed' });
+    });
+
     test('legacy protocol batches are accepted but newer protocol batches are rejected', async () => {
         const batch = [
             { jsonrpc: '2.0', id: 1, method: 'ping' },
