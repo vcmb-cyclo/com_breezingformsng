@@ -15,7 +15,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * The state of the package module on the Extensions screen.
  */
-final class AboutModuleStateTest extends TestCase
+final class DashboardModuleStateTest extends TestCase
 {
     private const ADMIN = __DIR__ . '/../../administrator/components/com_breezingformsng';
 
@@ -29,7 +29,7 @@ final class AboutModuleStateTest extends TestCase
 
     public function testTheModuleStateNeedsTheInstallerRightsAndModel(): void
     {
-        $controller = $this->read('/src/Controller/AboutController.php');
+        $controller = $this->read('/src/Controller/DashboardController.php');
 
         self::assertMatchesRegularExpression(
             "/\\\$allowed = \\\$isModule\s+\? \\\$user->authorise\('core\.manage', 'com_installer'\)\s+"
@@ -44,12 +44,12 @@ final class AboutModuleStateTest extends TestCase
     {
         self::assertMatchesRegularExpression(
             "/function isPackageModule\(.*?=== 'module' && NgExtensions::owns\(/s",
-            $this->read('/src/Model/AboutModel.php')
+            $this->read('/src/Model/DashboardModel.php')
         );
         self::assertStringContainsString(
             "'module' => \$this->canEditModuleState",
-            $this->read('/src/View/About/HtmlView.php')
+            $this->read('/src/View/Dashboard/HtmlView.php')
         );
-        self::assertStringContainsString("!empty(\$plugin['canToggle'])", $this->read('/tmpl/about/extensions.php'));
+        self::assertStringContainsString("!empty(\$plugin['canToggle'])", $this->read('/tmpl/dashboard/extensions.php'));
     }
 }

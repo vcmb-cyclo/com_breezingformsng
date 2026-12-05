@@ -18,7 +18,7 @@ use Joomla\CMS\Router\Route;
 use Vcmb\Component\BreezingformsNG\Administrator\Service\DatabaseRepairService;
 use Vcmb\Component\BreezingformsNG\Administrator\Service\ExtensionAdminLink;
 
-/** @var \Vcmb\Component\BreezingformsNG\Administrator\View\About\HtmlView $this */
+/** @var \Vcmb\Component\BreezingformsNG\Administrator\View\Dashboard\HtmlView $this */
 
 Text::script('COM_BREEZINGFORMSNG_ABOUT_AUDIT_ORPHAN_TRANSFER_SELECT_FIRST');
 Text::script('JCLOSE');
@@ -131,7 +131,7 @@ if (($auditReport['generated_at'] ?? '') !== '') {
 }
 ?>
 
-<form action="<?php echo Route::_('index.php?option=com_breezingformsng&task=about.display&view=about&layout=audit'); ?>" method="post" name="adminForm" id="adminForm">
+<form action="<?php echo Route::_('index.php?option=com_breezingformsng&task=dashboard.display&view=dashboard&layout=audit'); ?>" method="post" name="adminForm" id="adminForm">
     <div class="card mt-3" id="bf-audit-section">
         <div class="card-body p-3 p-lg-4">
         <?php /** @psalm-suppress InvalidScope */ if (!$this->canRepair) : ?>
@@ -318,7 +318,7 @@ if (($auditReport['generated_at'] ?? '') !== '') {
                                     <span class="text-muted ms-2"><?php echo Text::sprintf('COM_BREEZINGFORMSNG_ABOUT_AUDIT_LEGACY_TABLE_ROW_COUNT', $rows); ?></span>
                                     <?php if ($table === '#__breezingforms' && $rows === 0 && $this->canDeleteOrphans) : ?>
                                         <button type="button" class="btn btn-sm btn-outline-danger ms-2"
-                                            onclick="if (window.confirm(<?php echo htmlspecialchars((string) json_encode(Text::_('COM_BREEZINGFORMSNG_ABOUT_AUDIT_LEGACY_TABLE_DELETE_CONFIRM'), JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP | JSON_HEX_TAG), ENT_QUOTES, 'UTF-8'); ?>)) { Joomla.submitform('about.deleteLegacyBreezingformsTable'); }">
+                                            onclick="if (window.confirm(<?php echo htmlspecialchars((string) json_encode(Text::_('COM_BREEZINGFORMSNG_ABOUT_AUDIT_LEGACY_TABLE_DELETE_CONFIRM'), JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP | JSON_HEX_TAG), ENT_QUOTES, 'UTF-8'); ?>)) { Joomla.submitform('dashboard.deleteLegacyBreezingformsTable'); }">
                                             <span class="icon-trash" aria-hidden="true"></span>
                                             <?php echo Text::_('COM_BREEZINGFORMSNG_ABOUT_AUDIT_LEGACY_TABLE_DELETE'); ?>
                                         </button>
@@ -356,7 +356,7 @@ if (($auditReport['generated_at'] ?? '') !== '') {
                             <button
                                 type="submit"
                                 class="btn btn-sm btn-warning"
-                                onclick="document.getElementById('bf-about-task').value='about.deleteStaleInstallerTemp';"
+                                onclick="document.getElementById('bf-about-task').value='dashboard.deleteStaleInstallerTemp';"
                                 title="<?php echo htmlspecialchars(Text::_('COM_BREEZINGFORMSNG_ABOUT_AUDIT_STALE_INSTALLER_TEMP_REPAIR_SELECTED_TIP'), ENT_QUOTES, 'UTF-8'); ?>"
                             >
                                 <span class="icon-trash me-1" aria-hidden="true"></span><?php echo Text::_('COM_BREEZINGFORMSNG_ABOUT_AUDIT_STALE_INSTALLER_TEMP_REPAIR_SELECTED'); ?>
@@ -379,7 +379,7 @@ if (($auditReport['generated_at'] ?? '') !== '') {
                                         class="btn btn-sm btn-warning ms-2"
                                         name="stale_installer_temp_dir"
                                         value="<?php echo htmlspecialchars((string) $dir, ENT_QUOTES, 'UTF-8'); ?>"
-                                        onclick="document.getElementById('bf-about-task').value='about.deleteStaleInstallerTemp';"
+                                        onclick="document.getElementById('bf-about-task').value='dashboard.deleteStaleInstallerTemp';"
                                         title="<?php echo htmlspecialchars(Text::_('COM_BREEZINGFORMSNG_ABOUT_AUDIT_STALE_INSTALLER_TEMP_REPAIR_TIP'), ENT_QUOTES, 'UTF-8'); ?>"
                                         aria-label="<?php echo htmlspecialchars(Text::_('COM_BREEZINGFORMSNG_ABOUT_AUDIT_STALE_INSTALLER_TEMP_REPAIR'), ENT_QUOTES, 'UTF-8'); ?>"
                                     ><span class="icon-trash" aria-hidden="true"></span></button>
@@ -395,7 +395,7 @@ if (($auditReport['generated_at'] ?? '') !== '') {
                         <div class="d-flex flex-wrap justify-content-end mb-2">
                             <button type="button" class="btn btn-sm btn-outline-danger"
                                 title="<?php echo htmlspecialchars(Text::_('COM_BREEZINGFORMSNG_ABOUT_AUDIT_MENU_DELETE_SELECTED_TIP'), ENT_QUOTES, 'UTF-8'); ?>"
-                                onclick="if (window.confirm('<?php echo htmlspecialchars(Text::_('COM_BREEZINGFORMSNG_ABOUT_AUDIT_MENU_DELETE_SELECTED_CONFIRM'), ENT_QUOTES, 'UTF-8'); ?>')) { document.getElementById('bf-menu-item-id').value = ''; Joomla.submitform('about.deleteMenuItem'); }">
+                                onclick="if (window.confirm('<?php echo htmlspecialchars(Text::_('COM_BREEZINGFORMSNG_ABOUT_AUDIT_MENU_DELETE_SELECTED_CONFIRM'), ENT_QUOTES, 'UTF-8'); ?>')) { document.getElementById('bf-menu-item-id').value = ''; Joomla.submitform('dashboard.deleteMenuItem'); }">
                                 <span class="icon-trash me-1" aria-hidden="true"></span><?php echo Text::_('COM_BREEZINGFORMSNG_ABOUT_AUDIT_MENU_DELETE_SELECTED'); ?>
                             </button>
                         </div>
@@ -431,7 +431,7 @@ if (($auditReport['generated_at'] ?? '') !== '') {
                                             <?php if ($menuId > 0) : ?>
                                                 <button type="button" class="btn btn-sm btn-outline-danger"
                                                     title="<?php echo htmlspecialchars(Text::_('COM_BREEZINGFORMSNG_ABOUT_AUDIT_MENU_DELETE'), ENT_QUOTES, 'UTF-8'); ?>"
-                                                    onclick="if (window.confirm('<?php echo htmlspecialchars(Text::sprintf('COM_BREEZINGFORMSNG_ABOUT_AUDIT_MENU_DELETE_CONFIRM', $menuId), ENT_QUOTES, 'UTF-8'); ?>')) { document.getElementById('bf-menu-item-id').value = '<?php echo $menuId; ?>'; Joomla.submitform('about.deleteMenuItem'); }">
+                                                    onclick="if (window.confirm('<?php echo htmlspecialchars(Text::sprintf('COM_BREEZINGFORMSNG_ABOUT_AUDIT_MENU_DELETE_CONFIRM', $menuId), ENT_QUOTES, 'UTF-8'); ?>')) { document.getElementById('bf-menu-item-id').value = '<?php echo $menuId; ?>'; Joomla.submitform('dashboard.deleteMenuItem'); }">
                                                     <span class="icon-trash" aria-hidden="true"></span>
                                                     <span class="visually-hidden"><?php echo Text::_('COM_BREEZINGFORMSNG_ABOUT_AUDIT_MENU_DELETE'); ?></span>
                                                 </button>
@@ -475,7 +475,7 @@ if (($auditReport['generated_at'] ?? '') !== '') {
                                                 type="button"
                                                 class="btn btn-sm btn-link link-danger p-0 align-baseline"
                                                 title="<?php echo htmlspecialchars(Text::sprintf('COM_BREEZINGFORMSNG_ABOUT_AUDIT_DUPLICATE_FORM_DELETE', $dropId), ENT_QUOTES, 'UTF-8'); ?>"
-                                                onclick="if (window.confirm('<?php echo htmlspecialchars(Text::sprintf('COM_BREEZINGFORMSNG_ABOUT_AUDIT_DUPLICATE_FORM_DELETE_CONFIRM', $dropId), ENT_QUOTES, 'UTF-8'); ?>')) { document.getElementById('bf-duplicate-form-id').value = '<?php echo $dropId; ?>'; Joomla.submitform('about.deleteDuplicateForm'); }"
+                                                onclick="if (window.confirm('<?php echo htmlspecialchars(Text::sprintf('COM_BREEZINGFORMSNG_ABOUT_AUDIT_DUPLICATE_FORM_DELETE_CONFIRM', $dropId), ENT_QUOTES, 'UTF-8'); ?>')) { document.getElementById('bf-duplicate-form-id').value = '<?php echo $dropId; ?>'; Joomla.submitform('dashboard.deleteDuplicateForm'); }"
                                             ><span class="icon-trash" aria-hidden="true"></span><span class="visually-hidden"><?php echo htmlspecialchars(Text::sprintf('COM_BREEZINGFORMSNG_ABOUT_AUDIT_DUPLICATE_FORM_DELETE', $dropId), ENT_QUOTES, 'UTF-8'); ?></span></button><?php
                                              endif; ?>
                                         </span>
@@ -517,7 +517,7 @@ if (($auditReport['generated_at'] ?? '') !== '') {
                                 <input type="checkbox" class="form-check-input" data-bf-select-all="legacy-extensions" aria-label="<?php echo htmlspecialchars(Text::_('COM_BREEZINGFORMSNG_ABOUT_AUDIT_DUPLICATE_INDEX_SELECT_ALL'), ENT_QUOTES, 'UTF-8'); ?>">
                                 <span class="form-check-label"><?php echo Text::_('COM_BREEZINGFORMSNG_ABOUT_AUDIT_DUPLICATE_INDEX_SELECT_ALL'); ?></span>
                             </label>
-                            <button type="submit" class="btn btn-sm btn-warning" title="<?php echo htmlspecialchars(Text::_('COM_BREEZINGFORMSNG_ABOUT_AUDIT_EXTENSION_LEGACY_REMOVE_SELECTED_TIP'), ENT_QUOTES, 'UTF-8'); ?>" onclick="if (!window.confirm('<?php echo htmlspecialchars(Text::_('COM_BREEZINGFORMSNG_ABOUT_AUDIT_EXTENSION_LEGACY_CONFIRM'), ENT_QUOTES, 'UTF-8'); ?>')) { return false; } document.getElementById('bf-about-task').value='about.removeLegacyExtensions';document.getElementById('bf-legacy-extension').value='';"><span class="icon-trash me-1" aria-hidden="true"></span><?php echo Text::_('COM_BREEZINGFORMSNG_ABOUT_AUDIT_EXTENSION_LEGACY_REMOVE_SELECTED'); ?></button>
+                            <button type="submit" class="btn btn-sm btn-warning" title="<?php echo htmlspecialchars(Text::_('COM_BREEZINGFORMSNG_ABOUT_AUDIT_EXTENSION_LEGACY_REMOVE_SELECTED_TIP'), ENT_QUOTES, 'UTF-8'); ?>" onclick="if (!window.confirm('<?php echo htmlspecialchars(Text::_('COM_BREEZINGFORMSNG_ABOUT_AUDIT_EXTENSION_LEGACY_CONFIRM'), ENT_QUOTES, 'UTF-8'); ?>')) { return false; } document.getElementById('bf-about-task').value='dashboard.removeLegacyExtensions';document.getElementById('bf-legacy-extension').value='';"><span class="icon-trash me-1" aria-hidden="true"></span><?php echo Text::_('COM_BREEZINGFORMSNG_ABOUT_AUDIT_EXTENSION_LEGACY_REMOVE_SELECTED'); ?></button>
                         </div>
                         <ul class="list-unstyled mb-0">
                             <?php foreach ($auditExtensionLegacy as $index => $entry) : ?>
@@ -527,7 +527,7 @@ if (($auditReport['generated_at'] ?? '') !== '') {
                                     <input type="checkbox" class="form-check-input mt-0" data-bf-select-item="legacy-extensions" name="legacy_extensions[]" value="<?php echo $legacyId; ?>" aria-label="<?php echo htmlspecialchars(Text::sprintf('COM_BREEZINGFORMSNG_ABOUT_AUDIT_EXTENSION_LEGACY_SELECT_ONE', (int) $index + 1), ENT_QUOTES, 'UTF-8'); ?>">
                                     <a href="<?php echo htmlspecialchars(Route::_($legacyUrl, false), ENT_QUOTES, 'UTF-8'); ?>" target="_blank" rel="noopener" title="<?php echo htmlspecialchars(Text::_('COM_BREEZINGFORMSNG_ABOUT_AUDIT_EXTENSION_LEGACY_MANAGE'), ENT_QUOTES, 'UTF-8'); ?>"><code><?php echo htmlspecialchars((string) ($entry['type'] ?? '') . '/' . ((string) ($entry['folder'] ?? '') !== '' ? (string) $entry['folder'] . '/' : '') . (string) ($entry['element'] ?? ''), ENT_QUOTES, 'UTF-8'); ?></code></a>
                                     <span class="text-muted">(#<?php echo $legacyId; ?>)</span>
-                                    <button type="submit" class="btn btn-sm btn-warning" title="<?php echo htmlspecialchars(Text::_('COM_BREEZINGFORMSNG_ABOUT_AUDIT_EXTENSION_LEGACY_REMOVE_TIP'), ENT_QUOTES, 'UTF-8'); ?>" aria-label="<?php echo htmlspecialchars(Text::_('COM_BREEZINGFORMSNG_ABOUT_AUDIT_EXTENSION_LEGACY_REMOVE'), ENT_QUOTES, 'UTF-8'); ?>" onclick="if (!window.confirm('<?php echo htmlspecialchars(Text::_('COM_BREEZINGFORMSNG_ABOUT_AUDIT_EXTENSION_LEGACY_CONFIRM'), ENT_QUOTES, 'UTF-8'); ?>')) { return false; } document.getElementById('bf-about-task').value='about.removeLegacyExtensions';document.getElementById('bf-legacy-extension').value='<?php echo $legacyId; ?>';"><span class="icon-trash" aria-hidden="true"></span></button>
+                                    <button type="submit" class="btn btn-sm btn-warning" title="<?php echo htmlspecialchars(Text::_('COM_BREEZINGFORMSNG_ABOUT_AUDIT_EXTENSION_LEGACY_REMOVE_TIP'), ENT_QUOTES, 'UTF-8'); ?>" aria-label="<?php echo htmlspecialchars(Text::_('COM_BREEZINGFORMSNG_ABOUT_AUDIT_EXTENSION_LEGACY_REMOVE'), ENT_QUOTES, 'UTF-8'); ?>" onclick="if (!window.confirm('<?php echo htmlspecialchars(Text::_('COM_BREEZINGFORMSNG_ABOUT_AUDIT_EXTENSION_LEGACY_CONFIRM'), ENT_QUOTES, 'UTF-8'); ?>')) { return false; } document.getElementById('bf-about-task').value='dashboard.removeLegacyExtensions';document.getElementById('bf-legacy-extension').value='<?php echo $legacyId; ?>';"><span class="icon-trash" aria-hidden="true"></span></button>
                                 </li>
                             <?php endforeach; ?>
                         </ul>
@@ -542,7 +542,7 @@ if (($auditReport['generated_at'] ?? '') !== '') {
                                 <input type="checkbox" class="form-check-input" data-bf-select-all="table-collations" aria-label="<?php echo htmlspecialchars(Text::_('COM_BREEZINGFORMSNG_ABOUT_AUDIT_DUPLICATE_INDEX_SELECT_ALL'), ENT_QUOTES, 'UTF-8'); ?>">
                                 <span class="form-check-label"><?php echo Text::_('COM_BREEZINGFORMSNG_ABOUT_AUDIT_DUPLICATE_INDEX_SELECT_ALL'); ?></span>
                             </label>
-                            <button type="submit" class="btn btn-sm btn-warning" onclick="document.getElementById('bf-about-task').value='about.repairTableCollations';document.getElementById('bf-table-collation-issue').value='';"><span class="fa-solid fa-wrench me-1" aria-hidden="true"></span><?php echo Text::_('COM_BREEZINGFORMSNG_ABOUT_AUDIT_DUPLICATE_INDEX_REPAIR_SELECTED'); ?></button>
+                            <button type="submit" class="btn btn-sm btn-warning" onclick="document.getElementById('bf-about-task').value='dashboard.repairTableCollations';document.getElementById('bf-table-collation-issue').value='';"><span class="fa-solid fa-wrench me-1" aria-hidden="true"></span><?php echo Text::_('COM_BREEZINGFORMSNG_ABOUT_AUDIT_DUPLICATE_INDEX_REPAIR_SELECTED'); ?></button>
                         </div>
                         <?php foreach ($auditCollationGroups as $groupName => $groupIssues) : ?>
                         <details class="bf-audit-subsection mb-1">
@@ -553,7 +553,7 @@ if (($auditReport['generated_at'] ?? '') !== '') {
                                 <tbody>
                                 <?php foreach ($groupIssues as $index => $issue) : ?>
                                     <?php $tableCollationToken = DatabaseRepairService::getTableCollationSelectionToken((array) $issue); ?>
-                                    <tr class="table-warning"><td><input type="checkbox" class="form-check-input" data-bf-select-item="table-collations" name="table_collation_issues[]" value="<?php echo htmlspecialchars($tableCollationToken, ENT_QUOTES, 'UTF-8'); ?>" aria-label="<?php echo htmlspecialchars(Text::sprintf('COM_BREEZINGFORMSNG_ABOUT_AUDIT_DUPLICATE_INDEX_SELECT_ONE', (int) $index + 1), ENT_QUOTES, 'UTF-8'); ?>"></td><td><code><?php echo htmlspecialchars((string) ($issue['table'] ?? ''), ENT_QUOTES, 'UTF-8'); ?></code></td><td><?php echo htmlspecialchars((string) ($issue['collation'] ?? ''), ENT_QUOTES, 'UTF-8'); ?></td><td><?php echo htmlspecialchars((string) ($issue['expected'] ?? ''), ENT_QUOTES, 'UTF-8'); ?></td><td class="text-nowrap"><button type="submit" class="btn btn-sm btn-warning" onclick="document.getElementById('bf-about-task').value='about.repairTableCollations';document.getElementById('bf-table-collation-issue').value='<?php echo $tableCollationToken; ?>';" title="<?php echo htmlspecialchars(Text::_('COM_BREEZINGFORMSNG_ABOUT_AUDIT_TABLE_COLLATION_REPAIR'), ENT_QUOTES, 'UTF-8'); ?>" aria-label="<?php echo htmlspecialchars(Text::_('COM_BREEZINGFORMSNG_ABOUT_AUDIT_TABLE_COLLATION_REPAIR'), ENT_QUOTES, 'UTF-8'); ?>"><span class="fa-solid fa-wrench" aria-hidden="true"></span></button></td></tr>
+                                    <tr class="table-warning"><td><input type="checkbox" class="form-check-input" data-bf-select-item="table-collations" name="table_collation_issues[]" value="<?php echo htmlspecialchars($tableCollationToken, ENT_QUOTES, 'UTF-8'); ?>" aria-label="<?php echo htmlspecialchars(Text::sprintf('COM_BREEZINGFORMSNG_ABOUT_AUDIT_DUPLICATE_INDEX_SELECT_ONE', (int) $index + 1), ENT_QUOTES, 'UTF-8'); ?>"></td><td><code><?php echo htmlspecialchars((string) ($issue['table'] ?? ''), ENT_QUOTES, 'UTF-8'); ?></code></td><td><?php echo htmlspecialchars((string) ($issue['collation'] ?? ''), ENT_QUOTES, 'UTF-8'); ?></td><td><?php echo htmlspecialchars((string) ($issue['expected'] ?? ''), ENT_QUOTES, 'UTF-8'); ?></td><td class="text-nowrap"><button type="submit" class="btn btn-sm btn-warning" onclick="document.getElementById('bf-about-task').value='dashboard.repairTableCollations';document.getElementById('bf-table-collation-issue').value='<?php echo $tableCollationToken; ?>';" title="<?php echo htmlspecialchars(Text::_('COM_BREEZINGFORMSNG_ABOUT_AUDIT_TABLE_COLLATION_REPAIR'), ENT_QUOTES, 'UTF-8'); ?>" aria-label="<?php echo htmlspecialchars(Text::_('COM_BREEZINGFORMSNG_ABOUT_AUDIT_TABLE_COLLATION_REPAIR'), ENT_QUOTES, 'UTF-8'); ?>"><span class="fa-solid fa-wrench" aria-hidden="true"></span></button></td></tr>
                                 <?php endforeach; ?>
                                 </tbody>
                             </table>
@@ -579,7 +579,7 @@ if (($auditReport['generated_at'] ?? '') !== '') {
                             <button
                                 type="submit"
                                 class="btn btn-sm btn-warning"
-                                onclick="document.getElementById('bf-about-task').value='about.repairColumnCollations';document.getElementById('bf-column-collation-issue').value='';"
+                                onclick="document.getElementById('bf-about-task').value='dashboard.repairColumnCollations';document.getElementById('bf-column-collation-issue').value='';"
                                 title="<?php echo htmlspecialchars(Text::_('COM_BREEZINGFORMSNG_ABOUT_AUDIT_COLUMN_COLLATION_REPAIR_SELECTED_TIP'), ENT_QUOTES, 'UTF-8'); ?>"
                             >
                                 <span class="fa-solid fa-wrench me-1" aria-hidden="true"></span><?php echo Text::_('COM_BREEZINGFORMSNG_ABOUT_AUDIT_COLUMN_COLLATION_REPAIR_SELECTED'); ?>
@@ -594,7 +594,7 @@ if (($auditReport['generated_at'] ?? '') !== '') {
                                 <tbody>
                                 <?php foreach ($groupIssues as $index => $issue) : ?>
                                     <?php $columnCollationToken = DatabaseRepairService::getColumnCollationSelectionToken((array) $issue); ?>
-                                    <tr class="table-warning"><td><input type="checkbox" class="form-check-input" data-bf-select-item="column-collations" name="column_collation_issues[]" value="<?php echo htmlspecialchars($columnCollationToken, ENT_QUOTES, 'UTF-8'); ?>" aria-label="<?php echo htmlspecialchars(Text::sprintf('COM_BREEZINGFORMSNG_ABOUT_AUDIT_COLUMN_COLLATION_SELECT_ONE', (int) $index + 1), ENT_QUOTES, 'UTF-8'); ?>"></td><td><code><?php echo htmlspecialchars((string) ($issue['table'] ?? ''), ENT_QUOTES, 'UTF-8'); ?></code></td><td><code><?php echo htmlspecialchars((string) ($issue['column'] ?? ''), ENT_QUOTES, 'UTF-8'); ?></code></td><td><?php echo htmlspecialchars((string) ($issue['charset'] ?? ''), ENT_QUOTES, 'UTF-8'); ?></td><td><?php echo htmlspecialchars((string) ($issue['collation'] ?? ''), ENT_QUOTES, 'UTF-8'); ?></td><td><?php echo htmlspecialchars((string) ($issue['expected_charset'] ?? '') . ' / ' . (string) ($issue['expected'] ?? ''), ENT_QUOTES, 'UTF-8'); ?></td><td class="text-nowrap"><button type="submit" class="btn btn-sm btn-warning" onclick="document.getElementById('bf-about-task').value='about.repairColumnCollations';document.getElementById('bf-column-collation-issue').value='<?php echo $columnCollationToken; ?>';" title="<?php echo htmlspecialchars(Text::_('COM_BREEZINGFORMSNG_ABOUT_AUDIT_COLUMN_COLLATION_REPAIR_TIP'), ENT_QUOTES, 'UTF-8'); ?>" aria-label="<?php echo htmlspecialchars(Text::_('COM_BREEZINGFORMSNG_ABOUT_AUDIT_COLUMN_COLLATION_REPAIR'), ENT_QUOTES, 'UTF-8'); ?>"><span class="fa-solid fa-wrench" aria-hidden="true"></span></button></td></tr>
+                                    <tr class="table-warning"><td><input type="checkbox" class="form-check-input" data-bf-select-item="column-collations" name="column_collation_issues[]" value="<?php echo htmlspecialchars($columnCollationToken, ENT_QUOTES, 'UTF-8'); ?>" aria-label="<?php echo htmlspecialchars(Text::sprintf('COM_BREEZINGFORMSNG_ABOUT_AUDIT_COLUMN_COLLATION_SELECT_ONE', (int) $index + 1), ENT_QUOTES, 'UTF-8'); ?>"></td><td><code><?php echo htmlspecialchars((string) ($issue['table'] ?? ''), ENT_QUOTES, 'UTF-8'); ?></code></td><td><code><?php echo htmlspecialchars((string) ($issue['column'] ?? ''), ENT_QUOTES, 'UTF-8'); ?></code></td><td><?php echo htmlspecialchars((string) ($issue['charset'] ?? ''), ENT_QUOTES, 'UTF-8'); ?></td><td><?php echo htmlspecialchars((string) ($issue['collation'] ?? ''), ENT_QUOTES, 'UTF-8'); ?></td><td><?php echo htmlspecialchars((string) ($issue['expected_charset'] ?? '') . ' / ' . (string) ($issue['expected'] ?? ''), ENT_QUOTES, 'UTF-8'); ?></td><td class="text-nowrap"><button type="submit" class="btn btn-sm btn-warning" onclick="document.getElementById('bf-about-task').value='dashboard.repairColumnCollations';document.getElementById('bf-column-collation-issue').value='<?php echo $columnCollationToken; ?>';" title="<?php echo htmlspecialchars(Text::_('COM_BREEZINGFORMSNG_ABOUT_AUDIT_COLUMN_COLLATION_REPAIR_TIP'), ENT_QUOTES, 'UTF-8'); ?>" aria-label="<?php echo htmlspecialchars(Text::_('COM_BREEZINGFORMSNG_ABOUT_AUDIT_COLUMN_COLLATION_REPAIR'), ENT_QUOTES, 'UTF-8'); ?>"><span class="fa-solid fa-wrench" aria-hidden="true"></span></button></td></tr>
                                 <?php endforeach; ?>
                                 </tbody>
                             </table>
@@ -626,7 +626,7 @@ if (($auditReport['generated_at'] ?? '') !== '') {
                                             <input type="checkbox" class="form-check-input" data-bf-select-all="<?php echo $mixedGroup; ?>" aria-label="<?php echo htmlspecialchars(Text::_('COM_BREEZINGFORMSNG_ABOUT_AUDIT_DUPLICATE_INDEX_SELECT_ALL'), ENT_QUOTES, 'UTF-8'); ?>">
                                             <span class="form-check-label"><?php echo Text::_('COM_BREEZINGFORMSNG_ABOUT_AUDIT_DUPLICATE_INDEX_SELECT_ALL'); ?></span>
                                         </label>
-                                        <button type="submit" class="btn btn-sm btn-warning" onclick="document.getElementById('bf-about-task').value='about.repairTableCollations';document.getElementById('bf-table-collation-issue').value='';"><span class="fa-solid fa-wrench me-1" aria-hidden="true"></span><?php echo Text::_('COM_BREEZINGFORMSNG_ABOUT_AUDIT_COLUMN_COLLATION_REPAIR_SELECTED'); ?></button>
+                                        <button type="submit" class="btn btn-sm btn-warning" onclick="document.getElementById('bf-about-task').value='dashboard.repairTableCollations';document.getElementById('bf-table-collation-issue').value='';"><span class="fa-solid fa-wrench me-1" aria-hidden="true"></span><?php echo Text::_('COM_BREEZINGFORMSNG_ABOUT_AUDIT_COLUMN_COLLATION_REPAIR_SELECTED'); ?></button>
                                     </div>
                                 <?php endif; ?>
                                 <div class="table-responsive<?php echo $mixedIsTarget ? ' mt-2' : ''; ?>">
@@ -679,7 +679,7 @@ if (($auditReport['generated_at'] ?? '') !== '') {
                             <button
                                 type="submit"
                                 class="btn btn-sm btn-warning"
-                                onclick="document.getElementById('bf-about-task').value='about.repairDuplicateIndexes';document.getElementById('bf-duplicate-index-group').value='';"
+                                onclick="document.getElementById('bf-about-task').value='dashboard.repairDuplicateIndexes';document.getElementById('bf-duplicate-index-group').value='';"
                                 title="<?php echo htmlspecialchars(Text::_('COM_BREEZINGFORMSNG_ABOUT_AUDIT_DUPLICATE_INDEX_REPAIR_SELECTED_TIP'), ENT_QUOTES, 'UTF-8'); ?>"
                             >
                                 <span class="fa-solid fa-wrench me-1" aria-hidden="true"></span><?php echo Text::_('COM_BREEZINGFORMSNG_ABOUT_AUDIT_DUPLICATE_INDEX_REPAIR_SELECTED'); ?>
@@ -710,7 +710,7 @@ if (($auditReport['generated_at'] ?? '') !== '') {
                                     <button
                                         type="submit"
                                         class="btn btn-sm btn-warning ms-2"
-                                        onclick="document.getElementById('bf-about-task').value='about.repairDuplicateIndexes';document.getElementById('bf-duplicate-index-group').value='<?php echo $duplicateIndexToken; ?>';"
+                                        onclick="document.getElementById('bf-about-task').value='dashboard.repairDuplicateIndexes';document.getElementById('bf-duplicate-index-group').value='<?php echo $duplicateIndexToken; ?>';"
                                         title="<?php echo htmlspecialchars(Text::_('COM_BREEZINGFORMSNG_ABOUT_AUDIT_DUPLICATE_INDEX_REPAIR_TIP'), ENT_QUOTES, 'UTF-8'); ?>"
                                         aria-label="<?php echo htmlspecialchars(Text::_('COM_BREEZINGFORMSNG_ABOUT_AUDIT_DUPLICATE_INDEX_REPAIR'), ENT_QUOTES, 'UTF-8'); ?>"
                                     ><span class="fa-solid fa-wrench" aria-hidden="true"></span></button>
@@ -742,10 +742,10 @@ if (($auditReport['generated_at'] ?? '') !== '') {
                             // Values have their own delete / reassign buttons per row; the others get one trash button per row.
                             $orphanRowDelete = $orphanSelectable && !$orphanValues && !$orphanRecordValues;
                             $orphanDeleteTask = array(
-                                'records_without_form' => 'about.trashOrphanRecords',
-                                'subrecords_without_element' => 'about.deleteOrphanValues',
-                                'subrecords_without_record' => 'about.deleteOrphanSubrecords',
-                            )[(string) ($check['id'] ?? '')] ?? 'about.deleteOrphanElements';
+                                'records_without_form' => 'dashboard.trashOrphanRecords',
+                                'subrecords_without_element' => 'dashboard.deleteOrphanValues',
+                                'subrecords_without_record' => 'dashboard.deleteOrphanSubrecords',
+                            )[(string) ($check['id'] ?? '')] ?? 'dashboard.deleteOrphanElements';
                             // Records go to the trash of the records; elements are deleted.
                             $orphanActionKey = ($check['id'] ?? '') === 'records_without_form' ? 'TRASH' : 'DELETE';
                             $orphanDeleteKey = array(
@@ -766,7 +766,7 @@ if (($auditReport['generated_at'] ?? '') !== '') {
                                             id="bf-audit-reassign-all-orphan-values"
                                             type="button"
                                             class="btn btn-sm btn-warning"
-                                            data-bf-orphan-task="about.reassignOrphanValues"
+                                            data-bf-orphan-task="dashboard.reassignOrphanValues"
                                             <?php echo $this->canDeleteOrphans ? '' : ' disabled'; ?>
                                             data-bf-orphan-element="0"
                                             data-bf-orphan-all="1"
@@ -778,7 +778,7 @@ if (($auditReport['generated_at'] ?? '') !== '') {
                                             id="bf-audit-delete-all-orphan-values"
                                             type="button"
                                             class="btn btn-sm btn-outline-danger"
-                                            data-bf-orphan-task="about.deleteOrphanValues"
+                                            data-bf-orphan-task="dashboard.deleteOrphanValues"
                                             <?php echo $this->canDeleteOrphans ? '' : ' disabled'; ?>
                                             data-bf-orphan-element="0"
                                             data-bf-orphan-all="1"
@@ -803,7 +803,7 @@ if (($auditReport['generated_at'] ?? '') !== '') {
                                             id="bf-audit-delete-all-orphan-record-values"
                                             type="button"
                                             class="btn btn-sm btn-outline-danger"
-                                            data-bf-orphan-task="about.deleteOrphanSubrecords"
+                                            data-bf-orphan-task="dashboard.deleteOrphanSubrecords"
                                             <?php echo $this->canDeleteOrphans ? '' : ' disabled'; ?>
                                             data-bf-orphan-element="0"
                                             data-bf-orphan-all="1"
@@ -815,7 +815,7 @@ if (($auditReport['generated_at'] ?? '') !== '') {
                                             id="bf-audit-delete-orphan-elements"
                                             type="button"
                                             class="btn btn-sm btn-outline-danger"
-                                            data-bf-orphan-task="about.deleteOrphanElements"
+                                            data-bf-orphan-task="dashboard.deleteOrphanElements"
                                             <?php echo $this->canDeleteOrphans ? '' : ' disabled'; ?>
                                             data-bf-orphan-all="1"
                                             data-bf-confirm="<?php echo htmlspecialchars(Text::plural('COM_BREEZINGFORMSNG_ABOUT_AUDIT_ORPHAN_ELEMENTS_DELETE_CONFIRM', (int) ($check['count'] ?? 0)), ENT_QUOTES, 'UTF-8'); ?>"
@@ -951,7 +951,7 @@ if (($auditReport['generated_at'] ?? '') !== '') {
                                                                 type="button"
                                                                 class="btn btn-sm btn-outline-danger"
                                                                 title="<?php echo htmlspecialchars(Text::_('COM_BREEZINGFORMSNG_ABOUT_AUDIT_ORPHAN_VALUES_DELETE'), ENT_QUOTES, 'UTF-8'); ?>"
-                                                                data-bf-orphan-task="about.deleteOrphanValues"
+                                                                data-bf-orphan-task="dashboard.deleteOrphanValues"
                                                                 <?php echo $this->canDeleteOrphans ? '' : ' disabled'; ?>
                                                                 data-bf-orphan-element="<?php echo (int) ($orphanGroup['parent_id'] ?? 0); ?>"
                                                                 data-bf-confirm="<?php echo htmlspecialchars(Text::plural('COM_BREEZINGFORMSNG_ABOUT_AUDIT_ORPHAN_VALUES_DELETE_CONFIRM', (int) ($orphanGroup['count'] ?? 0)), ENT_QUOTES, 'UTF-8'); ?>"
@@ -961,7 +961,7 @@ if (($auditReport['generated_at'] ?? '') !== '') {
                                                                 type="button"
                                                                 class="btn btn-sm btn-danger"
                                                                 title="<?php echo htmlspecialchars(Text::_('COM_BREEZINGFORMSNG_ABOUT_AUDIT_ORPHAN_VALUES_DELETE_LIVE'), ENT_QUOTES, 'UTF-8'); ?>"
-                                                                data-bf-orphan-task="about.deleteOrphanValuesWithRecords"
+                                                                data-bf-orphan-task="dashboard.deleteOrphanValuesWithRecords"
                                                                 data-bf-orphan-acknowledge="1"
                                                                 <?php echo $this->canDeleteOrphans ? '' : ' disabled'; ?>
                                                                 data-bf-orphan-element="<?php echo (int) $orphanGroup['parent_id']; ?>"
@@ -989,7 +989,7 @@ if (($auditReport['generated_at'] ?? '') !== '') {
                                                                 type="button"
                                                                 class="btn btn-sm btn-outline-danger"
                                                                 title="<?php echo htmlspecialchars(Text::_('COM_BREEZINGFORMSNG_ABOUT_AUDIT_ORPHAN_VALUES_DELETE'), ENT_QUOTES, 'UTF-8'); ?>"
-                                                                data-bf-orphan-task="about.deleteOrphanSubrecords"
+                                                                data-bf-orphan-task="dashboard.deleteOrphanSubrecords"
                                                                 <?php echo $this->canDeleteOrphans ? '' : ' disabled'; ?>
                                                                 data-bf-orphan-element="<?php echo (int) ($orphanGroup['parent_id'] ?? 0); ?>"
                                                                 data-bf-confirm="<?php echo htmlspecialchars(Text::plural('COM_BREEZINGFORMSNG_ABOUT_AUDIT_ORPHAN_RECORD_VALUES_DELETE_CONFIRM', (int) ($orphanGroup['count'] ?? 0)), ENT_QUOTES, 'UTF-8'); ?>"
@@ -1019,8 +1019,8 @@ if (($auditReport['generated_at'] ?? '') !== '') {
     </div>
 
     <input type="hidden" name="option" value="com_breezingformsng" />
-    <input type="hidden" name="task" id="bf-about-task" value="about.display" />
-    <input type="hidden" name="view" value="about" />
+    <input type="hidden" name="task" id="bf-about-task" value="dashboard.display" />
+    <input type="hidden" name="view" value="dashboard" />
     <input type="hidden" name="layout" value="audit" />
     <input type="hidden" name="duplicate_form_id" id="bf-duplicate-form-id" value="" />
     <input type="hidden" name="menu_item_id" id="bf-menu-item-id" value="" />

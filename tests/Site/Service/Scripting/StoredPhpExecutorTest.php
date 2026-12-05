@@ -61,4 +61,15 @@ final class StoredPhpExecutorTest extends TestCase
 
         self::assertNull((new StoredPhpExecutor())->execute($scope, 'return null;'));
     }
+
+    public function testExecutesShortUserValueResolverName(): void
+    {
+        $scope = new class {
+        };
+
+        self::assertSame(
+            true,
+            (new StoredPhpExecutor())->execute($scope, "return is_callable([UserValueResolver::class, 'current']);")
+        );
+    }
 }

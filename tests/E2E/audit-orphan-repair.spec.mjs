@@ -44,7 +44,7 @@ test('orphan repairs preserve existing records and distinguish element zero from
         await page.goto(ADMIN);
         await loginAsAdmin(page);
         const csrf = await page.evaluate(() => Joomla.getOptions('csrf.token'));
-        const noToken = await page.request.post(`${ADMIN}?option=com_breezingformsng&task=about.deleteOrphanValues&format=json`, {
+        const noToken = await page.request.post(`${ADMIN}?option=com_breezingformsng&task=dashboard.deleteOrphanValues&format=json`, {
             form: { orphan_all: '1' },
         });
         expect(noToken.status()).toBe(403);
@@ -60,14 +60,14 @@ test('orphan repairs preserve existing records and distinguish element zero from
         await expect(selectable).toBeEnabled();
         await expect(audit.locator('#bf-audit-delete-all-orphan-values')).toHaveCount(0);
 
-        const denied = await page.request.post(`${ADMIN}?option=com_breezingformsng&task=about.deleteOrphanValues&format=json`, {
+        const denied = await page.request.post(`${ADMIN}?option=com_breezingformsng&task=dashboard.deleteOrphanValues&format=json`, {
             form: { [csrf]: '1', orphan_element_id: '-1' },
         });
         expect(denied.status()).toBe(400);
         expect((await denied.json()).success).toBe(false);
         expect(rows()).toEqual([ids[0], ids[1], ids[2], ids[4]]);
 
-        const selectedDelete = await page.request.post(`${ADMIN}?option=com_breezingformsng&task=about.deleteOrphanValues&format=json`, {
+        const selectedDelete = await page.request.post(`${ADMIN}?option=com_breezingformsng&task=dashboard.deleteOrphanValues&format=json`, {
             form: { [csrf]: '1', 'orphan_ids[]': '1999999990' },
         });
         expect(selectedDelete.status()).toBe(400);
@@ -78,7 +78,7 @@ test('orphan repairs preserve existing records and distinguish element zero from
         expect(all.status()).toBe(200);
         expect(rows()).toEqual([ids[0], ids[1], ids[2]]);
 
-        const confirmedDelete = await page.request.post(`${ADMIN}?option=com_breezingformsng&task=about.deleteOrphanValues&format=json`, {
+        const confirmedDelete = await page.request.post(`${ADMIN}?option=com_breezingformsng&task=dashboard.deleteOrphanValues&format=json`, {
             form: { [csrf]: '1', 'orphan_ids[]': '1999999990', orphan_acknowledged: '1' },
         });
         expect(confirmedDelete.status()).toBe(200);

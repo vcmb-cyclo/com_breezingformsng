@@ -256,9 +256,9 @@ test.describe('security, as the site really answers', () => {
         test('the audit summary requires a valid token and component permission', async () => {
             db('component-rules', '{}');
 
-            const withoutToken = await ajax('about.auditSummary', {});
-            const invalidToken = await ajax('about.auditSummary', { ['0'.repeat(32)]: '1' });
-            const denied = await ajax('about.auditSummary', { [csrf]: '1' });
+            const withoutToken = await ajax('dashboard.auditSummary', {});
+            const invalidToken = await ajax('dashboard.auditSummary', { ['0'.repeat(32)]: '1' });
+            const denied = await ajax('dashboard.auditSummary', { [csrf]: '1' });
 
             expect(withoutToken.status).toBe(403);
             expect(invalidToken.status).toBe(403);
@@ -266,7 +266,7 @@ test.describe('security, as the site really answers', () => {
             expect(denied.text).not.toContain('issues_total');
 
             db('component-rules', JSON.stringify({ 'core.manage': { [MANAGER_GROUP]: 1 } }));
-            const allowed = await ajax('about.auditSummary', { [csrf]: '1' });
+            const allowed = await ajax('dashboard.auditSummary', { [csrf]: '1' });
 
             expect(allowed.status).toBe(200);
             const payload = JSON.parse(allowed.text);
@@ -369,7 +369,7 @@ test.describe('security, as the site really answers', () => {
             expect(db('integrator-rule-state', String(ruleId))).toBe('-2');
 
             // About's bulk action must enforce the same right as the list.
-            await ajax('about.emptyItemsTrash', { trash_type: 'integrator', [csrf]: '1' });
+            await ajax('dashboard.emptyItemsTrash', { trash_type: 'integrator', [csrf]: '1' });
             expect(db('integrator-rule-state', String(ruleId))).toBe('-2');
         });
 

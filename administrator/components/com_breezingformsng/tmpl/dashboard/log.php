@@ -14,7 +14,7 @@ defined('_JEXEC') or die('Direct Access to this location is not allowed.');
 
 use Joomla\CMS\Language\Text;
 
-/** @var \Vcmb\Component\BreezingformsNG\Administrator\View\About\HtmlView $this */
+/** @var \Vcmb\Component\BreezingformsNG\Administrator\View\Dashboard\HtmlView $this */
 
 $notAvailable = Text::_('COM_BREEZINGFORMSNG_NOT_AVAILABLE');
 /** @psalm-suppress InvalidScope */

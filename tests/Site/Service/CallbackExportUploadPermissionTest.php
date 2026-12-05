@@ -282,7 +282,7 @@ final class CallbackExportUploadPermissionTest extends TestCase
         }
 
         $controllers = [
-            'AboutController.php',
+            'DashboardController.php',
             'DisplayController.php',
             'PackageListController.php',
             'PackageItemController.php',

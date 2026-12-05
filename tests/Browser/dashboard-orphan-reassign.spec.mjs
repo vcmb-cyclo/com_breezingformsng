@@ -1,9 +1,9 @@
 import { readFileSync } from 'node:fs';
 import { test, expect } from '@playwright/test';
 
-const script = readFileSync('media/com_breezingformsng/js/admin/about.js', 'utf8');
-const css = readFileSync('media/com_breezingformsng/css/about.css', 'utf8');
-const template = readFileSync('administrator/components/com_breezingformsng/tmpl/about/audit.php', 'utf8');
+const script = readFileSync('media/com_breezingformsng/js/admin/dashboard.js', 'utf8');
+const css = readFileSync('media/com_breezingformsng/css/dashboard.css', 'utf8');
+const template = readFileSync('administrator/components/com_breezingformsng/tmpl/dashboard/audit.php', 'utf8');
 // The real dialog of the template, its PHP echoes replaced by labels.
 const dialog = template.slice(template.indexOf('<dialog id="bf-orphan-reassign-dialog"'), template.indexOf('</dialog>') + 9)
     .replace(/<\?php echo htmlspecialchars\(Text::_\('([A-Z_]+)'\), ENT_QUOTES, 'UTF-8'\); \?>/g, '$1')
@@ -76,14 +76,14 @@ test('the reassign icon lists the values with a checkbox and sends only the chec
     await expect(cells.nth(2)).toHaveText('Paul');
     await expect(cells.nth(3)).toHaveText('Pierre');
     await expect(modal.locator('[data-bf-reassign-rows] tr:nth-child(1) td').nth(3)).toHaveText('');
-    expect(posts[0].url).toContain('task=about.previewOrphanReassignment');
+    expect(posts[0].url).toContain('task=dashboard.previewOrphanReassignment');
     expect(posts[0].body).toContain('orphan_element_id=99001');
     expect(posts[0].body).toContain('orphan_target_id=1512');
 
     await boxes.nth(1).uncheck();
     await modal.locator('[data-bf-reassign-apply]').click();
     await expect.poll(() => posts.length).toBeGreaterThan(1);
-    expect(posts[1].url).toContain('task=about.reassignOrphanValuesToElement');
+    expect(posts[1].url).toContain('task=dashboard.reassignOrphanValuesToElement');
     const body = new URLSearchParams(posts[1].body);
     expect(body.getAll('orphan_values[]')).toEqual(['1']);
     expect(body.get('orphan_target_id')).toBe('1512');

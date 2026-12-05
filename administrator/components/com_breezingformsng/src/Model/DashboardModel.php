@@ -19,7 +19,7 @@ namespace Vcmb\Component\BreezingformsNG\Administrator\Model;
 use Joomla\CMS\MVC\Model\BaseDatabaseModel;
 use Vcmb\Component\BreezingformsNG\Administrator\Service\NgExtensions;
 
-final class AboutModel extends BaseDatabaseModel
+final class DashboardModel extends BaseDatabaseModel
 {
     /**
      * @return list<array<string, mixed>>

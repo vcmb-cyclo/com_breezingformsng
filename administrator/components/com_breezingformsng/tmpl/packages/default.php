@@ -29,8 +29,8 @@ $logoAlt = htmlspecialchars(Text::_('COM_BREEZINGFORMSNG_MCP_STATUS_LOGO_ALT'), 
 $layoutUrl = static fn (string $layout): string => Route::_(
     'index.php?option=com_breezingformsng&view=packages&layout=' . $layout
 );
-$aboutUrl = static fn (string $layout): string => Route::_(
-    'index.php?option=com_breezingformsng&task=about.display&view=about&layout=' . $layout
+$dashboardUrl = static fn (string $layout): string => Route::_(
+    'index.php?option=com_breezingformsng&task=dashboard.display&view=dashboard&layout=' . $layout
 );
 
 // Quick-access tiles: id, icon, title key, description key, target (a link, or the audit form).
@@ -38,11 +38,11 @@ $maintenanceTiles = [
     ['id' => 'bf-tools-audit', 'icon' => 'fa-wave-square', 'title' => 'COM_BREEZINGFORMSNG_ABOUT_AUDIT',
         'desc' => 'COM_BREEZINGFORMSNG_TOOLS_TILE_AUDIT_DESC', 'form' => 'bf-tools-audit-form', 'async' => true],
     ['id' => 'bf-tools-statistics', 'icon' => 'fa-chart-column', 'title' => 'COM_BREEZINGFORMSNG_TOOLS_STATISTICS_TITLE',
-        'desc' => 'COM_BREEZINGFORMSNG_TOOLS_TILE_STATISTICS_DESC', 'url' => $aboutUrl('statistics')],
+        'desc' => 'COM_BREEZINGFORMSNG_TOOLS_TILE_STATISTICS_DESC', 'url' => $dashboardUrl('statistics')],
     ['id' => 'bf-tools-trash', 'icon' => 'fa-trash-can', 'title' => 'COM_BREEZINGFORMSNG_TOOLS_TRASH_TITLE',
-        'desc' => 'COM_BREEZINGFORMSNG_TOOLS_TILE_TRASH_DESC', 'url' => $aboutUrl('trash'), 'badge' => $view->trashedTotal],
+        'desc' => 'COM_BREEZINGFORMSNG_TOOLS_TILE_TRASH_DESC', 'url' => $dashboardUrl('trash'), 'badge' => $view->trashedTotal],
     ['id' => 'bf-tools-log', 'icon' => 'fa-file-lines', 'title' => 'COM_BREEZINGFORMSNG_TOOLS_LOG_TITLE',
-        'desc' => 'COM_BREEZINGFORMSNG_TOOLS_TILE_LOG_DESC', 'url' => $aboutUrl('log')],
+        'desc' => 'COM_BREEZINGFORMSNG_TOOLS_TILE_LOG_DESC', 'url' => $dashboardUrl('log')],
 ];
 $packageTiles = [
     ['id' => 'bf-tools-install', 'layout' => 'import', 'label' => 'COM_BREEZINGFORMSNG_TOOLS_TILE_INSTALL',
@@ -90,7 +90,7 @@ $renderTile = static function (array $tile) use ($layoutUrl): string {
 ?>
 <?php
 /** @psalm-suppress MissingFile Joomla resolves this administrator component path at runtime. */
-require JPATH_COMPONENT_ADMINISTRATOR . '/tmpl/about/default.php';
+require JPATH_COMPONENT_ADMINISTRATOR . '/tmpl/dashboard/default.php';
 ?>
 
 <div class="row g-3">
@@ -99,8 +99,8 @@ require JPATH_COMPONENT_ADMINISTRATOR . '/tmpl/about/default.php';
             <div class="card-body">
                 <h2 class="h5" id="bf-tools-maintenance-title"><?= Text::_('COM_BREEZINGFORMSNG_TOOLS_MAINTENANCE_TITLE'); ?></h2>
                 <p class="text-muted"><?= Text::_('COM_BREEZINGFORMSNG_TOOLS_MAINTENANCE_DESC'); ?></p>
-                <form action="<?= Route::_('index.php?option=com_breezingformsng&task=about.runAudit'); ?>" method="post" id="bf-tools-audit-form" class="d-none"
-                    data-bf-summary-url="<?= Route::_('index.php?option=com_breezingformsng&task=about.auditSummary&format=json', false); ?>">
+                <form action="<?= Route::_('index.php?option=com_breezingformsng&task=dashboard.runAudit'); ?>" method="post" id="bf-tools-audit-form" class="d-none"
+                    data-bf-summary-url="<?= Route::_('index.php?option=com_breezingformsng&task=dashboard.auditSummary&format=json', false); ?>">
                     <?= HTMLHelper::_('form.token'); ?>
                 </form>
                 <div class="bf-tiles">

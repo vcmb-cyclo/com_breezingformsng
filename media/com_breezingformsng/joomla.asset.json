@@ -200,9 +200,9 @@
     },
 
     {
-      "name": "com_breezingformsng.about-style",
+      "name": "com_breezingformsng.dashboard-style",
       "type": "style",
-      "uri": "media/com_breezingformsng/css/about.css",
+      "uri": "media/com_breezingformsng/css/dashboard.css",
       "version": "auto"
     },
 
@@ -241,9 +241,9 @@
     },
 
     {
-      "name": "com_breezingformsng.about",
+      "name": "com_breezingformsng.dashboard",
       "type": "script",
-      "uri": "media/com_breezingformsng/js/admin/about.js",
+      "uri": "media/com_breezingformsng/js/admin/dashboard.js",
       "dependencies": ["core"],
       "version": "auto"
     },

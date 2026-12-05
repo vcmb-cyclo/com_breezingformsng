@@ -1,0 +1,114 @@
+<?php
+
+/**
+ * @package BreezingFormsNG
+ * @copyright Copyright (C) 2026 by XDA+GIL
+ * @license GNU General Public License version 2 or later; see LICENSE.txt
+ */
+
+defined('_JEXEC') or die;
+
+/** @var string $active_language_code */
+use Joomla\CMS\Language\Text;
+?>
+                                    <div class="bfValidation" id="bfElementValidationPanel" style="display:none">
+                                        <fieldset id="bfValidationScript" style="display:none">
+                                            <legend>
+                                                <?php echo Text::_('COM_BREEZINGFORMSNG_ELEMENT_VALIDATION'); ?>
+                                            </legend>
+                                            <span id="bfElementValidationRequiredSet" style="display:none">
+                                                <div class="bfPropertyWrap bfng-field">
+                                                    <label class="bfPropertyLabel bfng-field__label"
+                                                        title="<?php echo bf_tooltipText(Text::_('COM_BREEZINGFORMSNG_QM_VALIDATION_REQUIRED')); ?>"
+                                                        for="bfElementValidationRequired">
+                                                        <?php echo Text::_('COM_BREEZINGFORMSNG_ELEMENT_VALIDATION_REQUIRED'); ?>
+                                                    </label>
+                                                    <input type="checkbox" value="" id="bfElementValidationRequired" />
+                                                </div>
+                                            </span>
+
+                                            <div>
+                                                <div class="bfPropertyWrap bfng-field">
+                                                    <label class="bfPropertyLabel bfng-field__label"
+                                                        title="<?php echo bf_tooltipText(Text::_('COM_BREEZINGFORMSNG_QM_VALIDATION_TYPE')); ?>"
+                                                        for="bfElementValidation">
+                                                        <?php echo Text::_('COM_BREEZINGFORMSNG_ELEMENT_VALIDATION_LABEL'); ?>
+                                                    </label>
+                                                    <?php echo Text::_('COM_BREEZINGFORMSNG_TYPE') ?>:
+                                                    <input
+                                                        onclick="JQuery('#bfValidationScriptFlags').css('display', 'none');
+                                                                            JQuery('#bfValidationScriptLibrary').css('display', 'none');JQuery('#bfValidationScriptCustom').css('display', 'none');"
+                                                        type="radio" name="validationType" id="bfValidationTypeNone"
+                                                        class="bfValidationType" value="0" />
+                                                    <?php echo Text::_('COM_BREEZINGFORMSNG_NONE') ?>
+                                                    <input
+                                                        onclick="JQuery('#bfValidationScriptFlags').css('display', '');
+                                                                            JQuery('#bfValidationScriptLibrary').css('display', '');JQuery('#bfValidationScriptCustom').css('display', 'none');"
+                                                        type="radio" name="validationType" id="bfValidationTypeLibrary"
+                                                        class="bfValidationType" value="1" />
+                                                    <?php echo Text::_('COM_BREEZINGFORMSNG_LIBRARY') ?>
+                                                    <input
+                                                        onclick="JQuery('#bfValidationScriptFlags').css('display', '');JQuery('#bfValidationScriptLibrary').css('display', 'none');
+                                                                            JQuery('#bfValidationScriptCustom').css('display', '');"
+                                                        type="radio" name="validationType" id="bfValidationTypeCustom"
+                                                        class="bfValidationType" value="2" />
+                                                    <?php echo Text::_('COM_BREEZINGFORMSNG_CUSTOM') ?>
+                                                </div>
+
+                                                <div id="bfValidationScriptFlags" style="display:none">
+                                                    <hr />
+                                                    <div class="bfPropertyWrap bfng-field">
+                                                        <span
+                                                            title="<?php echo bf_tooltipText(Text::_('COM_BREEZINGFORMSNG_QM_VALIDATION_ERROR_MESSAGE')); ?>">
+                                                            <?php echo Text::_('COM_BREEZINGFORMSNG_ERROR_MESSAGE') ?>
+                                                            :
+                                                        </span> <input type="text" style="width:100%" maxlength="255"
+                                                            class="bfValidationMessage" id="bfValidationMessage"
+                                                            name="bfValidationMessage" value="" class="inputbox" />
+                                                    </div>
+
+                                                    <div class="bfPropertyWrap bfTrans bfng-field">
+                                                        <span
+                                                            title="<?php echo bf_tooltipText(Text::_('COM_BREEZINGFORMSNG_QM_VALIDATION_ERROR_MESSAGE')); ?>">
+                                                            <?php echo Text::_('COM_BREEZINGFORMSNG_ERROR_MESSAGE') ?>
+                                                            <em>(
+                                                                <?php echo $active_language_code ?>)
+                                                            </em>:
+                                                        </span>
+                                                        <input type="text" style="width:100%" maxlength="255"
+                                                            class="bfValidationMessage" id="bfValidationMessageTrans"
+                                                            name="bfValidationMessage" value="" class="inputbox" />
+                                                    </div>
+                                                </div>
+
+                                                <div id="bfValidationScriptLibrary" style="display:none">
+                                                    <hr />
+                                                    <div class="bfPropertyWrap bfng-field">
+                                                        <span
+                                                            title="<?php echo bf_tooltipText(Text::_('COM_BREEZINGFORMSNG_QM_VALIDATION_SCRIPTLIBRARY')); ?>">
+                                                            <?php echo Text::_('COM_BREEZINGFORMSNG_SCRIPT') ?>
+                                                            :
+                                                        </span><br /> <select id="bfValidationScriptSelection"></select>
+                                                    </div>
+                                                    <br />
+                                                    <div id="bfValidationScriptSelectionDescription" style="white-space: pre-line;"></div>
+                                                </div>
+
+                                                <div id="bfValidationScriptCustom" style="display:none">
+                                                    <hr />
+                                                    <div class="bfPropertyWrap bfng-field">
+                                                        <div class="btn btn-secondary"
+                                                            title="<?php echo bf_tooltipText(Text::_('COM_BREEZINGFORMSNG_QM_VALIDATION_CODEFRAMEWORK')); ?>"
+                                                            style="cursor: pointer;" onclick="createValidationCode()">
+                                                            <?php echo Text::_('COM_BREEZINGFORMSNG_CREATE_CODE_FRAMEWORK') ?>
+                                                        </div>
+
+                                                        <?php
+                                                        echo \Vcmb\Component\BreezingformsNG\Administrator\Helper\QuickmodeHtml::renderCodeMirror('bfValidationCode');
+                                                        ?>
+
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </fieldset>
+                                    </div>

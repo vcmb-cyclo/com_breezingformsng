@@ -110,7 +110,7 @@ final class IntegratorTrashTest extends TestCase
 
     public function testAboutTrashBulkDeleteAlsoRequiresCoreDelete(): void
     {
-        $controller = $this->read(self::ADMIN . '/src/Controller/AboutController.php');
+        $controller = $this->read(self::ADMIN . '/src/Controller/DashboardController.php');
         $method = $this->method($controller, 'emptyItemsTrash');
 
         self::assertStringContainsString("authorise('core.delete', 'com_breezingformsng')", $method);

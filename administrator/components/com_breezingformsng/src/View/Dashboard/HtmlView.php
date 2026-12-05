@@ -6,7 +6,7 @@
  * @license GNU General Public License version 2 or later; see LICENSE.txt
  */
 
-namespace Vcmb\Component\BreezingformsNG\Administrator\View\About;
+namespace Vcmb\Component\BreezingformsNG\Administrator\View\Dashboard;
 
 \defined('_JEXEC') or die;
 
@@ -20,7 +20,7 @@ use Joomla\CMS\Toolbar\Toolbar;
 use Joomla\CMS\Toolbar\ToolbarHelper;
 use Joomla\CMS\Uri\Uri;
 use Joomla\Database\DatabaseInterface;
-use Vcmb\Component\BreezingformsNG\Administrator\Model\AboutModel;
+use Vcmb\Component\BreezingformsNG\Administrator\Model\DashboardModel;
 use Vcmb\Component\BreezingformsNG\Administrator\Service\AreaAccess;
 use Vcmb\Component\BreezingformsNG\Administrator\Service\DatabaseAuditService;
 use Vcmb\Component\BreezingformsNG\Administrator\Service\NgExtensions;
@@ -77,8 +77,8 @@ class HtmlView extends BaseHtmlView
         $document = $app->getDocument();
         $wa = $document->getWebAssetManager();
         $wa->getRegistry()->addExtensionRegistryFile('com_breezingformsng');
-        $wa->useStyle('com_breezingformsng.about-style');
-        $wa->useScript('com_breezingformsng.about');
+        $wa->useStyle('com_breezingformsng.dashboard-style');
+        $wa->useScript('com_breezingformsng.dashboard');
 
         if ($this->getLayout() === 'extensions' && $this->canViewChangelog) {
             // The changelog of an extension opens in a dialog, like in the Installer's Manage screen.
@@ -118,7 +118,7 @@ class HtmlView extends BaseHtmlView
                 ->text('JTOOLBAR_BACK')
                 ->icon('fa-solid fa-arrow-left');
             $toolbar->standardButton('about_audit')
-                ->task('about.runAudit')
+                ->task('dashboard.runAudit')
                 ->text('COM_BREEZINGFORMSNG_TOOLS_AUDIT_RUN')
                 ->icon('fa-solid fa-wave-square')
                 ->listCheck(false);
@@ -130,7 +130,7 @@ class HtmlView extends BaseHtmlView
         ToolbarHelper::help(
             'COM_BREEZINGFORMSNG_HELP_ABOUT_TITLE',
             false,
-            Uri::base() . 'index.php?option=com_breezingformsng&task=about.display&view=about&layout=help&tmpl=component'
+            Uri::base() . 'index.php?option=com_breezingformsng&task=dashboard.display&view=dashboard&layout=help&tmpl=component'
         );
 
         if ($layout === 'extensions') {
@@ -174,11 +174,11 @@ class HtmlView extends BaseHtmlView
                 'integrator' => $canDelete && $canCode,
             ];
         } elseif ($layout === 'audit') {
-            $auditReport = $app->getUserState('com_breezingformsng.about.audit', []);
+            $auditReport = $app->getUserState('com_breezingformsng.dashboard.audit', []);
             $this->auditReport = is_array($auditReport) ? $auditReport : [];
-            $app->setUserState('com_breezingformsng.about.audit', []);
-            $this->auditError = (string) $app->getUserState('com_breezingformsng.about.audit_error', '');
-            $app->setUserState('com_breezingformsng.about.audit_error', '');
+            $app->setUserState('com_breezingformsng.dashboard.audit', []);
+            $this->auditError = (string) $app->getUserState('com_breezingformsng.dashboard.audit_error', '');
+            $app->setUserState('com_breezingformsng.dashboard.audit_error', '');
         } elseif ($layout === 'log') {
             try {
                 $this->logReport = (new InstallLogReader((string) $app->get('offset', 'UTC')))->read();
@@ -198,7 +198,7 @@ class HtmlView extends BaseHtmlView
         try {
             $model = $this->getModel();
 
-            if (!$model instanceof AboutModel) {
+            if (!$model instanceof DashboardModel) {
                 throw new \RuntimeException('Unable to create BreezingForms NG About model.');
             }
 

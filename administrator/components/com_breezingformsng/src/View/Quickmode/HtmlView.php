@@ -22,6 +22,7 @@ use Joomla\CMS\Editor\Editor;
 use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\Database\DatabaseInterface;
 use Vcmb\Component\BreezingformsNG\Administrator\Service\AuditUserNames;
+use Vcmb\Component\BreezingformsNG\Administrator\Service\AreaAccess;
 use Vcmb\Component\BreezingformsNG\Administrator\Helper\BreadcrumbHelper;
 use Vcmb\Component\BreezingformsNG\Administrator\Helper\FormsAdvancedOptionsHtml;
 use Vcmb\Component\BreezingformsNG\Administrator\Model\FormOptionsModel;
@@ -51,6 +52,8 @@ class HtmlView extends BaseHtmlView
     public array  $themes         = [];
     /** @var list<string> */
     public array  $themesBootstrap  = [];
+    /** @var list<array{key: string, labelKey?: string, label?: string, groupKey: string, labelArgument?: string}> */
+    public array $userValueOptions = [];
 
     /**
      * Backing data for the "Options" tab (fragment-3), which reuses the
@@ -133,6 +136,9 @@ class HtmlView extends BaseHtmlView
         $this->elementScripts  = $model->getElementScripts();
         $this->themes          = $model->getThemes();
         $this->themesBootstrap = $model->getThemesBootstrap();
+        $this->userValueOptions = AreaAccess::isAllowed($this->getCurrentUser(), AreaAccess::CODE)
+            ? $model->getUserValueOptions()
+            : [];
 
         if ($formId > 0) {
             $listModel = $this->getFormsModel();

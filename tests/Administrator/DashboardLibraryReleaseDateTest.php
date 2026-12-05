@@ -19,12 +19,12 @@ use PHPUnit\Framework\TestCase;
 /**
  * Runs the real library helpers of the About template (extracted from the file, not matched as text).
  */
-final class AboutLibraryReleaseDateTest extends TestCase
+final class DashboardLibraryReleaseDateTest extends TestCase
 {
     public static function setUpBeforeClass(): void
     {
         $template = file_get_contents(
-            __DIR__ . '/../../administrator/components/com_breezingformsng/tmpl/about/default.php'
+            __DIR__ . '/../../administrator/components/com_breezingformsng/tmpl/dashboard/default.php'
         );
         self::assertIsString($template);
 
@@ -101,7 +101,7 @@ final class AboutLibraryReleaseDateTest extends TestCase
     public function testLibraryTablesAreSortableOnEveryColumn(): void
     {
         $template = file_get_contents(
-            __DIR__ . '/../../administrator/components/com_breezingformsng/tmpl/about/default.php'
+            __DIR__ . '/../../administrator/components/com_breezingformsng/tmpl/dashboard/default.php'
         );
         self::assertIsString($template);
 

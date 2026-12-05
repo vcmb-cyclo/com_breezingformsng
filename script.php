@@ -3217,7 +3217,7 @@ class com_breezingformsngInstallerScript implements InstallerScriptInterface
 
         $replacements = [
             'index.php?option=' . self::TARGET_COMPONENT . '&act=about'
-                => 'index.php?option=' . self::TARGET_COMPONENT . '&task=about.display&view=about',
+                => 'index.php?option=' . self::TARGET_COMPONENT . '&task=dashboard.display&view=dashboard',
             'index.php?option=' . self::TARGET_COMPONENT . '&task=integrate.display&view=integrate'
                 => 'index.php?option=' . self::TARGET_COMPONENT . '&view=integrator',
             'index.php?option=' . self::TARGET_COMPONENT . '&act=integrate'

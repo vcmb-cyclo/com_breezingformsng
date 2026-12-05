@@ -91,6 +91,7 @@ echo QuickmodeHtml::showApplication(
         'pieceAfter' => $this->advancedOptionsPieceAfter,
         'pieceBeginSubmit' => $this->advancedOptionsPieceBeginSubmit,
         'pieceEndSubmit' => $this->advancedOptionsPieceEndSubmit,
+        'userValueOptions' => $this->userValueOptions,
     ]
 );
 

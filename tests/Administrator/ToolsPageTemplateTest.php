@@ -66,7 +66,7 @@ final class ToolsPageTemplateTest extends TestCase
         self::assertStringContainsString("'badge' => \$view->trashedTotal", $template);
         self::assertStringContainsString('data-trash-count', $template);
         self::assertStringContainsString("Text::plural('COM_BREEZINGFORMSNG_TOOLS_TRASH_TOTAL'", $template);
-        self::assertStringContainsString("aboutUrl('trash')", $template);
+        self::assertStringContainsString("dashboardUrl('trash')", $template);
     }
 
     public function testToolbarHoldsOnlyTheOptionsButton(): void
@@ -85,19 +85,19 @@ final class ToolsPageTemplateTest extends TestCase
         $template = $this->template();
 
         self::assertStringContainsString('method="post"', $template);
-        self::assertStringContainsString('task=about.runAudit', $template);
+        self::assertStringContainsString('task=dashboard.runAudit', $template);
         self::assertStringContainsString("HTMLHelper::_('form.token')", $template);
     }
 
     public function testTrashOpensItsOwnScreenAndLeavesTheAudit(): void
     {
         $base = __DIR__ . '/../../administrator/components/com_breezingformsng';
-        $audit = (string) file_get_contents($base . '/tmpl/about/audit.php');
-        $trash = (string) file_get_contents($base . '/tmpl/about/trash.php');
+        $audit = (string) file_get_contents($base . '/tmpl/dashboard/audit.php');
+        $trash = (string) file_get_contents($base . '/tmpl/dashboard/trash.php');
 
-        self::assertStringContainsString("aboutUrl('trash')", $this->template());
-        self::assertStringNotContainsString('about.emptyRecordsTrash', $audit);
-        self::assertStringContainsString('about.emptyRecordsTrash', $trash);
+        self::assertStringContainsString("dashboardUrl('trash')", $this->template());
+        self::assertStringNotContainsString('dashboard.emptyRecordsTrash', $audit);
+        self::assertStringContainsString('dashboard.emptyRecordsTrash', $trash);
         self::assertStringContainsString("HTMLHelper::_('form.token')", $trash);
     }
 
@@ -105,11 +105,11 @@ final class ToolsPageTemplateTest extends TestCase
     {
         $base = __DIR__ . '/../../administrator/components/com_breezingformsng';
         $js = (string) file_get_contents($base . '/../../../media/com_breezingformsng/js/admin/tools-audit.js');
-        $controller = (string) file_get_contents($base . '/src/Controller/AboutController.php');
+        $controller = (string) file_get_contents($base . '/src/Controller/DashboardController.php');
 
         self::assertStringContainsString('data-bf-audit-badge', $this->template());
         self::assertStringContainsString('spinner-border', $this->template());
-        self::assertStringContainsString('task=about.auditSummary', $this->template());
+        self::assertStringContainsString('task=dashboard.auditSummary', $this->template());
         self::assertStringContainsString("method: 'POST'", $js);
         self::assertStringContainsString('new FormData(form)', $js);
         self::assertMatchesRegularExpression(
@@ -131,8 +131,8 @@ final class ToolsPageTemplateTest extends TestCase
     public function testConfigurationExportAndImportAreGone(): void
     {
         $base = __DIR__ . '/../../administrator/components/com_breezingformsng';
-        $about = (string) file_get_contents($base . '/src/View/About/HtmlView.php');
-        $controller = (string) file_get_contents($base . '/src/Controller/AboutController.php');
+        $about = (string) file_get_contents($base . '/src/View/Dashboard/HtmlView.php');
+        $controller = (string) file_get_contents($base . '/src/Controller/DashboardController.php');
 
         // Packages cover the transfers: the raw configuration export and the import that never worked are removed.
         self::assertStringNotContainsString('Configuration', $about . $this->template());
@@ -144,11 +144,11 @@ final class ToolsPageTemplateTest extends TestCase
     public function testEveryToolsLayoutIsCoveredByTheControllerManagePermission(): void
     {
         $base = __DIR__ . '/../../administrator/components/com_breezingformsng';
-        $controller = (string) file_get_contents($base . '/src/Controller/AboutController.php');
-        $view = (string) file_get_contents($base . '/src/View/About/HtmlView.php');
+        $controller = (string) file_get_contents($base . '/src/Controller/DashboardController.php');
+        $view = (string) file_get_contents($base . '/src/View/Dashboard/HtmlView.php');
 
         self::assertMatchesRegularExpression(
-            "/public function display\\([^)]*\\)\\s*\\{(?:(?!public function).)*authorise\\('core.manage', 'com_breezingformsng'\\)/s",
+            "/public function display\\([^)]*\\)(?::\\s*static)?\\s*\\{(?:(?!public function).)*authorise\\('core.manage', 'com_breezingformsng'\\)/s",
             $controller
         );
         foreach (['audit', 'statistics', 'trash', 'log'] as $layout) {
@@ -163,14 +163,14 @@ final class ToolsPageTemplateTest extends TestCase
     public function testInstallLogMovedFromAboutToItsOwnToolsScreen(): void
     {
         $base = __DIR__ . '/../../administrator/components/com_breezingformsng';
-        $about = (string) file_get_contents($base . '/tmpl/about/default.php');
-        $view = (string) file_get_contents($base . '/src/View/About/HtmlView.php');
-        $controller = (string) file_get_contents($base . '/src/Controller/AboutController.php');
+        $about = (string) file_get_contents($base . '/tmpl/dashboard/default.php');
+        $view = (string) file_get_contents($base . '/src/View/Dashboard/HtmlView.php');
+        $controller = (string) file_get_contents($base . '/src/Controller/DashboardController.php');
 
-        self::assertStringContainsString("aboutUrl('log')", $this->template());
-        self::assertStringContainsString('bf-about-log', (string) file_get_contents($base . '/tmpl/about/log.php'));
+        self::assertStringContainsString("dashboardUrl('log')", $this->template());
+        self::assertStringContainsString('bf-about-log', (string) file_get_contents($base . '/tmpl/dashboard/log.php'));
         self::assertStringNotContainsString('bf-about-log', $about);
-        self::assertStringNotContainsString('about.showLog', $view);
+        self::assertStringNotContainsString('dashboard.showLog', $view);
         self::assertStringNotContainsString('function showLog', $controller);
         self::assertStringContainsString('breezingforms_install2.log', (string) file_get_contents($base . '/src/Service/InstallLogReader.php'));
     }

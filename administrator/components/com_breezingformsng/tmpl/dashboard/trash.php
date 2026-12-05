@@ -16,7 +16,7 @@ use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Router\Route;
 
-/** @var \Vcmb\Component\BreezingformsNG\Administrator\View\About\HtmlView $this */
+/** @var \Vcmb\Component\BreezingformsNG\Administrator\View\Dashboard\HtmlView $this */
 
 /** @psalm-suppress InvalidScope */
 $trashed = array_values(array_filter(
@@ -26,7 +26,7 @@ $trashed = array_values(array_filter(
 $trashedTotal = array_sum(array_column($trashed, 'trashed'));
 ?>
 
-<form action="<?php echo Route::_('index.php?option=com_breezingformsng&task=about.display&view=about&layout=trash'); ?>" method="post" name="adminForm" id="adminForm">
+<form action="<?php echo Route::_('index.php?option=com_breezingformsng&task=dashboard.display&view=dashboard&layout=trash'); ?>" method="post" name="adminForm" id="adminForm">
     <div class="card mt-3" id="bf-trash-section">
         <div class="card-body p-3 p-lg-4">
             <?php /** @psalm-suppress InvalidScope */ if (!$this->canRepair) : ?>
@@ -87,7 +87,7 @@ $trashedTotal = array_sum(array_column($trashed, 'trashed'));
                     type="button"
                     class="btn btn-danger"
                     <?php /** @psalm-suppress InvalidScope */ echo $this->canRepair ? '' : ' disabled'; ?>
-                    onclick="if (window.confirm('<?php echo htmlspecialchars(Text::sprintf('COM_BREEZINGFORMSNG_ABOUT_AUDIT_TRASH_EMPTY_CONFIRM', $trashedTotal), ENT_QUOTES, 'UTF-8'); ?>')) { Joomla.submitform('about.emptyRecordsTrash'); }"
+                    onclick="if (window.confirm('<?php echo htmlspecialchars(Text::sprintf('COM_BREEZINGFORMSNG_ABOUT_AUDIT_TRASH_EMPTY_CONFIRM', $trashedTotal), ENT_QUOTES, 'UTF-8'); ?>')) { Joomla.submitform('dashboard.emptyRecordsTrash'); }"
                 ><span class="icon-trash" aria-hidden="true"></span> <?php echo Text::_('JTOOLBAR_EMPTY_TRASH'); ?></button>
             <?php endif; ?>
         </div>
@@ -126,7 +126,7 @@ $trashedTotal = array_sum(array_column($trashed, 'trashed'));
                         type="button"
                         class="btn btn-danger"
                         <?php /** @psalm-suppress InvalidScope */ echo !empty($this->canEmpty[$type['view']]) ? '' : ' disabled'; ?>
-                        onclick="if (window.confirm(<?php echo htmlspecialchars(json_encode(Text::_('JGLOBAL_CONFIRM_DELETE'), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_THROW_ON_ERROR), ENT_QUOTES, 'UTF-8'); ?>)) { document.getElementById('bf-trash-type').value = '<?php echo $type['view']; ?>'; Joomla.submitform('about.emptyItemsTrash'); }"
+                        onclick="if (window.confirm(<?php echo htmlspecialchars(json_encode(Text::_('JGLOBAL_CONFIRM_DELETE'), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_THROW_ON_ERROR), ENT_QUOTES, 'UTF-8'); ?>)) { document.getElementById('bf-trash-type').value = '<?php echo $type['view']; ?>'; Joomla.submitform('dashboard.emptyItemsTrash'); }"
                     ><span class="icon-trash" aria-hidden="true"></span> <?php echo Text::_('JTOOLBAR_EMPTY_TRASH'); ?></button>
                     <a class="btn btn-outline-secondary"
                         href="<?php echo Route::_('index.php?option=com_breezingformsng&view=' . $type['view'] . '&filter[published]=-2'); ?>">
@@ -139,8 +139,8 @@ $trashedTotal = array_sum(array_column($trashed, 'trashed'));
     <?php endforeach; ?>
 
     <input type="hidden" name="option" value="com_breezingformsng" />
-    <input type="hidden" name="task" value="about.display" />
-    <input type="hidden" name="view" value="about" />
+    <input type="hidden" name="task" value="dashboard.display" />
+    <input type="hidden" name="view" value="dashboard" />
     <input type="hidden" name="layout" value="trash" />
     <input type="hidden" name="trash_type" id="bf-trash-type" value="" />
     <?php echo HTMLHelper::_('form.token'); ?>
