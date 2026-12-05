@@ -464,7 +464,7 @@ a.bfng-seg__opt {
   min-width: 0;
   max-width: 27rem;
 }
-#bfQuickModeWrapper #bfFormAdvanced .bfng-validity-response :is(select, textarea) {
+#bfQuickModeWrapper #bfFormValidation .bfng-validity-response :is(select, textarea) {
   display: block;
   width: 100%;
   min-width: 0;
@@ -892,28 +892,28 @@ a.bfng-seg__opt {
 #bfQuickModeWrapper #bfElementIdBadge { margin-bottom: 0 !important; }
 @container (min-width: 44rem) {
   /* A panel hidden by the editor carries an inline style, which wins over these rules. */
-  #bfQuickModeWrapper #menutab :is(.bfProperties, .bfAdvanced) :is(div, fieldset):has(> .bfng-field):not([hidden]),
-  #bfQuickModeWrapper #menutab :is(.bfProperties, .bfAdvanced):has(> .bfng-field) {
+  #bfQuickModeWrapper #menutab :is(.bfProperties, .bfValidation, .bfAdvanced) :is(div, fieldset):has(> .bfng-field):not([hidden]),
+  #bfQuickModeWrapper #menutab :is(.bfProperties, .bfValidation, .bfAdvanced):has(> .bfng-field) {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     column-gap: var(--bfng-space-5);
     align-content: start;
   }
-  #bfQuickModeWrapper #menutab :is(.bfProperties, .bfAdvanced) :has(> .bfng-field) > :not(.bfng-field),
-  #bfQuickModeWrapper #menutab :is(.bfProperties, .bfAdvanced) .bfng-field:is(.bfng-rich-preview-field, :has(table, .js-editor-tinymce, joomla-editor-codemirror)) {
+  #bfQuickModeWrapper #menutab :is(.bfProperties, .bfValidation, .bfAdvanced) :has(> .bfng-field) > :not(.bfng-field),
+  #bfQuickModeWrapper #menutab :is(.bfProperties, .bfValidation, .bfAdvanced) .bfng-field:is(.bfng-rich-preview-field, :has(table, .js-editor-tinymce, joomla-editor-codemirror)) {
     grid-column: 1 / -1;
   }
   #bfQuickModeWrapper #menutab .bfng-field[hidden] { display: none; }
   /* The settings read together start their line. */
   #bfQuickModeWrapper #menutab .bfng-field:has(> :is(#bfElementTypeTextSize, #bfElementTypeNumberInputSize)),
   #bfQuickModeWrapper #menutab .bfng-field:has(> label[for="bfCancelIncludeYes"]) { grid-column-start: 1; }
-  #bfQuickModeWrapper #menutab :is(.bfProperties, .bfAdvanced) .bfng-field__label { width: 140px; padding-right: var(--bfng-space-2); }
-  #bfQuickModeWrapper #menutab :is(.bfProperties, .bfAdvanced) .bfng-field > :is(input[type="text"], input[type="password"], textarea, select, .bfng-type-select) {
+  #bfQuickModeWrapper #menutab :is(.bfProperties, .bfValidation, .bfAdvanced) .bfng-field__label { width: 140px; padding-right: var(--bfng-space-2); }
+  #bfQuickModeWrapper #menutab :is(.bfProperties, .bfValidation, .bfAdvanced) .bfng-field > :is(input[type="text"], input[type="password"], textarea, select, .bfng-type-select) {
     width: calc(100% - 145px);
     min-width: 0;
     max-width: calc(100% - 145px);
   }
-  #bfQuickModeWrapper #menutab :is(.bfProperties, .bfAdvanced) .bfng-field__help { margin-inline-start: 145px; }
+  #bfQuickModeWrapper #menutab :is(.bfProperties, .bfValidation, .bfAdvanced) .bfng-field__help { margin-inline-start: 145px; }
 }
 /* The margins Joomla leaves around the page cost the editor a line of settings each. */
 body:has(#bfQuickModeWrapper) main { padding-block: var(--bfng-space-3) !important; margin-block: var(--bfng-space-3) !important; }

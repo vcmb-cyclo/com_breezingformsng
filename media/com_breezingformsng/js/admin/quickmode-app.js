@@ -245,7 +245,7 @@ import { QuickmodeTreeModel, getTreeKeyCommand } from 'com_breezingformsng.quick
                         return;
                     }
                     var values = new Map();
-                    JQuery('#bfQuickModeRight .bfProperties, #bfQuickModeRight .bfAdvanced, #bfOptionsFieldsWrap')
+                    JQuery('#bfQuickModeRight .bfProperties, #bfQuickModeRight .bfValidation, #bfQuickModeRight .bfAdvanced, #bfOptionsFieldsWrap')
                         .filter(function () { return this.style.display !== 'none'; })
                         .find(':input[id]').each(function () {
                             values.set(this.id, propertyValue(this));
@@ -479,6 +479,30 @@ import { QuickmodeTreeModel, getTreeKeyCommand } from 'com_breezingformsng.quick
                 this.toggleProperties = function (property) {
                     JQuery('.bfProperties').css('display', 'none');
                     JQuery('#' + property).css('display', '');
+                };
+
+                // The form root shows its validity period, a field its validation
+                // rules; a page, a section or a field without rules has no such tab.
+                this.toggleValidation = function (property) {
+                    JQuery('.bfValidation').css('display', 'none');
+
+                    var tab = document.getElementById('fragment-4-tab');
+
+                    if (!tab) {
+                        return;
+                    }
+
+                    var visible = property === 'bfFormValidation'
+                        || (property === 'bfElementValidationPanel'
+                            && document.getElementById('bfValidationScript').style.display !== 'none');
+
+                    if (visible) {
+                        JQuery('#' + property).css('display', '');
+                    } else if (tab.classList.contains('active')) {
+                        bootstrap.Tab.getOrCreateInstance(document.getElementById('fragment-1-tab')).show();
+                    }
+
+                    tab.parentElement.classList.toggle('d-none', !visible);
                 };
 
                 this.toggleAdvanced = function (property) {
@@ -916,22 +940,26 @@ import { QuickmodeTreeModel, getTreeKeyCommand } from 'com_breezingformsng.quick
                             case 'bfQuickModeRootClass':
                                 appScope.toggleProperties('bfFormProperties');
                                 appScope.toggleAdvanced('bfFormAdvanced');
+                                appScope.toggleValidation('bfFormValidation');
                                 appScope.populateFormProperties();
                                 break;
                             case 'bfQuickModeSectionClass':
                                 appScope.toggleProperties('bfSectionProperties');
                                 appScope.toggleAdvanced('bfSectionAdvanced');
+                                appScope.toggleValidation(null);
                                 appScope.populateSectionProperties();
                                 break;
                             case 'bfQuickModeElementClass':
                                 appScope.toggleProperties('bfElementProperties');
                                 appScope.toggleAdvanced('bfElementAdvanced');
                                 appScope.populateSelectedElementProperties();
+                                appScope.toggleValidation('bfElementValidationPanel');
                                 appScope.updateElementIdBadge();
                                 break;
                             case 'bfQuickModePageClass':
                                 appScope.toggleProperties('bfPageProperties');
                                 appScope.toggleAdvanced('bfPageAdvanced');
+                                appScope.toggleValidation(null);
                                 appScope.populatePageProperties();
                                 JQuery('#bfAdvancedSaveButton').css('display', 'none');
                                 JQuery('#bfAdvancedSaveButtonTop').css('display', 'none');
@@ -1011,7 +1039,7 @@ import { QuickmodeTreeModel, getTreeKeyCommand } from 'com_breezingformsng.quick
                         return false;
                     }
                     return !target.matches('input:not([type="checkbox"]):not([type="radio"]):not([type="button"]), textarea')
-                        || target.closest('.bfProperties, .bfAdvanced') !== null;
+                        || target.closest('.bfProperties, .bfValidation, .bfAdvanced') !== null;
                 };
                 document.addEventListener('keydown', function (event) {
                     // A locked editor is being saved: its tree must not move.
