@@ -342,6 +342,25 @@ switch ($argv[1] ?? '') {
         $db->query("DELETE FROM {$config->dbprefix}facileforms_elements WHERE form = {$id}");
         $db->query("DELETE FROM {$forms} WHERE id = {$id}");
         break;
+    case 'element-value':
+        // element-value <form id> <element name> <value>: the initial value, as the form editor stores it
+        // in the element row and in the QuickMode tree.
+        $name = (string) ($argv[3] ?? '');
+        $value = (string) ($argv[4] ?? '');
+        $escapedName = $db->real_escape_string($name);
+        $db->query("UPDATE {$config->dbprefix}facileforms_elements SET data1 = '" . $db->real_escape_string($value) . "' WHERE form = {$id} AND name = '{$escapedName}'");
+        $tree = json_decode(base64_decode($db->query("SELECT template_code FROM {$forms} WHERE id = {$id}")->fetch_assoc()['template_code']), true);
+        $set = static function (array &$node) use (&$set, $name, $value): void {
+            if (($node['properties']['bfName'] ?? null) === $name) {
+                $node['properties']['value'] = $value;
+            }
+            foreach ($node['children'] ?? [] as $index => $child) {
+                $set($node['children'][$index]);
+            }
+        };
+        $set($tree);
+        $db->query("UPDATE {$forms} SET template_code = '" . base64_encode((string) json_encode($tree)) . "' WHERE id = {$id}");
+        break;
     case 'form-values':
         // form-values <form id>: every submitted value of the form, in the order stored.
         $rows = $db->query("SELECT s.name, s.value FROM {$config->dbprefix}facileforms_subrecords s JOIN {$config->dbprefix}facileforms_records r ON r.id = s.record WHERE r.form = {$id} ORDER BY s.id")->fetch_all(MYSQLI_ASSOC);

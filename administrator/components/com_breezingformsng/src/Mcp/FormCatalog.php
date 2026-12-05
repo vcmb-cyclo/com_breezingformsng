@@ -19,7 +19,9 @@ use Joomla\Database\ParameterType;
  *
  * Credentials for third-party integrations and notification addresses never
  * leave the site. QuickMode templates are read only to extract a strict
- * allowlist of non-code field settings.
+ * allowlist of field settings. Such a setting may itself hold PHP, as a default
+ * value does: it is hidden unless the code is asked for, which needs the
+ * permission to edit it.
  */
 final class FormCatalog
 {
@@ -164,6 +166,13 @@ final class FormCatalog
             $visibility = $this->visibilityRules($row['template_code'], $form['elements']);
             $form['visibility_rules'] = $visibility['rules'];
             $form['visibility_rules_supported'] = $visibility['supported'];
+        }
+        if (!$withCode) {
+            $hidden = [];
+            $form = self::hidePhp($form, '', $hidden);
+            if ($hidden !== []) {
+                $form['hidden_code'] = $hidden;
+            }
         }
 
         return $form;
@@ -397,6 +406,27 @@ final class FormCatalog
         $text = self::stringValue($value);
 
         return mb_strlen($text) > self::MAX_TEXT ? mb_substr($text, 0, self::MAX_TEXT) . ' [truncated]' : $text;
+    }
+
+    /**
+     * Replaces with null every text that holds PHP, as the site would run it.
+     *
+     * @param array<mixed> $values
+     * @param list<string> $hidden The dotted paths of the texts replaced.
+     * @return ($values is array<string, mixed> ? array<string, mixed> : array<mixed>)
+     */
+    private static function hidePhp(array $values, string $path, array &$hidden): array
+    {
+        foreach ($values as $key => $value) {
+            if (is_array($value)) {
+                $values[$key] = self::hidePhp($value, $path . $key . '.', $hidden);
+            } elseif (is_string($value) && (stripos($value, '<?php') !== false || str_contains($value, '<?='))) {
+                $values[$key] = null;
+                $hidden[] = $path . $key;
+            }
+        }
+
+        return $values;
     }
 
     /**

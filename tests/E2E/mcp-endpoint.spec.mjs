@@ -465,6 +465,47 @@ test.describe('MCP endpoint', () => {
         }
     });
 
+    test('an account without the code permission never reads the PHP of a default value', async () => {
+        const group = '6';
+        const code = '<?php return "e2e-hidden"; ?>';
+        const created = await callTool(60, 'bfng_create_form', {
+            name: `e2e_mcp_hidden_${Date.now()}`, title: 'MCP hidden code',
+            fields: [{ type: 'text', name: 'town', label: 'Town' }, { type: 'textarea', name: 'note', label: 'Note' }],
+        });
+        expect(created.isError).toBe(false);
+        const formId = created.structuredContent.id;
+        db('element-value', String(formId), 'town', code);
+        db('element-value', String(formId), 'note', code);
+        db('create-user', 'e2e_mcp_manager', 'E2e-Mcp-Manager-123!', group);
+        db('api-access', group, '1');
+        db('component-rules', JSON.stringify({ 'core.manage': { [group]: 1 }, 'breezingformsng.code': { [group]: 0 } }));
+        try {
+            const headers = { Authorization: `Bearer ${db('api-token', 'e2e_mcp_manager')}` };
+            const read = async (id, args) => (await (await send({
+                id, method: 'tools/call', params: { name: 'bfng_get_form', arguments: { id: formId, ...args } },
+            }, headers)).json()).result;
+
+            const plain = await read(61, {});
+            expect(plain.isError).toBe(false);
+            expect(JSON.stringify(plain)).not.toContain('e2e-hidden');
+            const elements = plain.structuredContent.elements;
+            for (const name of ['town', 'note']) {
+                const index = elements.findIndex((element) => element.name === name);
+                expect(elements[index].quickmode_settings.initial_value).toBeNull();
+                expect(plain.structuredContent.hidden_code).toContain(`elements.${index}.quickmode_settings.initial_value`);
+            }
+            expect((await read(62, { include_code: true })).isError).toBe(true);
+
+            // The Super User still reads it, by asking for the code.
+            const full = await callTool(63, 'bfng_get_form', { id: formId, include_code: true });
+            expect(JSON.stringify(full)).toContain('e2e-hidden');
+        } finally {
+            db('component-rules', '{}');
+            db('api-access', group, '0');
+            await callTool(64, 'bfng_trash_form', { id: formId });
+        }
+    });
+
     test('a partial update keeps what it leaves out, and an empty title is refused', async () => {
         const name = `e2e_mcp_partial_${Date.now()}`;
         const created = await callTool(16, 'bfng_create_form', { name, title: 'MCP partial update' });

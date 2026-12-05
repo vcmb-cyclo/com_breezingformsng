@@ -48,7 +48,8 @@ final class GetFormTool implements McpTool
             . 'Texts over ' . FormCatalog::MAX_TEXT . ' characters end with [truncated]. '
             . 'Integration credentials and notification addresses are never returned. '
             . 'Set include_code to also get the scripts and pieces of the form and its elements: '
-            . 'this needs the permission to edit code.';
+            . 'this needs the permission to edit code. Without it, a text that holds PHP is returned as null '
+            . 'and its path is listed in hidden_code.';
     }
 
     #[\Override]
