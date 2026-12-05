@@ -139,7 +139,10 @@ function enhancePanel(select) {
 		options.forEach(function (option) {
 			var item = document.createElement('div');
 
-			item.id = prefix + 'Option' + items.length;
+			// A recent choice is also rendered in its family: keep DOM ids unique while
+			// giving the family entry a stable id for the editor and its tests.
+			item.id = prefix + (className === 'bfng-type-panel__recent' ? 'RecentOption-' : 'Option-')
+				+ (option.value || items.length);
 			item.className = 'bfng-type-menu__option ' + option.className;
 			item.setAttribute('role', 'option');
 			item.setAttribute('aria-selected', option.value === select.value ? 'true' : 'false');

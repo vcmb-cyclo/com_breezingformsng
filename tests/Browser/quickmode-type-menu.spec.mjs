@@ -14,6 +14,13 @@ const MARKUP = `
             </optgroup>
         </select>
     </span>
+    <span class="bfng-type-select">
+        <select id="bfPanelType" data-bfng-type-panel>
+            <optgroup label="Input">
+                <option value="bfElementTypeText" class="bfng-type-icon--bfElementTypeText">Text</option>
+            </optgroup>
+        </select>
+    </span>
     <button id="after">After</button>
     <script>
         window.changes = [];
@@ -36,6 +43,8 @@ test.describe('quickmode-type-menu.js', () => {
         await expect(page.locator('#bfElementTypeOption-bfElementTypeText')).toHaveAttribute('role', 'option');
         await expect(page.locator('#bfElementTypeOption-bfElementTypeSelect')).toHaveAttribute('data-value', 'bfElementTypeSelect');
         await expect(page.locator('#bfElementTypeList [role=option]')).toHaveCount(4);
+        await page.locator('#bfPanelTypeButton').click();
+        await expect(page.locator('#bfPanelTypeOption-bfElementTypeText')).toHaveAttribute('role', 'option');
     });
 
     test('replaces the select and keeps the families and the disabled placeholder', async ({ page }) => {
