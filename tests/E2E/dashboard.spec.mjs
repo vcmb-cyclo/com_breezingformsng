@@ -20,7 +20,7 @@ test('the Dashboard combines About before the former Tools content', async ({ br
         const about = page.locator('.bf-about-intro');
         const tools = page.locator('#bf-tools-maintenance');
         await expect(about).toBeVisible();
-        const links = dashboard.locator('.bf-about-intro-link');
+        const links = about.locator('.bf-about-intro-link');
         await expect(links).toHaveCount(2);
         const linkLayout = await links.evaluateAll((elements) => elements.map((element) => {
             const style = getComputedStyle(element);
@@ -28,7 +28,7 @@ test('the Dashboard combines About before the former Tools content', async ({ br
         }));
         expect(linkLayout[0].paddingLeft).toBe(linkLayout[1].paddingLeft);
         expect(linkLayout[0].paddingRight).toBe(linkLayout[1].paddingRight);
-        expect(await dashboard.locator('.bf-about-intro-links').evaluate((element) => getComputedStyle(element).rowGap)).toBe('4px');
+        expect(await about.locator('.bf-about-intro-links').evaluate((element) => getComputedStyle(element).rowGap)).toBe('4px');
 
         const versionToggle = page.locator('#bf-about-version-toggle');
         const versionContent = page.locator('#bf-about-version-collapse');
@@ -43,7 +43,7 @@ test('the Dashboard combines About before the former Tools content', async ({ br
         await page.locator('#bf-about-php-libraries-toggle').click();
         await expect(page.locator('#bf-about-php-libraries-collapse')).toBeVisible();
         await expect(tools).toBeVisible();
-        expect(await dashboard.evaluate((element, other) => (
+        expect(await about.evaluate((element, other) => (
             Boolean(other) && (element.compareDocumentPosition(other) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0
         ), await tools.elementHandle())).toBe(true);
     } finally {
