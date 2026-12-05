@@ -148,7 +148,7 @@ final class ToolsPageTemplateTest extends TestCase
         $view = (string) file_get_contents($base . '/src/View/Dashboard/HtmlView.php');
 
         self::assertMatchesRegularExpression(
-            "/public function display\\([^)]*\\)\\s*\\{(?:(?!public function).)*authorise\\('core.manage', 'com_breezingformsng'\\)/s",
+            "/public function display\\([^)]*\\)(?::\\s*static)?\\s*\\{(?:(?!public function).)*authorise\\('core.manage', 'com_breezingformsng'\\)/s",
             $controller
         );
         foreach (['audit', 'statistics', 'trash', 'log'] as $layout) {
