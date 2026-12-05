@@ -40,6 +40,20 @@ final class QuickmodeValidationTabTest extends TestCase
         self::assertStringNotContainsString('id="bfValidationScript"', $this->read('layouts/quickmode/properties_element.php'));
     }
 
+    public function testHiddenElementsDoNotExposeAnEmptyValidationTab(): void
+    {
+        $properties = $this->read('../../../media/com_breezingformsng/js/admin/quickmode-app-properties.js');
+        $start = strrpos($properties, "case 'bfHidden':");
+        $end = strpos($properties, "case 'bfTextfield':", $start);
+        $hiddenCase = substr(
+            $properties,
+            $start,
+            $end - $start
+        );
+
+        self::assertStringNotContainsString('populateElementValidationScript()', $hiddenCase);
+    }
+
     private function read(string $path): string
     {
         return (string) file_get_contents(self::COMPONENT . '/' . $path);

@@ -1806,7 +1806,6 @@ JQuery(document).on('change', 'input[name="bfStripeReturnMode"]', function () {
                                 JQuery('#bfElementType').val('bfElementTypeHidden');
                                 JQuery('#bfAdvancedLeaf').css('display', 'none');
                                 appScope.populateHiddenProperties(mdata);
-                                appScope.populateElementValidationScript();
                                 appScope.populateElementInitScript();
                                 break;
                             case 'bfTextfield':
