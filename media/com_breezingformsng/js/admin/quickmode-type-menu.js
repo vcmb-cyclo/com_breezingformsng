@@ -10,7 +10,7 @@
 (function () {
 	'use strict';
 
-	Array.prototype.forEach.call(document.querySelectorAll('#bfElementType, select[data-bfng-icon-menu]'), function (select) {
+	Array.prototype.forEach.call(document.querySelectorAll('#bfElementType, select[data-bfng-type-panel], select[data-bfng-icon-menu]'), function (select) {
 		if (select.hasAttribute('data-bfng-type-panel')) {
 			enhancePanel(select);
 		} else {
