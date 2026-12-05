@@ -618,41 +618,50 @@ HTMLHelper::_('bootstrap.collapse');
             </div>
         </div>
 
-        <div class="card bf-about-version-card">
-            <div class="bf-about-version-header">
-                <h3 class="h5 mb-0 bf-about-version-title"><?php echo Text::_('COM_BREEZINGFORMSNG_VERSION_INFORMATION'); ?></h3>
-                <span class="bf-about-platform-badges" aria-label="<?php echo htmlspecialchars(Text::_('COM_BREEZINGFORMSNG_ABOUT_PLATFORM_BADGES_LABEL'), ENT_QUOTES, 'UTF-8'); ?>">
-                    <span class="bf-about-platform-badge bf-about-platform-badge--joomla">
-                        <span class="icon-joomla" aria-hidden="true"></span>
-                        <?php echo Text::_('COM_BREEZINGFORMSNG_ABOUT_PLATFORM_JOOMLA_6'); ?>
-                    </span>
-                    <span class="bf-about-platform-badge"><?php echo Text::_('COM_BREEZINGFORMSNG_ABOUT_PLATFORM_PHP_84'); ?></span>
+    <div class="card mt-3 bf-about-version-accordion">
+        <div class="bf-about-version-header">
+            <h3 class="h5 mb-0 bf-about-version-title">
+                <button type="button" id="bf-about-version-toggle" class="bf-collapse-toggle collapsed btn p-0 border-0 bg-transparent text-reset text-start d-flex align-items-center gap-2"
+                    data-bs-toggle="collapse" data-bs-target="#bf-about-version-collapse"
+                    aria-expanded="false" aria-controls="bf-about-version-collapse">
+                    <span class="icon-chevron-down bf-collapse-icon" aria-hidden="true"></span>
+                    <?php echo Text::_('COM_BREEZINGFORMSNG_VERSION_INFORMATION'); ?>
+                </button>
+            </h3>
+            <span class="bf-about-platform-badges" aria-label="<?php echo htmlspecialchars(Text::_('COM_BREEZINGFORMSNG_ABOUT_PLATFORM_BADGES_LABEL'), ENT_QUOTES, 'UTF-8'); ?>">
+                <span class="bf-about-platform-badge bf-about-platform-badge--joomla">
+                    <span class="icon-joomla" aria-hidden="true"></span>
+                    <?php echo Text::_('COM_BREEZINGFORMSNG_ABOUT_PLATFORM_JOOMLA_6'); ?>
                 </span>
-            </div>
-
-            <div class="bf-about-version-grid">
-                <div class="bf-about-version-tile bf-about-version-tile--version">
-                    <span class="bf-about-version-icon"><?php echo Text::_('COM_BREEZINGFORMSNG_VERSION_LABEL'); ?></span>
-                    <p class="bf-about-version-value"><?php echo htmlspecialchars((string) $versionValue, ENT_QUOTES, 'UTF-8'); ?></p>
-                    <span class="bf-about-version-sub"><?php echo htmlspecialchars($buildTypeDisplay, ENT_QUOTES, 'UTF-8'); ?></span>
-                </div>
-                <div class="bf-about-version-tile bf-about-version-tile--date">
-                    <span class="bf-about-version-icon"><?php echo Text::_('COM_BREEZINGFORMSNG_CREATION_DATE_LABEL'); ?></span>
-                    <p class="bf-about-version-value"><?php echo htmlspecialchars((string) $creationDateDisplay, ENT_QUOTES, 'UTF-8'); ?></p>
-                </div>
-                <div class="bf-about-version-tile bf-about-version-tile--author">
-                    <span class="bf-about-version-icon"><?php echo Text::_('COM_BREEZINGFORMSNG_AUTHOR_LABEL'); ?></span>
-                    <p class="bf-about-version-value"><?php echo htmlspecialchars((string) $authorDisplay, ENT_QUOTES, 'UTF-8'); ?></p>
-                    <span class="bf-about-version-sub"><?php echo htmlspecialchars($copyrightLegend, ENT_QUOTES, 'UTF-8'); ?></span>
-                </div>
-                <div class="bf-about-version-tile bf-about-version-tile--license">
-                    <span class="bf-about-version-icon"><?php echo Text::_('COM_BREEZINGFORMSNG_LICENSE_LABEL'); ?></span>
-                    <p class="bf-about-version-value"><?php echo htmlspecialchars((string) $licenseShortValue, ENT_QUOTES, 'UTF-8'); ?></p>
-                    <a class="bf-about-version-sub" href="<?php echo htmlspecialchars($licenseUrl, ENT_QUOTES, 'UTF-8'); ?>" target="_blank" rel="noopener noreferrer"><?php echo Text::_('COM_BREEZINGFORMSNG_LICENSE_LINK'); ?></a>
-                </div>
-            </div>
+                <span class="bf-about-platform-badge"><?php echo Text::_('COM_BREEZINGFORMSNG_ABOUT_PLATFORM_PHP_84'); ?></span>
+            </span>
         </div>
-    </div>
+
+        <div id="bf-about-version-collapse" class="collapse">
+            <div class="bf-about-version-accordion-body">
+                <div class="bf-about-version-card">
+                    <div class="bf-about-version-grid">
+                        <div class="bf-about-version-tile bf-about-version-tile--version">
+                            <span class="bf-about-version-icon"><?php echo Text::_('COM_BREEZINGFORMSNG_VERSION_LABEL'); ?></span>
+                            <p class="bf-about-version-value"><?php echo htmlspecialchars((string) $versionValue, ENT_QUOTES, 'UTF-8'); ?></p>
+                            <span class="bf-about-version-sub"><?php echo htmlspecialchars($buildTypeDisplay, ENT_QUOTES, 'UTF-8'); ?></span>
+                        </div>
+                        <div class="bf-about-version-tile bf-about-version-tile--date">
+                            <span class="bf-about-version-icon"><?php echo Text::_('COM_BREEZINGFORMSNG_CREATION_DATE_LABEL'); ?></span>
+                            <p class="bf-about-version-value"><?php echo htmlspecialchars((string) $creationDateDisplay, ENT_QUOTES, 'UTF-8'); ?></p>
+                        </div>
+                        <div class="bf-about-version-tile bf-about-version-tile--author">
+                            <span class="bf-about-version-icon"><?php echo Text::_('COM_BREEZINGFORMSNG_AUTHOR_LABEL'); ?></span>
+                            <p class="bf-about-version-value"><?php echo htmlspecialchars((string) $authorDisplay, ENT_QUOTES, 'UTF-8'); ?></p>
+                            <span class="bf-about-version-sub"><?php echo htmlspecialchars($copyrightLegend, ENT_QUOTES, 'UTF-8'); ?></span>
+                        </div>
+                        <div class="bf-about-version-tile bf-about-version-tile--license">
+                            <span class="bf-about-version-icon"><?php echo Text::_('COM_BREEZINGFORMSNG_LICENSE_LABEL'); ?></span>
+                            <p class="bf-about-version-value"><?php echo htmlspecialchars((string) $licenseShortValue, ENT_QUOTES, 'UTF-8'); ?></p>
+                            <a class="bf-about-version-sub" href="<?php echo htmlspecialchars($licenseUrl, ENT_QUOTES, 'UTF-8'); ?>" target="_blank" rel="noopener noreferrer"><?php echo Text::_('COM_BREEZINGFORMSNG_LICENSE_LINK'); ?></a>
+                        </div>
+                    </div>
+                </div>
 
     <div class="card mt-3">
         <div class="card-body p-0">
@@ -756,6 +765,10 @@ HTMLHelper::_('bootstrap.collapse');
                 </div>
             </div>
         </div>
+            </div>
+        </div>
+    </div>
+    </div>
     </div>
 
     <input type="hidden" name="option" value="com_breezingformsng" />

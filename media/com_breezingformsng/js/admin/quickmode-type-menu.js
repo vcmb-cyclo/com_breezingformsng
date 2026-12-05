@@ -10,7 +10,7 @@
 (function () {
 	'use strict';
 
-	Array.prototype.forEach.call(document.querySelectorAll('#bfElementType, select[data-bfng-icon-menu]'), function (select) {
+	Array.prototype.forEach.call(document.querySelectorAll('#bfElementType, select[data-bfng-type-panel], select[data-bfng-icon-menu]'), function (select) {
 		if (select.hasAttribute('data-bfng-type-panel')) {
 			enhancePanel(select);
 		} else {
@@ -63,7 +63,8 @@ function enhancePanel(select) {
 	var empty = document.createElement('p');
 	var items = [];
 	var active = -1;
-	var storageKey = 'bfng-type-recent';
+	var currentUserValueKey = '';
+	var storageKey = select.dataset.storageKey || 'bfng-type-recent';
 
 	button.type = 'button';
 	button.id = prefix + 'Button';
@@ -138,13 +139,19 @@ function enhancePanel(select) {
 		group.appendChild(heading);
 		options.forEach(function (option) {
 			var item = document.createElement('div');
+			var matchesCurrentUserValue = currentUserValueKey !== '' && option.value === currentUserValueKey;
 
 			item.id = prefix + 'Option' + items.length;
 			item.className = 'bfng-type-menu__option ' + option.className;
 			item.setAttribute('role', 'option');
-			item.setAttribute('aria-selected', option.value === select.value ? 'true' : 'false');
+			item.setAttribute('aria-selected', option.value === select.value || matchesCurrentUserValue ? 'true' : 'false');
 			item.textContent = option.textContent.trim();
 			item.dataset.value = option.value;
+			if (matchesCurrentUserValue) {
+				item.classList.add('bfng-type-menu__option--current-user-value');
+				item.title = select.dataset.currentValueLabel || '';
+				item.setAttribute('aria-label', item.textContent + ' — ' + (select.dataset.currentValueLabel || ''));
+			}
 
 			if (option.disabled) {
 				item.setAttribute('aria-disabled', 'true');
@@ -157,9 +164,26 @@ function enhancePanel(select) {
 		return group;
 	}
 
+	function getCurrentUserValue() {
+		if (!select.hasAttribute('data-bfng-type-user-values')) {
+			return '';
+		}
+
+		var targetSelector = select.dataset.bfngUserValueTarget;
+		var target = targetSelector ? document.querySelector(targetSelector) : null;
+		var value = target && typeof target.value === 'string' ? target.value : '';
+		var match = value.match(/UserValueResolver::current\s*\(\s*(['"])([^'"]+)\1\s*\)/);
+		var key = match ? match[2] : '';
+
+		return key && Array.prototype.some.call(select.options, function (option) {
+			return option.value === key;
+		}) ? key : '';
+	}
+
 	// Built again at each opening and search: the editor may change the select meanwhile.
 	function render() {
 		var term = fold(search.value);
+		currentUserValueKey = getCurrentUserValue();
 		// A hidden option is a choice made elsewhere: it shows on the button but not in the panel.
 		var all = Array.prototype.slice.call(select.querySelectorAll('optgroup > option:not([hidden])'));
 
@@ -180,12 +204,19 @@ function enhancePanel(select) {
 		}
 
 		var families = Array.prototype.slice.call(select.querySelectorAll('optgroup'));
-		var compact = term === '' && families.length === 4;
+		var userValuesLayout = select.hasAttribute('data-bfng-type-user-values');
+		var compact = !userValuesLayout && term === '' && families.length === 4;
+		list.classList.toggle('bfng-type-panel__list--user-values', userValuesLayout);
 		list.classList.toggle('bfng-type-panel__list--compact', compact);
 		var lastColumn = compact ? document.createElement('div') : null;
+		var leftColumn = userValuesLayout ? document.createElement('div') : null;
 		if (lastColumn) {
 			lastColumn.className = 'bfng-type-panel__stack';
 			list.appendChild(lastColumn);
+		}
+		if (leftColumn) {
+			leftColumn.className = 'bfng-type-panel__column';
+			list.appendChild(leftColumn);
 		}
 
 		families.forEach(function (family, index) {
@@ -194,7 +225,10 @@ function enhancePanel(select) {
 			});
 
 			if (found.length > 0) {
-				var group = addGroup(family.label, found, 'bfng-type-panel__family', compact && index > 1 ? lastColumn : null);
+				var parent = userValuesLayout
+					? (family.hasAttribute('data-bfng-user-custom-fields') ? null : leftColumn)
+					: (compact && index > 1 ? lastColumn : null);
+				var group = addGroup(family.label, found, 'bfng-type-panel__family', parent);
 				if (compact && index === 0) {
 					group.dataset.bfngInputFamily = '';
 				}

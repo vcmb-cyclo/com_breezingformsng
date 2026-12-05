@@ -46,6 +46,7 @@ the [August 2005 Joomla forum discussion](https://forum.joomla.org/viewtopic.php
   (classic or invisible), signature pad, PayPal and Stripe (card, Klarna, Wero).
 - **Multi-page forms** with per-page validation and an optional progress bar, or a **one-page layout**.
 - **Visibility rules** to show and hide fields depending on other answers.
+- Set a field's default value from the current Joomla user's account, profile or custom profile fields, or the current date and time.
 - **File uploads** in HTML5 with chunking, multiple files, size and extension checks, and image resizing.
 - **Themes**: a Bootstrap 5 renderer, plus the classic BreezingForms skins.
 
@@ -67,6 +68,7 @@ the [August 2005 Joomla forum discussion](https://forum.joomla.org/viewtopic.php
   **PHP** hooks (before form, after form, begin submit, end submit).
 - A standard library of reusable scripts and pieces (`ff_getElementByName`, `ff_setValue`,
   `ff_query`, `ff_redirect`, …), and a test page for each script and piece.
+- Stored PHP values can use `UserValueResolver::current('field.custom_field_name')` to read current user data.
 - Writing PHP code requires a dedicated ACL permission (`breezingformsng.code`).
 
 ### Embedding a form

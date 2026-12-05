@@ -45,6 +45,19 @@ import { JoomlaEditor } from 'editor-api';
     });
 
     window.BFQM.installPropertyHandlers = function (appScope) {
+        JQuery(document).on('change', '[data-bfng-user-value-target]', function () {
+            const key = JQuery(this).val();
+            const target = JQuery(JQuery(this).attr('data-bfng-user-value-target'));
+
+            if (!key || target.length === 0) {
+                return;
+            }
+
+            target.val('<?php return UserValueResolver::current(' + JSON.stringify(key) + '); ?>').trigger('change');
+            JQuery(this).val('');
+            this.dispatchEvent(new Event('bfng:type-sync'));
+        });
+
         appScope.saveTextProperties = function (mdata, item) {
             mdata.value = JQuery('#bfElementTypeTextValue').val();
             mdata['value_translation'+BFQMConfig.lang] = JQuery('#bfElementTypeTextValueTrans').val();

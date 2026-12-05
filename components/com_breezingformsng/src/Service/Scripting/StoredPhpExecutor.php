@@ -12,7 +12,7 @@ namespace Vcmb\Component\BreezingformsNG\Site\Service\Scripting;
 
 \defined('_JEXEC') or die;
 
-use Closure;
+use Vcmb\Component\BreezingformsNG\Site\Service\User\UserValueResolver as CurrentUserValueResolver;
 
 /**
  * Executes trusted PHP stored by Super Users while preserving the historical
@@ -28,6 +28,7 @@ final class StoredPhpExecutor
      */
     public function execute(object $scope, string $code, array $variables = []): mixed
     {
+        self::registerUserValueResolverAlias();
         $executor = function () use ($code, $variables) {
             extract($variables, EXTR_SKIP | EXTR_REFS);
 
@@ -45,6 +46,7 @@ final class StoredPhpExecutor
         mixed $id,
         mixed $pane
     ): mixed {
+        self::registerUserValueResolverAlias();
         $executor = function () use ($code, $name, $type, $id, $pane) {
             $ret = '';
 
@@ -66,6 +68,7 @@ final class StoredPhpExecutor
         object &$coldef,
         mixed $value
     ): mixed {
+        self::registerUserValueResolverAlias();
         $executor = function () use ($code, &$elem, &$row, &$coldef, $value) {
             return eval($code);
         };
@@ -87,6 +90,7 @@ final class StoredPhpExecutor
         array &$valrows,
         array &$coldefs
     ): array {
+        self::registerUserValueResolverAlias();
         $executor = function () use ($code, &$elem, &$valrows, &$coldefs): array {
             $ret = null;
             $rows = [];
@@ -96,5 +100,15 @@ final class StoredPhpExecutor
         };
 
         return $executor->call($processor);
+    }
+
+    private static function registerUserValueResolverAlias(): void
+    {
+        // Evaluated snippets do not inherit this file's namespace imports.
+        $alias = 'UserValueResolver';
+
+        if (!class_exists($alias, false)) {
+            class_alias(CurrentUserValueResolver::class, $alias);
+        }
     }
 }

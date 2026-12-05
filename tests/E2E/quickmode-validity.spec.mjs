@@ -34,7 +34,7 @@ async function selectNode(page, nodeId) {
 
 async function showValidity(page) {
     await selectNode(page, 'bfQuickModeRoot');
-    await page.locator('#fragment-2-tab').click();
+    await page.locator('#fragment-4-tab').click();
     await expect(page.locator('#bfValidityOpenDate')).toBeVisible();
 }
 

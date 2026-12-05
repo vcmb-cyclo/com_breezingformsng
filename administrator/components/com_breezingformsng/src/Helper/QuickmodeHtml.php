@@ -175,6 +175,7 @@ final class QuickmodeHtml
         $optionsPieceAfter = $advancedOptions['pieceAfter'] ?? [];
         $optionsPieceBeginSubmit = $advancedOptions['pieceBeginSubmit'] ?? [];
         $optionsPieceEndSubmit = $advancedOptions['pieceEndSubmit'] ?? [];
+        $userValueOptions = $advancedOptions['userValueOptions'] ?? [];
 
         /** @var CMSApplication $app */
         $app = Factory::getApplication();
@@ -397,6 +398,14 @@ final class QuickmodeHtml
                                 </button>
                             </li>
                             <li class="nav-item" role="presentation">
+                                <button type="button" class="nav-link" id="fragment-4-tab"
+                                    data-bs-toggle="tab" data-bs-target="#fragment-4" role="tab"
+                                    aria-controls="fragment-4" aria-selected="false"
+                                    onclick="JQuery('.bfFadingMessage').css('display', 'none')">
+                                    <?php echo Text::_('COM_BREEZINGFORMSNG_ELEMENT_VALIDATION') ?>
+                                </button>
+                            </li>
+                            <li class="nav-item" role="presentation">
                                 <button type="button" class="nav-link tab-element" id="fragment-2-tab"
                                     data-bs-toggle="tab" data-bs-target="#fragment-2" role="tab"
                                     aria-controls="fragment-2" aria-selected="false"
@@ -429,6 +438,16 @@ final class QuickmodeHtml
                                     <br />
                                     <br />
 
+                                </div>
+                            </div>
+
+                            <div id="fragment-4" class="tab-pane fade" role="tabpanel" aria-labelledby="fragment-4-tab">
+                                <div>
+                                    <div class="bfFadingMessage bfng-message bfng-message--info" style="display:none"></div>
+                                    <?php self::renderSection('validation_form', get_defined_vars()); ?>
+                                    <?php self::renderSection('validation_element', get_defined_vars()); ?>
+                                    <br />
+                                    <br />
                                 </div>
                             </div>
 
