@@ -23,7 +23,8 @@ class AboutController extends DashboardController
      * @param bool                 $cachable
      * @param array<string, mixed> $urlparams
      */
-    public function display($cachable = false, $urlparams = [])
+    #[\Override]
+    public function display($cachable = false, $urlparams = []): static
     {
         $layout = $this->input->getCmd('layout', '');
         $url = 'index.php?option=com_breezingformsng&task=dashboard.display&view=dashboard';
@@ -37,5 +38,7 @@ class AboutController extends DashboardController
         }
 
         $this->setRedirect(Route::_($url, false));
+
+        return $this;
     }
 }

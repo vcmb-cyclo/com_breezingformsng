@@ -40,7 +40,8 @@ class DashboardController extends BaseController
      * @param bool                 $cachable
      * @param array<string, mixed> $urlparams
      */
-    public function display($cachable = false, $urlparams = [])
+    #[\Override]
+    public function display($cachable = false, $urlparams = []): static
     {
         $application = $this->app;
 

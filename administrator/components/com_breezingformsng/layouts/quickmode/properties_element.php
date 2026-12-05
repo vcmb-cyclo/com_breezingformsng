@@ -1,4 +1,5 @@
 <?php
+
 /**
  * @package BreezingFormsNG
  * @copyright Copyright (C) 2024-2026 by XDA+GIL
@@ -113,8 +114,7 @@ $userValuePicker = static function (string $target) use ($userValueOptions): voi
                                                         return $words === $key ? '' : $words;
                                                     };
 
-                                                    foreach ($elementTypeFamilies as $familyKey => $elementTypes) :
-                                                    ?>
+                                                    foreach ($elementTypeFamilies as $familyKey => $elementTypes) : ?>
                                                         <optgroup label="<?php echo htmlspecialchars(Text::_($familyKey), ENT_QUOTES, 'UTF-8'); ?>">
                                                             <?php foreach ($elementTypes as $elementType => $elementTypeLabel) : ?>
                                                                 <option value="<?php echo $elementType; ?>" class="bfng-type-icon--<?php echo $elementType; ?>"
