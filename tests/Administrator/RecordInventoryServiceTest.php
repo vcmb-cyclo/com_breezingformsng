@@ -38,7 +38,7 @@ final class RecordInventoryServiceTest extends TestCase
     public function testStatisticsScreenOpensTheFormAndLinksItsRecordCounts(): void
     {
         $template = (string) file_get_contents(
-            __DIR__ . '/../../administrator/components/com_breezingformsng/tmpl/about/statistics.php'
+            __DIR__ . '/../../administrator/components/com_breezingformsng/tmpl/dashboard/statistics.php'
         );
 
         self::assertStringContainsString('bf-records-inventory', $template);
@@ -52,12 +52,12 @@ final class RecordInventoryServiceTest extends TestCase
     public function testTableInventoryFlagsColumnsWithADifferentCollation(): void
     {
         $template = (string) file_get_contents(
-            __DIR__ . '/../../administrator/components/com_breezingformsng/tmpl/about/statistics.php'
+            __DIR__ . '/../../administrator/components/com_breezingformsng/tmpl/dashboard/statistics.php'
         );
 
         self::assertStringContainsString("['column_collation_issues']", $template);
         self::assertStringContainsString('COM_BREEZINGFORMSNG_TOOLS_STATISTICS_MISMATCH', $template);
-        self::assertStringContainsString('task=about.runAudit', $template);
+        self::assertStringContainsString('task=dashboard.runAudit', $template);
         self::assertStringContainsString("HTMLHelper::_('form.token')", $template);
     }
 }

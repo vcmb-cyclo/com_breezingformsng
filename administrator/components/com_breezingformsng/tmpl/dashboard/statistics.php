@@ -16,7 +16,7 @@ use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Router\Route;
 
-/** @var \Vcmb\Component\BreezingformsNG\Administrator\View\About\HtmlView $this */
+/** @var \Vcmb\Component\BreezingformsNG\Administrator\View\Dashboard\HtmlView $this */
 
 /** @psalm-suppress InvalidScope */
 $auditTables = (array) ($this->auditReport['tables'] ?? array());
@@ -33,7 +33,7 @@ $auditHelp = static function (string $key): string {
 };
 ?>
 
-<form action="<?php echo Route::_('index.php?option=com_breezingformsng&task=about.runAudit'); ?>" method="post" id="bf-stats-audit-form" class="d-none">
+<form action="<?php echo Route::_('index.php?option=com_breezingformsng&task=dashboard.runAudit'); ?>" method="post" id="bf-stats-audit-form" class="d-none">
     <?php echo HTMLHelper::_('form.token'); ?>
 </form>
 

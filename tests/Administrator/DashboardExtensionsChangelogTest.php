@@ -16,13 +16,13 @@ namespace Vcmb\Component\BreezingformsNG\Tests\Administrator;
 
 use PHPUnit\Framework\TestCase;
 
-final class AboutExtensionsChangelogTest extends TestCase
+final class DashboardExtensionsChangelogTest extends TestCase
 {
     public function testTheVersionOpensTheInstallerChangelogDialogOnlyForThoseWhoMayManageIt(): void
     {
         $base = __DIR__ . '/../../administrator/components/com_breezingformsng';
-        $template = file_get_contents($base . '/tmpl/about/extensions.php');
-        $view = file_get_contents($base . '/src/View/About/HtmlView.php');
+        $template = file_get_contents($base . '/tmpl/dashboard/extensions.php');
+        $view = file_get_contents($base . '/src/View/Dashboard/HtmlView.php');
 
         self::assertIsString($template);
         self::assertIsString($view);
@@ -40,9 +40,9 @@ final class AboutExtensionsChangelogTest extends TestCase
     public function testTheDescriptionColumnHasMoreRoomAndKeepsItsTooltip(): void
     {
         $template = file_get_contents(
-            __DIR__ . '/../../administrator/components/com_breezingformsng/tmpl/about/extensions.php'
+            __DIR__ . '/../../administrator/components/com_breezingformsng/tmpl/dashboard/extensions.php'
         );
-        $css = file_get_contents(__DIR__ . '/../../media/com_breezingformsng/css/about.css');
+        $css = file_get_contents(__DIR__ . '/../../media/com_breezingformsng/css/dashboard.css');
 
         self::assertIsString($template);
         self::assertIsString($css);
@@ -57,11 +57,11 @@ final class AboutExtensionsChangelogTest extends TestCase
     public function testExtensionsScreenOnlyAllowsChangingPluginState(): void
     {
         $base = __DIR__ . '/../../administrator/components/com_breezingformsng';
-        $template = (string) file_get_contents($base . '/tmpl/about/extensions.php');
-        $controller = (string) file_get_contents($base . '/src/Controller/AboutController.php');
+        $template = (string) file_get_contents($base . '/tmpl/dashboard/extensions.php');
+        $controller = (string) file_get_contents($base . '/src/Controller/DashboardController.php');
 
         self::assertStringNotContainsString('uninstallExtension', $template);
         self::assertStringNotContainsString('function uninstallExtension', $controller);
-        self::assertStringContainsString('data-item-task="about.setPluginState"', $template);
+        self::assertStringContainsString('data-item-task="dashboard.setPluginState"', $template);
     }
 }

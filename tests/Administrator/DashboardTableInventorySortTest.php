@@ -16,12 +16,12 @@ namespace Vcmb\Component\BreezingformsNG\Tests\Administrator;
 
 use PHPUnit\Framework\TestCase;
 
-final class AboutTableInventorySortTest extends TestCase
+final class DashboardTableInventorySortTest extends TestCase
 {
     public function testInventoryHeadersUseTheClientSideSortControls(): void
     {
-        $template = file_get_contents(__DIR__ . '/../../administrator/components/com_breezingformsng/tmpl/about/statistics.php');
-        $script = file_get_contents(__DIR__ . '/../../media/com_breezingformsng/js/admin/about.js');
+        $template = file_get_contents(__DIR__ . '/../../administrator/components/com_breezingformsng/tmpl/dashboard/statistics.php');
+        $script = file_get_contents(__DIR__ . '/../../media/com_breezingformsng/js/admin/dashboard.js');
 
         self::assertIsString($template);
         self::assertIsString($script);

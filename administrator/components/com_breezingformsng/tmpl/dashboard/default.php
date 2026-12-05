@@ -9,8 +9,8 @@
 
 defined('_JEXEC') or die('Direct Access to this location is not allowed.');
 
-/** @var \Vcmb\Component\BreezingformsNG\Administrator\View\About\HtmlView $this */
-/** @var \Vcmb\Component\BreezingformsNG\Administrator\View\About\HtmlView $this */
+/** @var \Vcmb\Component\BreezingformsNG\Administrator\View\Dashboard\HtmlView $this */
+/** @var \Vcmb\Component\BreezingformsNG\Administrator\View\Dashboard\HtmlView $this */
 
 use Joomla\CMS\Factory;
 use Joomla\CMS\HTML\HTMLHelper;
@@ -589,7 +589,7 @@ $aboutDescription = Text::_('COM_BREEZINGFORMSNG_ABOUT_DESC');
 HTMLHelper::_('bootstrap.collapse');
 ?>
 
-<form action="index.php?option=com_breezingformsng&task=about.display&amp;view=about" method="post" name="adminForm" id="adminForm">
+<form action="index.php?option=com_breezingformsng&task=dashboard.display&amp;view=dashboard" method="post" name="adminForm" id="adminForm">
     <div class="bf-about-top mt-3">
         <div class="bf-about-intro">
             <div class="bf-about-intro-media">
@@ -772,8 +772,8 @@ HTMLHelper::_('bootstrap.collapse');
     </div>
 
     <input type="hidden" name="option" value="com_breezingformsng" />
-    <input type="hidden" name="task" id="bf-about-task" value="about.display" />
-    <input type="hidden" name="view" value="about" />
+    <input type="hidden" name="task" id="bf-about-task" value="dashboard.display" />
+    <input type="hidden" name="view" value="dashboard" />
     <?php echo HTMLHelper::_('form.token'); ?>
 </form>
 

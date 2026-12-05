@@ -8,7 +8,7 @@
 
 \defined('_JEXEC') or die;
 
-/** @var \Vcmb\Component\BreezingformsNG\Administrator\View\About\HtmlView $this */
+/** @var \Vcmb\Component\BreezingformsNG\Administrator\View\Dashboard\HtmlView $this */
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Router\Route;
 
@@ -75,7 +75,7 @@ $sortHeader = static fn (string $labelKey, string $type, string $class = ''): st
                                 <?php if (!empty($plugin['canToggle']) && $pluginId > 0) : ?>
                                     <button type="button"
                                         class="tbody-icon js-bf-form-state<?php echo $isEnabled ? ' active' : ''; ?>"
-                                        data-item-task="about.setPluginState"
+                                        data-item-task="dashboard.setPluginState"
                                         data-item-form-id="<?php echo $pluginId; ?>"
                                         data-state-type="published"
                                         title="<?php echo Text::_($isEnabled ? 'JPUBLISHED' : 'JUNPUBLISHED'); ?>"

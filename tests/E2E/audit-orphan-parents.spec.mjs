@@ -25,7 +25,7 @@ test('records and elements of deleted forms are deleted one by one or by selecti
         await page.goto(ADMIN);
         await loginAsAdmin(page);
         const csrf = await page.evaluate(() => Joomla.getOptions('csrf.token'));
-        const task = (name) => `${ADMIN}?option=com_breezingformsng&task=about.${name}&format=json`;
+        const task = (name) => `${ADMIN}?option=com_breezingformsng&task=dashboard.${name}&format=json`;
 
         // Nothing is deleted when no form is named: a missing id is not "everything".
         for (const name of ['trashOrphanRecords', 'deleteOrphanElements']) {
@@ -42,7 +42,7 @@ test('records and elements of deleted forms are deleted one by one or by selecti
         const elements = page.locator('[data-bf-orphan-check="elements_without_form"]');
         await expect(elements).toBeAttached({ timeout: 60_000 });
         page.once('dialog', (dialog) => dialog.accept());
-        await elements.locator(`button[data-bf-orphan-task="about.deleteOrphanElements"][data-bf-orphan-element="${first}"]`).click();
+        await elements.locator(`button[data-bf-orphan-task="dashboard.deleteOrphanElements"][data-bf-orphan-element="${first}"]`).click();
         await expect.poll(() => counts().elements[first], { timeout: 30_000 }).toBe(0);
         expect(counts().elements[second]).toBe(2);
 
@@ -72,7 +72,7 @@ test('records and elements of deleted forms are deleted one by one or by selecti
         expect(counts()).toMatchObject({ records: { [first]: 1, [second]: 2 }, values: 3, kept: 1, keptState: 1 });
 
         // They are no longer listed as orphans: the trash of the records deals with them.
-        await page.goto(`${ADMIN}?option=com_breezingformsng&task=about.display&view=about&layout=audit`);
+        await page.goto(`${ADMIN}?option=com_breezingformsng&task=dashboard.display&view=dashboard&layout=audit`);
         await expect(page.locator('#bf-audit-section')).toBeVisible({ timeout: 30_000 });
         await expect(page.locator(`[data-bf-orphan-check="records_without_form"] input[data-bf-orphan-select][value="${first}"]`)).toHaveCount(0);
         await expect(page.locator(`[data-bf-orphan-check="records_without_form"] input[data-bf-orphan-select][value="${second}"]`)).toHaveCount(0);

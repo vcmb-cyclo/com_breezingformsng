@@ -2,8 +2,8 @@ import fs from 'node:fs';
 import vm from 'node:vm';
 import assert from 'node:assert/strict';
 
-const source = fs.readFileSync(new URL('../../media/com_breezingformsng/js/admin/about.js', import.meta.url), 'utf8');
-const template = fs.readFileSync(new URL('../../administrator/components/com_breezingformsng/tmpl/about/default.php', import.meta.url), 'utf8');
+const source = fs.readFileSync(new URL('../../media/com_breezingformsng/js/admin/dashboard.js', import.meta.url), 'utf8');
+const template = fs.readFileSync(new URL('../../administrator/components/com_breezingformsng/tmpl/dashboard/default.php', import.meta.url), 'utf8');
 assert.match(template, /<button[\s\S]*?type="button"[\s\S]*?data-bf-easter-egg-hotspot/, 'logo hotspot is a non-submit button');
 assert.ok(!source.includes("document.querySelector('.page-title')"), 'page title does not trigger animation');
 const start = source.indexOf('function initializeEasterEgg()');

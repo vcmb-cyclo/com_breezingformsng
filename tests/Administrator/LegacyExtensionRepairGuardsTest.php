@@ -18,7 +18,7 @@ final class LegacyExtensionRepairGuardsTest extends TestCase
 
     public function testUninstallRequiresTheInstallerDeleteRight(): void
     {
-        $source = (string) file_get_contents(self::ADMIN . '/src/Controller/AboutController.php');
+        $source = (string) file_get_contents(self::ADMIN . '/src/Controller/DashboardController.php');
         $method = substr($source, (int) strpos($source, 'function removeLegacyExtensions'));
         $method = substr($method, 0, (int) strpos($method, 'function deleteDuplicateForm'));
 
@@ -46,7 +46,7 @@ final class LegacyExtensionRepairGuardsTest extends TestCase
 
     public function testMenuItemDeletionIsGuardedAndNotNestedInAForm(): void
     {
-        $controller = (string) file_get_contents(self::ADMIN . '/src/Controller/AboutController.php');
+        $controller = (string) file_get_contents(self::ADMIN . '/src/Controller/DashboardController.php');
         $method = substr($controller, (int) strpos($controller, 'function deleteMenuItem'));
         $method = substr($method, 0, (int) strpos($method, 'private function menuError'));
 
@@ -60,11 +60,11 @@ final class LegacyExtensionRepairGuardsTest extends TestCase
         self::assertStringContainsString('isset($reported[$menuId])', $method);
 
         // The About screen is one form: a nested form is dropped by the browser.
-        $template = (string) file_get_contents(self::ADMIN . '/tmpl/about/audit.php');
+        $template = (string) file_get_contents(self::ADMIN . '/tmpl/dashboard/audit.php');
         $menuBlock = substr($template, (int) strpos($template, 'AUDIT_MENU_ISSUES\''));
         $menuBlock = substr($menuBlock, 0, (int) strpos($menuBlock, 'auditDuplicateForms !== array()'));
 
-        self::assertStringContainsString("Joomla.submitform('about.deleteMenuItem')", $menuBlock);
+        self::assertStringContainsString("Joomla.submitform('dashboard.deleteMenuItem')", $menuBlock);
         self::assertStringNotContainsString('<form', $menuBlock);
         self::assertStringContainsString('name="menu_items[]"', $menuBlock);
         self::assertStringContainsString('data-bf-select-all="menu-items"', $menuBlock);

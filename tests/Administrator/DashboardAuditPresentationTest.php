@@ -16,25 +16,25 @@ namespace Vcmb\Component\BreezingformsNG\Tests\Administrator;
 
 use PHPUnit\Framework\TestCase;
 
-final class AboutAuditPresentationTest extends TestCase
+final class DashboardAuditPresentationTest extends TestCase
 {
     public function testTheTableInventoryMovedFromTheAuditToTheStatisticsScreen(): void
     {
         $base = __DIR__ . '/../../administrator/components/com_breezingformsng';
-        $audit = (string) file_get_contents($base . '/tmpl/about/audit.php');
-        $statistics = (string) file_get_contents($base . '/tmpl/about/statistics.php');
+        $audit = (string) file_get_contents($base . '/tmpl/dashboard/audit.php');
+        $statistics = (string) file_get_contents($base . '/tmpl/dashboard/statistics.php');
 
         self::assertStringNotContainsString('COM_BREEZINGFORMSNG_ABOUT_AUDIT_TABLE_INVENTORY', $audit);
         self::assertStringContainsString('COM_BREEZINGFORMSNG_ABOUT_AUDIT_TABLE_INVENTORY', $statistics);
         self::assertStringContainsString('data-bf-sortable-table', $statistics);
-        self::assertStringContainsString("aboutUrl('statistics')", (string) file_get_contents($base . '/tmpl/packages/default.php'));
+        self::assertStringContainsString("dashboardUrl('statistics')", (string) file_get_contents($base . '/tmpl/packages/default.php'));
     }
 
     public function testAuditIsTheOnlyGlobalMaintenanceEntryPoint(): void
     {
-        $controller = file_get_contents(__DIR__ . '/../../administrator/components/com_breezingformsng/src/Controller/AboutController.php');
-        $view = file_get_contents(__DIR__ . '/../../administrator/components/com_breezingformsng/src/View/About/HtmlView.php');
-        $template = file_get_contents(__DIR__ . '/../../administrator/components/com_breezingformsng/tmpl/about/audit.php');
+        $controller = file_get_contents(__DIR__ . '/../../administrator/components/com_breezingformsng/src/Controller/DashboardController.php');
+        $view = file_get_contents(__DIR__ . '/../../administrator/components/com_breezingformsng/src/View/Dashboard/HtmlView.php');
+        $template = file_get_contents(__DIR__ . '/../../administrator/components/com_breezingformsng/tmpl/dashboard/audit.php');
         $auditService = file_get_contents(__DIR__ . '/../../administrator/components/com_breezingformsng/src/Service/DatabaseAuditService.php');
         $repairService = file_get_contents(__DIR__ . '/../../administrator/components/com_breezingformsng/src/Service/DatabaseRepairService.php');
 
@@ -47,16 +47,16 @@ final class AboutAuditPresentationTest extends TestCase
         self::assertStringContainsString('if ($layout === \'audit\')', $view);
         self::assertStringNotContainsString("dropdownButton('about-actions-group')", $view);
         self::assertStringContainsString(
-            'task=about.runAudit',
+            'task=dashboard.runAudit',
             (string) file_get_contents(__DIR__ . '/../../administrator/components/com_breezingformsng/tmpl/packages/default.php')
         );
-        self::assertStringNotContainsString('about.startRepairWorkflow', $view);
+        self::assertStringNotContainsString('dashboard.startRepairWorkflow', $view);
         self::assertStringNotContainsString('function startRepairWorkflow()', $controller);
         self::assertStringNotContainsString('function migratePackedData()', $controller);
         self::assertStringContainsString('COM_BREEZINGFORMSNG_ABOUT_AUDIT_EMPTY', $template);
         self::assertStringContainsString('bf-audit-summary-table', $template);
         self::assertStringContainsString('bf-audit-detail-sections', $template);
-        self::assertStringContainsString('about.repairTableCollations', $template);
+        self::assertStringContainsString('dashboard.repairTableCollations', $template);
         self::assertStringContainsString('function repairTableCollations(): void', $controller);
         self::assertStringContainsString('function repairTableCollations(array $selectedTokens): array', $repairService);
         self::assertStringContainsString("'facileforms_config'", $auditService);
@@ -64,11 +64,23 @@ final class AboutAuditPresentationTest extends TestCase
         self::assertStringContainsString("'facileforms_subrecords'", $auditService);
     }
 
+    public function testLegacyAboutDisplayRedirectsToTheDashboard(): void
+    {
+        $controller = (string) file_get_contents(
+            __DIR__ . '/../../administrator/components/com_breezingformsng/src/Controller/AboutController.php'
+        );
+
+        self::assertStringContainsString('class AboutController extends DashboardController', $controller);
+        self::assertStringContainsString('task=dashboard.display&view=dashboard', $controller);
+        self::assertStringContainsString("getCmd('layout', '')", $controller);
+        self::assertStringContainsString("getCmd('tmpl', '') === 'component'", $controller);
+    }
+
     public function testAuditTitlesAreNeverEmptyAndOrphanValuesCanBeReassigned(): void
     {
         $base = __DIR__ . '/../../administrator/components/com_breezingformsng';
-        $template = file_get_contents($base . '/tmpl/about/audit.php');
-        $controller = file_get_contents($base . '/src/Controller/AboutController.php');
+        $template = file_get_contents($base . '/tmpl/dashboard/audit.php');
+        $controller = file_get_contents($base . '/src/Controller/DashboardController.php');
         $repair = file_get_contents($base . '/src/Service/DatabaseRepairService.php');
         $matcher = file_get_contents($base . '/src/Service/OrphanValueMatcher.php');
 
@@ -77,7 +89,7 @@ final class AboutAuditPresentationTest extends TestCase
         self::assertIsString($repair);
         self::assertIsString($matcher);
         self::assertStringNotContainsString("Text::_('')", $template);
-        self::assertStringContainsString('about.reassignOrphanValues', $template);
+        self::assertStringContainsString('dashboard.reassignOrphanValues', $template);
         self::assertStringContainsString('function reassignOrphanValues()', $controller);
         self::assertStringContainsString('function reassignOrphanValues(', $repair);
         // Only unambiguous targets, free for the record, for values whose element is missing.
@@ -107,8 +119,8 @@ final class AboutAuditPresentationTest extends TestCase
     public function testOrphanValuesCanBeMovedToAFieldOfTheSameType(): void
     {
         $base = __DIR__ . '/../../administrator/components/com_breezingformsng';
-        $template = file_get_contents($base . '/tmpl/about/audit.php');
-        $controller = file_get_contents($base . '/src/Controller/AboutController.php');
+        $template = file_get_contents($base . '/tmpl/dashboard/audit.php');
+        $controller = file_get_contents($base . '/src/Controller/DashboardController.php');
         $repair = file_get_contents($base . '/src/Service/DatabaseRepairService.php');
         $matcher = file_get_contents($base . '/src/Service/OrphanValueMatcher.php');
 
@@ -144,7 +156,7 @@ final class AboutAuditPresentationTest extends TestCase
     {
         $base = __DIR__ . '/../../administrator/components/com_breezingformsng';
         $audit = file_get_contents($base . '/src/Service/DatabaseAuditService.php');
-        $template = file_get_contents($base . '/tmpl/about/audit.php');
+        $template = file_get_contents($base . '/tmpl/dashboard/audit.php');
 
         self::assertIsString($audit);
         self::assertIsString($template);
@@ -157,8 +169,8 @@ final class AboutAuditPresentationTest extends TestCase
     public function testEveryAuditSectionIsAnAccordionAndValuesCanBeSelected(): void
     {
         $base = __DIR__ . '/../../administrator/components/com_breezingformsng';
-        $template = file_get_contents($base . '/tmpl/about/audit.php');
-        $controller = file_get_contents($base . '/src/Controller/AboutController.php');
+        $template = file_get_contents($base . '/tmpl/dashboard/audit.php');
+        $controller = file_get_contents($base . '/src/Controller/DashboardController.php');
 
         self::assertIsString($template);
         self::assertIsString($controller);
@@ -170,10 +182,10 @@ final class AboutAuditPresentationTest extends TestCase
         self::assertSame(substr_count($template, '<details'), substr_count($template, '</details>'));
         // The reassignment buttons are yellow, like the other repair buttons.
         self::assertStringNotContainsString('btn-outline-primary', $template);
-        self::assertStringContainsString("'subrecords_without_element' => 'about.deleteOrphanValues'", $template);
+        self::assertStringContainsString("'subrecords_without_element' => 'dashboard.deleteOrphanValues'", $template);
         self::assertStringContainsString("orphan_ids", $controller);
         // Both kinds of orphan values are selectable, and every section shows its count in its title.
-        self::assertStringContainsString("'subrecords_without_record' => 'about.deleteOrphanSubrecords'", $template);
+        self::assertStringContainsString("'subrecords_without_record' => 'dashboard.deleteOrphanSubrecords'", $template);
         self::assertSame(15, substr_count($template, '<span class="badge bg-secondary ms-1">'));
         // The mixed collations list one sub-accordion per collation, with its tables.
         // The three collation sections are grouped in sub-accordions; the mixed ones count tables, not collations.
@@ -186,7 +198,7 @@ final class AboutAuditPresentationTest extends TestCase
 
     public function testOrphanRepairActionsPrecedeTheLongResultTable(): void
     {
-        $template = (string) file_get_contents(__DIR__ . '/../../administrator/components/com_breezingformsng/tmpl/about/audit.php');
+        $template = (string) file_get_contents(__DIR__ . '/../../administrator/components/com_breezingformsng/tmpl/dashboard/audit.php');
         $actions = strpos($template, 'class="bf-audit-orphan-actions');
         $table = strpos($template, '<div class="table-responsive mt-2 mb-3">', $actions);
 
@@ -212,8 +224,8 @@ final class AboutAuditPresentationTest extends TestCase
     public function testExtensionsButtonsAreInTheToolbarBackFirst(): void
     {
         $base = __DIR__ . '/../../administrator/components/com_breezingformsng';
-        $view = (string) file_get_contents($base . '/src/View/About/HtmlView.php');
-        $template = (string) file_get_contents($base . '/tmpl/about/extensions.php');
+        $view = (string) file_get_contents($base . '/src/View/Dashboard/HtmlView.php');
+        $template = (string) file_get_contents($base . '/tmpl/dashboard/extensions.php');
 
         self::assertLessThan(
             (int) strpos($view, "linkButton('about_manage_plugins')"),
@@ -226,14 +238,14 @@ final class AboutAuditPresentationTest extends TestCase
     public function testExtensionsUseTheJoomlaStateToggle(): void
     {
         $base = __DIR__ . '/../../administrator/components/com_breezingformsng';
-        $controller = (string) file_get_contents($base . '/src/Controller/AboutController.php');
-        $view = (string) file_get_contents($base . '/src/View/About/HtmlView.php');
-        $template = (string) file_get_contents($base . '/tmpl/about/extensions.php');
+        $controller = (string) file_get_contents($base . '/src/Controller/DashboardController.php');
+        $view = (string) file_get_contents($base . '/src/View/Dashboard/HtmlView.php');
+        $template = (string) file_get_contents($base . '/tmpl/dashboard/extensions.php');
 
         self::assertStringContainsString('function setPluginState(): void', $controller);
         self::assertStringContainsString("checkToken('post', false)", $controller);
         self::assertStringContainsString("authorise('core.edit.state', 'com_plugins')", $controller);
-        self::assertStringContainsString('data-item-task="about.setPluginState"', $template);
+        self::assertStringContainsString('data-item-task="dashboard.setPluginState"', $template);
         self::assertStringContainsString('icon-publish', $template);
         self::assertStringContainsString('icon-unpublish', $template);
         self::assertStringContainsString('admin-toggle-published', $view);
@@ -243,7 +255,7 @@ final class AboutAuditPresentationTest extends TestCase
     {
         $base = __DIR__ . '/../../administrator/components/com_breezingformsng';
         $service = (string) file_get_contents($base . '/src/Service/DatabaseAuditService.php');
-        $template = (string) file_get_contents($base . '/tmpl/about/audit.php');
+        $template = (string) file_get_contents($base . '/tmpl/dashboard/audit.php');
         $tile = (string) file_get_contents($base . '/src/View/Packages/HtmlView.php');
 
         // The Tools tile adds the trashed submissions and the trashed forms, scripts and pieces: so does the audit.

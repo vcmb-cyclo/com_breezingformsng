@@ -230,7 +230,7 @@ final class InstallerScriptArchitectureTest extends TestCase
     public function testAboutPageUsesOnlyTheCurrentManifestPath(): void
     {
         $source = file_get_contents(
-            __DIR__ . '/../../administrator/components/com_breezingformsng/tmpl/about/default.php'
+            __DIR__ . '/../../administrator/components/com_breezingformsng/tmpl/dashboard/default.php'
         );
 
         self::assertIsString($source);

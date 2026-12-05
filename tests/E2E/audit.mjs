@@ -9,13 +9,13 @@ export async function runAuditAndOpen(page, csrf) {
     await page.waitForLoadState('networkidle');
 
     for (let attempt = 1; attempt <= 3; attempt += 1) {
-        const run = await page.request.post(`${ADMIN}?option=com_breezingformsng&task=about.runAudit`, {
+        const run = await page.request.post(`${ADMIN}?option=com_breezingformsng&task=dashboard.runAudit`, {
             form: { [csrf]: '1' },
             maxRedirects: 0,
         });
         // The audit run answers with a redirect: anything else means it did not run.
         expect([302, 303]).toContain(run.status());
-        await page.goto(`${ADMIN}?option=com_breezingformsng&task=about.display&view=about&layout=audit`);
+        await page.goto(`${ADMIN}?option=com_breezingformsng&task=dashboard.display&view=dashboard&layout=audit`);
 
         // "No database audit has been run yet" is the only notice of an administrator's audit page without a report.
         if (await page.locator('#bf-audit-section .alert-info').count() === 0) {

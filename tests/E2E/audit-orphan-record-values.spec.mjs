@@ -30,7 +30,7 @@ test('the values of a missing record are deleted from the audit, and only those'
         await page.goto(ADMIN);
         await loginAsAdmin(page);
         const csrf = await page.evaluate(() => Joomla.getOptions('csrf.token'));
-        const task = (name) => `${ADMIN}?option=com_breezingformsng&task=about.${name}&format=json`;
+        const task = (name) => `${ADMIN}?option=com_breezingformsng&task=dashboard.${name}&format=json`;
 
         const noToken = await page.request.post(task('deleteOrphanSubrecords'), { form: { orphan_element_id: String(MISSING_RECORD) } });
         expect(noToken.status()).toBe(403);
@@ -46,7 +46,7 @@ test('the values of a missing record are deleted from the audit, and only those'
         await runAuditAndOpen(page, csrf);
         const audit = page.locator('[data-bf-orphan-check="subrecords_without_record"]');
         await expect(audit).toBeAttached({ timeout: 60_000 });
-        const trash = audit.locator(`[data-bf-orphan-task="about.deleteOrphanSubrecords"][data-bf-orphan-element="${MISSING_RECORD}"]`);
+        const trash = audit.locator(`[data-bf-orphan-task="dashboard.deleteOrphanSubrecords"][data-bf-orphan-element="${MISSING_RECORD}"]`);
         await expect(trash).toHaveCount(1);
         await expect(trash.locator('.icon-trash')).toHaveCount(1);
         await expect(audit.locator('#bf-audit-delete-all-orphan-record-values')).toHaveCount(1);

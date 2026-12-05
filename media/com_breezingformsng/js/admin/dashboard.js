@@ -148,7 +148,7 @@
             }
         );
 
-        return fetch('index.php?option=com_breezingformsng&task=about.display&view=about&layout=audit', {
+        return fetch('index.php?option=com_breezingformsng&task=dashboard.display&view=dashboard&layout=audit', {
             headers: { 'X-Requested-With': 'XMLHttpRequest' }
         }).then(function (response) {
             return response.ok ? response.text() : '';
@@ -489,7 +489,7 @@
             params.append('orphan_values[]', box.value);
         });
         apply.disabled = true;
-        postJson('about.reassignOrphanValuesToElement', params).then(function (result) {
+        postJson('dashboard.reassignOrphanValuesToElement', params).then(function (result) {
             if (!result.ok) {
                 apply.disabled = false;
                 reassignNote(dialog, result.json.message || Joomla.Text._('JERROR_AN_ERROR_HAS_OCCURRED'));
@@ -535,7 +535,7 @@
         var targetLabel = select.options[select.selectedIndex].textContent.trim();
 
         button.disabled = true;
-        postJson('about.previewOrphanReassignment', new URLSearchParams({
+        postJson('dashboard.previewOrphanReassignment', new URLSearchParams({
             orphan_element_id: element,
             orphan_target_id: target
         })).then(function (result) {

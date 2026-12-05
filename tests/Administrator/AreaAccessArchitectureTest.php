@@ -50,7 +50,7 @@ final class AreaAccessArchitectureTest extends TestCase
     public function testPackageTransferTasksAssertTheirPermission(): void
     {
         $source = file_get_contents(self::ADMIN . '/src/Controller/PackagesController.php');
-        $about = file_get_contents(self::ADMIN . '/src/Controller/AboutController.php');
+        $about = file_get_contents(self::ADMIN . '/src/Controller/DashboardController.php');
 
         self::assertIsString($source);
         self::assertIsString($about);
@@ -97,8 +97,8 @@ final class AreaAccessArchitectureTest extends TestCase
 
     public function testAuditRepairsRequireAnAdministrator(): void
     {
-        $controller = file_get_contents(self::ADMIN . '/src/Controller/AboutController.php');
-        $template = file_get_contents(self::ADMIN . '/tmpl/about/audit.php');
+        $controller = file_get_contents(self::ADMIN . '/src/Controller/DashboardController.php');
+        $template = file_get_contents(self::ADMIN . '/tmpl/dashboard/audit.php');
 
         self::assertIsString($controller);
         self::assertIsString($template);
@@ -111,7 +111,7 @@ final class AreaAccessArchitectureTest extends TestCase
 
     public function testIntegratorTrashButtonRequiresDeleteAndCodePermissions(): void
     {
-        $view = file_get_contents(self::ADMIN . '/src/View/About/HtmlView.php');
+        $view = file_get_contents(self::ADMIN . '/src/View/Dashboard/HtmlView.php');
 
         self::assertIsString($view);
         self::assertStringContainsString("'integrator' => \$canDelete && \$canCode", $view);

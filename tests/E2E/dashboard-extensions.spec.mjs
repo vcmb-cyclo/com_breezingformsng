@@ -36,7 +36,7 @@ test('the extensions screen lists the BF family and lets admins toggle plugins',
         await expect(legacy.locator('a.btn')).toHaveCount(0);
         await expect(page.locator('#bf-audit-section')).not.toContainText(template.element);
 
-        await page.goto(`${ADMIN}?option=com_breezingformsng&task=about.display&view=about&layout=extensions`);
+        await page.goto(`${ADMIN}?option=com_breezingformsng&task=dashboard.display&view=dashboard&layout=extensions`);
 
         // The title says where the screen is: Dashboard, then Extensions.
         await expect(page.locator('.page-title, h1').first()).toContainText(/Dashboard.*Extensions/s);
@@ -88,7 +88,7 @@ test('the extensions screen lists the BF family and lets admins toggle plugins',
         await expect(table).not.toContainText('Used by BreezingForms when enabled.');
 
         await expect(table.locator('button[name="extension_id"]')).toHaveCount(0);
-        const toggle = row.locator('button[data-item-task="about.setPluginState"]');
+        const toggle = row.locator('button[data-item-task="dashboard.setPluginState"]');
         await expect(toggle).toHaveAttribute('aria-pressed', 'true');
         await toggle.click();
         await expect(toggle).toHaveAttribute('aria-pressed', 'false');

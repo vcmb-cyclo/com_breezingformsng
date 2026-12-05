@@ -18,7 +18,7 @@ final class OrphanValuesLiveDeletionGuardsTest extends TestCase
 
     public function testControllerRefusesWithoutAcknowledgement(): void
     {
-        $source = (string) file_get_contents(self::ADMIN . '/src/Controller/AboutController.php');
+        $source = (string) file_get_contents(self::ADMIN . '/src/Controller/DashboardController.php');
         $method = substr($source, (int) strpos($source, 'function deleteOrphanValuesWithRecords'));
         $method = substr($method, 0, (int) strpos($method, 'private function repairOrphans'));
 
@@ -29,7 +29,7 @@ final class OrphanValuesLiveDeletionGuardsTest extends TestCase
 
     public function testBulkDeletionUsesTheSubmittedMissingElementIds(): void
     {
-        $source = (string) file_get_contents(self::ADMIN . '/src/Controller/AboutController.php');
+        $source = (string) file_get_contents(self::ADMIN . '/src/Controller/DashboardController.php');
         $methodStart = strpos($source, 'public function deleteOrphanValues(): void');
         $method = substr($source, (int) $methodStart);
         $method = substr($method, 0, (int) strpos($method, 'public function deleteOrphanSubrecords'));
@@ -53,8 +53,8 @@ final class OrphanValuesLiveDeletionGuardsTest extends TestCase
 
     public function testButtonAsksForConfirmationInsteadOfShowingACheckbox(): void
     {
-        $js = (string) file_get_contents(__DIR__ . '/../../media/com_breezingformsng/js/admin/about.js');
-        $template = (string) file_get_contents(self::ADMIN . '/tmpl/about/audit.php');
+        $js = (string) file_get_contents(__DIR__ . '/../../media/com_breezingformsng/js/admin/dashboard.js');
+        $template = (string) file_get_contents(self::ADMIN . '/tmpl/dashboard/audit.php');
 
         self::assertStringContainsString('bfOrphanAcknowledge', $js);
         self::assertStringContainsString("params.set('orphan_acknowledged', '1')", $js);

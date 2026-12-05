@@ -16,11 +16,11 @@ namespace Vcmb\Component\BreezingformsNG\Tests\Administrator;
 
 use PHPUnit\Framework\TestCase;
 
-final class AboutVersionSummaryTest extends TestCase
+final class DashboardVersionSummaryTest extends TestCase
 {
     public function testVersionSummaryDisplaysBuildAndPlatformMetadata(): void
     {
-        $template = file_get_contents(__DIR__ . '/../../administrator/components/com_breezingformsng/tmpl/about/default.php');
+        $template = file_get_contents(__DIR__ . '/../../administrator/components/com_breezingformsng/tmpl/dashboard/default.php');
         $manifest = file_get_contents(__DIR__ . '/../../breezingformsng.xml');
         $buildScript = file_get_contents(__DIR__ . '/../../scripts/build-package.sh');
 
