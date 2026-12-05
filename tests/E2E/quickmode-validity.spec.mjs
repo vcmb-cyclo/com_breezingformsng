@@ -230,6 +230,8 @@ test('QuickMode keeps titled validity pages and separates the administrator and 
     // Anti-spam controls stay opt-in and are enforced before records are stored.
     await showValidity(page);
     await page.fill('#bfValidityMaxRecords', '');
+    await page.locator('#fragment-2-tab').click();
+    await expect(page.locator('#bfAntiSpamHoneypot')).toBeVisible();
     await page.locator('#bfAntiSpamHoneypot').check();
     // The server counts whole seconds and loading the form takes time: with a short minimum,
     // an immediate submission may already be old enough.

@@ -618,7 +618,7 @@ HTMLHelper::_('bootstrap.collapse');
             </div>
         </div>
 
-    <div class="card mt-3 bf-about-version-accordion">
+    <div class="card bf-about-version-accordion">
         <div class="bf-about-version-header">
             <h3 class="h5 mb-0 bf-about-version-title">
                 <button type="button" id="bf-about-version-toggle" class="bf-collapse-toggle collapsed btn p-0 border-0 bg-transparent text-reset text-start d-flex align-items-center gap-2"
