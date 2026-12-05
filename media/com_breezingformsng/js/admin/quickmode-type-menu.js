@@ -10,7 +10,7 @@
 (function () {
 	'use strict';
 
-	Array.prototype.forEach.call(document.querySelectorAll('#bfElementType, select[data-bfng-icon-menu]'), function (select) {
+	Array.prototype.forEach.call(document.querySelectorAll('#bfElementType, select[data-bfng-type-panel], select[data-bfng-icon-menu]'), function (select) {
 		if (select.hasAttribute('data-bfng-type-panel')) {
 			enhancePanel(select);
 		} else {
@@ -139,7 +139,10 @@ function enhancePanel(select) {
 		options.forEach(function (option) {
 			var item = document.createElement('div');
 
-			item.id = prefix + 'Option' + items.length;
+			// A recent choice is also rendered in its family: keep DOM ids unique while
+			// giving the family entry a stable id for the editor and its tests.
+			item.id = prefix + (className === 'bfng-type-panel__recent' ? 'RecentOption-' : 'Option-')
+				+ (option.value || items.length);
 			item.className = 'bfng-type-menu__option ' + option.className;
 			item.setAttribute('role', 'option');
 			item.setAttribute('aria-selected', option.value === select.value ? 'true' : 'false');
@@ -469,7 +472,8 @@ function enhance(select) {
 	function addOption(option, parent) {
 		var item = document.createElement('div');
 
-		item.id = prefix + 'Option' + options.length;
+		// The value names the option: the position of an entry changes when a type is added.
+		item.id = prefix + 'Option' + (option.value ? '-' + option.value : options.length);
 		item.className = 'bfng-type-menu__option' + (option.className ? ' ' + option.className : '');
 		item.setAttribute('role', 'option');
 		item.textContent = option.textContent.trim();
@@ -560,13 +564,14 @@ function enhance(select) {
 	function place() {
 		var rect = button.getBoundingClientRect();
 		var below = window.innerHeight - rect.bottom;
-		var above = below < 240 && rect.top > below;
+		// Open on the side with the most room: the list shows as many types as the window allows.
+		var above = below < 480 && rect.top > below;
 
 		list.style.left = rect.left + 'px';
 		list.style.width = rect.width + 'px';
 		list.style.top = above ? 'auto' : rect.bottom + 'px';
 		list.style.bottom = above ? window.innerHeight - rect.top + 'px' : 'auto';
-		list.style.maxHeight = Math.min(360, (above ? rect.top : below) - 8) + 'px';
+		list.style.maxHeight = Math.min(Math.max(360, window.innerHeight * 0.85), (above ? rect.top : below) - 8) + 'px';
 	}
 
 	function open() {

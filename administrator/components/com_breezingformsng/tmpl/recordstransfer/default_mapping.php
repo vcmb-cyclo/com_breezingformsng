@@ -47,13 +47,13 @@ foreach ($this->sourceElements as $source) {
       <tbody>
         <?php foreach ($this->targetElements as $element) : ?>
             <?php $targetId = (int) $element['id']; ?>
-          <tr<?= ($this->map[$targetId] ?? 0) > 0 ? ' class="bf-transfer-assigned"' : ''; ?>>
+          <tr id="transfer-row-<?= $targetId; ?>"<?= ($this->map[$targetId] ?? 0) > 0 ? ' class="bf-transfer-assigned"' : ''; ?>>
             <td>
               <label class="visually-hidden" for="map-<?= $targetId; ?>"><?= Text::_('COM_BREEZINGFORMSNG_TRANSFER_SOURCE_FIELD'); ?> — <?= $this->elementLabel($element); ?></label>
               <?php $selected = $sourceById[$this->map[$targetId] ?? 0] ?? null; ?>
               <?php $selectedIcon = $selected !== null ? $this->elementIconUrl($selected) : ''; ?>
               <div class="d-flex align-items-center gap-2">
-                <img class="bf-transfer-icon flex-shrink-0<?= $selectedIcon === '' ? ' invisible' : ''; ?>" width="20" height="20" alt=""<?= $selectedIcon === '' ? '' : ' src="' . $this->escape($selectedIcon) . '"'; ?>>
+                <img id="transfer-source-icon-<?= $targetId; ?>" class="bf-transfer-icon flex-shrink-0<?= $selectedIcon === '' ? ' invisible' : ''; ?>" width="20" height="20" alt=""<?= $selectedIcon === '' ? '' : ' src="' . $this->escape($selectedIcon) . '"'; ?>>
                 <select name="map[<?= $targetId; ?>]" id="map-<?= $targetId; ?>" class="form-select bf-transfer-source" data-bf-transfer-default="default-<?= $targetId; ?>">
                   <option value="0" data-icon=""><?= Text::_('COM_BREEZINGFORMSNG_TRANSFER_NO_SOURCE'); ?></option>
                   <?php foreach ($this->sourceOptions as $source) : ?>
@@ -65,7 +65,7 @@ foreach ($this->sourceElements as $source) {
             <th scope="row">
               <?= $this->elementIcon($element); ?><?= $this->elementLabel($element); ?>
               <?php if (in_array($targetId, $this->requiredIds, true)) : ?>
-                <span class="icon-asterisk bf-transfer-required text-danger" aria-hidden="true"></span><span class="visually-hidden"><?= Text::_('JREQUIRED'); ?></span>
+                <span id="transfer-required-<?= $targetId; ?>" class="icon-asterisk bf-transfer-required text-danger" aria-hidden="true"></span><span class="visually-hidden"><?= Text::_('JREQUIRED'); ?></span>
               <?php endif; ?>
             </th>
             <td>
