@@ -590,32 +590,33 @@ HTMLHelper::_('bootstrap.collapse');
 ?>
 
 <form action="index.php?option=com_breezingformsng&task=about.display&amp;view=about" method="post" name="adminForm" id="adminForm">
-    <div class="bf-about-intro mt-3 mb-3">
-        <div class="bf-about-intro-media">
-            <img
-                src="<?php echo htmlspecialchars(Uri::root(true) . '/media/com_breezingformsng/images/bf_logo.png', ENT_QUOTES, 'UTF-8'); ?>"
-                alt="<?php echo htmlspecialchars(Text::_('COM_BREEZINGFORMSNG_ABOUT'), ENT_QUOTES, 'UTF-8'); ?>"
-                class="img-fluid"
-                style="max-width: 150px; height: auto;"
-                loading="lazy"
-            />
-            <button
-                type="button"
-                class="bf-about-easter-egg-hotspot"
-                data-bf-easter-egg-hotspot
-                aria-label="<?php echo htmlspecialchars(Text::_('COM_BREEZINGFORMSNG_ABOUT'), ENT_QUOTES, 'UTF-8'); ?>"
-            ></button>
-        </div>
-        <div class="bf-about-intro-content">
-            <p class="mb-0">
-                <?php echo $aboutDescription; ?>
-            </p>
-            <div class="bf-about-intro-links">
-                <a class="bf-about-intro-link bf-about-intro-link--vcmb" href="<?php echo htmlspecialchars($vcmbUrl, ENT_QUOTES, 'UTF-8'); ?>" target="_blank" rel="noopener noreferrer"><?php echo Text::_('COM_BREEZINGFORMSNG_VCMB_LINK'); ?></a>
-                <a class="bf-about-intro-link bf-about-intro-link--github" data-bf-github-stars="<?php echo htmlspecialchars($githubOwner . '/' . $githubRepo, ENT_QUOTES, 'UTF-8'); ?>" href="<?php echo htmlspecialchars($githubUrl, ENT_QUOTES, 'UTF-8'); ?>" target="_blank" rel="noopener noreferrer"><?php echo Text::_('COM_BREEZINGFORMSNG_GITHUB_LINK'); ?><span class="bf-about-github-stars" hidden title="<?php echo htmlspecialchars(Text::_('COM_BREEZINGFORMSNG_GITHUB_STARS'), ENT_QUOTES, 'UTF-8'); ?>"><span aria-hidden="true">★</span> <span data-bf-github-stars-count></span></span></a>
+    <div class="bf-about-top mt-3">
+        <div class="bf-about-intro">
+            <div class="bf-about-intro-media">
+                <img
+                    src="<?php echo htmlspecialchars(Uri::root(true) . '/media/com_breezingformsng/images/bf_logo.png', ENT_QUOTES, 'UTF-8'); ?>"
+                    alt="<?php echo htmlspecialchars(Text::_('COM_BREEZINGFORMSNG_ABOUT'), ENT_QUOTES, 'UTF-8'); ?>"
+                    class="img-fluid"
+                    style="max-width: 150px; height: auto;"
+                    loading="lazy"
+                />
+                <button
+                    type="button"
+                    class="bf-about-easter-egg-hotspot"
+                    data-bf-easter-egg-hotspot
+                    aria-label="<?php echo htmlspecialchars(Text::_('COM_BREEZINGFORMSNG_ABOUT'), ENT_QUOTES, 'UTF-8'); ?>"
+                ></button>
+            </div>
+            <div class="bf-about-intro-content">
+                <p class="mb-0">
+                    <?php echo $aboutDescription; ?>
+                </p>
+                <div class="bf-about-intro-links">
+                    <a class="bf-about-intro-link bf-about-intro-link--vcmb" href="<?php echo htmlspecialchars($vcmbUrl, ENT_QUOTES, 'UTF-8'); ?>" target="_blank" rel="noopener noreferrer"><?php echo Text::_('COM_BREEZINGFORMSNG_VCMB_LINK'); ?></a>
+                    <a class="bf-about-intro-link bf-about-intro-link--github" data-bf-github-stars="<?php echo htmlspecialchars($githubOwner . '/' . $githubRepo, ENT_QUOTES, 'UTF-8'); ?>" href="<?php echo htmlspecialchars($githubUrl, ENT_QUOTES, 'UTF-8'); ?>" target="_blank" rel="noopener noreferrer"><?php echo Text::_('COM_BREEZINGFORMSNG_GITHUB_LINK'); ?><span class="bf-about-github-stars" hidden title="<?php echo htmlspecialchars(Text::_('COM_BREEZINGFORMSNG_GITHUB_STARS'), ENT_QUOTES, 'UTF-8'); ?>"><span aria-hidden="true">★</span> <span data-bf-github-stars-count></span></span></a>
+                </div>
             </div>
         </div>
-    </div>
 
     <div class="card mt-3 bf-about-version-accordion">
         <div class="bf-about-version-header">
@@ -764,9 +765,10 @@ HTMLHelper::_('bootstrap.collapse');
                 </div>
             </div>
         </div>
-    </div>
             </div>
         </div>
+    </div>
+    </div>
     </div>
 
     <input type="hidden" name="option" value="com_breezingformsng" />

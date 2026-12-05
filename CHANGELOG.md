@@ -15,10 +15,18 @@ Historical GitHub prerelease notes: [6.1.0 RCs](docs/release-archive/6.1.0-RC.md
 - Keep the optional anti-spam timing and hourly submission-limit controls on one line each.
 - Tighten Dashboard project-link spacing and clarify the developer credit.
 - Group version metadata and the PHP/JavaScript library lists in a collapsed-by-default Dashboard accordion.
+- Show field help without adding a "?" mark: hover the label, reach it with the keyboard, or tap its underlined text.
+- Start the Advanced tabs of the form editor as high as the Options tab.
+- Name the thank you page setting "Thank you page".
+- Show how many changes are unsaved in the form editor and the script editor.
+- Name the Joomla menu entry, the breadcrumb and the screens "Dashboard" instead of "Tools" and "About".
+- Make the form editor denser: settings stand two by line, with fewer blank lines and smaller margins.
 
 ### Fixed
 
 - Avoid an undefined-variable warning when the form editor renders without user-value options.
+- Stop reporting unsaved changes after moving quickly between items in the form editor.
+- Remove the undo and redo buttons above the form tree; undo and redo stay available with Ctrl+Z and Ctrl+Y.
 
 ## 6.1.2-RC1
 

@@ -38,8 +38,9 @@ test('the extensions screen lists the BF family and lets admins toggle plugins',
 
         await page.goto(`${ADMIN}?option=com_breezingformsng&task=about.display&view=about&layout=extensions`);
 
-        // The title says where the screen is: About, then Extensions.
-        await expect(page.locator('.page-title, h1').first()).toContainText(/About.*Extensions/s);
+        // The title says where the screen is: Dashboard, then Extensions.
+        await expect(page.locator('.page-title, h1').first()).toContainText(/Dashboard.*Extensions/s);
+        await expect(page.locator('.page-title, h1').first()).not.toContainText('About');
 
         // The button leads to the Extensions Manager of Joomla, on the BreezingForms extensions.
         const manage = page.locator('#toolbar-about_manage_plugins a, joomla-toolbar-button[id="toolbar-about_manage_plugins"] a, a:has-text("Manage extensions")').first();
