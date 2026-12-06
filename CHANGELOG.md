@@ -2,6 +2,64 @@
 
 Historical GitHub prerelease notes: [6.1.0 RCs](docs/release-archive/6.1.0-RC.md) and [6.1.1 RCs](docs/release-archive/6.1.1-RC.md). The Git tags remain available for code comparisons.
 
+## 6.1.1.1-RC6
+
+### Fixed
+
+- Keep HTML comments hidden in the page preview and preserve standard text comments when switching JCE views.
+- Resolve relative image URLs from the public site root in the page introduction preview.
+
+### Changed
+
+- Move Save & Close to the left of the JCE tabs and align the close button alongside them with extra spacing.
+
+## 6.1.1.1-RC5
+
+### Changed
+
+- Give the page introduction a larger, vertically resizable preview with spacing closer to the public form.
+- In the HTML editing dialog, place Save next to the JCE tabs and hide the JCE promotion and status bars to free space for editing.
+
+## 6.1.1.1-RC4
+
+### Changed
+
+- Use one fixed Save & Close action below the HTML editor and reduce spacing to leave more room for editing.
+
+### Fixed
+
+- Wait until TinyMCE is initialized before loading stored HTML.
+- Keep JCE tabs above the independently scrolling HTML content.
+- Fit JCE, CodeMirror, TinyMCE and plain-text editing areas within the dialog, including reduced-height windows.
+
+## 6.1.1.1-RC3
+
+### Changed
+
+- Keep Save & Close visible above and below the scrolling HTML editor, with JCE view tabs accessible while scrolling.
+- Display page titles and names beside their labels and make the Edit action visible beside Introduction, with a compact responsive layout.
+
+### Fixed
+
+- Enable HTML editor save actions only after stored content has loaded.
+- Keep pending page and section title and name changes when saving their HTML.
+
+## 6.1.1.1-RC2
+
+### Fixed
+
+- Preserve page and section HTML when saving from JCE Preview or the raw HTML textarea.
+- Reload stored HTML correctly when the JCE Preview tab is remembered.
+- Keep the editor open while its content is unavailable, and submit its Save action once.
+
+## 6.1.1.1-RC1
+
+### Fixed
+
+- Stop endless form-save requests after an empty final response and allow another save attempt.
+- Preserve valid UTF-8 HTML containing emoji when saving page introductions.
+- Send HTTP error statuses for rejected save chunks and show the correct progress total.
+
 ## 6.1.1
 
 ### Added

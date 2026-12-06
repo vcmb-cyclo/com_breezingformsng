@@ -168,10 +168,15 @@ test.describe('forms', () => {
                 return JoomlaEditor.get('bfEditor')?.getValue() ?? '';
             })).toContain('Stored text');
 
-            await content.evaluate(async () => {
+            const editorType = await content.evaluate(async () => {
                 const { JoomlaEditor } = await import('editor-api');
-                JoomlaEditor.get('bfEditor').setValue('<p>Edited text</p>');
+                const editor = JoomlaEditor.get('bfEditor');
+                editor.setValue('<p style="color: #9b570a;"><strong>Edited text 📅</strong></p>');
+                return editor.getType();
             });
+            if (editorType === 'jce') {
+                await frame.locator('[aria-controls="wf-editor-preview"]').click();
+            }
             await frame.locator('input[type=submit]').first().click();
 
             await expect(page.locator(`#${link}`)).not.toHaveClass(/show/);
@@ -181,6 +186,18 @@ test.describe('forms', () => {
             await expect(preview).toBeVisible();
             await expect(page.frameLocator(`#${previewId}`).locator('body')).toContainText('Edited text');
             await expect(preview).toHaveAttribute('sandbox', '');
+            await saveQuickMode();
+            await selectNode(type);
+            await expect(page.frameLocator(`#${previewId}`).locator('strong')).toHaveText('Edited text 📅');
+            await page.locator(`a[href="#${link}"]`).click();
+            await expect(frame.locator('input[type=submit]').first()).toBeVisible();
+            const reopened = page.frames().find((candidate) => /quickmode\.editor/.test(candidate.url()));
+            await expect.poll(() => reopened.evaluate(async () => {
+                const { JoomlaEditor } = await import('editor-api');
+                return JoomlaEditor.get('bfEditor')?.getRawInstance()?.getContent?.()
+                    ?? JoomlaEditor.get('bfEditor')?.getValue() ?? '';
+            })).toContain('<strong>Edited text 📅</strong>');
+            await page.locator(`#${link} .btn-close`).click();
         });
     }
 

@@ -267,8 +267,7 @@ import { QuickmodeTreeModel, getTreeKeyCommand } from 'com_breezingformsng.quick
 
                 // --- jsTree 3.x adapter ---------------------------------------------
                 // appScope.treeModel / appScope.dataObject remain the single source of
-                // truth (same JSON shape persisted to the server - see saveButton()'s
-                // JQuery.base64Encode(JSON.stringify(app.dataObject)) below). jsTree only
+                // truth (the same JSON shape persisted to the server). jsTree only
                 // ever gets a freshly-converted, throw-away read-only view of that data;
                 // every mutation goes through the model first, then refreshTree() re-derives
                 // the view from it - mirroring the old jTree 0.9.8 tree.refresh() pattern.
@@ -1328,8 +1327,7 @@ import { QuickmodeTreeModel, getTreeKeyCommand } from 'com_breezingformsng.quick
                 }
             }
 
-            // The tree is saved at this point: say what is missing and allow a new try.
-            function optionsSaveFailed(message) {
+            function saveFailed(message) {
                 JQuery('#bfSaveQueue').css({ display: 'none', visibility: 'hidden' });
                 var messages = [BFQMConfig.labels['COM_BREEZINGFORMSNG_QM_SAVE_FAILED']];
                 if (message) {
@@ -1377,11 +1375,11 @@ import { QuickmodeTreeModel, getTreeKeyCommand } from 'com_breezingformsng.quick
                             JQuery('#jf_version_note').val('');
                             callback();
                         } else {
-                            optionsSaveFailed(answer.message);
+                            saveFailed(answer.message);
                         }
                     })
                     .catch(function () {
-                        optionsSaveFailed('');
+                        saveFailed();
                     });
             }
 
@@ -1407,12 +1405,14 @@ import { QuickmodeTreeModel, getTreeKeyCommand } from 'com_breezingformsng.quick
                     data: postData,
                     success: function (data, _status, xhr) {
 
-                        if (data != '' && data != 0 && !isNaN(data)) {
+                        var answer = JQuery.trim(data);
+                        var lastChunk = chunki === chunks.length - 1;
+                        if (lastChunk && /^[1-9][0-9]*$/.test(answer)) {
 
                             formRevision = xhr.getResponseHeader('X-BFNG-Form-Revision') || '';
-                            document.adminForm.form.value = data;
+                            document.adminForm.form.value = answer;
                             var activeTab = JQuery('#menutab > .tab-content > .tab-pane.active').attr('id');
-                            var returnUrl = "index.php?option=com_breezingformsng&task=quickmode.display&form=" + encodeURIComponent(data) + "&active_language_code=" + encodeURIComponent(document.adminForm.active_language_code.value)
+                            var returnUrl = "index.php?option=com_breezingformsng&task=quickmode.display&form=" + encodeURIComponent(answer) + "&active_language_code=" + encodeURIComponent(document.adminForm.active_language_code.value)
                                 + (activeTab ? "#" + activeTab : "");
                             submitOptionsTab(function () {
                                 window.dispatchEvent(new Event('bfqm:saved'));
@@ -1427,20 +1427,16 @@ import { QuickmodeTreeModel, getTreeKeyCommand } from 'com_breezingformsng.quick
                                 }
                             });
 
-                        } else if (JQuery.trim(data) == '') {
+                        } else if (chunki < chunks.length - 1 && answer === '') {
                             JQuery("#bfSaveQueue").get(0).textContent = BFQMConfig.labels['COM_BREEZINGFORMSNG_QM_SAVE_PROGRESS']
                                 .replace('%1$s', chunki + 1)
-                                .replace('%2$s', chunks.length - 1);
+                                .replace('%2$s', chunks.length);
                             chunki++;
                             setTimeout(postTheStuff, 100);
 
                         } else {
-    // An answer that is neither the form id nor empty: say it and allow a new try.
-    JQuery("#bfSaveQueue").removeClass('bfng-message--info').addClass('bfng-message--danger')
-        .text(BFQMConfig.labels['COM_BREEZINGFORMSNG_QM_SAVE_FAILED'])
-        .css({ display: '', visibility: 'visible' });
-    saveButtonClicked = false;
-}
+                            saveFailed();
+                        }
                     },
                     error: function (xhr) {
                         if (xhr.status === 409) {
@@ -1450,6 +1446,10 @@ import { QuickmodeTreeModel, getTreeKeyCommand } from 'com_breezingformsng.quick
                             return;
                         }
 
+                        if (xhr.status !== 0 || chunki === chunks.length - 1) {
+                            saveFailed();
+                            return;
+                        }
                         JQuery("#bfSaveQueue").get(0).innerHTML = 'connection problem, trying again in 120 seconds, please wait...';
                         var secs = 120;
                         var clear = null;
@@ -1607,32 +1607,23 @@ import { QuickmodeTreeModel, getTreeKeyCommand } from 'com_breezingformsng.quick
 
                             form.task.value = 'quickmode.display';
 
-                            var base = 'base';
-                            var sixty_four = '64Encode';
 
                             if (app.lostSofortOnlyPayment && !app.containsPayment(app.dataObject)) {
                                 JQuery('#pub0').prop('checked', true);
                             }
 
-                            var cVal = JQuery[base + sixty_four](JSON.stringify(app.dataObject));
+                            var bytes = new TextEncoder().encode(JSON.stringify(app.dataObject));
+                            var binary = '';
+                            for (var byte of bytes) {
+                                binary += String.fromCharCode(byte);
+                            }
+                            var encodedForm = btoa(binary);
                             JQuery.ajaxSetup({ async: false });
                             rndAdd = Math.random();
                             chunki = 0;
                             chunks = new Array();
-                            var chunk = '';
-                            if (cVal.length > 10000) {
-                                var cnt = 0;
-                                for (var i = 0; i < cVal.length; i++) {
-                                    chunk += cVal[i];
-                                    cnt++;
-                                    if (cnt == 20000 || (i + 1 == cVal.length && cnt + 1 < 20000)) {
-                                        chunks.push(chunk);
-                                        chunk = '';
-                                        cnt = 0;
-                                    }
-                                }
-                            } else {
-                                chunks.push(cVal);
+                            for (var offset = 0; offset < encodedForm.length; offset += 20000) {
+                                chunks.push(encodedForm.slice(offset, offset + 20000));
                             }
 
                             if (chunks.length > 1) {

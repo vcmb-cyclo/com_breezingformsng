@@ -2,21 +2,97 @@ import { JoomlaEditor } from 'editor-api';
 
 var __bfOpts = Joomla.getOptions('com_breezingformsng.quickmode-editor') || {};
 var bfLangSuffix = __bfOpts.langSuffix || '';
+var bfEditorLoaded = false;
+var bfJceSource = '';
+var bfJceVisual = null;
+
+function bfKeepJceSource(editor, instance, header) {
+	var tabChange;
+	// Read the outgoing tab before JCE normalizes its content on a tab switch.
+	header.addEventListener('click', function (event) {
+		var tab = event.target.closest('.wf-editor-tabs > button');
+		var active = header.querySelector('.wf-editor-tabs > .active');
+		tabChange = null;
+		if (!tab || !active || tab === active) {
+			return;
+		}
+		if (active.getAttribute('aria-controls') === 'wf-editor-source') {
+			tabChange = { source: editor.getValue() };
+		} else if (tab.getAttribute('aria-controls') === 'wf-editor-source'
+			&& instance.getContent() === bfJceVisual) {
+			tabChange = { restore: true };
+		}
+	}, true);
+	header.addEventListener('click', function () {
+		if (tabChange?.restore) {
+			instance.plugins.source.setContent(bfJceSource);
+		} else if (tabChange) {
+			bfJceSource = tabChange.source;
+			bfJceVisual = instance.getContent();
+		}
+		tabChange = null;
+	});
+}
 
 function bfEditorGet() {
 	var editor = bfEditorInstance();
-	return editor ? editor.getValue() : '';
+	if (!editor) {
+		return null;
+	}
+	if (editor.getType() === 'jce') {
+		var instance = editor.getRawInstance();
+		var textarea = instance.getElement();
+		if (textarea.classList.contains('wf-no-editor')) {
+			return textarea.value;
+		}
+		var container = textarea.parentNode;
+		if (!container.querySelector('[aria-controls="wf-editor-source"].active')) {
+			var visual = instance.getContent();
+			if (visual === bfJceVisual) {
+				return bfJceSource;
+			}
+			// JCE's decorator returns an empty value while its Preview tab is active.
+			if (container.querySelector('[aria-controls="wf-editor-preview"].active')) {
+				return visual;
+			}
+		}
+	}
+	return editor.getValue();
 }
 
 function bfEditorSet(value) {
 	var editor = bfEditorInstance();
 	if (editor) {
 		editor.setValue(value);
+		if (editor.getType() === 'jce') {
+			var instance = editor.getRawInstance();
+			var container = instance.getElement().parentNode;
+			var header = container.querySelector('.wf-editor-header');
+			var actions = document.querySelector('.bfng-html-editor > .bfng-html-editor__actions');
+			if (header && actions) {
+				header.prepend(actions);
+				bfKeepJceSource(editor, instance, header);
+			}
+			if (container.querySelector('[aria-controls="wf-editor-preview"].active')) {
+				instance.setContent(value);
+				instance.plugins.preview.toggle();
+			}
+			bfJceSource = value;
+			bfJceVisual = instance.getElement().classList.contains('wf-no-editor') ? null : instance.getContent();
+		}
+		bfEditorLoaded = true;
+		document.querySelectorAll('.bfng-html-editor input[type="submit"]').forEach(function (button) {
+			button.disabled = false;
+		});
 	}
 }
 
 function bfEditorInstance() {
-	return JoomlaEditor.get('bfEditor');
+	var editor = JoomlaEditor.get('bfEditor');
+	if (editor && editor.getType() === 'tinymce' && !editor.getRawInstance().initialized) {
+		return false;
+	}
+	return editor;
 }
 
 function bfLoadText(attempt) {
@@ -55,20 +131,29 @@ function bfLoadText(attempt) {
 }
 
 function saveText() {
+	if (!bfEditorLoaded) {
+		return false;
+	}
+	var value = bfEditorGet();
+	if (value === null) {
+		return false;
+	}
 	var keyPageIntro = 'pageIntro' + bfLangSuffix;
 	var keyDescription = 'description' + bfLangSuffix;
 	var item = parent.BFQMApp.selectedTreeElement;
 	if (item && item.properties.type == 'page') {
-		item.properties[keyPageIntro] = bfEditorGet();
+		parent.BFQMApp.savePageProperties();
+		item.properties[keyPageIntro] = value;
 	} else if (item && item.properties.type == 'section') {
-		item.properties[keyDescription] = bfEditorGet();
+		parent.BFQMApp.saveSectionProperties();
+		item.properties[keyDescription] = value;
 	}
 	if (item && item.properties.type == 'page' && typeof parent.BFQMApp.populatePageProperties == 'function') {
 		parent.BFQMApp.populatePageProperties();
 	} else if (item && item.properties.type == 'section' && typeof parent.BFQMApp.populateSectionProperties == 'function') {
 		parent.BFQMApp.populateSectionProperties();
 	}
-	document.adminForm.submit();
+	return true;
 }
 
 function setIntro0() {

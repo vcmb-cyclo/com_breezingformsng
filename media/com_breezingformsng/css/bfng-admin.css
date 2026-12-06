@@ -383,6 +383,83 @@ a.bfng-seg__opt {
   display: none;
 }
 
+.bfng-page-intro-preview-frame {
+  height: clamp(24rem, 70dvh, 36rem);
+  margin-top: var(--bfng-space-3);
+  min-height: 12rem;
+  overflow: hidden;
+  padding-bottom: .75rem;
+  resize: vertical;
+}
+
+.bfng-page-intro-preview-frame > .bfng-page-intro-preview {
+  height: 100%;
+  margin-top: 0;
+}
+
+/* Keep the short page properties compact even in the split editor at 1280px. */
+#bfQuickModeWrapper #bfPageProperties .bfng-field {
+  padding: var(--bfng-space-2) var(--bfng-space-3);
+}
+#bfQuickModeWrapper #bfPageProperties .bfng-field__label {
+  display: inline-block;
+  margin: 0;
+  padding-block: .4rem;
+  vertical-align: middle;
+  width: 11rem;
+}
+#bfQuickModeWrapper #bfPageProperties .bfng-field__label br {
+  display: none;
+}
+#bfQuickModeWrapper #bfPageProperties .bfng-field input[type="text"] {
+  max-width: 28rem;
+  vertical-align: middle;
+  width: calc(100% - 12rem);
+}
+#bfQuickModeWrapper #bfPageProperties .bfng-page-edit {
+  vertical-align: middle;
+}
+main .bfng-html-modal.modal-dialog {
+  height: calc(100dvh - 2rem);
+  margin: 1rem auto !important;
+  max-width: min(94vw, 1100px);
+  width: min(94vw, 1100px);
+}
+.bfng-html-modal .modal-content {
+  height: 100%;
+}
+.bfng-html-modal .modal-header {
+  inset: .875rem .75rem auto auto;
+  padding: 0;
+  position: absolute;
+  z-index: 1;
+}
+.bfng-html-modal .modal-header > .btn-close {
+  margin: 0;
+}
+.bfng-html-modal .modal-body {
+  min-height: 0;
+  overflow: hidden;
+  padding: 0;
+}
+.bfng-html-modal iframe.iframe {
+  height: 100% !important;
+  width: 100% !important;
+}
+@media (max-width: 600px) {
+  #bfQuickModeWrapper #bfPageProperties .bfng-field__label {
+    display: block;
+    width: auto;
+  }
+  #bfQuickModeWrapper #bfPageProperties .bfng-field input[type="text"] {
+    width: 100%;
+  }
+  #bfQuickModeWrapper #bfPageProperties .bfng-rich-preview-field > .bfng-field__label {
+    display: inline-block;
+    margin-inline-end: var(--bfng-space-3);
+  }
+}
+
 .bfng-validity-row {
   display: flex;
   flex-wrap: wrap;

@@ -95,6 +95,7 @@ namespace {
     final class TestApplication
     {
         public string $status = '';
+        private string $pendingStatus = '';
 
         public function __construct(public TestInput $input, public TestIdentity $identity)
         {
@@ -112,7 +113,12 @@ namespace {
 
         public function setHeader(string $name, string $value, bool $replace): void
         {
-            $this->status = $value;
+            $this->pendingStatus = $value;
+        }
+
+        public function sendHeaders(): void
+        {
+            $this->status = $this->pendingStatus;
         }
 
         public function close(): void

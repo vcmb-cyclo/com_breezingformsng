@@ -308,6 +308,13 @@
     },
 
     {
+      "name": "com_breezingformsng.quickmode-editor-style",
+      "type": "style",
+      "uri": "media/com_breezingformsng/css/quickmode-editor.css",
+      "version": "auto"
+    },
+
+    {
       "name": "com_breezingformsng.pieces-test",
       "type": "script",
       "uri": "com_breezingformsng/js/admin/pieces-test.js",

@@ -3,6 +3,65 @@
     <changelog>
         <element>com_breezingformsng</element>
         <type>component</type>
+        <version>6.1.1.1-RC6</version>
+        <fix>
+            <item>Keep HTML comments hidden in the page preview and preserve standard text comments when switching JCE views.</item>
+            <item>Resolve relative image URLs from the public site root in the page introduction preview.</item>
+        </fix>
+        <change>
+            <item>Move Save &amp; Close to the left of the JCE tabs and align the close button alongside them with extra spacing.</item>
+        </change>
+    </changelog>
+    <changelog><element>com_breezingformsng</element><type>component</type><version>6.1.1.1-RC5</version><change><item>Give the page introduction a larger, vertically resizable preview with spacing closer to the public form.</item><item>In the HTML editing dialog, place Save next to the JCE tabs and hide the JCE promotion and status bars to free space for editing.</item></change></changelog>
+    <changelog>
+        <element>com_breezingformsng</element>
+        <type>component</type>
+        <version>6.1.1.1-RC4</version>
+        <change>
+            <item>Use one fixed Save &amp; Close action below the HTML editor and reduce spacing to leave more room for editing.</item>
+        </change>
+        <fix>
+            <item>Wait until TinyMCE is initialized before loading stored HTML.</item>
+            <item>Keep JCE tabs above the independently scrolling HTML content.</item>
+            <item>Fit JCE, CodeMirror, TinyMCE and plain-text editing areas within the dialog, including reduced-height windows.</item>
+        </fix>
+    </changelog>
+    <changelog>
+        <element>com_breezingformsng</element>
+        <type>component</type>
+        <version>6.1.1.1-RC3</version>
+        <change>
+            <item>Keep Save &amp; Close visible above and below the scrolling HTML editor, with JCE view tabs accessible while scrolling.</item>
+            <item>Display page titles and names beside their labels and make the Edit action visible beside Introduction, with a compact responsive layout.</item>
+        </change>
+        <fix>
+            <item>Enable HTML editor save actions only after stored content has loaded.</item>
+            <item>Keep pending page and section title and name changes when saving their HTML.</item>
+        </fix>
+    </changelog>
+    <changelog>
+        <element>com_breezingformsng</element>
+        <type>component</type>
+        <version>6.1.1.1-RC2</version>
+        <fix>
+            <item>Preserve page and section HTML when saving from JCE Preview or the raw HTML textarea.</item>
+            <item>Reload stored HTML correctly when the JCE Preview tab is remembered.</item>
+            <item>Keep the editor open while its content is unavailable, and submit its Save action once.</item>
+        </fix>
+    </changelog>
+    <changelog>
+        <element>com_breezingformsng</element>
+        <type>component</type>
+        <version>6.1.1.1-RC1</version>
+        <fix>
+            <item>Stop endless form-save requests after an empty final response and allow another save attempt.</item>
+            <item>Preserve valid UTF-8 HTML containing emoji when saving page introductions.</item>
+            <item>Send HTTP error statuses for rejected save chunks and show the correct progress total.</item>
+        </fix>
+    </changelog>
+    <changelog>
+        <element>com_breezingformsng</element>
+        <type>component</type>
         <version>6.1.1</version>
         <addition>
             <item>Set opening and closing dates and a record limit for a form, with a standard or custom message or a selected page for each condition.</item>
