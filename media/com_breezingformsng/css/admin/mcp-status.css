@@ -26,6 +26,20 @@
     grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
 }
 
+/* The tools view is one ordered dashboard: keep related blocks together
+   instead of letting the two Bootstrap columns split MCP and Sample data. */
+.row.g-3:has(#bf-tools-maintenance) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+}
+.row.g-3:has(#bf-tools-maintenance) > [class*="col-"] {
+    display: contents !important;
+}
+.row.g-3:has(#bf-tools-maintenance) #bf-tools-maintenance { order: 1; }
+.row.g-3:has(#bf-tools-maintenance) #bf-mcp-status { order: 2; }
+.row.g-3:has(#bf-tools-maintenance) #bf-tools-packages { order: 3; }
+.row.g-3:has(#bf-tools-maintenance) #bf-tools-sample { order: 4; }
+
 .bf-tile {
     background: var(--template-bg-light);
     border: 1px solid var(--border-color);

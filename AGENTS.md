@@ -23,6 +23,7 @@
 ## Verification and report
 
 - Keep local checks minimal and targeted for release candidates; run the full suite in GitHub Actions and require green CI before merge or stable publication. Report failures and skips.
+- In Codex shell sessions, load the installed Node.js toolchain before frontend checks with `source ~/.nvm/nvm.sh && nvm use 22`; an unqualified `node` lookup may not inherit the interactive shell's NVM environment.
 - When a test fails, diagnose its cause before rerunning it. Do not repeat an unchanged failing command. Limit retries to a targeted correction or a materially different approach, and report a persistent blocker promptly instead of looping. Do not declare a required check passed without a successful run.
 - Add or update relevant tests. Run `php -l` on changed PHP files when available; run PHPCS, PHPStan, PHPUnit and functional checks in GitHub Actions.
 - Run all tests without the Joomla 6.2 compatibility plugin and without the BreezingForms compatibility plugin for old classes.

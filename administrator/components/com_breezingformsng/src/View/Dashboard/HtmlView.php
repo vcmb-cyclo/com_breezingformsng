@@ -105,7 +105,11 @@ class HtmlView extends BaseHtmlView
             // The Extensions Manager of Joomla, on the BreezingForms extensions.
             if ($user->authorise('core.manage', 'com_installer')) {
                 $toolbar->linkButton('about_manage_plugins')
-                    ->url(Route::_('index.php?option=com_installer&view=manage&filter[search]=' . rawurlencode('breezingforms'), false))
+                    ->url(Route::_(
+                        'index.php?option=com_installer&view=manage&filter[search]='
+                        . rawurlencode('breezingforms') . '&filter_search=' . rawurlencode('breezingforms'),
+                        false
+                    ))
                     ->text('COM_BREEZINGFORMSNG_ABOUT_EXTENSIONS_MANAGE_PLUGINS')
                     // The icon of the Extensions screens of Joomla.
                     ->icon('fa-solid fa-puzzle-piece');

@@ -211,6 +211,9 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
     function syncSaveButton(dirty) {
+        if (typeof document.querySelector !== 'function') {
+            return;
+        }
         var toolbarButton = document.querySelector('joomla-toolbar-button[task="save"]');
         var editor = document.getElementById('bfQuickModeWrapper');
 
@@ -224,6 +227,9 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
     function syncSaveChangeCount(count) {
+        if (typeof document.querySelector !== 'function') {
+            return;
+        }
         var toolbarButton = document.querySelector('joomla-toolbar-button[task="save"]');
 
         if (!toolbarButton) {

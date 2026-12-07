@@ -44,7 +44,8 @@ test('the extensions screen lists the BF family and lets admins toggle plugins',
 
         // The button leads to the Extensions Manager of Joomla, on the BreezingForms extensions.
         const manage = page.locator('#toolbar-about_manage_plugins a, joomla-toolbar-button[id="toolbar-about_manage_plugins"] a, a:has-text("Manage extensions")').first();
-        await expect(manage).toHaveAttribute('href', /option=com_installer&view=manage.*breezingforms/);
+        await expect(manage).toHaveAttribute('href', /option=com_installer&view=manage.*filter(?:%5Bsearch%5D|\[search\])=breezingforms/);
+        await expect(manage).toHaveAttribute('href', /filter_search=breezingforms/);
 
         const table = page.locator('#bf-extensions-table');
         await expect(table).toBeVisible();
