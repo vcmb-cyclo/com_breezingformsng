@@ -2,6 +2,20 @@
 
 Historical GitHub prerelease notes: [6.1.0 RCs](docs/release-archive/6.1.0-RC.md) and [6.1.1 RCs](docs/release-archive/6.1.1-RC.md). The Git tags remain available for code comparisons.
 
+## 6.1.2-RC3
+
+### Changed
+
+- Improve the QuickMode editor layout at reduced heights and widths, including closer labels, wider Value fields and better-aligned controls.
+- Keep page and section HTML editing actions usable while content loads and while the editor is scrolled.
+
+### Fixed
+
+- Keep the form tree label synchronized after renaming an element, page or section.
+- Disable Save when the editor has no differences and show the number of pending changes when it is dirty.
+- Preserve form data while saving large editor payloads and handle empty or rejected save responses safely.
+- Parse field choices consistently and avoid exposing submitted values through automatic script logging.
+
 ## 6.1.1.1-RC9
 
 ### Fixed

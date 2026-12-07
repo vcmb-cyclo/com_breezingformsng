@@ -3,6 +3,21 @@
     <changelog>
         <element>com_breezingformsng</element>
         <type>component</type>
+        <version>6.1.2-RC3</version>
+        <change>
+            <item>Improve the QuickMode editor layout at reduced heights and widths, including closer labels, wider Value fields and better-aligned controls.</item>
+            <item>Keep page and section HTML editing actions usable while content loads and while the editor is scrolled.</item>
+        </change>
+        <fix>
+            <item>Keep the form tree label synchronized after renaming an element, page or section.</item>
+            <item>Disable Save when the editor has no differences and show the number of pending changes when it is dirty.</item>
+            <item>Preserve form data while saving large editor payloads and handle empty or rejected save responses safely.</item>
+            <item>Parse field choices consistently and avoid exposing submitted values through automatic script logging.</item>
+        </fix>
+    </changelog>
+    <changelog>
+        <element>com_breezingformsng</element>
+        <type>component</type>
         <version>6.1.1.1-RC9</version>
         <fix>
             <item>Handle spaces around comma and semicolon separators consistently when selecting field choices, including numeric and boolean values and multiple-select lists.</item>
