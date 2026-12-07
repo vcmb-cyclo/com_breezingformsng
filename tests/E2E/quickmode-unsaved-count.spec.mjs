@@ -11,6 +11,7 @@ test('the badge counts the unsaved changes of the form editor', async ({ page })
     await page.goto('administrator/index.php?option=com_breezingformsng&task=quickmode.display&form=0');
     await page.waitForFunction(() => window.BFQMApp?.selectedTreeElement);
     const badge = page.locator('#bfUnsavedBadge');
+    const saveCount = page.locator('#bfSaveChangeCount');
     const node = async (type, index = 0) => {
         const found = await page.waitForFunction(([wanted, at]) => [...document.querySelectorAll('#bfElementExplorer li.jstree-node')]
             .map((item) => item.id)
@@ -41,6 +42,9 @@ test('the badge counts the unsaved changes of the form editor', async ({ page })
     await save();
     await page.waitForTimeout(4000);
     await expect(badge).toBeHidden();
+    const saveButton = page.locator('joomla-toolbar-button[task="save"] button');
+    await expect(saveButton).toBeDisabled();
+    await expect(saveCount).toBeHidden();
 
     // Looking around is not a change.
     await (await node('page')).click();
@@ -49,10 +53,21 @@ test('the badge counts the unsaved changes of the form editor', async ({ page })
     await page.waitForTimeout(1200);
     await expect(badge).toBeHidden();
 
-    await page.locator('#bfFormTitle').fill('Count journey, renamed');
+    const title = page.locator('#bfFormTitle');
+    const originalTitle = await title.inputValue();
+    await title.fill('Count journey, renamed');
+    await shows('1 Unsaved change');
+    await expect(saveButton).toBeEnabled();
+    await expect(saveCount).toHaveText('1');
+    await title.fill(originalTitle);
+    await expect(badge).toBeHidden();
+    await expect(saveButton).toBeDisabled();
+    await expect(saveCount).toBeHidden();
+    await title.fill('Count journey, renamed');
     await shows('1 Unsaved change');
     await page.locator('#bfFormName').fill('CountJourneyRenamed');
     await shows('2 Unsaved changes');
+    await expect(saveCount).toHaveText('2');
     await (await node('page')).click();
     await (await node('element')).click();
     await shows('2 Unsaved changes');

@@ -210,6 +210,44 @@ document.addEventListener('DOMContentLoaded', function () {
         }
     }
 
+    function syncSaveButton(dirty) {
+        var toolbarButton = document.querySelector('joomla-toolbar-button[task="save"]');
+        var editor = document.getElementById('bfQuickModeWrapper');
+
+        if (!toolbarButton || typeof toolbarButton.setDisabled !== 'function') {
+            return;
+        }
+
+        // The editor locks itself during an AJAX save; the periodic dirty check
+        // must not enable Save again while that request is in progress.
+        toolbarButton.setDisabled(!dirty || editor?.inert === true);
+    }
+
+    function syncSaveChangeCount(count) {
+        var toolbarButton = document.querySelector('joomla-toolbar-button[task="save"]');
+
+        if (!toolbarButton) {
+            return;
+        }
+
+        var countBadge = toolbarButton.querySelector('#bfSaveChangeCount');
+
+        if (!countBadge) {
+            countBadge = document.createElement('span');
+            countBadge.id = 'bfSaveChangeCount';
+            countBadge.className = 'bfng-save-change-count';
+            countBadge.setAttribute('aria-live', 'polite');
+            toolbarButton.append(countBadge);
+        }
+
+        countBadge.hidden = count < 1;
+
+        if (count > 0) {
+            countBadge.textContent = String(count);
+            countBadge.setAttribute('aria-label', badge.textContent);
+        }
+    }
+
     function countChanges(options, node, nodeId) {
         // The history holds the saved tree, completed with the defaults the panels write.
         var reference = window.BFQMApp.history?.baseline || JSON.parse(initialTree);
@@ -247,7 +285,13 @@ document.addEventListener('DOMContentLoaded', function () {
                 selectedNodeState = node;
                 previousTree = tree;
                 var early = userEdited || structure !== initialStructure;
-                showBadge(early, early ? countChanges(options, node, nodeId) : 0);
+                var earlyCount = early ? countChanges(options, node, nodeId) : 0;
+                showBadge(early, earlyCount);
+                syncSaveButton(early);
+                syncSaveChangeCount(earlyCount);
+            } else {
+                syncSaveButton(false);
+                syncSaveChangeCount(0);
             }
 
             return;
@@ -265,9 +309,15 @@ document.addEventListener('DOMContentLoaded', function () {
         }
         nodeEdited = node !== selectedNodeState;
         previousTree = tree;
-        var visible = userEdited || options !== initialOptions || tree !== initialTree
+        // userEdited stays true to protect navigation during initialisation, but
+        // it is not a persistent difference: a value restored to its baseline
+        // must clear the badge and disable Save again.
+        var dirty = options !== initialOptions || tree !== initialTree
             || structure !== initialStructure || node !== selectedNodeState;
-        showBadge(visible, visible ? countChanges(options, node, nodeId) : 0);
+        var count = dirty ? countChanges(options, node, nodeId) : 0;
+        showBadge(dirty, count);
+        syncSaveButton(dirty);
+        syncSaveChangeCount(count);
     }
 
     function onFieldEdit(event) {

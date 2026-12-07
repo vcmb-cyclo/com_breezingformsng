@@ -48,6 +48,7 @@ test('QuickMode restores the current field and its change markers with undo/redo
 
     const label = page.locator('#bfElementLabel');
     const originalLabel = await label.inputValue();
+    const elementId = await page.evaluate(() => window.BFQMApp.selectedTreeElement.attributes.id);
     await label.fill('Element undo check');
     await expect(label.locator('..')).toHaveClass(/bfng-field-modified/);
     await label.press('Control+z');
@@ -55,6 +56,7 @@ test('QuickMode restores the current field and its change markers with undo/redo
     await label.press('Control+y');
     await expect(label).toHaveValue('Element undo check');
     await selectNode('section');
+    await expect(page.locator(`[id="${elementId}"] > a`)).toHaveText('Element undo check');
     await selectNode('element');
     await expect(label).toHaveValue('Element undo check');
     await expect(label.locator('..')).toHaveClass(/bfng-field-modified/);

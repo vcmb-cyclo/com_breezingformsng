@@ -923,6 +923,22 @@ import { QuickmodeTreeModel, getTreeKeyCommand } from 'com_breezingformsng.quick
                                 setTimeout(function () {
                                     appScope.refreshTree();
                                 }, 0);
+                            } else {
+                                // Saving a label changes the canonical tree model, but
+                                // jsTree keeps its already-rendered text until explicitly
+                                // updated. A full refresh is only needed when the node id
+                                // changes above; set_text preserves the current selection.
+                                var instance = JQuery('#bfElementExplorer').jstree(true);
+
+                                if (instance && instance.get_node(previousId)) {
+                                    instance.set_text(
+                                        previousId,
+                                        nodeLabel(
+                                            appScope.selectedTreeElement,
+                                            appScope.treeModel.getNodeType(appScope.selectedTreeElement) || 'default'
+                                        )
+                                    );
+                                }
                             }
                         }
 

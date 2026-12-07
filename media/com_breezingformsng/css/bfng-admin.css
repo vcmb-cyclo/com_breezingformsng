@@ -78,6 +78,9 @@
   margin-top: 0;
   flex-shrink: 0;
 }
+.bfng-tree-toolbar__settings .form-check.form-switch .form-check-label {
+  margin-inline-start: var(--bfng-space-3);
+}
 
 /* .bfng-message: replaces #bfSaveQueue's fixed-350px Verdana box and
    .bfFadingMessage's Bootstrap-3-green box (charte section 07). Both
@@ -168,7 +171,7 @@ body:has(#bfQuickModeWrapper) .page-title {
   white-space: nowrap;
 }
 /* Narrow window: the margins go first, then the labels move above their field. */
-@media (max-width: 1280px) {
+@media (max-width: 1199.98px) {
   /* !important: custom.css reserves 90px beside main with !important at 900px. */
   main:has(#bfQuickModeWrapper) { margin-inline: 0 !important; padding-inline: var(--bfng-space-2); }
   body:has(#bfQuickModeWrapper) section#content { padding-inline: var(--bfng-space-2); }
@@ -244,6 +247,30 @@ a.bfng-seg__opt {
   color: var(--bfng-warning);
   background: color-mix(in oklab, var(--bfng-warning) 8%, var(--bfng-surface));
 }
+/* The Dirty count is attached to Joomla's native Save toolbar component,
+   rather than its component-owned button, so it cannot affect activation. */
+joomla-toolbar-button[task="save"] { position: relative; overflow: visible; }
+.bfng-save-change-count {
+  position: absolute;
+  inset-block-start: -.4rem;
+  inset-inline-end: -.4rem;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-inline-size: 1.125rem;
+  block-size: 1.125rem;
+  padding-inline: .2rem;
+  border: 1px solid var(--bfng-warning);
+  border-radius: 999px;
+  background: var(--bfng-surface);
+  color: var(--bfng-warning);
+  font-size: .6875rem;
+  font-weight: 700;
+  line-height: 1;
+  pointer-events: none;
+}
+.bfng-save-change-count[hidden] { display: none; }
 
 /* .bfng-tree: cosmetic layer only, over jTree's own tree_component.css.
    jTree owns collapse/expand via .tree li.open/.closed toggling display
@@ -369,6 +396,19 @@ a.bfng-seg__opt {
 }
 .bfng-field__label + * { font-size: var(--bfng-fs-base); }
 .bfng-field select { min-width: 240px; max-width: 100%; }
+/* Page title/name inputs need less label-column space than the mixed controls
+   in the other property panels, and their labels should track input height. */
+#bfPageProperties .bfng-field:has(> input[type="text"]) > .bfng-field__label {
+  width: 160px;
+  vertical-align: middle;
+  padding-top: 0;
+}
+/* Keep labels centred against multi-line property values, including checkbox
+   values which can contain a full expression. */
+#bfQuickModeWrapper .bfng-field:has(textarea) > .bfng-field__label {
+  vertical-align: middle;
+  padding-top: 0;
+}
 #bfQuickModeWrapper .bfng-field--inline-control {
   align-items: center;
   display: flex;
@@ -391,8 +431,9 @@ a.bfng-seg__opt {
   width: min(100%, 48rem);
   vertical-align: top;
 }
-.bfng-user-value-control > :first-child { flex: 1 1 16rem; min-width: 0; }
-.bfng-user-value-control > .bfng-user-value-picker { flex: 0 1 18rem; min-width: 12rem; }
+/* A value can be an expression; reserve it more room than its optional picker. */
+.bfng-user-value-control > :first-child { flex: 1 1 24rem; min-width: 0; }
+.bfng-user-value-control > .bfng-user-value-picker { flex: 0 1 14rem; min-width: 12rem; }
 .bfng-user-value-picker .bfng-type-menu__button { font-size: var(--bfng-fs-sm); }
 /* A visible explanation sits under the control, past the 190px label and the space after it. */
 .bfng-field__help {

@@ -8,10 +8,9 @@
 
 ## Changes
 
-- Inspect the affected code, extension manifest, project conventions, tests and configured Joomla/PHP versions. The baseline is Joomla 6.2 / PHP 8.4, with PHP 8.5 compatibility required.
 - Identify the task boundaries, existing design, persistence effects, security threats and test plan. Change only what the task requires; avoid unrelated formatting, refactoring, dependency upgrades and translation changes.
 - For UI requests, turn every written and annotated requirement into an acceptance checklist before editing. Inventory existing controls and persisted choices first. Preserve them unless removal is explicit, and verify each choice survives save/reload. Do not describe or package the result as complete while any checklist item or required functional test is unresolved.
-- Preserve data, forms, URLs, ACL behavior, translations, backward-facing interfaces and migration paths unless the task explicitly changes them.
+- Preserve data, forms, URLs, ACL behavior, translations, public interfaces and migration paths unless the task explicitly changes them.
 - Use namespaced MVC, the extension service provider / DI and official APIs for new Joomla code. Follow native Joomla 6 administrator patterns; keep custom CSS and JavaScript minimal, separate MVC responsibilities, and preserve a non-AJAX fallback when practical.
 - Validate authorization server-side; protect state-changing web actions against CSRF; validate input; escape output by context; bind untrusted SQL values and allowlist SQL identifiers. Never leak secrets or log sensitive submitted form data.
 - Do not run destructive schema changes, data deletion, mass renames or installer cleanup without explicit authorization and a migration/rollback plan. Keep installers idempotent and handle existing installations, upgrades and reinstalls conservatively.
@@ -19,18 +18,18 @@
 ## Translations
 
 - Route user-facing strings through translation keys. Update `en-GB`, `fr-FR`, `de-DE`, `it-IT`, `es-ES`, `hu-HU`, `nl-NL` and `tr-TR` together for every translation change. Keep wording aligned, with correct spelling, grammar, typography and accents in each language. Preserve keys and placeholders.
-- In translation conflicts, follow explicit instructions from Gilles and this file before the translation skill, Joomla conventions and upstream wording.
+- In translation conflicts, follow explicit instructions from Gilles and this file before the translation skill and Joomla conventions.
 
 ## Verification and report
 
-- For release candidates, keep local checks minimal and targeted. Run the full automated suite in GitHub Actions on the pull request. Require green CI before merging or publishing a stable release, and report any failing or skipped check.
+- Keep local checks minimal and targeted for release candidates; run the full suite in GitHub Actions and require green CI before merge or stable publication. Report failures and skips.
 - When a test fails, diagnose its cause before rerunning it. Do not repeat an unchanged failing command. Limit retries to a targeted correction or a materially different approach, and report a persistent blocker promptly instead of looping. Do not declare a required check passed without a successful run.
-- Add or update relevant tests. Run `php -l` on changed PHP files when available. Run PHPCS, PHPStan, PHPUnit and functional checks in GitHub Actions on the pull request; local runs are optional and should target a specific risk.
+- Add or update relevant tests. Run `php -l` on changed PHP files when available; run PHPCS, PHPStan, PHPUnit and functional checks in GitHub Actions.
 - Run all tests without the Joomla 6.2 compatibility plugin and without the BreezingForms compatibility plugin for old classes.
 - Every code path that runs only when an optional extension is enabled (add-on plugins Dropbox, Mailchimp, Salesforce, event listeners, integrations) must be executed by at least one test, on the real Joomla classes, with that extension enabled. A test that only matches source text, or a run with the extension disabled, does not cover the path. Restore the previous state after a manual run. (Origin: the event getters of RC23/RC24 recursed forever as soon as an add-on was enabled; every local run had them disabled.)
-- Put every locally built release ZIP directly in the repository's `build/` directory.
+- Put every locally built release ZIP in `build/`.
 - When Gilles requests local Joomla testing, use the Docker environment `joomla6`; its Joomla container is `joomla6-joomla-1` and serves the site on port 9080 (`http://localhost:9080`). Check Docker Desktop first and ask Gilles to start it if its engine is unavailable. Docker is not required for a Git push or pull request.
-- Push an RC branch without waiting for local PHPStan or PHPUnit. Let the pull request CI validate the exact pushed commit. Report CI results and fix failures before merge or stable publication.
+- Push an RC branch without waiting for local PHPStan or PHPUnit; let PR CI validate the exact commit and fix failures before merge or stable publication.
 - After copying files into `joomla6-joomla-1`, restore the installed files to `www-data:www-data` with normal file permissions so Joomla updates remain writable.
 - For installer/DB changes, verify fresh install, upgrade from the previous schema and rerun idempotence against disposable database copies. For view/form changes, verify relevant frontend and administrator paths, ACL deny/allow, CSRF, translations and dark/mobile layout.
 - For visual validation, test both Windows reference displays at 1920 × 1080 physical pixels: a 14-inch display at 150% scaling (1280 × 720 logical CSS pixels) and a 15-inch display at 125% scaling (1536 × 864 logical CSS pixels). Account for browser chrome, taskbar and window borders when determining the usable viewport.
@@ -43,7 +42,7 @@
 
 ## Output
 
-- Complete the requested task, then stop. Return final code directly when coding is requested; keep explanations concise. Do not add legacy alternatives or pseudocode unless requested.
+- Complete the requested task, then stop. Return code directly when requested; keep explanations concise and avoid legacy alternatives or pseudocode.
 
 ## Protected features and release notes
 
