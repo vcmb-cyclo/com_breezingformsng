@@ -224,6 +224,9 @@ $ff_request = array();
             }
         }
 
+    // Page numbers are one-based, including when a saved menu parameter is empty.
+    $page = max(1, $page);
+
     // load form
     $ok = true;
     if (is_numeric($formid)) {

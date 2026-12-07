@@ -1,0 +1,171 @@
+html:has(.bfng-html-editor),
+body:has(.bfng-html-editor) {
+  height: 100%;
+  overflow: hidden;
+}
+
+body:has(.bfng-html-editor) {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+}
+
+.bfng-html-editor {
+  display: grid;
+  flex: 1;
+  grid-template-rows: minmax(0, 1fr) auto;
+  min-height: 0;
+  min-width: 0;
+}
+
+.bfng-html-editor__actions {
+  background: var(--body-bg, #fff);
+  border-top: 1px solid var(--border-color, #dfe3e7);
+  padding: .5rem .75rem;
+}
+
+.bfng-html-editor__content {
+  min-height: 0;
+  min-width: 0;
+  overflow: clip;
+  padding: .25rem .75rem;
+}
+
+.bfng-html-editor__content > .editor,
+.bfng-html-editor__content > textarea {
+  box-sizing: border-box;
+  max-width: 100%;
+  width: 100%;
+}
+
+/* Let each editor scroll its own document within the available height. */
+.bfng-html-editor__content > textarea {
+  box-sizing: border-box;
+  height: 100% !important;
+  max-height: 100%;
+}
+.bfng-html-editor__content > joomla-editor-codemirror:not(.fullscreen) {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+}
+.bfng-html-editor__content > joomla-editor-codemirror:not(.fullscreen) > .cm-editor {
+  flex: 1;
+  height: auto !important;
+  margin-bottom: .25rem;
+  min-height: 0;
+  overflow: hidden;
+}
+.bfng-html-editor__content > joomla-editor-codemirror:not(.fullscreen) .cm-scroller {
+  min-height: 0;
+}
+.bfng-html-editor__content > .js-editor-tinymce {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+}
+.bfng-html-editor__content > .js-editor-tinymce > :is(.tox-tinymce:not(.tox-fullscreen), textarea) {
+  flex: 1;
+  height: auto !important;
+  min-height: 0;
+}
+.bfng-html-editor__content > .js-editor-tinymce > .toggle-editor {
+  margin-top: .25rem !important;
+}
+
+/* JCE changes inline heights and display when switching views. */
+.bfng-html-editor__content > .wf-editor-container:not(.mce-fullscreen) {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  height: 100%;
+  margin-bottom: 0 !important;
+  min-height: 0;
+  box-sizing: border-box;
+}
+.bfng-html-editor__content .wf-editor-container:not(.mce-fullscreen) > .wf-editor-header {
+  flex-wrap: wrap;
+  gap: .25rem;
+  grid-row: 1;
+  margin: 0;
+  padding: 0;
+  padding-inline-end: 2.5rem;
+}
+
+.bfng-html-editor__content .wf-editor-header > .wf-editor-tabs {
+  flex: 0 1 auto;
+  flex-wrap: wrap;
+  margin-block: 0;
+  width: auto;
+}
+
+.bfng-html-editor__content .wf-editor-header > .bfng-html-editor__actions {
+  background: transparent;
+  border: 0;
+  flex: none;
+  margin-inline-end: auto;
+  padding: .25rem 0;
+}
+
+.bfng-html-editor__content .wf-editor-header:has(> .wf-editor-toggle) > .bfng-html-editor__actions {
+  margin-inline-start: 2rem;
+}
+
+.bfng-html-editor__content .wf-editor-header > .wf-editor-tabs > button {
+  padding-inline: clamp(.25rem, 2vw, 1.25em);
+}
+
+/* Restore the Joomla button styling inside JCE's editor-wide reset. */
+.bfng-html-editor__content .wf-editor-header .bfng-html-editor__actions > .btn {
+  background: var(--btn-primary-bg, var(--btn-bg, #132f53));
+  color: var(--btn-primary-color, var(--btn-color, #fff));
+  cursor: pointer;
+  font: inherit;
+  padding: .375rem .75rem;
+}
+
+.bfng-html-editor__content .wf-editor-header .bfng-html-editor__actions > .btn:focus-visible {
+  outline: 2px solid currentcolor;
+  outline-offset: -4px;
+}
+.bfng-html-editor__content .wf-editor-container:not(.mce-fullscreen) > :is(.mceEditor, .wf-editor-source, .wf-editor-preview, textarea) {
+  box-sizing: border-box;
+  grid-row: 2;
+  height: 100% !important;
+  max-height: 100%;
+  min-height: 0;
+  min-width: 0;
+}
+.bfng-html-editor__content .wf-editor-container:not(.mce-fullscreen) .mceLayout {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+.bfng-html-editor__content .wf-editor-container:not(.mce-fullscreen) .mceLayout > :not(.mceIframeContainer) {
+  flex: none;
+}
+.bfng-html-editor__content .wf-editor-container:not(.mce-fullscreen) .mceIframeContainer {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+.bfng-html-editor__content .wf-editor-container:not(.mce-fullscreen) :is(.mceIframeContainer, .wf-editor-preview) > iframe {
+  height: 100% !important;
+  display: block;
+}
+.bfng-html-editor__content .wf-editor-container:not(.mce-fullscreen):not(.wf-editor-toggle-off):has([aria-controls="wf-editor-source"].active) > .wf-editor-source {
+  display: flex !important;
+  flex-direction: column;
+}
+.bfng-html-editor__content .wf-editor-container:not(.mce-fullscreen) .wf-editor-source > textarea {
+  flex: 1;
+  height: auto !important;
+  min-height: 0;
+}
+.bfng-html-editor__content .wf-editor-container :is(.mceBranding, .mceStatusbar) {
+  display: none !important;
+}

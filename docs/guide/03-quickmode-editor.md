@@ -268,7 +268,7 @@ Errors appear at the top as Joomla messages, and the faulty field gets the focus
 | The save did not finish: the options and the version may be missing. See the log of the component, then save again. | The form was saved but the Options tab or the version failed. Save again. |
 | The form has changed or another user has locked it. Reload the editor before trying to save again. | See "Concurrent edit protection". |
 
-On a connection error while saving, the editor retries after 120 seconds.
+If the connection drops before the final part, the editor retries that part after 120 seconds. If the last part receives no confirmation or the server rejects the save, the editor displays an error and lets you save again.
 
 An old form that contained Sofort payment elements shows a warning. Sofort elements are removed in the editor. Saving applies the removal. If Sofort was the only payment, saving unpublishes the form.
 

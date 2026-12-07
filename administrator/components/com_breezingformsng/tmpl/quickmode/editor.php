@@ -33,18 +33,20 @@ if ($active_language_code != '') {
 }
 
 $document->getWebAssetManager()->useScript('com_breezingformsng.quickmode-editor');
+$document->getWebAssetManager()->useStyle('com_breezingformsng.quickmode-editor-style');
 $document->addScriptOptions('com_breezingformsng.quickmode-editor', [
     'langSuffix' => $active_language_code,
 ]);
 
 $editor = Editor::getInstance($app->get('editor'));
 ?>
-<form action="index.php" method="post" name="adminForm" id="adminForm">
-    <input type="submit" class="btn btn-primary" value="<?php echo Text::_('JSAVE'); ?>" onclick="saveText();" /><br /><br />
-    <div id="bfModalContainer" style="width:900px;">
-        <?php echo $editor->display('bfEditor', '', '900', '300', 40, 20, false, 'bfEditor'); ?>
+<form action="index.php" method="post" name="adminForm" id="adminForm" class="bfng-html-editor">
+    <div id="bfModalContainer" class="bfng-html-editor__content">
+        <?php echo $editor->display('bfEditor', '', '100%', '400', 40, 20, false, 'bfEditor'); ?>
     </div>
-    <br /><input type="submit" class="btn btn-primary" value="<?php echo Text::_('JSAVE'); ?>" onclick="saveText();" />
+    <div class="bfng-html-editor__actions">
+        <input type="submit" class="btn btn-primary" value="<?php echo Text::_('JSAVE'); ?>" onclick="return saveText();" disabled />
+    </div>
 
     <input type="hidden" name="option" value="com_breezingformsng" />
     <input type="hidden" name="task" value="quickmode.editor" />

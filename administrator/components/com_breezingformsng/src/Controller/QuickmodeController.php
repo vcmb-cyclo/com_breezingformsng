@@ -154,6 +154,7 @@ class QuickmodeController extends BaseController
 
         if ($user === null || !$user->authorise($action, 'com_breezingformsng')) {
             $app->setHeader('status', '403', true);
+            $app->sendHeaders();
             $app->close();
             return;
         }
@@ -163,6 +164,7 @@ class QuickmodeController extends BaseController
 
             if ($existingForm === null || (int) $existingForm->published === -2) {
                 $app->setHeader('status', '403', true);
+                $app->sendHeaders();
                 $app->close();
 
                 return;
@@ -175,20 +177,26 @@ class QuickmodeController extends BaseController
 
         if ($chunksLength < 1 || $chunkIdx < 0 || $chunkIdx >= $chunksLength || $rndAdd === '') {
             $app->setHeader('status', '400', true);
+            $app->sendHeaders();
             $app->close();
+            return;
         }
 
         $cacheDir = Path::clean((string) $app->get('tmp_path') . '/com_breezingformsng-quickmode');
 
         if (!is_dir($cacheDir) && !Folder::create($cacheDir)) {
             $app->setHeader('status', '500', true);
+            $app->sendHeaders();
             $app->close();
+            return;
         }
 
         $dest = $cacheDir . '/ajaxsave_' . $chunkIdx . '_' . $rndAdd . '.txt';
         if (!File::write($dest, $chunk)) {
             $app->setHeader('status', '500', true);
+            $app->sendHeaders();
             $app->close();
+            return;
         }
 
         if (ob_get_level() > 0) {
@@ -201,7 +209,9 @@ class QuickmodeController extends BaseController
                 $file = $cacheDir . '/ajaxsave_' . $i . '_' . $rndAdd . '.txt';
                 if (!is_file($file)) {
                     $app->setHeader('status', '400', true);
+                    $app->sendHeaders();
                     $app->close();
+                    return;
                 }
 
                 $contents .= (string) file_get_contents($file);
@@ -213,7 +223,9 @@ class QuickmodeController extends BaseController
 
             if (!is_array($dataObject)) {
                 $app->setHeader('status', '400', true);
+                $app->sendHeaders();
                 $app->close();
+                return;
             }
 
             /** @var array<string, mixed> $dataObject The application closes above when it is not an array. */

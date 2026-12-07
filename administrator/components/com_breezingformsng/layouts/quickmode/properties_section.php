@@ -88,7 +88,8 @@ use Joomla\CMS\Language\Text;
                                                     'bfPropertiesDescriptionModal',
                                                     array(
                                                         'url' => "index.php?option=com_breezingformsng&tmpl=component&task=quickmode.editor",
-                                                        'width' => '1024px',
+                                                        'modalCss' => 'modal-lg bfng-html-modal',
+                                                        'width' => '100%',
                                                         'height' => '500px'
                                                     )
                                                 );
@@ -118,7 +119,8 @@ use Joomla\CMS\Language\Text;
                                                     'bfPropertiesDescriptionModal2',
                                                     array(
                                                         'url' => "index.php?option=com_breezingformsng&tmpl=component&task=quickmode.editor&active_language_code=" . $active_language_code,
-                                                        'width' => '1024px',
+                                                        'modalCss' => 'modal-lg bfng-html-modal',
+                                                        'width' => '100%',
                                                         'height' => '500px'
                                                     )
                                                 );

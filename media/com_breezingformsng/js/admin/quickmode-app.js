@@ -108,242 +108,6 @@ import { QuickmodeTreeModel, getTreeKeyCommand } from 'com_breezingformsng.quick
                 this.quickModeIconBase = BFQMConfig.iconBase;
                 this.treeModel = new QuickmodeTreeModel(this.dataObject);
 
-                // The editor keeps its changes in one JSON tree until the form is
-                // submitted.  Snapshotting that tree makes undo/redo deterministic
-                // for property, insertion, deletion and move operations alike.
-                var panelEdited = false;
-                var history = {
-                    snapshots: [],
-                    index: -1,
-                    baseline: null,
-                    limit: 50,
-                    clone: function (value) {
-                        return JSON.parse(JSON.stringify(value));
-                    },
-                    same: function (left, right) {
-                        return JSON.stringify(left) === JSON.stringify(right);
-                    },
-                    initialize: function () {
-                        var snapshot = this.clone(appScope.dataObject);
-                        this.snapshots = [snapshot];
-                        this.index = 0;
-                        this.baseline = this.clone(snapshot);
-                        appScope.refreshModificationIndicators();
-                    },
-                    capture: function () {
-                        if (this.index < 0) {
-                            return;
-                        }
-                        var snapshot = this.clone(appScope.dataObject);
-                        if (this.same(snapshot, this.snapshots[this.index])) {
-                            return;
-                        }
-                        this.snapshots.splice(this.index + 1);
-                        this.snapshots.push(snapshot);
-                        if (this.snapshots.length > this.limit) {
-                            this.snapshots.shift();
-                        }
-                        this.index = this.snapshots.length - 1;
-                        appScope.refreshModificationIndicators();
-                    },
-                    // Leaving a panel nobody typed in writes the defaults the node
-                    // did not hold yet: that is no change, and no step to undo.
-                    absorbDefaults: function () {
-                        if (this.index < 0) {
-                            return;
-                        }
-                        var current = this.clone(appScope.dataObject);
-                        var added = [];
-                        var onlyAdds = function (before, after, nodeId, path) {
-                            if (before === after) {
-                                return true;
-                            }
-                            if (!before || !after || typeof before !== 'object' || typeof after !== 'object'
-                                || (Array.isArray(after) && before.length !== after.length)) {
-                                return false;
-                            }
-                            if (after.attributes && after.attributes.id) {
-                                nodeId = after.attributes.id;
-                                path = [];
-                            }
-                            return Object.keys(before).every(function (key) { return key in after; })
-                                && Object.keys(after).every(function (key) {
-                                    if (key in before) {
-                                        return onlyAdds(before[key], after[key], nodeId, path.concat(key));
-                                    }
-                                    added.push({ nodeId: nodeId, path: path.concat(key), value: after[key] });
-                                    return true;
-                                });
-                        };
-                        if (!onlyAdds(this.snapshots[this.index], current, null, []) || !added.length) {
-                            return;
-                        }
-                        this.snapshots[this.index] = current;
-                        // The reference and every step get them: else the node would
-                        // look modified as soon as undo repaints the tree.
-                        var clone = this.clone;
-                        var states = [this.baseline].concat(this.snapshots).map(nodeIndex);
-                        added.forEach(function (addition) {
-                            var key = addition.path[addition.path.length - 1];
-                            states.forEach(function (nodes) {
-                                var entry = nodes.get(addition.nodeId);
-                                var owner = entry && entry.node;
-                                addition.path.slice(0, -1).forEach(function (step) { owner = owner && owner[step]; });
-                                if (owner && !(key in owner)) {
-                                    owner[key] = clone(addition.value);
-                                }
-                            });
-                        });
-                    },
-                    restore: function (index) {
-                        if (index < 0 || index >= this.snapshots.length) {
-                            return;
-                        }
-                        var selectedId = appScope.selectedTreeElement && appScope.selectedTreeElement.attributes.id;
-                        appScope.dataObject = this.clone(this.snapshots[index]);
-                        appScope.treeModel.root = appScope.dataObject;
-                        appScope.treeModel.rebuildIndex();
-                        // The old panel still contains the values from before undo.
-                        // It must not auto-commit those values into the restored tree.
-                        appScope.selectedTreeElement = null;
-                        panelEdited = false;
-                        this.index = index;
-                        appScope.refreshTree(function () {
-                            appScope.selectTreeBranch(appScope.treeModel.find(selectedId) ? selectedId : 'bfQuickModeRoot');
-                            appScope.refreshModificationIndicators();
-                        });
-                    },
-                    commitCurrent: function () {
-                        if (!panelEdited || !appScope.selectedTreeElement) {
-                            return;
-                        }
-                        switch (appScope.getNodeClass(appScope.selectedTreeElement)) {
-                            case 'bfQuickModeRootClass': appScope.saveFormProperties(); break;
-                            case 'bfQuickModeSectionClass': appScope.saveSectionProperties(); break;
-                            case 'bfQuickModeElementClass': appScope.saveSelectedElementProperties(); break;
-                            case 'bfQuickModePageClass': appScope.savePageProperties(); break;
-                        }
-                        this.capture();
-                        panelEdited = false;
-                    },
-                    undo: function () { this.commitCurrent(); this.restore(this.index - 1); },
-                    redo: function () { this.commitCurrent(); this.restore(this.index + 1); }
-                };
-                this.history = history;
-                var originalPropertyFields = new Map();
-
-                function propertyValue(target) {
-                    if (target.type === 'checkbox' || target.type === 'radio') {
-                        return target.checked;
-                    }
-                    return target.value;
-                }
-
-                this.rememberPropertyBaseline = function () {
-                    var selected = appScope.selectedTreeElement;
-                    if (!selected || originalPropertyFields.has(selected.attributes.id)) {
-                        return;
-                    }
-                    var values = new Map();
-                    JQuery('#bfQuickModeRight .bfProperties, #bfQuickModeRight .bfValidation, #bfQuickModeRight .bfAdvanced, #bfOptionsFieldsWrap')
-                        .filter(function () { return this.style.display !== 'none'; })
-                        .find(':input[id]').each(function () {
-                            values.set(this.id, propertyValue(this));
-                        });
-                    originalPropertyFields.set(selected.attributes.id, values);
-                };
-
-                this.rememberModifiedPropertyField = function (target) {
-                    var selected = appScope.selectedTreeElement;
-                    var field = JQuery(target).closest('.bfng-field, #bfOptionsFieldsWrap .row.mb-3');
-                    if (!selected || !field.length) {
-                        return;
-                    }
-                    var values = originalPropertyFields.get(selected.attributes.id);
-                    var modified = values && values.has(target.id)
-                        && values.get(target.id) !== propertyValue(target);
-                    field.toggleClass('bfng-field-modified', Boolean(modified) && field.hasClass('bfng-field'));
-                    field.toggleClass('bfng-option-modified', Boolean(modified) && !field.hasClass('bfng-field'));
-                };
-
-                this.restoreModifiedPropertyFields = function () {
-                    var selected = appScope.selectedTreeElement;
-                    var values = selected ? originalPropertyFields.get(selected.attributes.id) : null;
-                    if (!values) {
-                        return;
-                    }
-                    values.forEach(function (_value, key) {
-                        var target = document.getElementById(key);
-                        if (target) {
-                            appScope.rememberModifiedPropertyField(target);
-                        }
-                    });
-                };
-
-                function nodeIndex(root) {
-                    var result = new Map();
-                    function visit(node, parentId, position) {
-                        if (!node || !node.attributes || !node.attributes.id) {
-                            return;
-                        }
-                        result.set(node.attributes.id, { node: node, parentId: parentId, position: position });
-                        (node.children || []).forEach(function (child, index) { visit(child, node.attributes.id, index); });
-                    }
-                    visit(root, null, 0);
-                    return result;
-                }
-
-                this.nodeIsModified = function (node) {
-                    if (!history.baseline || !node || !node.attributes) {
-                        return false;
-                    }
-                    var current = nodeIndex(appScope.dataObject).get(node.attributes.id);
-                    var original = nodeIndex(history.baseline).get(node.attributes.id);
-                    if (!current || !original || current.parentId !== original.parentId || current.position !== original.position) {
-                        return true;
-                    }
-                    return JSON.stringify({ attributes: current.node.attributes, data: current.node.data, properties: current.node.properties })
-                        !== JSON.stringify({ attributes: original.node.attributes, data: original.node.data, properties: original.node.properties });
-                };
-
-                // Marks the Advanced tab when the selected element runs a script
-                // of its own there: initialisation or action.
-                this.refreshScriptBadge = function () {
-                    var badge = document.getElementById('bfScriptBadge');
-                    var selected = appScope.selectedTreeElement;
-
-                    if (!badge) {
-                        return;
-                    }
-
-                    var properties = selected && appScope.getNodeClass(selected) === 'bfQuickModeElementClass'
-                        ? selected.properties || {}
-                        : {};
-                    var names = [['initCondition', 'bfInitScript'], ['actionCondition', 'bfActionScript']]
-                        .filter(function (script) { return Number(properties[script[0]]) > 0; })
-                        .map(function (script) {
-                            return document.querySelector('#' + script[1] + ' legend').textContent.trim();
-                        })
-                        .join(', ');
-
-                    badge.hidden = names === '';
-                    badge.title = names;
-                    badge.setAttribute('aria-label', names);
-                };
-
-                this.refreshModificationIndicators = function () {
-                    appScope.refreshScriptBadge();
-                    var selected = appScope.selectedTreeElement;
-                    var instance = JQuery('#bfElementExplorer').jstree(true);
-                    if (instance && selected) {
-                        var selectedNode = instance.get_node(selected.attributes.id, true);
-                        if (selectedNode && selectedNode.children) {
-                            selectedNode.children('.jstree-anchor')
-                                .toggleClass('bfng-tree-modified', appScope.nodeIsModified(selected));
-                        }
-                    }
-                };
-
                 this.normalizeQuickModeIcons = function (item) {
                     if (!item) {
                         return;
@@ -481,30 +245,6 @@ import { QuickmodeTreeModel, getTreeKeyCommand } from 'com_breezingformsng.quick
                     JQuery('#' + property).css('display', '');
                 };
 
-                // The form root shows its validity period, a field its validation
-                // rules; a page, a section or a field without rules has no such tab.
-                this.toggleValidation = function (property) {
-                    JQuery('.bfValidation').css('display', 'none');
-
-                    var tab = document.getElementById('fragment-4-tab');
-
-                    if (!tab) {
-                        return;
-                    }
-
-                    var visible = property === 'bfFormValidation'
-                        || (property === 'bfElementValidationPanel'
-                            && document.getElementById('bfValidationScript').style.display !== 'none');
-
-                    if (visible) {
-                        JQuery('#' + property).css('display', '');
-                    } else if (tab.classList.contains('active')) {
-                        bootstrap.Tab.getOrCreateInstance(document.getElementById('fragment-1-tab')).show();
-                    }
-
-                    tab.parentElement.classList.toggle('d-none', !visible);
-                };
-
                 this.toggleAdvanced = function (property) {
                     JQuery('.bfAdvanced').css('display', 'none');
                     JQuery('#' + property).css('display', '');
@@ -527,8 +267,7 @@ import { QuickmodeTreeModel, getTreeKeyCommand } from 'com_breezingformsng.quick
 
                 // --- jsTree 3.x adapter ---------------------------------------------
                 // appScope.treeModel / appScope.dataObject remain the single source of
-                // truth (same JSON shape persisted to the server - see saveButton()'s
-                // JQuery.base64Encode(JSON.stringify(app.dataObject)) below). jsTree only
+                // truth (the same JSON shape persisted to the server). jsTree only
                 // ever gets a freshly-converted, throw-away read-only view of that data;
                 // every mutation goes through the model first, then refreshTree() re-derives
                 // the view from it - mirroring the old jTree 0.9.8 tree.refresh() pattern.
@@ -571,21 +310,14 @@ import { QuickmodeTreeModel, getTreeKeyCommand } from 'com_breezingformsng.quick
                     var hasEmptyCustomValidation = Number(properties.validationCondition) === 2
                         && String(properties.validationCode || '').trim() === '';
 
-                    var classes = [];
-                    if (hasEmptyCustomValidation) {
-                        classes.push('bfng-tree-validation-error');
-                    }
-                    if (appScope.nodeIsModified(node)) {
-                        classes.push('bfng-tree-modified');
-                    }
-
                     return {
                         id: node.attributes.id,
                         text: nodeLabel(node, type),
                         icon: elementTypeIcon(node) || (node.data && node.data.icon) || true,
-                        a_attr: classes.length ? Object.assign({ class: classes.join(' ') }, hasEmptyCustomValidation ? {
+                        a_attr: hasEmptyCustomValidation ? {
+                            class: 'bfng-tree-validation-error',
                             title: Joomla.Text._('COM_BREEZINGFORMSNG_QM_EMPTY_CUSTOM_VALIDATION')
-                        } : {}) : {},
+                        } : {},
                         type: type,
                         state: { opened: node.state !== 'close' },
                         children: appScope.treeModel.getChildren(node).map(toJsTreeNode)
@@ -629,7 +361,6 @@ import { QuickmodeTreeModel, getTreeKeyCommand } from 'com_breezingformsng.quick
                 });
 
                 appScope.refreshTree = function (onComplete) {
-                    history.capture();
                     var instance = JQuery('#bfElementExplorer').jstree(true);
                     if (instance) {
                         instance.settings.core.data = [toJsTreeNode(appScope.dataObject)];
@@ -875,10 +606,6 @@ import { QuickmodeTreeModel, getTreeKeyCommand } from 'com_breezingformsng.quick
                         // buttons would silently be lost on every node change.
                         var node = appScope.treeModel.find(data.node.id);
 
-                        // The badge reads the panel before and after it changes node:
-                        // two selections can follow each other faster than its timer.
-                        window.dispatchEvent(new CustomEvent('bfqm:leaving'));
-
                         if (appScope.selectedTreeElement && appScope.selectedTreeElement !== node) {
                             var previousId = appScope.selectedTreeElement.attributes.id;
 
@@ -906,13 +633,6 @@ import { QuickmodeTreeModel, getTreeKeyCommand } from 'com_breezingformsng.quick
                             // treeModel.find(). The node currently being selected below
                             // keeps the same id either way, so this doesn't disturb it.
                             if (appScope.selectedTreeElement.attributes.id !== previousId) {
-                                if (originalPropertyFields.has(previousId)) {
-                                    originalPropertyFields.set(
-                                        appScope.selectedTreeElement.attributes.id,
-                                        originalPropertyFields.get(previousId)
-                                    );
-                                    originalPropertyFields.delete(previousId);
-                                }
                                 // Deferred: this whole block runs from inside jsTree's
                                 // own select_node.jstree handler, itself invoked while
                                 // jsTree is still executing its internal click handling.
@@ -923,68 +643,36 @@ import { QuickmodeTreeModel, getTreeKeyCommand } from 'com_breezingformsng.quick
                                 setTimeout(function () {
                                     appScope.refreshTree();
                                 }, 0);
-                            } else {
-                                // Saving a label changes the canonical tree model, but
-                                // jsTree keeps its already-rendered text until explicitly
-                                // updated. A full refresh is only needed when the node id
-                                // changes above; set_text preserves the current selection.
-                                var instance = JQuery('#bfElementExplorer').jstree(true);
-
-                                if (instance && instance.get_node(previousId)) {
-                                    instance.set_text(
-                                        previousId,
-                                        nodeLabel(
-                                            appScope.selectedTreeElement,
-                                            appScope.treeModel.getNodeType(appScope.selectedTreeElement) || 'default'
-                                        )
-                                    );
-                                }
                             }
                         }
 
-                        if (!panelEdited) {
-                            appScope.history.absorbDefaults();
-                        }
-
                         appScope.selectedTreeElement = node;
-                        panelEdited = false;
-                        JQuery('#bfQuickModeRight .bfng-field-modified, #bfQuickModeRight .bfng-option-modified')
-                            .removeClass('bfng-field-modified bfng-option-modified');
                         appScope.toggleOptionsTab(appScope.getNodeClass(node) === 'bfQuickModeRootClass');
-                        appScope.history.capture();
                         switch (appScope.getNodeClass(node)) {
                             case 'bfQuickModeRootClass':
                                 appScope.toggleProperties('bfFormProperties');
                                 appScope.toggleAdvanced('bfFormAdvanced');
-                                appScope.toggleValidation('bfFormValidation');
                                 appScope.populateFormProperties();
                                 break;
                             case 'bfQuickModeSectionClass':
                                 appScope.toggleProperties('bfSectionProperties');
                                 appScope.toggleAdvanced('bfSectionAdvanced');
-                                appScope.toggleValidation(null);
                                 appScope.populateSectionProperties();
                                 break;
                             case 'bfQuickModeElementClass':
                                 appScope.toggleProperties('bfElementProperties');
                                 appScope.toggleAdvanced('bfElementAdvanced');
                                 appScope.populateSelectedElementProperties();
-                                appScope.toggleValidation('bfElementValidationPanel');
                                 appScope.updateElementIdBadge();
                                 break;
                             case 'bfQuickModePageClass':
                                 appScope.toggleProperties('bfPageProperties');
                                 appScope.toggleAdvanced('bfPageAdvanced');
-                                appScope.toggleValidation(null);
                                 appScope.populatePageProperties();
                                 JQuery('#bfAdvancedSaveButton').css('display', 'none');
                                 JQuery('#bfAdvancedSaveButtonTop').css('display', 'none');
                                 break;
                         }
-                        appScope.rememberPropertyBaseline();
-                        appScope.restoreModifiedPropertyFields();
-                        appScope.refreshModificationIndicators();
-                        window.dispatchEvent(new CustomEvent('bfqm:selected'));
                     })
                     .on('ready.jstree', function () {
                         // core.worker (on by default) parses the initial data
@@ -1020,57 +708,6 @@ import { QuickmodeTreeModel, getTreeKeyCommand } from 'com_breezingformsng.quick
                         appScope.moveDataObjectItem(data.node.id, data.parent, data.position, appScope.dataObject);
                         appScope.refreshTree();
                     });
-
-                // Property values only reach dataObject when the panel is committed.
-                // Paint the current selection immediately while typing, then commit
-                // on change so the history and the tree stay in sync without
-                // rebuilding the editor (and stealing focus) on every keystroke.
-                JQuery(document.forms.bfForm).on('input', function (event) {
-                    if ((event.originalEvent && event.originalEvent.isTrusted === false) || !appScope.selectedTreeElement) {
-                        return;
-                    }
-                    panelEdited = true;
-                    appScope.rememberModifiedPropertyField(event.target);
-                    var instance = JQuery('#bfElementExplorer').jstree(true);
-                    if (instance) {
-                        instance.get_node(appScope.selectedTreeElement.attributes.id, true)
-                            .children('.jstree-anchor').addClass('bfng-tree-modified');
-                    }
-                }).on('change', function (event) {
-                    if (!event.originalEvent || event.originalEvent.isTrusted === false) {
-                        return;
-                    }
-                    panelEdited = true;
-                    appScope.rememberModifiedPropertyField(event.target);
-                    history.commitCurrent();
-                    appScope.refreshModificationIndicators();
-                });
-                // A text field the history does not record keeps the undo of the
-                // browser, so do the dialogs and the Options tab.
-                var historyOwnsShortcut = function (target) {
-                    if (!target || !target.closest) {
-                        return true;
-                    }
-                    if (target.closest('#bfOptionsFieldsWrap, .modal, dialog') || target.isContentEditable) {
-                        return false;
-                    }
-                    return !target.matches('input:not([type="checkbox"]):not([type="radio"]):not([type="button"]), textarea')
-                        || target.closest('.bfProperties, .bfValidation, .bfAdvanced') !== null;
-                };
-                document.addEventListener('keydown', function (event) {
-                    // A locked editor is being saved: its tree must not move.
-                    if (document.getElementById('bfQuickModeWrapper').inert
-                        || !(event.ctrlKey || event.metaKey) || event.altKey || !historyOwnsShortcut(event.target)) {
-                        return;
-                    }
-                    if (event.key.toLowerCase() === 'z') {
-                        event.preventDefault();
-                        event.shiftKey ? history.redo() : history.undo();
-                    } else if (event.key.toLowerCase() === 'y') {
-                        event.preventDefault();
-                        history.redo();
-                    }
-                }, true);
 
                 // A Stripe amount from a field must name a field of the form, or
                 // every payment would be refused on the site.
@@ -1510,7 +1147,6 @@ import { QuickmodeTreeModel, getTreeKeyCommand } from 'com_breezingformsng.quick
                         item.data.title = BFQMConfig.formTitle;
                     }
                 }
-                app.history.initialize();
                 window.dispatchEvent(new CustomEvent('bfqm:ready'));
             });
 
@@ -1691,78 +1327,14 @@ import { QuickmodeTreeModel, getTreeKeyCommand } from 'com_breezingformsng.quick
                 }
             }
 
-            // The requests of a save run in the background, and the page reloads
-            // after the last one: whatever is edited in between would be lost.
-            function lockEditor(locked) {
-                document.querySelectorAll('#bfQuickModeWrapper, #subhead-container').forEach(function (element) {
-                    element.inert = locked;
-                });
-                document.body.style.cursor = locked ? 'progress' : '';
-            }
-
-            function showSaveMessage(text) {
-                JQuery('#bfSaveQueue')
-                    .text(text)
-                    .css({ display: '', visibility: 'visible' })
-                    .bfcenter();
-            }
-
-            function hideSaveMessage() {
+            function saveFailed(message) {
                 JQuery('#bfSaveQueue').css({ display: 'none', visibility: 'hidden' });
-            }
-
-            // Nothing more will be sent: hand the editor back for a new try.
-            function endSave() {
-                lockEditor(false);
-                hideSaveMessage();
-                saveButtonClicked = false;
-            }
-
-            function treeSaveFailed() {
-                endSave();
-                Joomla.renderMessages({ error: [BFQMConfig.labels['COM_BREEZINGFORMSNG_QM_SAVE_FAILED']] });
-            }
-
-            // Only a failure that can pass by itself is worth sending again: no
-            // answer, or a server or gateway that is momentarily unavailable.
-            function retrySaveLater() {
-                var secs = 120;
-                var text = document.createElement('span');
-                var cancel = document.createElement('button');
-                var count = function () {
-                    text.textContent = BFQMConfig.labels['COM_BREEZINGFORMSNG_QM_SAVE_RETRY'].replace('%s', secs);
-                };
-                var timer = setInterval(function () {
-                    secs--;
-                    if (secs > 0) {
-                        count();
-                        return;
-                    }
-                    clearInterval(timer);
-                    postTheStuff();
-                }, 1000);
-
-                cancel.type = 'button';
-                cancel.className = 'bfng-btn ms-3';
-                cancel.textContent = BFQMConfig.labels['JCANCEL'];
-                cancel.addEventListener('click', function () {
-                    clearInterval(timer);
-                    endSave();
-                });
-
-                count();
-                showSaveMessage('');
-                JQuery('#bfSaveQueue').append(text, cancel).bfcenter();
-            }
-
-            // The tree is saved at this point: say what is missing and allow a new try.
-            function optionsSaveFailed(message) {
-                endSave();
                 var messages = [BFQMConfig.labels['COM_BREEZINGFORMSNG_QM_SAVE_FAILED']];
                 if (message) {
                     messages.push(message);
                 }
                 Joomla.renderMessages({ error: messages });
+                saveButtonClicked = false;
             }
 
             function submitOptionsTab(callback) {
@@ -1803,11 +1375,11 @@ import { QuickmodeTreeModel, getTreeKeyCommand } from 'com_breezingformsng.quick
                             JQuery('#jf_version_note').val('');
                             callback();
                         } else {
-                            optionsSaveFailed(answer.message);
+                            saveFailed(answer.message);
                         }
                     })
                     .catch(function () {
-                        optionsSaveFailed('');
+                        saveFailed();
                     });
             }
 
@@ -1827,67 +1399,73 @@ import { QuickmodeTreeModel, getTreeKeyCommand } from 'com_breezingformsng.quick
                 };
                 postData[BFQMConfig.csrfToken] = '1';
 
-                lockEditor(true);
-
-                if (chunks.length > 1) {
-                    showSaveMessage(BFQMConfig.labels['COM_BREEZINGFORMSNG_QM_SAVE_PROGRESS']
-                        .replace('%1$s', chunki + 1)
-                        .replace('%2$s', chunks.length));
-                } else {
-                    hideSaveMessage();
-                }
-
                 JQuery.ajax({
                     type: 'POST',
                     url: 'index.php',
                     data: postData,
                     success: function (data, _status, xhr) {
 
-                        if (data != '' && data != 0 && !isNaN(data)) {
+                        var answer = JQuery.trim(data);
+                        var lastChunk = chunki === chunks.length - 1;
+                        if (lastChunk && /^[1-9][0-9]*$/.test(answer)) {
 
                             formRevision = xhr.getResponseHeader('X-BFNG-Form-Revision') || '';
-                            document.adminForm.form.value = data;
+                            document.adminForm.form.value = answer;
                             var activeTab = JQuery('#menutab > .tab-content > .tab-pane.active').attr('id');
-                            var returnUrl = "index.php?option=com_breezingformsng&task=quickmode.display&form=" + encodeURIComponent(data) + "&active_language_code=" + encodeURIComponent(document.adminForm.active_language_code.value)
+                            var returnUrl = "index.php?option=com_breezingformsng&task=quickmode.display&form=" + encodeURIComponent(answer) + "&active_language_code=" + encodeURIComponent(document.adminForm.active_language_code.value)
                                 + (activeTab ? "#" + activeTab : "");
-                            // Whatever fails before the page leaves must not leave it locked.
-                            try {
-                                submitOptionsTab(function () {
-                                    window.dispatchEvent(new Event('bfqm:saved'));
-                                    // Only the hash would change, whatever the open tab: no reload,
-                                    // an old version number and a Save button left locked.
-                                    var target = new URL(returnUrl, location.href);
-                                    if (target.pathname + target.search === location.pathname + location.search) {
-                                        location.hash = target.hash;
-                                        location.reload();
-                                    } else {
-                                        location.href = returnUrl;
-                                    }
-                                });
-                            } catch (error) {
-                                window.console.error(error);
-                                optionsSaveFailed('');
-                            }
+                            submitOptionsTab(function () {
+                                window.dispatchEvent(new Event('bfqm:saved'));
+                                // Only the hash would change, whatever the open tab: no reload,
+                                // an old version number and a Save button left locked.
+                                var target = new URL(returnUrl, location.href);
+                                if (target.pathname + target.search === location.pathname + location.search) {
+                                    location.hash = target.hash;
+                                    location.reload();
+                                } else {
+                                    location.href = returnUrl;
+                                }
+                            });
 
-                        } else if (JQuery.trim(data) == '') {
+                        } else if (chunki < chunks.length - 1 && answer === '') {
+                            JQuery("#bfSaveQueue").get(0).textContent = BFQMConfig.labels['COM_BREEZINGFORMSNG_QM_SAVE_PROGRESS']
+                                .replace('%1$s', chunki + 1)
+                                .replace('%2$s', chunks.length);
                             chunki++;
-                            postTheStuff();
+                            setTimeout(postTheStuff, 100);
+
                         } else {
-                            // An answer that is neither the form id nor empty.
-                            treeSaveFailed();
+                            saveFailed();
                         }
                     },
                     error: function (xhr) {
                         if (xhr.status === 409) {
-                            endSave();
+                            JQuery('#bfSaveQueue').css({ display: 'none', visibility: 'hidden' });
                             Joomla.renderMessages({ error: [Joomla.Text._('COM_BREEZINGFORMSNG_QM_SAVE_CONFLICT')] });
-                        } else if ([0, 408, 429, 502, 503, 504].indexOf(xhr.status) !== -1) {
-                            // The editor stays locked: the same tree is sent again.
-                            retrySaveLater();
-                        } else {
-                            treeSaveFailed();
+                            saveButtonClicked = false;
+                            return;
                         }
-                    }
+
+                        if (xhr.status !== 0 || chunki === chunks.length - 1) {
+                            saveFailed();
+                            return;
+                        }
+                        JQuery("#bfSaveQueue").get(0).innerHTML = 'connection problem, trying again in 120 seconds, please wait...';
+                        var secs = 120;
+                        var clear = null;
+                        clear = setInterval(
+                            function () {
+                                JQuery("#bfSaveQueue").get(0).innerHTML = 'connection problem, trying again in ' + secs + ' seconds, please wait...';
+                                secs--;
+                                if (secs <= 0) {
+                                    clearInterval(clear);
+                                    setTimeout(postTheStuff, 100);
+                                }
+                            }
+                            , 1000);
+
+                    },
+                    async: false
                 });
             }
 
@@ -1990,11 +1568,6 @@ import { QuickmodeTreeModel, getTreeKeyCommand } from 'com_breezingformsng.quick
 
                     e.preventDefault();
 
-                    // A keyboard shortcut still reaches the toolbar of a locked editor.
-                    if (document.getElementById('bfQuickModeWrapper').inert) {
-                        return;
-                    }
-
                     var form = document.adminForm;
 
                     switch (pressbutton) {
@@ -2034,19 +1607,29 @@ import { QuickmodeTreeModel, getTreeKeyCommand } from 'com_breezingformsng.quick
 
                             form.task.value = 'quickmode.display';
 
-                            var base = 'base';
-                            var sixty_four = '64Encode';
 
                             if (app.lostSofortOnlyPayment && !app.containsPayment(app.dataObject)) {
                                 JQuery('#pub0').prop('checked', true);
                             }
 
-                            var cVal = JQuery[base + sixty_four](JSON.stringify(app.dataObject));
+                            var bytes = new TextEncoder().encode(JSON.stringify(app.dataObject));
+                            var binary = '';
+                            for (var byte of bytes) {
+                                binary += String.fromCharCode(byte);
+                            }
+                            var encodedForm = btoa(binary);
+                            JQuery.ajaxSetup({ async: false });
                             rndAdd = Math.random();
                             chunki = 0;
                             chunks = new Array();
-                            for (var i = 0; i < cVal.length; i += 20000) {
-                                chunks.push(cVal.slice(i, i + 20000));
+                            for (var offset = 0; offset < encodedForm.length; offset += 20000) {
+                                chunks.push(encodedForm.slice(offset, offset + 20000));
+                            }
+
+                            if (chunks.length > 1) {
+                                JQuery("#bfSaveQueue").css("display", "");
+                                JQuery("#bfSaveQueue").bfcenter();
+                                JQuery("#bfSaveQueue").css("visibility", "visible");
                             }
 
                             postTheStuff();

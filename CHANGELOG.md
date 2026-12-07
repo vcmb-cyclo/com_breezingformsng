@@ -2,65 +2,86 @@
 
 Historical GitHub prerelease notes: [6.1.0 RCs](docs/release-archive/6.1.0-RC.md) and [6.1.1 RCs](docs/release-archive/6.1.1-RC.md). The Git tags remain available for code comparisons.
 
-## 6.1.2-RC2
-
-### Added
-
-- Set a field's default value from the current Joomla user's account, profile or custom profile fields, or the current date and time, using a searchable grouped selector.
-- Highlight the proposed user value that matches a generated PHP default value.
-
-### Changed
-
-- Let stored PHP values call `UserValueResolver::current()` without exposing the component's namespace.
-- Keep the optional anti-spam timing and hourly submission-limit controls on one line each.
-- Tighten Dashboard project-link spacing and clarify the developer credit.
-- Group version metadata and the PHP/JavaScript library lists in a collapsed-by-default Dashboard accordion.
-- Show field help without adding a "?" mark: hover the label, reach it with the keyboard, or tap its underlined text.
-- Start the Advanced tabs of the form editor as high as the Options tab.
-- Name the thank you page setting "Thank you page".
-- Show how many changes are unsaved in the form editor and the script editor.
-- Name the Joomla menu entry, the breadcrumb and the screens "Dashboard" instead of "Tools" and "About".
-- Make the form editor denser: settings stand two by line, with fewer blank lines and smaller margins.
-- Gather field validation and the form's validity period in a new Validation tab next to Properties.
+## 6.1.1.1-RC9
 
 ### Fixed
 
-- Avoid an undefined-variable warning when the form editor renders without user-value options.
-- Stop reporting unsaved changes after moving quickly between items in the form editor.
-- Remove the undo and redo buttons above the form tree; undo and redo stay available with Ctrl+Z and Ctrl+Y.
+- Handle spaces around comma and semicolon separators consistently when selecting field choices, including numeric and boolean values and multiple-select lists.
+- Read selected radio values and safely handle absent fields without interrupting form scripts.
+- Prevent selection helpers from overwriting unrelated JavaScript loop variables.
+- Export packages with readable filenames when their names contain accents or special characters.
+- Disable automatic console logging of personal field values in the GN contact formatters.
 
-## 6.1.2-RC1
-
-### Added
-
-- Undo and redo changes in the form editor, with buttons or Ctrl+Z and Ctrl+Y, and see which fields and items were modified.
-- Protect a form against spam with an optional hidden trap field, a minimum completion time and an hourly submission limit per session.
-- Review a report before converting a legacy form, with the items that block the conversion; the unpublished copy is created only after confirmation.
-- Mark the Advanced tab with an "S" when the selected field has an initialisation or action script.
-- Set the minimum, maximum and step of number fields through MCP, and reorder fields and pages.
-- Make lists, radio buttons and number fields required through MCP, with a server check on submission.
-
-### Changed
-
-- Merge the About and Tools screens into a Dashboard.
-- Upload files with a built-in uploader that replaces Plupload.
-- Open field help with a "?" button, using the keyboard or touch.
-- Sample forms share the common script library instead of importing copies; new and converted forms are no longer assigned to a package.
+## 6.1.1.1-RC8
 
 ### Fixed
 
-- Store submissions of one-page forms, which 6.1.0 and 6.1.1 reported as sent without saving them.
-- Confirm a one-page submission only when the server reports it saved; otherwise show the problem and keep the entries.
-- Save forms in the editor without freezing the browser, keeping the editor locked until the save ends.
-- Retry an editor save after a lost connection or temporary unavailability, with a Cancel button; after other failures, report the error and unlock the editor.
-- Keep the files of the former site uploads folder during updates, removing only unfinished upload fragments; the update stops if the folder cannot be protected.
-- Hold the form when an upload fails, so the file can be sent again or removed.
-- Fix upload errors on sites whose home page lists featured articles.
-- Show validation errors under their fields, without internal numbers in the summary.
-- Restore the keyboard focus outline in the form editor.
-- Start the signature field of the demonstration form with the Bootstrap theme.
-- Add submit, cancel and page buttons to forms created through MCP.
-- Update a form through MCP without sending its title.
+- Make gn_format_email update the field directly when selected as an Element Action library script, while preserving calls that format a text value.
+
+## 6.1.1.1-RC7
+
+### Fixed
+
+- Continue running the remaining Form Entry and Page Entry scripts if an earlier initialization script fails.
+- Start on the first page when a form link or menu item supplies a zero or negative starting page.
+
+## 6.1.1.1-RC6
+
+### Fixed
+
+- Keep HTML comments hidden in the page preview and preserve standard text comments when switching JCE views.
+- Resolve relative image URLs from the public site root in the page introduction preview.
+
+### Changed
+
+- Move Save & Close to the left of the JCE tabs and align the close button alongside them with extra spacing.
+
+## 6.1.1.1-RC5
+
+### Changed
+
+- Give the page introduction a larger, vertically resizable preview with spacing closer to the public form.
+- In the HTML editing dialog, place Save next to the JCE tabs and hide the JCE promotion and status bars to free space for editing.
+
+## 6.1.1.1-RC4
+
+### Changed
+
+- Use one fixed Save & Close action below the HTML editor and reduce spacing to leave more room for editing.
+
+### Fixed
+
+- Wait until TinyMCE is initialized before loading stored HTML.
+- Keep JCE tabs above the independently scrolling HTML content.
+- Fit JCE, CodeMirror, TinyMCE and plain-text editing areas within the dialog, including reduced-height windows.
+
+## 6.1.1.1-RC3
+
+### Changed
+
+- Keep Save & Close visible above and below the scrolling HTML editor, with JCE view tabs accessible while scrolling.
+- Display page titles and names beside their labels and make the Edit action visible beside Introduction, with a compact responsive layout.
+
+### Fixed
+
+- Enable HTML editor save actions only after stored content has loaded.
+- Keep pending page and section title and name changes when saving their HTML.
+
+## 6.1.1.1-RC2
+
+### Fixed
+
+- Preserve page and section HTML when saving from JCE Preview or the raw HTML textarea.
+- Reload stored HTML correctly when the JCE Preview tab is remembered.
+- Keep the editor open while its content is unavailable, and submit its Save action once.
+
+## 6.1.1.1-RC1
+
+### Fixed
+
+- Stop endless form-save requests after an empty final response and allow another save attempt.
+- Preserve valid UTF-8 HTML containing emoji when saving page introductions.
+- Send HTTP error statuses for rejected save chunks and show the correct progress total.
 
 ## 6.1.1
 

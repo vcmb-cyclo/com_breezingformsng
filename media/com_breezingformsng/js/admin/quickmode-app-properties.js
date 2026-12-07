@@ -2477,8 +2477,18 @@ JQuery(document).on('change', 'input[name="bfStripeReturnMode"]', function () {
                     }
                     if (preview) {
                         var intro = String(mdata.pageIntro || '');
-                        preview.srcdoc = '<!doctype html><html><head><meta charset="utf-8"></head><body>' + intro + '</body></html>';
-                        preview.hidden = intro.trim() === '';
+                        var base = document.createElement('base');
+                        base.href = BFQMConfig.siteRoot;
+                        // Approximate the frontend typography without applying the administrator stylesheet.
+                        // Keep the frame sandboxed and let the introduction's own styles take precedence.
+                        preview.srcdoc = `<!doctype html><html><head><meta charset="utf-8">${base.outerHTML}<style>
+                            :where(body) { display: flow-root; font: 1rem/1.5 system-ui, sans-serif; }
+                            :where(h1, h2, h3, h4, h5, h6) { margin: 0 0 .5rem; line-height: 1.2; }
+                            :where(h3) { font-size: calc(1.3rem + .6vw); }
+                            :where(p) { margin: 0 0 1rem; }
+                            :where(img, svg) { max-inline-size: 100%; max-block-size: 100%; vertical-align: middle; }
+                        </style></head><body>${intro}</body></html>`;
+                        preview.parentElement.hidden = intro.trim() === '';
                     }
                 }
             }

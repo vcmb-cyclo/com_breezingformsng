@@ -17,7 +17,7 @@
 	<authorEmail>bf@vcmb.fr</authorEmail>
 	<authorUrl>https://breezingforms-ng.vcmb.fr</authorUrl>
 	<changelogurl>https://raw.githubusercontent.com/vcmb-cyclo/com_breezingformsng/main/com_breezingformsng_changelog.xml</changelogurl>
-	<version>6.1.2-RC2</version>
+	<version>6.1.1.1-RC9</version>
 	<buildType>development</buildType>
 	<buildTimestamp></buildTimestamp>
 	<description>COM_BREEZINGFORMSNG_XML_DESCRIPTION</description>
@@ -73,6 +73,7 @@
 			<menu link="index.php?option=com_breezingformsng&amp;view=pieces">COM_BREEZINGFORMSNG_MANAGE_PIECES</menu>
 			<menu link="index.php?option=com_breezingformsng&amp;view=integrator">COM_BREEZINGFORMSNG_INTEGRATOR</menu>
 			<menu link="index.php?option=com_breezingformsng&amp;view=packages">COM_BREEZINGFORMSNG_CONFIGURATION</menu>
+			<menu link="index.php?option=com_breezingformsng&amp;task=about.display&amp;view=about">COM_BREEZINGFORMSNG_ABOUT</menu>
 		</submenu>
 
 		<files folder="administrator/components/com_breezingformsng">

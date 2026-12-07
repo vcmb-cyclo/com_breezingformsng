@@ -603,7 +603,10 @@ final class ScriptingEngine
 
         // ff_initialize
         $code = "function ff_initialize(condition)" . nl() .
-            "{" . nl();
+            "{" . nl() .
+            "    function bfngRunInitializer(callback) {" . nl() .
+            "        try { callback(); } catch (error) { console.error(error); }" . nl() .
+            "    }" . nl();
         $formentry = false;
         $funcname = '';
         switch ($this->processor->formrow->script1cond) {
@@ -619,7 +622,7 @@ final class ScriptingEngine
         } // switch
         if ($funcname != '') {
             $code .= "    if (condition=='formentry') {" . nl() .
-                "        " . $funcname . "();" . nl();
+                "        bfngRunInitializer(function () { " . $funcname . "(); });" . nl();
             $formentry = true;
         } // if
         for ($i = 0; $i < $this->processor->rowcount; $i++) {
@@ -642,7 +645,8 @@ final class ScriptingEngine
                         $code .= "    if (condition=='formentry') {" . nl();
                         $formentry = true;
                     } // if
-                    $code .= "        " . $funcname . "(document." . $this->processor->form_id . "['ff_nm_" . $row->name . "[]'], condition);" . nl();
+                    $code .= "        bfngRunInitializer(function () { " . $funcname . "(document."
+                        . $this->processor->form_id . "['ff_nm_" . $row->name . "[]'], condition); });" . nl();
                 } // if
             } // if
         } // for
@@ -678,7 +682,8 @@ final class ScriptingEngine
                         $code .= "        if (ff_currentpage==" . $row->page . ") {" . nl();
                         $curr = $row->page;
                     } // if
-                    $code .= "            " . $funcname . "(document." . $this->processor->form_id . ".ff_elem" . $row->id . ", condition);" . nl();
+                    $code .= "            bfngRunInitializer(function () { " . $funcname . "(document."
+                        . $this->processor->form_id . ".ff_elem" . $row->id . ", condition); });" . nl();
                 } // if
             } // if
         } // for
