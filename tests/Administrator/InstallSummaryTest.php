@@ -47,7 +47,7 @@ final class InstallSummaryTest extends TestCase
     {
         $changelog = file_get_contents(self::ROOT . 'com_breezingformsng_changelog.xml');
         self::assertIsString($changelog);
-        self::assertNotEmpty(InstallSummary::releaseNotes($changelog, '6.1.2-RC1'));
+        self::assertNotEmpty(InstallSummary::releaseNotes($changelog, '6.1.2-RC3'));
     }
 
     public function testTheScreenShowsStatesSamplesAndButtonsEscaped(): void
