@@ -2,6 +2,19 @@
 
 Historical GitHub prerelease notes: [6.1.0 RCs](docs/release-archive/6.1.0-RC.md) and [6.1.1 RCs](docs/release-archive/6.1.1-RC.md). The Git tags remain available for code comparisons.
 
+## 6.1.1.1-RC8
+
+### Fixed
+
+- Make gn_format_email update the field directly when selected as an Element Action library script, while preserving calls that format a text value.
+
+## 6.1.1.1-RC7
+
+### Fixed
+
+- Continue running the remaining Form Entry and Page Entry scripts if an earlier initialization script fails.
+- Start on the first page when a form link or menu item supplies a zero or negative starting page.
+
 ## 6.1.1.1-RC6
 
 ### Fixed

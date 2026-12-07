@@ -448,9 +448,10 @@
 	<script id="71">
 		<package>GN</package>
 		<name>gn_format_email</name>
+		<type>Element Action</type>
 		<title>Format -\x3E Email</title>
 		<description>Format \x22 Email \x22\r\nFormat a first name\r\nEx.: Jean-Luc\x2C Bernard\x2C Marie-Claire\x2C D\x27Arcy\x2C O\x27Neill\r\n\r\n// Simple \x26 BF-safe email cleanup + basic checks (not full RFC)\r\n// - trim + remove spaces\r\n// - lowercase\r\n// - basic structure checks: one \x27@\x27\x2C domain has a \x27.\x27\x2C etc.\r\n// - optional: remove a few dangerous characters\r\n//\r\n// Returns a cleaned email string.\r\n// If something looks wrong\x2C returns the cleaned string anyway\x2C\r\n// and you can display a debug message.\r\n// Joomla 6 / BreezingForms safe (ES5)\r\n// Gilles — 18/01/2026</description>
-		<code>function gn_format_email(str)\r\n{\r\n    var v = String(str || \x27\x27)\x3B\r\n\r\n    // Trim (ES5 safe)\r\n    v = v.replace(/^\x5Cs+|\x5Cs+$/g\x2C \x27\x27)\x3B\r\n\r\n    // Remove ALL spaces (email must not contain spaces)\r\n    v = v.replace(/\x5Cs+/g\x2C \x27\x27)\x3B\r\n\r\n    // Lowercase\r\n    v = v.toLowerCase()\x3B\r\n\r\n    // Remove a few characters that can break HTML/headers/scripts (BF safe)\r\n    // (No \x3C or \x3E literal to avoid BF filtering)\r\n    v = v.replace(/[\x5Cx3C\x5Cx3E\x22\x27\x5C(\x5C)\x5C[\x5C]\x5C\x5C\x2C\x3B:]/g\x2C \x27\x27)\x3B\r\n\r\n    return v\x3B\r\n  \r\n} // gn_format_email</code>
+		<code>function gn_format_email(str)\r\n{\r\n    var element = str \x26\x26 typeof str === \x27object\x27 \x26\x26 \x27value\x27 in str ? str : null\x3B\r\n    var v = String((element ? element.value : str) || \x27\x27)\x3B\r\n\r\n    // Trim (ES5 safe)\r\n    v = v.replace(/^\x5Cs+|\x5Cs+$/g\x2C \x27\x27)\x3B\r\n\r\n    // Remove ALL spaces (email must not contain spaces)\r\n    v = v.replace(/\x5Cs+/g\x2C \x27\x27)\x3B\r\n\r\n    // Lowercase\r\n    v = v.toLowerCase()\x3B\r\n\r\n    // Remove a few characters that can break HTML/headers/scripts (BF safe)\r\n    // (No \x3C or \x3E literal to avoid BF filtering)\r\n    v = v.replace(/[\x5Cx3C\x5Cx3E\x22\x27\x5C(\x5C)\x5C[\x5C]\x5C\x5C\x2C\x3B:]/g\x2C \x27\x27)\x3B\r\n\r\n    if (element) {\r\n        element.value = v\x3B\r\n    }\r\n\r\n    return v\x3B\r\n  \r\n} // gn_format_email</code>
 	</script>
 	<script id="70">
 		<package>GN</package>

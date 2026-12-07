@@ -3,6 +3,21 @@
     <changelog>
         <element>com_breezingformsng</element>
         <type>component</type>
+        <version>6.1.1.1-RC8</version>
+        <fix><item>Make gn_format_email update the field directly when selected as an Element Action library script, while preserving calls that format a text value.</item></fix>
+    </changelog>
+    <changelog>
+        <element>com_breezingformsng</element>
+        <type>component</type>
+        <version>6.1.1.1-RC7</version>
+        <fix>
+            <item>Continue running the remaining Form Entry and Page Entry scripts if an earlier initialization script fails.</item>
+            <item>Start on the first page when a form link or menu item supplies a zero or negative starting page.</item>
+        </fix>
+    </changelog>
+    <changelog>
+        <element>com_breezingformsng</element>
+        <type>component</type>
         <version>6.1.1.1-RC6</version>
         <fix>
             <item>Keep HTML comments hidden in the page preview and preserve standard text comments when switching JCE views.</item>
