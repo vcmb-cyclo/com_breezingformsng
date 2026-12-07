@@ -41,6 +41,7 @@ test('a fifth page keeps its HTML after a failed save and a successful retry', a
         const { JoomlaEditor } = await import('editor-api');
         return Boolean(JoomlaEditor.get('bfEditor'));
     })).toBe(true);
+    await expect(frame.locator('input[type=submit]').first()).toBeEnabled();
     await content.evaluate(async (markup) => {
         const { JoomlaEditor } = await import('editor-api');
         JoomlaEditor.get('bfEditor').setValue(markup);
