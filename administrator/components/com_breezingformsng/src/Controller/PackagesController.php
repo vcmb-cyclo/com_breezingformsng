@@ -12,6 +12,7 @@ namespace Vcmb\Component\BreezingformsNG\Administrator\Controller;
 use Joomla\CMS\Application\CMSApplication;
 use Joomla\CMS\Factory;
 use Joomla\CMS\Language\Text;
+use Joomla\CMS\Language\Transliterate;
 use Joomla\CMS\MVC\Controller\BaseController;
 use Joomla\CMS\MVC\Factory\MVCFactoryServiceInterface;
 use Joomla\CMS\Response\JsonResponse;
@@ -101,7 +102,9 @@ final class PackagesController extends BaseController
             $json = $selectionSubmitted
                 ? $this->model()->exportSelection($package, $formIds, $scriptIds, $pieceIds, $menuIds, $metadata, $withTemplates, $withIntegrator)
                 : $this->model()->export($package, $metadata, $withTemplates, $withIntegrator);
-            $fileName = 'breezingformsng-' . preg_replace('/[^A-Za-z0-9._-]/', '-', $package) . '.json';
+            $packageFileName = Transliterate::utf8_latin_to_ascii($package);
+            $packageFileName = trim((string) preg_replace('/[^A-Za-z0-9._-]+/', '-', $packageFileName), '.-_');
+            $fileName = 'breezingformsng-' . ($packageFileName !== '' ? $packageFileName : 'package') . '.json';
             while (ob_get_level() > 0) {
                 ob_end_clean();
             }

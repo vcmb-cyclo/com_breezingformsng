@@ -2,6 +2,16 @@
 
 Historical GitHub prerelease notes: [6.1.0 RCs](docs/release-archive/6.1.0-RC.md) and [6.1.1 RCs](docs/release-archive/6.1.1-RC.md). The Git tags remain available for code comparisons.
 
+## 6.1.1.1-RC9
+
+### Fixed
+
+- Handle spaces around comma and semicolon separators consistently when selecting field choices, including numeric and boolean values and multiple-select lists.
+- Read selected radio values and safely handle absent fields without interrupting form scripts.
+- Prevent selection helpers from overwriting unrelated JavaScript loop variables.
+- Export packages with readable filenames when their names contain accents or special characters.
+- Disable automatic console logging of personal field values in the GN contact formatters.
+
 ## 6.1.1.1-RC8
 
 ### Fixed

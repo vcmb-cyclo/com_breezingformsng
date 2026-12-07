@@ -3,6 +3,18 @@
     <changelog>
         <element>com_breezingformsng</element>
         <type>component</type>
+        <version>6.1.1.1-RC9</version>
+        <fix>
+            <item>Handle spaces around comma and semicolon separators consistently when selecting field choices, including numeric and boolean values and multiple-select lists.</item>
+            <item>Read selected radio values and safely handle absent fields without interrupting form scripts.</item>
+            <item>Prevent selection helpers from overwriting unrelated JavaScript loop variables.</item>
+            <item>Export packages with readable filenames when their names contain accents or special characters.</item>
+            <item>Disable automatic console logging of personal field values in the GN contact formatters.</item>
+        </fix>
+    </changelog>
+    <changelog>
+        <element>com_breezingformsng</element>
+        <type>component</type>
         <version>6.1.1.1-RC8</version>
         <fix><item>Make gn_format_email update the field directly when selected as an Element Action library script, while preserving calls that format a text value.</item></fix>
     </changelog>
