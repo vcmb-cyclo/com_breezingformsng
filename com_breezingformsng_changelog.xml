@@ -36,7 +36,7 @@
             <item>Resolve relative image URLs from the public site root in the page introduction preview.</item>
         </fix>
         <change>
-            <item>Move Save &amp; Close to the left of the JCE tabs and align the close button alongside them with extra spacing.</item>
+            <item><![CDATA[Move Save & Close to the left of the JCE tabs and align the close button alongside them with extra spacing.]]></item>
         </change>
     </changelog>
     <changelog><element>com_breezingformsng</element><type>component</type><version>6.1.1.1-RC5</version><change><item>Give the page introduction a larger, vertically resizable preview with spacing closer to the public form.</item><item>In the HTML editing dialog, place Save next to the JCE tabs and hide the JCE promotion and status bars to free space for editing.</item></change></changelog>
@@ -45,7 +45,7 @@
         <type>component</type>
         <version>6.1.1.1-RC4</version>
         <change>
-            <item>Use one fixed Save &amp; Close action below the HTML editor and reduce spacing to leave more room for editing.</item>
+            <item><![CDATA[Use one fixed Save & Close action below the HTML editor and reduce spacing to leave more room for editing.]]></item>
         </change>
         <fix>
             <item>Wait until TinyMCE is initialized before loading stored HTML.</item>
@@ -58,7 +58,7 @@
         <type>component</type>
         <version>6.1.1.1-RC3</version>
         <change>
-            <item>Keep Save &amp; Close visible above and below the scrolling HTML editor, with JCE view tabs accessible while scrolling.</item>
+            <item><![CDATA[Keep Save & Close visible above and below the scrolling HTML editor, with JCE view tabs accessible while scrolling.]]></item>
             <item>Display page titles and names beside their labels and make the Edit action visible beside Introduction, with a compact responsive layout.</item>
         </change>
         <fix>
