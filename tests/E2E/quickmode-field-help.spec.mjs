@@ -47,6 +47,8 @@ async function save(page) {
     await reloaded;
     await page.waitForURL(/[?&]form=[1-9]\d*/);
     await page.waitForFunction(() => window.BFQMApp?.selectedTreeElement);
+    // A setting changed before the editor knows its saved state would leave Save disabled.
+    await expect(page.locator('[data-bfng-baseline="ready"]')).toHaveCount(1);
 }
 
 // What a finger touches: the mark the theme shows, or the text of the label when there is none.
@@ -153,7 +155,10 @@ for (const [engine, choose] of Object.entries({
         await createFormWithHint(page);
         await page.locator('main [data-bs-toggle="tab"]:visible', { hasText: 'Advanced' }).first().click();
         await choose(page);
-        await save(page);
+        // A new form already uses the Bootstrap theme: there is nothing to save.
+        if (engine !== 'bootstrap') {
+            await save(page);
+        }
         const id = new URL(page.url()).searchParams.get('form');
 
         const problems = [];

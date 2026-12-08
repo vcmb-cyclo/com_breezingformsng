@@ -342,6 +342,8 @@ document.addEventListener('DOMContentLoaded', function () {
         showBadge(dirty, count);
         syncSaveButton(dirty);
         syncSaveChangeCount(count);
+        // From now on, any difference from the saved state is reported.
+        form.setAttribute('data-bfng-baseline', 'ready');
         lastSnapshot = { state: currentState, options: options, tree: tree, structure: structure,
             nodeId: nodeId, node: node };
     }
