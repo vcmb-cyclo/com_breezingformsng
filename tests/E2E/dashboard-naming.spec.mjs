@@ -1,12 +1,26 @@
 import { test, expect } from '@playwright/test';
 import { loginAsAdmin } from './login.mjs';
 
-for (const [width, height] of [[1280, 720], [1536, 864]]) {
-    test(`the dashboard is named so, and shows the version accordion beside the presentation, ${width}px`, async ({ page }) => {
-        await page.setViewportSize({ width, height });
+test.describe('dashboard responsive naming', () => {
+    let adminState;
+
+    test.beforeAll(async ({ browser }) => {
+        const context = await browser.newContext();
+        const page = await context.newPage();
         await page.route('**/plg_system_guidedtours/**', (route) => route.abort());
         await page.goto('administrator/index.php');
         await loginAsAdmin(page);
+        adminState = await context.storageState();
+        await context.close();
+    });
+
+    for (const [width, height] of [[1280, 720], [1536, 864]]) {
+        test(`the dashboard is named so, and shows the version accordion beside the presentation, ${width}px`, async ({ browser }) => {
+            const context = await browser.newContext({ storageState: adminState });
+            const page = await context.newPage();
+
+            try {
+        await page.setViewportSize({ width, height });
         await page.goto('administrator/index.php?option=com_breezingformsng&view=packages');
 
         const menu = page.locator('#sidebarmenu a[href*="com_breezingformsng&view=packages"]');
@@ -31,5 +45,9 @@ for (const [width, height] of [[1280, 720], [1536, 864]]) {
         await expect(title).not.toContainText('About');
         await title.getByRole('link', { name: 'Dashboard' }).click();
         await expect(page).toHaveURL(/view=packages/);
-    });
-}
+            } finally {
+                await context.close();
+            }
+        });
+    }
+});
