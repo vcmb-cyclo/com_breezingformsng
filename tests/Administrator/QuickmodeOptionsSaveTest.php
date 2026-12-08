@@ -43,7 +43,7 @@ final class QuickmodeOptionsSaveTest extends TestCase
     {
         $app = $this->read('media/com_breezingformsng/js/admin/quickmode-app.js');
 
-        self::assertStringContainsString('function saveFailed(message)', $app);
+        self::assertStringContainsString('function optionsSaveFailed(message)', $app);
         self::assertStringContainsString("rndAdd = Math.random();\n                            chunki = 0;", $app);
     }
 
