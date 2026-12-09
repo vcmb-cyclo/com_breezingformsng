@@ -597,15 +597,16 @@
                 } else {
                     window.localStorage.removeItem(key);
                 }
-            } catch (error) {
+            } catch {
                 // Storage can be blocked: the block is then hidden for this visit only.
             }
         };
-        var remembered = false;
+        var remembered;
 
         try {
             remembered = window.localStorage.getItem(key) === '1';
-        } catch (error) {
+        } catch {
+            // Without storage, nothing is remembered: the block is shown.
             remembered = false;
         }
 
