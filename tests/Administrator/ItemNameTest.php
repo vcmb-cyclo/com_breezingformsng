@@ -60,6 +60,16 @@ final class ItemNameTest extends TestCase
         self::assertNull(ItemName::problemOnSave('contact', 'contact-us'));
     }
 
+    public function testAFieldNameRepeatedInTheTreeIsFoundWhateverItsCase(): void
+    {
+        $field = static fn (string $name): array => ['properties' => ['type' => 'element', 'bfName' => $name]];
+        $tree = static fn (array ...$children): array => ['properties' => ['type' => 'root'], 'children' => $children];
+
+        self::assertNull(ItemName::repeatedFieldName($tree($field('email'), $field('phone'))));
+        self::assertSame('Email', ItemName::repeatedFieldName($tree($field('email'), $tree($field('Email')))));
+        self::assertSame('email', ItemName::repeatedFieldName($tree($tree($field('email')), $field('email'))));
+    }
+
     public function testTheModelsCheckTheNameOnTheServer(): void
     {
         $component = __DIR__ . '/../../administrator/components/com_breezingformsng';

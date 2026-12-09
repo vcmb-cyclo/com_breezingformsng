@@ -62,6 +62,21 @@ test('inserts, duplicates and keeps cloned identifiers unique', () => {
     assert.equal(model.getParent(clone.attributes.id).attributes.id, 'bfQuickModePage2');
 });
 
+test('finds the element whose name another one already has, whatever its case', () => {
+    const named = (id, bfName) => ({ attributes: { id }, properties: { type: 'element', bfName }, children: [] });
+    const model = new QuickmodeTreeModel({
+        attributes: { id: 'root' },
+        properties: { type: 'root' },
+        children: [page('p', [named('a', 'email'), section('s', named('b', 'phone')), named('c', ' Email')])]
+    });
+
+    assert.equal(model.findDuplicateName().attributes.id, 'c');
+    assert.equal(model.findDuplicateName('PHONE', 'x').attributes.id, 'b');
+    assert.equal(model.findDuplicateName('phone', 'b'), null);
+    model.remove('c');
+    assert.equal(model.findDuplicateName(), null);
+});
+
 test('moves only to valid destinations and leaves invalid moves unchanged', () => {
     const root = tree();
     const model = new QuickmodeTreeModel(root);

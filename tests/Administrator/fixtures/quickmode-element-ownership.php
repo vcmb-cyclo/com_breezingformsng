@@ -248,7 +248,8 @@ namespace {
                 foreach ($query->wheres as $condition) {
                     $keep = $keep && match (true) {
                         $condition === 'id = :dbId' => $row['id'] === $query->binds[':dbId'],
-                        $condition === 'name = :name' => $row['name'] === $query->binds[':name'],
+                        // As the database: names are compared without their case.
+                        $condition === 'name = :name' => strcasecmp($row['name'], $query->binds[':name']) === 0,
                         $condition === 'form = :form' => (int) $row['form'] === $query->binds[':form'],
                         $condition === 'form = :ownerForm' => (int) $row['form'] === $query->binds[':ownerForm'],
                         default => throw new \LogicException('Unexpected condition ' . $condition),

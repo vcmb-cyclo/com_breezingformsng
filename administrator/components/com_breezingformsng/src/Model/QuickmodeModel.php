@@ -92,6 +92,11 @@ class QuickmodeModel extends BaseDatabaseModel
 
         $this->assertFormNameAllowed($form, $formName);
 
+        $repeatedName = ItemName::repeatedFieldName($dataObject);
+        if ($repeatedName !== null) {
+            throw new \InvalidArgumentException(Text::_('COM_BREEZINGFORMSNG_ERROR_NAME_EXISTS') . ' ' . $repeatedName);
+        }
+
         if ($writeThemeFiles) {
             unset(
                 $dataObject['properties']['themebootstrapUse3'],
@@ -951,12 +956,16 @@ class QuickmodeModel extends BaseDatabaseModel
             ->bind(':form', $form, ParameterType::INTEGER);
         $ownedIds = array_map('intval', (array) $this->db->setQuery($ownedQuery)->loadColumn());
 
+        // The rows the saved elements already point to: none may be taken over by name.
+        $claimedIds = array_intersect(array_map('intval', array_column($areas[0]['elements'], 'dbId')), $ownedIds);
+
         foreach ($areas[0]['elements'] as $element) {
             $elementId = -1;
             $fields = $this->elementFields($element, $form, $elementCount);
 
-            if ($element['dbId'] != 0) {
-                // Fix ids of copied elements
+            if ($element['dbId'] != 0 && !in_array((int) $element['dbId'], $ownedIds, true)) {
+                // An unknown id is looked up by name. An id of this form is trusted: the database
+                // compares names without their case, so a name cannot tell two elements apart.
                 $elementName = (string) $element['name'];
                 $checkQuery = $this->db->createQuery()
                     ->select('id')
@@ -970,11 +979,13 @@ class QuickmodeModel extends BaseDatabaseModel
                 $elementCheck = $this->db->loadObjectList();
 
                 foreach ($elementCheck as $check) {
-                    if ((int) $check->id !== (int) $element['dbId']) {
+                    if (!in_array((int) $check->id, $claimedIds, true)) {
                         $element['dbId'] = (int) $check->id;
                         $areas[0]['elements'][$elementCount]['dbId'] = (int) $check->id;
                         $this->updateDbId($dataObject, $areas[0]['elements'][$elementCount]['qId'], (int) $check->id);
                         $fields = $this->elementFields($element, $form, $elementCount);
+                        $claimedIds[] = (int) $check->id;
+                        break;
                     }
                 }
 

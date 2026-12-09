@@ -36,6 +36,39 @@ final class ItemName
     }
 
     /**
+     * The first field name of a QuickMode tree already borne by an earlier element, null when each
+     * element has its own. Case is ignored, as by the database.
+     *
+     * @param array<array-key, mixed> $node
+     * @param array<string, true>     $seen
+     */
+    public static function repeatedFieldName(array $node, array &$seen = []): ?string
+    {
+        $properties = $node['properties'] ?? null;
+
+        if (is_array($properties) && ($properties['type'] ?? null) === 'element') {
+            $name = trim((string) ($properties['bfName'] ?? ''));
+            $key  = strtolower($name);
+
+            if ($key !== '' && isset($seen[$key])) {
+                return $name;
+            }
+
+            $seen[$key] = true;
+        }
+
+        foreach (is_array($node['children'] ?? null) ? $node['children'] : [] as $child) {
+            $repeated = is_array($child) ? self::repeatedFieldName($child, $seen) : null;
+
+            if ($repeated !== null) {
+                return $repeated;
+            }
+        }
+
+        return null;
+    }
+
+    /**
      * The rule applied when an item is saved: a stored name is never revalidated while it stays as it is, so
      * a legacy or imported name (hyphen, space, dot) does not make its item unsaveable. A new item, or a
      * changed name, must follow the rule. An empty name is always refused.

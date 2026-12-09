@@ -142,6 +142,28 @@ export class QuickmodeTreeModel {
         return result;
     }
 
+    /**
+     * The element bearing a name already taken, or null. Case is ignored, as by the database.
+     * With a name, the element other than exceptId bearing it; without, the first one repeated.
+     */
+    findDuplicateName(name = null, exceptId = null) {
+        const key = (value) => String(value ?? '').trim().toLowerCase();
+        const seen = new Set();
+
+        return this.getElements().find((element) => {
+            const current = key(element.properties.bfName);
+
+            if (name !== null) {
+                return element.attributes.id !== exceptId && current === key(name);
+            }
+
+            const repeated = current !== '' && seen.has(current);
+            seen.add(current);
+
+            return repeated;
+        }) || null;
+    }
+
     replace(id, replacement) {
         const current = this.find(id);
         const parent = this.getParent(id);

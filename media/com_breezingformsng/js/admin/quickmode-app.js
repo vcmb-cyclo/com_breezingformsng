@@ -753,6 +753,17 @@ import { createQuickmodeSave } from 'com_breezingformsng.quickmode-save';
                     return !missing;
                 };
 
+                // Leaving a field writes its name unchecked: the whole tree is checked before a save.
+                this.fieldNamesAreUnique = function () {
+                    var duplicate = appScope.treeModel.findDuplicateName();
+
+                    if (duplicate) {
+                        appScope.showEditorErrors(BFQMConfig.labels['COM_BREEZINGFORMSNG_ERROR_NAME_EXISTS'] + ' ' + duplicate.properties.bfName + ' (' + duplicate.properties.label + ')');
+                    }
+
+                    return !duplicate;
+                };
+
                 this.saveButton = function () {
                     var error = false;
                     var errors = [];
@@ -807,12 +818,8 @@ import { createQuickmodeSave } from 'com_breezingformsng.quickmode-save';
                                     fail(BFQMConfig.labels['COM_BREEZINGFORMSNG_ERROR_ENTER_NAME_CHARACTERS'], '#bfElementName');
                                 }
 
-                                var items = new Array();
-                                appScope.getItemsFlattened(appScope.dataObject, items);
-                                for (var i = 0; i < items.length; i++) {
-                                    if (appScope.selectedTreeElement.attributes.id != items[i].attributes.id && JQuery.trim(items[i].properties.bfName) == JQuery.trim(JQuery('#bfElementName').val())) {
-                                        fail(BFQMConfig.labels['COM_BREEZINGFORMSNG_ERROR_NAME_EXISTS'] + " " + JQuery.trim(JQuery('#bfElementName').val()) + " (" + JQuery.trim(JQuery('#bfElementLabel').val()) + ")", '#bfElementName');
-                                    }
+                                if (appScope.treeModel.findDuplicateName(JQuery('#bfElementName').val(), appScope.selectedTreeElement.attributes.id)) {
+                                    fail(BFQMConfig.labels['COM_BREEZINGFORMSNG_ERROR_NAME_EXISTS'] + " " + JQuery.trim(JQuery('#bfElementName').val()) + " (" + JQuery.trim(JQuery('#bfElementLabel').val()) + ")", '#bfElementName');
                                 }
 
 
@@ -1427,7 +1434,7 @@ import { createQuickmodeSave } from 'com_breezingformsng.quickmode-save';
                                 return false;
                             };
 
-                            if (!app.saveButton() || !app.stripeAmountFieldsAreSet()) {
+                            if (!app.saveButton() || !app.fieldNamesAreUnique() || !app.stripeAmountFieldsAreSet()) {
                                 quickmodeSave.reset();
                                 return;
                             }
