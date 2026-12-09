@@ -23,9 +23,10 @@ use Joomla\CMS\Language\Text;
                                             see docs/maintenance/quickmode-options-tab-plan.md.
                                         -->
                                         <fieldset>
-                                            <legend>
+                                            <section class="bfng-adv-card" aria-labelledby="bfAdvCardThemes">
+                                            <h3 class="bfng-adv-card__title" id="bfAdvCardThemes">
                                                 <?php echo Text::_('COM_BREEZINGFORMSNG_ADVANCED_FORM_THEMES'); ?>
-                                            </legend>
+                                            </h3>
                                             <div class="bfPropertyWrap bfng-field">
                                                 <label class="bfPropertyLabel bfng-field__label"
                                                     title="<?php echo bf_tooltipText(Text::_('COM_BREEZINGFORMSNG_THEME_LIST_TIP')); ?>"
@@ -49,6 +50,7 @@ use Joomla\CMS\Language\Text;
                                                     </optgroup>
                                                 </select>
                                             </div>
+                                            </section>
                                             <?php /* The fields the form is saved from, driven by the list above. */ ?>
                                             <div hidden>
                                                 <input type="radio" name="bfThemeBootstrapThemeEngine" value=""
@@ -66,10 +68,10 @@ use Joomla\CMS\Language\Text;
                                                     ?>
                                                 </select>
                                             </div>
-                                            <div id="bfThemeBootstrapDiv" style="display:none;">
-                                                <legend>
+                                            <div id="bfThemeBootstrapDiv" class="bfng-adv-card" style="display:none;">
+                                                <h3 class="bfng-adv-card__title">
                                                     <?php echo Text::_('COM_BREEZINGFORMSNG_THEME_BOOTSTRAP_SETTINGS'); ?>
-                                                </legend>
+                                                </h3>
                                                 <div class="bfPropertyWrap bfng-field" hidden>
                                                     <label class="bfPropertyLabel bfng-field__label"
                                                         title="<?php echo bf_tooltipText(Text::_('COM_BREEZINGFORMSNG_QM_THEME_BOOTSTRAP')); ?>"
@@ -193,13 +195,14 @@ use Joomla\CMS\Language\Text;
                                                 ?>
                                             </div>
  
-                                            <legend><?php echo Text::_('COM_BREEZINGFORMSNG_ANTISPAM_TITLE'); ?></legend>
+                                            <section class="bfng-adv-card" aria-labelledby="bfAdvCardAntispam">
+                                            <h3 class="bfng-adv-card__title" id="bfAdvCardAntispam"><?php echo Text::_('COM_BREEZINGFORMSNG_ANTISPAM_TITLE'); ?></h3>
                                             <p class="form-text"><?php echo Text::_('COM_BREEZINGFORMSNG_ANTISPAM_HINT'); ?></p>
-                                            <div class="bfPropertyWrap bfng-field">
-                                                <label class="form-check-label" for="bfAntiSpamHoneypot">
-                                                    <input class="form-check-input" type="checkbox" id="bfAntiSpamHoneypot">
+                                            <div class="bfPropertyWrap bfng-field bfng-field--switch form-switch">
+                                                <label class="bfPropertyLabel bfng-field__label" for="bfAntiSpamHoneypot">
                                                     <?php echo Text::_('COM_BREEZINGFORMSNG_ANTISPAM_HONEYPOT'); ?>
                                                 </label>
+                                                <input class="form-check-input" type="checkbox" role="switch" id="bfAntiSpamHoneypot">
                                             </div>
                                             <div class="bfPropertyWrap bfng-field bfng-field--inline-control">
                                                 <label class="bfPropertyLabel bfng-field__label" for="bfAntiSpamMinFillSeconds">
@@ -215,17 +218,19 @@ use Joomla\CMS\Language\Text;
                                                 <input class="form-control w-auto" type="number" id="bfAntiSpamMaxPerHour"
                                                     min="0" max="1000" step="1" value="0">
                                             </div>
+                                            </section>
 
-                                            <legend>
+                                            <section class="bfng-adv-card" aria-labelledby="bfAdvCardOther">
+                                            <h3 class="bfng-adv-card__title" id="bfAdvCardOther">
                                                 <?php echo Text::_('COM_BREEZINGFORMSNG_ADVANCED_FORM_OTHER'); ?>
-                                            </legend>
-                                            <div class="bfPropertyWrap bfng-field">
+                                            </h3>
+                                            <div class="bfPropertyWrap bfng-field bfng-field--switch form-switch">
                                                 <label class="bfPropertyLabel bfng-field__label"
                                                     title="<?php echo bf_tooltipText(Text::_('COM_BREEZINGFORMSNG_QM_HINT_JOOMLA')); ?>"
                                                     for="bfElementAdvancedJoomlaHint">
                                                     <?php echo Text::_('COM_BREEZINGFORMSNG_JOOMLA_HINT'); ?>
                                                 </label>
-                                                <input type="checkbox" value="" id="bfElementAdvancedJoomlaHint" />
+                                                <input class="form-check-input" type="checkbox" role="switch" value="" id="bfElementAdvancedJoomlaHint" />
                                             </div>
                                             <div class="bfPropertyWrap bfng-field">
                                                 <label class="bfPropertyLabel bfng-field__label"
@@ -239,24 +244,22 @@ use Joomla\CMS\Language\Text;
                                                     <option value="alert"><?php echo Text::_('COM_BREEZINGFORMSNG_ERROR_DISPLAY_ALERT'); ?></option>
                                                 </select>
                                             </div>
-                                            <div class="bfPropertyWrap bfng-field">
-                                                <div id="bfFadingEffectToggle">
-                                                    <label class="bfPropertyLabel bfng-field__label"
-                                                        title="<?php echo bf_tooltipText(Text::_('COM_BREEZINGFORMSNG_QM_FADE_IN')); ?>"
-                                                        for="bfElementAdvancedFadeIn">
-                                                        <?php echo Text::_('COM_BREEZINGFORMSNG_FADE_IN'); ?>
-                                                    </label>
-                                                    <input type="checkbox" value="" id="bfElementAdvancedFadeIn" />
-                                                </div>
+                                            <div id="bfFadingEffectToggle" class="bfPropertyWrap bfng-field bfng-field--switch form-switch">
+                                                <label class="bfPropertyLabel bfng-field__label"
+                                                    title="<?php echo bf_tooltipText(Text::_('COM_BREEZINGFORMSNG_QM_FADE_IN')); ?>"
+                                                    for="bfElementAdvancedFadeIn">
+                                                    <?php echo Text::_('COM_BREEZINGFORMSNG_FADE_IN'); ?>
+                                                </label>
+                                                <input class="form-check-input" type="checkbox" role="switch" value="" id="bfElementAdvancedFadeIn" />
                                             </div>
                                             <div id="bfRollOverToggle">
-                                                <div class="bfPropertyWrap bfng-field">
+                                                <div class="bfPropertyWrap bfng-field bfng-field--switch form-switch">
                                                     <label class="bfPropertyLabel bfng-field__label"
                                                         title="<?php echo bf_tooltipText(Text::_('COM_BREEZINGFORMSNG_QM_ROLLOVER')); ?>"
                                                         for="bfElementAdvancedRollover">
                                                         <?php echo Text::_('COM_BREEZINGFORMSNG_ROLLOVER'); ?>
                                                     </label>
-                                                    <input type="checkbox" value="" id="bfElementAdvancedRollover" />
+                                                    <input class="form-check-input" type="checkbox" role="switch" value="" id="bfElementAdvancedRollover" />
                                                 </div>
                                                 <div class="bfPropertyWrap bfng-field">
                                                     <label class="bfPropertyLabel bfng-field__label"
@@ -276,5 +279,6 @@ use Joomla\CMS\Language\Text;
                                                 </label>
                                                 <textarea id="bfElementAdvancedToggleFields"></textarea>
                                             </div>
+                                            </section>
                                         </fieldset>
                                     </div>
