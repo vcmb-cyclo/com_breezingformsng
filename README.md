@@ -39,7 +39,7 @@ the [August 2005 Joomla forum discussion](https://forum.joomla.org/viewtopic.php
 ## Features
 
 ### Form building
-- **QuickMode visual editor**: a tree of pages, sections and elements, with drag and drop, undo and redo, and AJAX save.
+- **QuickMode visual editor**: a tree of pages, sections and elements, with drag and drop, copy and paste between forms, undo and redo, and AJAX save.
 - **20 element types**: text field, textarea (optional HTML editor), number input, slider,
   select, checkbox, checkbox group, radio group, calendar, responsive calendar, file upload,
   hidden field, submit button, summarize (calculated field), image captcha, Google reCAPTCHA

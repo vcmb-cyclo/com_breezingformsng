@@ -1,0 +1,123 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { createQuickmodeClipboard } from '../../media/com_breezingformsng/js/admin/quickmode-clipboard.js';
+import { QuickmodeTreeModel } from '../../media/com_breezingformsng/js/admin/quickmode-tree-model.js';
+
+function memoryStorage() {
+    const values = new Map();
+
+    return {
+        getItem: (key) => values.get(key) ?? null,
+        setItem: (key, value) => values.set(key, value),
+        removeItem: (key) => values.delete(key)
+    };
+}
+
+function element(name) {
+    return {
+        attributes: { class: 'bfQuickModeElementClass', id: name },
+        properties: { type: 'element', bfName: name, name, dbId: 7, label: 'Label' },
+        data: { title: name },
+        children: []
+    };
+}
+
+function section(name, children) {
+    return {
+        attributes: { class: 'bfQuickModeSectionClass', id: `bfQuickModeSection${name}` },
+        properties: { type: 'section', name },
+        data: { title: name },
+        children
+    };
+}
+
+function form(children = []) {
+    return new QuickmodeTreeModel({
+        attributes: { class: 'bfQuickModeRootClass', id: 'bfQuickModeRoot' },
+        properties: { type: 'root' },
+        children: [{
+            attributes: { class: 'bfQuickModePageClass', id: 'page1' },
+            properties: { type: 'page', pageNumber: 1 },
+            children
+        }]
+    });
+}
+
+function paste(model, copy) {
+    model.insert('page1', model.recreateIds(copy.node, !copy.sameForm));
+
+    return copy.node;
+}
+
+test('a copy made in one form is pasted into another with its names and settings', () => {
+    const storage = memoryStorage();
+    const source = section('contact', [element('email'), element('phone')]);
+    createQuickmodeClipboard({ storage, key: 'k', formId: 1 }).copy(source);
+
+    const clipboard = createQuickmodeClipboard({ storage, key: 'k', formId: 2 });
+    const target = form();
+    const pasted = paste(target, clipboard.read());
+
+    assert.equal(pasted.properties.name, 'contact');
+    assert.deepEqual(pasted.children.map((child) => child.properties.bfName), ['email', 'phone']);
+    assert.deepEqual(pasted.children.map((child) => child.attributes.id), ['email', 'phone']);
+    assert.equal(pasted.children[0].properties.dbId, 0);
+    assert.equal(pasted.children[0].properties.label, 'Label');
+    assert.equal(source.children[0].properties.dbId, 7);
+
+    // Pasted a second time, the names are taken: new ones, no collision.
+    const again = paste(target, clipboard.read());
+
+    assert.notEqual(again.properties.name, 'contact');
+    assert.ok(again.children.every((child) => !['email', 'phone'].includes(child.properties.bfName)));
+});
+
+test('a name already used in the target form is not duplicated', () => {
+    const target = form([element('email')]);
+    const pasted = paste(target, { node: section('contact', [element('email'), element('phone')]), sameForm: false });
+
+    assert.notEqual(pasted.children[0].properties.bfName, 'email');
+    assert.equal(pasted.children[1].properties.bfName, 'phone');
+});
+
+test('a paste into the same form gives new names, even if the original is gone', () => {
+    const clipboard = createQuickmodeClipboard({ storage: memoryStorage(), key: 'k', formId: 1 });
+    clipboard.copy(element('email'));
+
+    assert.notEqual(paste(form(), clipboard.read()).properties.bfName, 'email');
+});
+
+test('the copy is a snapshot and the latest one replaces the previous one', () => {
+    const clipboard = createQuickmodeClipboard({ storage: memoryStorage(), key: 'k', formId: 1 });
+    const source = element('email');
+    clipboard.copy(source);
+    source.properties.label = 'Changed';
+
+    assert.equal(clipboard.read().node.properties.label, 'Label');
+
+    clipboard.copy(element('phone'));
+
+    assert.equal(clipboard.read().node.properties.bfName, 'phone');
+});
+
+test('a full or missing storage still allows a paste in the page', () => {
+    const full = memoryStorage();
+    createQuickmodeClipboard({ storage: full, key: 'k', formId: 1 }).copy(element('old'));
+    full.setItem = () => { throw new Error('quota'); };
+
+    for (const storage of [full, null]) {
+        const clipboard = createQuickmodeClipboard({ storage, key: 'k', formId: 1 });
+        clipboard.copy(element('email'));
+
+        assert.equal(clipboard.read().node.properties.bfName, 'email');
+    }
+});
+
+test('unreadable or unexpected content offers nothing to paste', () => {
+    for (const raw of ['not json', '{}', JSON.stringify({ node: { attributes: { id: 'p' }, properties: { type: 'page' } } })]) {
+        const storage = memoryStorage();
+        storage.setItem('k', raw);
+
+        assert.equal(createQuickmodeClipboard({ storage, key: 'k', formId: 1 }).read(), null);
+    }
+});

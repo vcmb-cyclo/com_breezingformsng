@@ -40,6 +40,15 @@
     },
 
     {
+      "name": "com_breezingformsng.quickmode-clipboard",
+      "type": "script",
+      "uri": "media/com_breezingformsng/js/admin/quickmode-clipboard.js",
+      "importmap": true,
+      "attributes": {"type": "module"},
+      "version": "auto"
+    },
+
+    {
       "name": "com_breezingformsng.quickmode-history",
       "type": "script",
       "uri": "media/com_breezingformsng/js/admin/quickmode-history.js",
@@ -146,6 +155,7 @@
         "com_breezingformsng.quickmode-theme-choice",
         "com_breezingformsng.quickmode-validity",
         "com_breezingformsng.quickmode-app-properties",
+        "com_breezingformsng.quickmode-clipboard",
         "com_breezingformsng.quickmode-tree-model",
         "com_breezingformsng.quickmode-history",
         "com_breezingformsng.quickmode-modification-indicators",

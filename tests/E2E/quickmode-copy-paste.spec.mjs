@@ -1,0 +1,88 @@
+import { test, expect } from '@playwright/test';
+import { loginAsAdmin } from './login.mjs';
+
+test.use({ viewport: { width: 1536, height: 760 }, deviceScaleFactor: 1.25 });
+
+const NEW_FORM = 'administrator/index.php?option=com_breezingformsng&task=quickmode.display&form=0';
+
+const ready = (page) => page.waitForFunction(() => window.BFQMApp?.selectedTreeElement);
+
+async function nodeId(page, type) {
+    const node = await page.waitForFunction((wanted) => [...document.querySelectorAll('#bfElementExplorer li.jstree-node')]
+        .map((item) => item.id)
+        .find((id) => window.BFQMApp.treeModel.getNodeType(window.BFQMApp.treeModel.find(id)) === wanted), type);
+
+    return node.jsonValue();
+}
+
+const anchor = (page, id) => page.locator(`[id="${id}"] > a`);
+
+async function menu(page, id, command) {
+    await anchor(page, id).click({ button: 'right' });
+    await page.locator('.vakata-context a', { hasText: command }).click();
+}
+
+const elements = (page) => page.evaluate(() => window.BFQMApp.treeModel.getElements()
+    .map((node) => ({ name: node.properties.bfName, label: node.properties.label })));
+
+async function save(page) {
+    await page.locator('joomla-toolbar-button[task="save"] button').click();
+    await expect(page.locator('#bfSaveQueue')).toBeHidden();
+    await page.waitForLoadState('networkidle');
+    await ready(page);
+}
+
+test('a section copied in one form is pasted into another and survives a save', async ({ page }) => {
+    await page.route('**/plg_system_guidedtours/**', (route) => route.abort());
+    await page.goto('administrator/index.php');
+    await loginAsAdmin(page);
+    const declineStatistics = page.getByRole('button', { name: 'No', exact: true });
+    if (await declineStatistics.isVisible()) {
+        await declineStatistics.click();
+    }
+    const stamp = Date.now();
+
+    // The destination form, saved with one page.
+    await page.goto(NEW_FORM);
+    await ready(page);
+    await page.locator('#bfFormName').fill(`PasteTarget${stamp}`);
+    await page.locator('#bfFormTitle').fill(`Paste target ${stamp}`);
+    await page.locator('#bfNewPageButton').click();
+    await page.locator('joomla-toolbar-button[task="save"] button').click();
+    await page.waitForURL(/[?&]form=[1-9]\d*/);
+    await ready(page);
+    const target = page.url();
+
+    // The source form: a section holding one named field.
+    await page.goto(NEW_FORM);
+    await ready(page);
+    await page.locator('#bfFormName').fill(`PasteSource${stamp}`);
+    await page.locator('#bfFormTitle').fill(`Paste source ${stamp}`);
+    await page.locator('#bfNewPageButton').click();
+    await anchor(page, await nodeId(page, 'page')).click();
+    await page.locator('#bfNewSectionButton').click();
+    await anchor(page, await nodeId(page, 'section')).click();
+    await page.locator('#bfNewElementButton').click();
+    await anchor(page, await nodeId(page, 'element')).click();
+    await page.locator('#bfElementLabel').fill('Copied field');
+    await page.locator('#bfElementName').fill('copied_field');
+    await anchor(page, await nodeId(page, 'section')).click();
+    await menu(page, await nodeId(page, 'section'), 'Copy');
+
+    page.on('dialog', (dialog) => dialog.accept());
+    await page.goto(target);
+    await ready(page);
+    await menu(page, await nodeId(page, 'page'), 'Paste');
+    expect(await elements(page)).toEqual([{ name: 'copied_field', label: 'Copied field' }]);
+
+    await save(page);
+    await page.reload();
+    await ready(page);
+    expect(await elements(page)).toEqual([{ name: 'copied_field', label: 'Copied field' }]);
+
+    // A second paste finds the name taken.
+    await menu(page, await nodeId(page, 'page'), 'Paste');
+    const names = (await elements(page)).map((element) => element.name);
+    expect(new Set(names).size).toBe(2);
+    await page.screenshot({ path: 'test-results/quickmode-copy-paste.png' });
+});

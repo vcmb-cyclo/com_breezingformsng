@@ -12,6 +12,7 @@ Historical GitHub prerelease notes: [6.1.0 RCs](docs/release-archive/6.1.0-RC.md
 - Hide the dashboard presentation block with a discreet cross, and bring it back with a small button.
 - Open the sample forms from an Examples box with their own screen.
 - Narrow the Available values list and widen the Value field in the form editor.
+- Copy a field or a section and paste it into another form.
 
 ### Fixed
 
