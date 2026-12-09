@@ -8,6 +8,7 @@
             <item>Group the Advanced tab settings in cards and show on/off settings as switches.</item>
             <item>Show MCP as a dashboard box with its own page and breadcrumb.</item>
             <item>Show the version as a badge and credit the authors on the dashboard.</item>
+            <item>Hide the dashboard presentation block with a discreet cross, and bring it back with a small button.</item>
             <item>Narrow the Available values list and widen the Value field in the form editor.</item>
         </change>
         <fix>

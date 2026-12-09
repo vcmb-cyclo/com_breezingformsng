@@ -590,7 +590,17 @@ HTMLHelper::_('bootstrap.collapse');
 ?>
 
 <form action="index.php?option=com_breezingformsng&task=dashboard.display&amp;view=dashboard" method="post" name="adminForm" id="adminForm">
-    <div class="bf-about-top mt-1">
+    <div class="bf-about-restore" data-bf-about-restore hidden>
+        <button type="button" class="btn btn-sm bf-about-show" data-bf-about-show
+            aria-label="<?php echo htmlspecialchars(Text::_('JSHOW'), ENT_QUOTES, 'UTF-8'); ?>"
+            title="<?php echo htmlspecialchars(Text::_('JSHOW') . ' – ' . Text::_('COM_BREEZINGFORMSNG_VERSION_INFORMATION'), ENT_QUOTES, 'UTF-8'); ?>">
+            <span class="icon-info-circle" aria-hidden="true"></span>
+        </button>
+    </div>
+    <div class="bf-about-top mt-1" data-bf-about-top>
+        <button type="button" class="btn-close bf-about-close" data-bf-about-hide
+            aria-label="<?php echo htmlspecialchars(Text::_('JHIDE'), ENT_QUOTES, 'UTF-8'); ?>"
+            title="<?php echo htmlspecialchars(Text::_('JHIDE'), ENT_QUOTES, 'UTF-8'); ?>"></button>
         <div class="bf-about-intro">
             <div class="bf-about-intro-media">
                 <img

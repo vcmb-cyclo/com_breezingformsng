@@ -7,6 +7,47 @@
     align-items: stretch;
     gap: 1rem;
 }
+/* The block can be closed with a discreet cross at its right end; neither the cross nor the
+   button that brings the block back takes room: they sit over the free corner. */
+.bf-about-top {
+    padding-inline-end: 1.5rem;
+    position: relative;
+}
+.bf-about-top[hidden] {
+    display: none;
+}
+.bf-about-close {
+    font-size: .6rem;
+    inset-block-start: .25rem;
+    inset-inline-end: .25rem;
+    opacity: .35;
+    position: absolute;
+}
+.bf-about-close:hover,
+.bf-about-close:focus-visible {
+    opacity: .9;
+}
+.bf-about-restore {
+    height: 0;
+    position: relative;
+    z-index: 2;
+}
+.bf-about-restore[hidden] {
+    display: none;
+}
+.bf-about-show {
+    color: var(--bs-secondary-color);
+    inset-block-start: .35rem;
+    inset-inline-end: .5rem;
+    line-height: 1;
+    opacity: .6;
+    padding: .15rem .3rem;
+    position: absolute;
+}
+.bf-about-show:hover,
+.bf-about-show:focus-visible {
+    opacity: 1;
+}
 .bf-about-top > .bf-about-intro {
     flex: 0 0 24rem; /* wide enough for the name of the product, which stands on one line */
 }
@@ -14,7 +55,7 @@
     background: transparent;
     border: 0;
     box-shadow: none;
-    flex: 1 1 30rem;
+    flex: 1 1 20rem;
     min-width: 0;
     container-type: inline-size;
 }
