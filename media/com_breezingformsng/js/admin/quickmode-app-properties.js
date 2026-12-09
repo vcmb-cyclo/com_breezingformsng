@@ -1604,7 +1604,13 @@ JQuery(document).on('change', 'input[name="bfStripeReturnMode"]', function () {
                         // model's own id->node index is keyed by the OLD id though
                         // (built once in indexNode()/rebuildIndex()), so treeModel.find()
                         // would return null for the new id until that index is rebuilt.
-                        item.attributes.id = JQuery('#bfElementName').val();
+                        // A name another node already bears is not taken as the id:
+                        // the index would throw, and the save could not say why.
+                        var holder = appScope.treeModel.find(JQuery('#bfElementName').val());
+
+                        if (!holder || holder === item) {
+                            item.attributes.id = JQuery('#bfElementName').val();
+                        }
                         // item.data.title is what the tree actually displays
                         // (toJsTreeNode()'s text field) - previously only synced by
                         // populateSelectedElementProperties() (i.e. the *next* time

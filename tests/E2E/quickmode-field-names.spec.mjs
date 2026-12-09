@@ -21,6 +21,8 @@ const select = (page, id) => page.locator(`[id="${id}"] > a`).click();
 const saveButton = (page) => page.locator('joomla-toolbar-button[task="save"] button');
 
 test('two names differing only by case are refused, even once the field is left', async ({ page }) => {
+    const errors = [];
+    page.on('pageerror', (error) => errors.push(error.message));
     await page.route('**/plg_system_guidedtours/**', (route) => route.abort());
     await page.goto('administrator/index.php');
     await loginAsAdmin(page);
@@ -44,6 +46,16 @@ test('two names differing only by case are refused, even once the field is left'
         await page.locator('#bfElementLabel').fill(`Field ${count}`);
         await page.locator('#bfElementName').fill(name);
     }
+
+    // The very same name, which used to break the tree without a word.
+    await page.locator('#bfElementName').fill('email');
+    await saveButton(page).click();
+    await expect(page.locator('#system-message-container')).toContainText('email (Field 2)');
+    await select(page, pageId);
+    await saveButton(page).click();
+    await expect(page.locator('#system-message-container')).toContainText('email (Field 2)');
+    expect(errors).toEqual([]);
+    await select(page, (await nodeIds(page, 'element', 2))[1]);
 
     // Saved with the field still selected.
     await page.locator('#bfElementName').fill('Email');
