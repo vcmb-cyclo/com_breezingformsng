@@ -1153,6 +1153,18 @@ main .bfng-html-modal.modal-dialog {
   }
   #bfQuickModeWrapper #menutab :is(.bfProperties, .bfValidation, .bfAdvanced) .bfng-field__help { margin-inline-start: 145px; }
 }
+/* The validation of an element reads on one column: its settings are long (type choices, message,
+   script list), and two columns would squeeze them into half of the panel. */
+@container (min-width: 44rem) {
+  #bfQuickModeWrapper #menutab #bfElementValidationPanel :is(div, fieldset):has(> .bfng-field):not([hidden]) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+#bfQuickModeWrapper #menutab #bfValidationScript .bfng-field > :is(select, .choices),
+#bfQuickModeWrapper #menutab #bfValidationScriptLibrary .choices {
+  max-width: 100%;
+  width: 100%;
+}
 /* The margins Joomla leaves around the page cost the editor a line of settings each. */
 body:has(#bfQuickModeWrapper) main { padding-block: var(--bfng-space-3) !important; margin-block: var(--bfng-space-3) !important; }
 body:has(#bfQuickModeWrapper) .container-fluid.container-main { padding-bottom: 0 !important; }
