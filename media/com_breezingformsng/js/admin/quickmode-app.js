@@ -248,6 +248,8 @@ import { createQuickmodeSave } from 'com_breezingformsng.quickmode-save';
                     bootstrap.Tab.getInstance(button)?.dispose();
                     button.classList.remove('active');
                     button.setAttribute('aria-selected', 'false');
+                    // Its pane too, or it would stay open below the first tab picked.
+                    document.querySelector(button.dataset.bsTarget)?.classList.remove('active', 'show');
                     button.dataset.bfngOptionTab = '';
                     editorNav.appendChild(button.parentElement);
                 });

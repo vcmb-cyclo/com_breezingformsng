@@ -38,6 +38,11 @@ test('the option tabs stand in the editor bar, Advanced starts as high as Script
     await expect(page.locator('#fragment-3-tab')).toBeHidden();
     await expect(page.locator('#menutab > ul > li:last-child #tab-general')).toBeVisible();
 
+    // The first option tab picked shows its own content only.
+    await page.locator('#tab-scripts').click();
+    await expect(page.locator('#pane-scripts')).toBeVisible();
+    await expect(page.locator('#pane-general')).toBeHidden();
+
     const open = async (selector) => {
         const tab = page.locator(selector);
         await tab.click();
