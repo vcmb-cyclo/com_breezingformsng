@@ -67,11 +67,20 @@ test('a section copied in one form is pasted into another and survives a save', 
     await page.locator('#bfElementLabel').fill('Copied field');
     await page.locator('#bfElementName').fill('copied_field');
     await anchor(page, await nodeId(page, 'section')).click();
-    await menu(page, await nodeId(page, 'section'), 'Copy');
+    await anchor(page, await nodeId(page, 'section')).click({ button: 'right' });
+    await expect(page.locator('.vakata-context i.icon-copy')).toBeVisible();
+    await page.screenshot({ path: 'test-results/quickmode-tree-menu-section.png' });
+    await page.locator('.vakata-context a', { hasText: 'Copy' }).click();
 
     page.on('dialog', (dialog) => dialog.accept());
     await page.goto(target);
     await ready(page);
+    await anchor(page, await nodeId(page, 'page')).click({ button: 'right' });
+    for (const icon of ['icon-pencil-alt', 'icon-clipboard', 'icon-trash']) {
+        await expect(page.locator(`.vakata-context i.${icon}`)).toBeVisible();
+    }
+    await page.screenshot({ path: 'test-results/quickmode-tree-menu.png' });
+    await page.keyboard.press('Escape');
     await menu(page, await nodeId(page, 'page'), 'Paste');
     expect(await elements(page)).toEqual([{ name: 'copied_field', label: 'Copied field' }]);
 

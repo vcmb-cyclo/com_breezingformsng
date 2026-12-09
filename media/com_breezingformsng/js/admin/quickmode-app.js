@@ -417,6 +417,7 @@ import { createQuickmodeClipboard } from 'com_breezingformsng.quickmode-clipboar
 
                             menuItems.rename = {
                                 label: Joomla.Text._('COM_BREEZINGFORMSNG_QM_TREE_RENAME'),
+                                icon: 'icon-pencil-alt',
                                 action: function () {
                                     renameFromMenu(node.id);
                                 }
@@ -425,6 +426,7 @@ import { createQuickmodeClipboard } from 'com_breezingformsng.quickmode-clipboar
                             if (itemType === 'section' || itemType === 'element') {
                                 menuItems.copy = {
                                     label: Joomla.Text._('COM_BREEZINGFORMSNG_QM_TREE_COPY'),
+                                    icon: 'icon-copy',
                                     action: function () {
                                         appScope.history.commitCurrent();
                                         clipboard.copy(item);
@@ -435,6 +437,7 @@ import { createQuickmodeClipboard } from 'com_breezingformsng.quickmode-clipboar
                             if (clipboard.read() && (itemType === 'section' || itemType === 'page')) {
                                 menuItems.paste = {
                                     label: Joomla.Text._('COM_BREEZINGFORMSNG_QM_TREE_PASTE'),
+                                    icon: 'icon-clipboard',
                                     action: function () {
                                         var copied = clipboard.read();
 
