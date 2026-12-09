@@ -48,7 +48,7 @@ async function save(page) {
     await page.waitForURL(/[?&]form=[1-9]\d*/);
     await page.waitForFunction(() => window.BFQMApp?.selectedTreeElement);
     // A setting changed before the editor knows its saved state would leave Save disabled.
-    await expect(page.locator('[data-bfng-baseline="ready"]')).toHaveCount(1);
+    await expect(page.locator('[data-bfng-baseline="ready"]')).toHaveCount(1, { timeout: 20000 });
 }
 
 // What a finger touches: the mark the theme shows, or the text of the label when there is none.

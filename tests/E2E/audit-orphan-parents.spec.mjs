@@ -45,6 +45,9 @@ test('records and elements of deleted forms are deleted one by one or by selecti
         await elements.locator(`button[data-bf-orphan-task="dashboard.deleteOrphanElements"][data-bf-orphan-element="${first}"]`).click();
         await expect.poll(() => counts().elements[first], { timeout: 30_000 }).toBe(0);
         expect(counts().elements[second]).toBe(2);
+        // The lists are drawn again once the deletion is done: a box ticked before would be lost.
+        await expect(elements.locator(`button[data-bf-orphan-task="dashboard.deleteOrphanElements"][data-bf-orphan-element="${first}"]`))
+            .toHaveCount(0);
 
         // Records: the bulk button is off until a row is ticked, and the select-all box ticks every row.
         const records = page.locator('[data-bf-orphan-check="records_without_form"]');
