@@ -97,15 +97,19 @@ async function history(page, keys) {
     await page.keyboard.press(keys);
 }
 
-test('The tree has no undo button, the keys bring a deleted page back', async ({ page }) => {
+test('The undo button follows the history, the keys bring a deleted page back', async ({ page }) => {
     await openNewForm(page);
     const nodes = page.locator('#bfElementExplorer li.jstree-node');
-    await expect(page.locator('#bfUndoButton, #bfRedoButton')).toHaveCount(0);
+    await expect(page.locator('#bfRedoButton')).toHaveCount(0);
+    const undo = page.locator('#bfUndoButton');
+    await expect(undo).toBeDisabled();
     const before = await nodes.count();
     await page.locator('#bfNewPageButton').click();
     await expect(nodes).toHaveCount(before + 1);
-    await history(page, 'Control+z');
+    await expect(undo).toBeEnabled();
+    await undo.click();
     await expect(nodes).toHaveCount(before);
+    await expect(undo).toBeDisabled();
     await history(page, 'Control+y');
     await expect(nodes).toHaveCount(before + 1);
 

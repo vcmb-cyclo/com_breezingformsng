@@ -56,11 +56,18 @@ export function createQuickmodeHistory(appScope) {
         setPanelEdited: function (edited) {
             panelEdited = edited;
         },
+        updateControls: function () {
+            var button = document.getElementById('bfUndoButton');
+            if (button) {
+                button.disabled = this.index <= 0;
+            }
+        },
         initialize: function () {
             var snapshot = this.clone(appScope.dataObject);
             this.snapshots = [snapshot];
             this.index = 0;
             this.baseline = this.clone(snapshot);
+            this.updateControls();
             appScope.refreshModificationIndicators();
         },
         capture: function () {
@@ -77,6 +84,7 @@ export function createQuickmodeHistory(appScope) {
                 this.snapshots.shift();
             }
             this.index = this.snapshots.length - 1;
+            this.updateControls();
             appScope.refreshModificationIndicators();
         },
         // Leaving a panel nobody typed in writes defaults the node did not hold
@@ -141,6 +149,7 @@ export function createQuickmodeHistory(appScope) {
             appScope.selectedTreeElement = null;
             panelEdited = false;
             this.index = index;
+            this.updateControls();
             appScope.refreshTree(function () {
                 appScope.selectTreeBranch(appScope.treeModel.find(selectedId) ? selectedId : 'bfQuickModeRoot');
                 appScope.refreshModificationIndicators();

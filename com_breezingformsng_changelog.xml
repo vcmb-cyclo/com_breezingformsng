@@ -15,6 +15,7 @@
         </change>
         <fix>
             <item>Keep Save and the unsaved counter active after undoing then redoing changes.</item>
+            <item>Show an undo button above the form tree, active when there is a change to undo.</item>
             <item>Show striped rows and row highlighting on all administrator lists.</item>
             <item>Keep the Atum page background in the administrator.</item>
         </fix>

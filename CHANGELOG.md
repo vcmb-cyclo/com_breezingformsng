@@ -17,6 +17,7 @@ Historical GitHub prerelease notes: [6.1.0 RCs](docs/release-archive/6.1.0-RC.md
 ### Fixed
 
 - Keep Save and the unsaved counter active after undoing then redoing changes.
+- Show an undo button above the form tree, active when there is a change to undo.
 - Show striped rows and row highlighting on all administrator lists.
 - Keep the Atum page background in the administrator.
 

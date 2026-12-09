@@ -664,6 +664,7 @@ import { createQuickmodeSave } from 'com_breezingformsng.quickmode-save';
                     history.commitCurrent();
                     appScope.refreshModificationIndicators();
                 });
+                JQuery('#bfUndoButton').on('click', function () { history.undo(); });
                 // A text field the history does not record keeps the undo of the
                 // browser, so do the dialogs and the Options tab.
                 var historyOwnsShortcut = function (target) {
