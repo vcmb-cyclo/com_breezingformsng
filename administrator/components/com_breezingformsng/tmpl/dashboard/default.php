@@ -524,7 +524,6 @@ $sortHeader = static fn (string $labelKey, string $type): string => '<th scope="
 
 $versionValue = $versionInformation['version'] !== '' ? $versionInformation['version'] : $notAvailable;
 $creationDateValue = $versionInformation['creationDate'] !== '' ? $versionInformation['creationDate'] : $notAvailable;
-$authorValue = $versionInformation['author'] !== '' ? $versionInformation['author'] : $notAvailable;
 $copyrightValue = $versionInformation['copyright'] !== '' ? $versionInformation['copyright'] : $notAvailable;
 $licenseValue = trim((string) ($versionInformation['license'] ?? ''));
 $buildTypeValue = strtolower(trim((string) ($versionInformation['buildType'] ?? '')));
@@ -575,7 +574,7 @@ if ($versionInformation['creationDate'] !== '') {
     }
 }
 
-$authorDisplay = $authorValue;
+$authorDisplay = Text::_('COM_BREEZINGFORMSNG_AUTHORS_VALUE');
 $copyrightLegend = $copyrightValue;
 
 if (preg_match('/(\d{4})(?:\s*[-–]\s*(\d{4}))?/u', $copyrightValue, $copyrightYears) === 1) {
@@ -591,7 +590,7 @@ HTMLHelper::_('bootstrap.collapse');
 ?>
 
 <form action="index.php?option=com_breezingformsng&task=dashboard.display&amp;view=dashboard" method="post" name="adminForm" id="adminForm">
-    <div class="bf-about-top mt-3">
+    <div class="bf-about-top mt-1">
         <div class="bf-about-intro">
             <div class="bf-about-intro-media">
                 <img
@@ -653,7 +652,7 @@ HTMLHelper::_('bootstrap.collapse');
                         </div>
                         <div class="bf-about-version-tile bf-about-version-tile--author">
                             <span class="bf-about-version-icon"><?php echo Text::_('COM_BREEZINGFORMSNG_AUTHOR_LABEL'); ?></span>
-                            <p class="bf-about-version-value"><?php echo htmlspecialchars((string) $authorDisplay, ENT_QUOTES, 'UTF-8'); ?></p>
+                            <p class="bf-about-version-value"><?php echo str_replace('+', '+<wbr>', htmlspecialchars((string) $authorDisplay, ENT_QUOTES, 'UTF-8')); ?></p>
                             <span class="bf-about-version-sub"><?php echo htmlspecialchars($copyrightLegend, ENT_QUOTES, 'UTF-8'); ?></span>
                         </div>
                         <div class="bf-about-version-tile bf-about-version-tile--license">

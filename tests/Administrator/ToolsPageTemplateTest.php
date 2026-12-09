@@ -29,18 +29,18 @@ final class ToolsPageTemplateTest extends TestCase
         );
     }
 
-    public function testThreeCardsOneAccordionAndSevenQuickAccessTiles(): void
+    public function testTwoCardsOneAccordionAndEightQuickAccessTiles(): void
     {
         $template = $this->template();
 
-        self::assertSame(3, substr_count($template, '<section class="card"'));
+        self::assertSame(2, substr_count($template, '<section class="card"'));
         self::assertSame(1, substr_count($template, '<section class="accordion"'));
-        foreach (['bf-tools-maintenance', 'bf-tools-packages', 'bf-mcp-status', 'bf-tools-sample'] as $id) {
+        foreach (['bf-tools-maintenance', 'bf-tools-packages', 'bf-tools-sample'] as $id) {
             self::assertStringContainsString('aria-labelledby="' . $id . '-title"', $template);
         }
         foreach (
             [
-            'bf-tools-audit', 'bf-tools-statistics', 'bf-tools-trash', 'bf-tools-log',
+            'bf-tools-audit', 'bf-tools-statistics', 'bf-tools-trash', 'bf-tools-log', 'bf-tools-mcp',
             'bf-tools-install', 'bf-tools-export', 'bf-tools-manage',
             ] as $tile
         ) {
@@ -55,8 +55,11 @@ final class ToolsPageTemplateTest extends TestCase
         foreach (['import', 'export', 'update'] as $layout) {
             self::assertStringContainsString("'layout' => '$layout'", $template);
         }
-        self::assertStringContainsString('option=com_config&view=component&component=com_breezingformsng', $template);
-        self::assertStringContainsString('$view->canConfigure', $template);
+        $mcpPage = (string) file_get_contents(
+            __DIR__ . '/../../administrator/components/com_breezingformsng/tmpl/dashboard/mcp.php'
+        );
+        self::assertStringContainsString('option=com_config&view=component&component=com_breezingformsng', $mcpPage);
+        self::assertStringContainsString('$view->canConfigure', $mcpPage);
     }
 
     public function testTrashTileShowsHowManyRecordsItHolds(): void

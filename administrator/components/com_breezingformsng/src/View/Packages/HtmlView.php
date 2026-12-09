@@ -202,7 +202,6 @@ final class HtmlView extends BaseHtmlView
                 }
             }
             $this->canInstallSample = $this->getCurrentUser()->authorise('core.admin', 'com_breezingformsng');
-            $this->canConfigure = $this->getCurrentUser()->authorise('core.admin', 'com_breezingformsng');
             HTMLHelper::_('bootstrap.collapse');
             $this->getDocument()->getWebAssetManager()
                 ->useStyle('com_breezingformsng.dashboard-style')

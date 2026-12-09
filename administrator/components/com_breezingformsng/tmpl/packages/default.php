@@ -15,7 +15,6 @@ defined("_JEXEC") or die;
 use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Router\Route;
-use Joomla\CMS\Uri\Uri;
 
 /** @var \Vcmb\Component\BreezingformsNG\Administrator\View\Packages\HtmlView $this */
 /** @var \Vcmb\Component\BreezingformsNG\Administrator\View\Packages\HtmlView $view */
@@ -23,9 +22,6 @@ use Joomla\CMS\Uri\Uri;
 /** @psalm-suppress InvalidScope */
 $view = $this;
 $mcpActive = $view->mcpEnabled && $view->mcpRouted;
-$mcpEndpoint = Uri::root() . 'api/index.php/v1/breezingformsng/mcp';
-$logo = Uri::root(true) . '/media/com_breezingformsng/images/mcp/';
-$logoAlt = htmlspecialchars(Text::_('COM_BREEZINGFORMSNG_MCP_STATUS_LOGO_ALT'), ENT_QUOTES, 'UTF-8');
 $layoutUrl = static fn (string $layout): string => Route::_(
     'index.php?option=com_breezingformsng&view=packages&layout=' . $layout
 );
@@ -43,6 +39,8 @@ $maintenanceTiles = [
         'desc' => 'COM_BREEZINGFORMSNG_TOOLS_TILE_TRASH_DESC', 'url' => $dashboardUrl('trash'), 'badge' => $view->trashedTotal],
     ['id' => 'bf-tools-log', 'icon' => 'fa-file-lines', 'title' => 'COM_BREEZINGFORMSNG_TOOLS_LOG_TITLE',
         'desc' => 'COM_BREEZINGFORMSNG_TOOLS_TILE_LOG_DESC', 'url' => $dashboardUrl('log')],
+    ['id' => 'bf-tools-mcp', 'icon' => 'fa-robot', 'title' => 'COM_BREEZINGFORMSNG_CONFIG_MCP_FIELDSET',
+        'desc' => 'COM_BREEZINGFORMSNG_TOOLS_TILE_MCP_DESC', 'url' => $dashboardUrl('mcp'), 'state' => $mcpActive],
 ];
 $packageTiles = [
     ['id' => 'bf-tools-install', 'layout' => 'import', 'label' => 'COM_BREEZINGFORMSNG_TOOLS_TILE_INSTALL',
@@ -73,6 +71,15 @@ $renderTile = static function (array $tile) use ($layoutUrl): string {
             . number_format((int) $tile['badge'], 0, '.', ' ') . '<span class="visually-hidden"> – '
             . htmlspecialchars(Text::plural('COM_BREEZINGFORMSNG_TOOLS_TRASH_TOTAL', (int) $tile['badge']), ENT_QUOTES, 'UTF-8')
             . '</span></span>';
+    }
+
+    // The state of a switchable feature: green when it works, grey when it does not.
+    if (array_key_exists('state', $tile)) {
+        $badge = $tile['state']
+            ? '<span class="bf-tile__badge badge bg-success" data-mcp-state="enabled">'
+                . htmlspecialchars(Text::_('COM_BREEZINGFORMSNG_MCP_STATUS_ENABLED'), ENT_QUOTES, 'UTF-8') . '</span>'
+            : '<span class="bf-tile__badge badge bg-secondary" data-mcp-state="disabled">'
+                . htmlspecialchars(Text::_('COM_BREEZINGFORMSNG_MCP_STATUS_DISABLED'), ENT_QUOTES, 'UTF-8') . '</span>';
     }
 
     $inner = $badge . '<span class="bf-tile__icon fa-solid ' . $tile['icon'] . '" aria-hidden="true"></span>'
@@ -125,50 +132,6 @@ require JPATH_COMPONENT_ADMINISTRATOR . '/tmpl/dashboard/default.php';
     </div>
 
     <div class="col-lg-6 d-flex flex-column gap-3">
-        <section class="card" id="bf-mcp-status" aria-labelledby="bf-mcp-status-title">
-            <div class="card-header d-flex flex-wrap align-items-center justify-content-between gap-2">
-                <h2 class="h5 mb-0" id="bf-mcp-status-title"><?= Text::_('COM_BREEZINGFORMSNG_CONFIG_MCP_FIELDSET'); ?></h2>
-                <span class="d-flex align-items-center gap-2">
-                    <?php if ($mcpActive) : ?>
-                        <span class="badge bg-success" data-mcp-state="enabled">
-                            <span class="icon-check" aria-hidden="true"></span>
-                            <?= Text::_('COM_BREEZINGFORMSNG_MCP_STATUS_ENABLED'); ?>
-                        </span>
-                    <?php else : ?>
-                        <span class="badge bg-secondary" data-mcp-state="disabled">
-                            <span class="icon-times" aria-hidden="true"></span>
-                            <?= Text::_('COM_BREEZINGFORMSNG_MCP_STATUS_DISABLED'); ?>
-                        </span>
-                    <?php endif; ?>
-                    <?php if ($view->canConfigure) : ?>
-                        <a class="text-body" href="<?= Route::_('index.php?option=com_config&view=component&component=com_breezingformsng'); ?>"
-                            title="<?= htmlspecialchars(Text::_('JOPTIONS'), ENT_QUOTES, 'UTF-8'); ?>">
-                            <span class="icon-cogs" aria-hidden="true"></span>
-                            <span class="visually-hidden"><?= Text::_('JOPTIONS'); ?></span>
-                        </a>
-                    <?php endif; ?>
-                </span>
-            </div>
-            <div class="card-body">
-                <img class="bf-mcp-logo bf-mcp-logo--light mb-2" src="<?= $logo; ?>light.svg" width="1338" height="195" alt="<?= $logoAlt; ?>">
-                <img class="bf-mcp-logo bf-mcp-logo--dark mb-2" src="<?= $logo; ?>dark.svg" width="1338" height="195" alt="<?= $logoAlt; ?>">
-                <p>
-                    <?php if ($mcpActive) : ?>
-                        <?= Text::_('COM_BREEZINGFORMSNG_TOOLS_MCP_ENABLED_DESC'); ?>
-                    <?php elseif ($view->mcpEnabled) : ?>
-                        <?= Text::_('COM_BREEZINGFORMSNG_MCP_STATUS_PLUGIN_DISABLED'); ?>
-                    <?php else : ?>
-                        <?= Text::_('COM_BREEZINGFORMSNG_MCP_STATUS_DISABLED_DESC'); ?>
-                    <?php endif; ?>
-                </p>
-                <?php if ($mcpActive) : ?>
-                    <p class="small fw-bold mb-1" id="bf-mcp-endpoint-label"><?= Text::_('COM_BREEZINGFORMSNG_TOOLS_MCP_ENDPOINT'); ?></p>
-                    <code class="d-block p-3 mb-3 bg-body-tertiary border rounded" aria-labelledby="bf-mcp-endpoint-label"><?= htmlspecialchars($mcpEndpoint, ENT_QUOTES, 'UTF-8'); ?></code>
-                <?php endif; ?>
-                <p class="small text-body-secondary mb-0"><?= Text::_('COM_BREEZINGFORMSNG_MCP_STATUS_NOT_ENDORSED'); ?></p>
-            </div>
-        </section>
-
         <section class="accordion" id="bf-tools-sample" aria-labelledby="bf-tools-sample-title">
             <?php
             $selectableSamples = 0;

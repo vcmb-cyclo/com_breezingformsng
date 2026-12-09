@@ -10,7 +10,10 @@
 .bf-about-top > .bf-about-intro {
     flex: 0 1 23rem;
 }
-.bf-about-top > .bf-about-version-accordion {
+.bf-about-top > .bf-about-version-accordion.card {
+    background: transparent;
+    border: 0;
+    box-shadow: none;
     flex: 1 1 30rem;
     min-width: 0;
     container-type: inline-size;
@@ -124,11 +127,7 @@
 }
 .bf-about-version-card {
     --bf-version-line: var(--bs-border-color, #aab4c0);
-    background-color: var(--bs-body-bg);
-    border: 1px solid var(--bf-version-line);
-    border-radius: 0;
-    overflow: hidden;
-    margin-top: 1rem;
+    margin-top: .5rem;
 }
 .bf-about-version-header {
     display: flex;
