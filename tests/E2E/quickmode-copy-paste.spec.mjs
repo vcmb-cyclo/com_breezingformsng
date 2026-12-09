@@ -90,9 +90,22 @@ test('a section copied in one form is pasted into another and survives a save', 
     await ready(page);
     expect(await elements(page)).toEqual([{ name: 'copied_field', label: 'Copied field' }]);
 
-    // A second paste finds the name taken.
+    // A second paste finds the name taken, even typed just before and in another case.
+    await anchor(page, await nodeId(page, 'element')).click();
+    await page.locator('#bfElementName').fill('Copied_Field');
     await menu(page, await nodeId(page, 'page'), 'Paste');
-    const names = (await elements(page)).map((element) => element.name);
+    const names = (await elements(page)).map((element) => element.name.toLowerCase());
     expect(new Set(names).size).toBe(2);
+
+    // Both fields keep their own stored element, which only a second save can tell.
+    await save(page);
+    await anchor(page, await nodeId(page, 'element')).click();
+    await page.locator('#bfElementLabel').fill('Renamed label');
+    await anchor(page, await nodeId(page, 'page')).click();
+    await save(page);
+    expect(await elements(page)).toHaveLength(2);
+    // The editor reads its own tree: the stored rows are what a lost field leaves.
+    const stored = await page.evaluate(() => window.BFQMApp.treeModel.getElements().map((node) => node.properties.dbId));
+    expect(new Set(stored).size).toBe(2);
     await page.screenshot({ path: 'test-results/quickmode-copy-paste.png' });
 });

@@ -483,15 +483,15 @@ export class QuickmodeTreeModel {
         if (type === 'element') {
             const name = node.properties.bfName;
 
-            if (keepNames && name && !this.nodes.has(name) && !reserved.elements.has(name)) {
+            if (keepNames && name && !this.nodes.has(name) && !reserved.elements.has(name.toLowerCase())) {
                 id = name;
             } else {
                 do {
                     id = this.createUniqueIdentifier('bfQuickMode');
-                } while (reserved.elements.has(id));
+                } while (reserved.elements.has(id.toLowerCase()));
             }
 
-            reserved.elements.add(id);
+            reserved.elements.add(id.toLowerCase());
             node.properties.bfName = id;
             node.properties.dbId = 0;
             node.properties.name = id;
@@ -510,6 +510,7 @@ export class QuickmodeTreeModel {
         return node;
     }
 
+    /** Element names are lowercased: the database does not tell their case apart. */
     getReservedNames() {
         const reserved = { elements: new Set(), sections: new Set() };
 
@@ -517,7 +518,7 @@ export class QuickmodeTreeModel {
             const type = this.getNodeType(node);
 
             if (type === 'element') {
-                reserved.elements.add(node.properties?.bfName);
+                reserved.elements.add(String(node.properties?.bfName ?? '').toLowerCase());
             } else if (type === 'section') {
                 reserved.sections.add(node.properties?.name);
             }

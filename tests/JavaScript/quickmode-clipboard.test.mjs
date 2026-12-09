@@ -80,6 +80,16 @@ test('a name already used in the target form is not duplicated', () => {
     assert.equal(pasted.children[1].properties.bfName, 'phone');
 });
 
+// The database compares names without case: two of them would share one stored element.
+test('names differing only by case count as the same name', () => {
+    const target = form([element('Email')]);
+    const pasted = paste(target, { node: section('contact', [element('email'), element('Phone'), element('phone')]), sameForm: false });
+    const names = target.getElements().map((node) => node.properties.bfName.toLowerCase());
+
+    assert.equal(pasted.children[1].properties.bfName, 'Phone');
+    assert.equal(new Set(names).size, names.length);
+});
+
 test('a paste into the same form gives new names, even if the original is gone', () => {
     const clipboard = createQuickmodeClipboard({ storage: memoryStorage(), key: 'k', formId: 1 });
     clipboard.copy(element('email'));
