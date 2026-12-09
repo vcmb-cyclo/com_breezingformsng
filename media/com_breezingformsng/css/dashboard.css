@@ -8,7 +8,7 @@
     gap: 1rem;
 }
 .bf-about-top > .bf-about-intro {
-    flex: 0 1 23rem;
+    flex: 0 0 24rem; /* wide enough for the name of the product, which stands on one line */
 }
 .bf-about-top > .bf-about-version-accordion.card {
     background: transparent;
@@ -20,8 +20,23 @@
 }
 .bf-about-intro {
     display: flex;
-    align-items: center;
+    align-items: flex-start;
     gap: 1rem;
+    position: relative;
+}
+/* The name of the product stands at the top, partly behind the logo, and the links under it. */
+.bf-about-intro > .bf-about-intro-media {
+    z-index: 1;
+}
+.bf-about-intro-content > p {
+    left: 6.5rem;
+    position: absolute !important;
+    top: 0;
+    white-space: nowrap;
+    z-index: 0;
+}
+.bf-about-intro-content > .bf-about-intro-links {
+    margin-top: 2rem;
 }
 .bf-about-intro-media {
     position: relative;
@@ -124,6 +139,15 @@
     .bf-about-intro {
         flex-wrap: wrap;
     }
+    /* On a narrow screen the name goes back under the logo, on as many lines as needed. */
+    .bf-about-intro-content > p {
+        left: auto;
+        position: static !important;
+        white-space: normal;
+    }
+    .bf-about-intro-content > .bf-about-intro-links {
+        margin-top: .35rem;
+    }
 }
 .bf-about-version-card {
     --bf-version-line: var(--bs-border-color, #aab4c0);
@@ -166,6 +190,16 @@
     content: "\2713";
 }
 .bf-about-platform-badge--joomla::before {
+    content: none;
+}
+/* The version of the component, as a badge like the platforms, in the blue of its tile below. */
+.bf-about-platform-badge--version {
+    background-color: var(--bs-primary-bg-subtle, #cfe2ff);
+    color: var(--bs-primary-text-emphasis, #052c65);
+    font-size: .9rem;
+    padding: .45rem .75rem;
+}
+.bf-about-platform-badge--version::before {
     content: none;
 }
 .bf-about-version-grid {

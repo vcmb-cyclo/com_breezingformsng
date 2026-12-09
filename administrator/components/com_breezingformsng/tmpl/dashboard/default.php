@@ -623,9 +623,10 @@ HTMLHelper::_('bootstrap.collapse');
             <h3 class="h5 mb-0 bf-about-version-title">
                 <button type="button" id="bf-about-version-toggle" class="bf-collapse-toggle collapsed btn p-0 border-0 bg-transparent text-reset text-start d-flex align-items-center gap-2"
                     data-bs-toggle="collapse" data-bs-target="#bf-about-version-collapse"
-                    aria-expanded="false" aria-controls="bf-about-version-collapse">
+                    aria-expanded="false" aria-controls="bf-about-version-collapse"
+                    title="<?php echo htmlspecialchars(Text::_('COM_BREEZINGFORMSNG_VERSION_INFORMATION'), ENT_QUOTES, 'UTF-8'); ?>">
                     <span class="icon-chevron-down bf-collapse-icon" aria-hidden="true"></span>
-                    <?php echo Text::_('COM_BREEZINGFORMSNG_VERSION_INFORMATION'); ?>
+                    <span class="bf-about-platform-badge bf-about-platform-badge--version"><?php echo htmlspecialchars(Text::_('COM_BREEZINGFORMSNG_VERSION_LABEL') . ' ' . $versionValue, ENT_QUOTES, 'UTF-8'); ?></span>
                 </button>
             </h3>
             <span class="bf-about-platform-badges" aria-label="<?php echo htmlspecialchars(Text::_('COM_BREEZINGFORMSNG_ABOUT_PLATFORM_BADGES_LABEL'), ENT_QUOTES, 'UTF-8'); ?>">
