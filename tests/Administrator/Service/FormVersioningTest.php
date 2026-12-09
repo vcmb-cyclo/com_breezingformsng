@@ -68,7 +68,7 @@ final class FormVersioningTest extends TestCase
     {
         $quickmode = $this->read('administrator/components/com_breezingformsng/src/Controller/QuickmodeController.php');
         $forms = $this->read('administrator/components/com_breezingformsng/src/Controller/FormsController.php');
-        $app = $this->read('media/com_breezingformsng/js/admin/quickmode-app.js');
+        $app = $this->read('media/com_breezingformsng/js/admin/quickmode-save.js');
 
         // The QuickMode structure save records only when no Options post follows it.
         self::assertStringContainsString("recordVersion: JQuery('#bfOptionsFieldsWrap').length === 0 ? 1 : 0", $app);

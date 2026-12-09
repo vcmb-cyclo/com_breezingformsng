@@ -2,6 +2,21 @@
 
 Historical GitHub prerelease notes: [6.1.0 RCs](docs/release-archive/6.1.0-RC.md) and [6.1.1 RCs](docs/release-archive/6.1.1-RC.md). The Git tags remain available for code comparisons.
 
+## 6.1.2-RC4
+
+### Changed
+
+- Group the Advanced tab settings in cards and show on/off settings as switches.
+- Show MCP as a dashboard box with its own page and breadcrumb.
+- Show the version as a badge and credit the authors on the dashboard.
+- Narrow the Available values list and widen the Value field in the form editor.
+
+### Fixed
+
+- Keep Save and the unsaved counter active after undoing then redoing changes.
+- Show striped rows and row highlighting on all administrator lists.
+- Keep the Atum page background in the administrator.
+
 ## 6.1.2-RC3
 
 ### Changed

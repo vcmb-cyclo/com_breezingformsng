@@ -3,6 +3,22 @@
     <changelog>
         <element>com_breezingformsng</element>
         <type>component</type>
+        <version>6.1.2-RC4</version>
+        <change>
+            <item>Group the Advanced tab settings in cards and show on/off settings as switches.</item>
+            <item>Show MCP as a dashboard box with its own page and breadcrumb.</item>
+            <item>Show the version as a badge and credit the authors on the dashboard.</item>
+            <item>Narrow the Available values list and widen the Value field in the form editor.</item>
+        </change>
+        <fix>
+            <item>Keep Save and the unsaved counter active after undoing then redoing changes.</item>
+            <item>Show striped rows and row highlighting on all administrator lists.</item>
+            <item>Keep the Atum page background in the administrator.</item>
+        </fix>
+    </changelog>
+    <changelog>
+        <element>com_breezingformsng</element>
+        <type>component</type>
         <version>6.1.2-RC3</version>
         <change>
             <item>Improve the QuickMode editor layout at reduced heights and widths, including closer labels, wider Value fields and better-aligned controls.</item>

@@ -40,7 +40,7 @@ final class VersionNoteFieldTest extends TestCase
     {
         $layout = file_get_contents(self::BASE . '/layouts/forms/advanced_options.php');
         $controller = file_get_contents(self::BASE . '/src/Controller/FormsController.php');
-        $script = file_get_contents(__DIR__ . '/../../media/com_breezingformsng/js/admin/quickmode-app.js');
+        $script = file_get_contents(__DIR__ . '/../../media/com_breezingformsng/js/admin/quickmode-save.js');
 
         self::assertIsString($layout);
         self::assertIsString($controller);
