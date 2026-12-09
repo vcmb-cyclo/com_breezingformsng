@@ -45,7 +45,7 @@ $author = static function (mixed $value) use ($authorNames, $view): string {
         <?= Text::_('JGLOBAL_NO_MATCHING_RESULTS'); ?>
       </div>
     <?php else: ?>
-      <table class="table" id="pieceList" data-name="bfng-pieces">
+      <table class="table table-striped table-hover" id="pieceList" data-name="bfng-pieces">
         <caption class="visually-hidden"><?= Text::_('COM_BREEZINGFORMSNG_MANAGEPIECES'); ?></caption>
         <thead>
           <tr>

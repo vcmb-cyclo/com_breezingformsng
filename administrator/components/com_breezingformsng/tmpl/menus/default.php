@@ -33,7 +33,7 @@ $canManageCheckin = $user->authorise('core.manage', 'com_checkin');
         <?= Text::_('JGLOBAL_NO_MATCHING_RESULTS'); ?>
       </div>
     <?php else: ?>
-      <table class="table" id="menuList">
+      <table class="table table-striped table-hover" id="menuList">
         <caption class="visually-hidden"><?= Text::_('COM_BREEZINGFORMSNG_MANAGEMENUS'); ?></caption>
         <thead>
           <tr>
