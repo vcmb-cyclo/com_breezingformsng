@@ -15,7 +15,7 @@ test.describe('sample data of the Tools screen', () => {
         await page.route('**/plg_system_guidedtours/**', (route) => route.abort());
         await page.goto(ADMIN);
         await loginAsAdmin(page);
-        await page.goto(`${ADMIN}?option=com_breezingformsng&view=packages`);
+        await page.goto(`${ADMIN}?option=com_breezingformsng&view=packages&layout=samples`);
     });
 
     test.afterAll(async () => {
@@ -25,15 +25,11 @@ test.describe('sample data of the Tools screen', () => {
     const boxes = () => page.locator('#bf-tools-sample-form input[name="samples[]"]:not(:disabled)');
     const button = () => page.locator('#bf-tools-sample-install');
 
-    test('the sample data is a closed accordion, opened by its title', async () => {
-        const toggle = page.locator('#bf-tools-sample-title button');
-        await expect(toggle).toHaveAttribute('aria-expanded', 'false');
-        await expect(page.locator('#bf-tools-sample-form')).toBeHidden();
+    test('the Examples box of the tools page opens the screen of the sample data', async () => {
+        await page.goto(`${ADMIN}?option=com_breezingformsng&view=packages`);
+        await page.locator('#bf-tools-samples').click();
 
-        await toggle.click();
-
-        await expect(toggle).toHaveAttribute('aria-expanded', 'true');
-        await expect(page.locator('#bf-tools-sample-panel')).toHaveClass(/\bshow\b/);
+        await expect(page).toHaveURL(/layout=samples/);
         await expect(page.locator('#bf-tools-sample-form')).toBeVisible();
     });
 

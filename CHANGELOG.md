@@ -10,6 +10,7 @@ Historical GitHub prerelease notes: [6.1.0 RCs](docs/release-archive/6.1.0-RC.md
 - Show MCP as a dashboard box with its own page and breadcrumb.
 - Show the version as a badge and credit the authors on the dashboard.
 - Hide the dashboard presentation block with a discreet cross, and bring it back with a small button.
+- Open the sample forms from an Examples box with their own screen.
 - Narrow the Available values list and widen the Value field in the form editor.
 
 ### Fixed

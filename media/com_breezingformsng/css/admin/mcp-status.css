@@ -38,7 +38,6 @@
 }
 .row.g-3:has(#bf-tools-maintenance) #bf-tools-maintenance { order: 1; }
 .row.g-3:has(#bf-tools-maintenance) #bf-tools-packages { order: 3; }
-.row.g-3:has(#bf-tools-maintenance) #bf-tools-sample { order: 4; }
 
 .bf-tile {
     background: var(--template-bg-light);

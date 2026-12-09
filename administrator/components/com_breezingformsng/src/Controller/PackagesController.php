@@ -132,7 +132,7 @@ final class PackagesController extends BaseController
         $app = Factory::getApplication();
         $this->assertAuthorised();
         $this->checkToken();
-        $home = Route::_('index.php?option=com_breezingformsng&view=packages', false);
+        $home = Route::_('index.php?option=com_breezingformsng&view=packages&layout=samples', false);
         $input = $app->getInput();
         // Only plain names count: a nested value in the request is ignored.
         $slugs = array_values(array_unique(array_filter(
