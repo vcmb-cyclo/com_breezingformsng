@@ -1,26 +1,25 @@
 ---
 name: joomla6-accessibility
-description: Accessibilité (WCAG 2.2 AA) des interactions JavaScript Joomla 6 : clavier, focus, ARIA, annonces dynamiques.
+description: À utiliser lorsqu'une tâche crée ou modifie une interaction et que son accessibilité clavier, focus, ARIA ou annonce dynamique doit être conçue ou vérifiée.
 ---
 
 # Accessibilité Joomla 6
 
-Cible : WCAG 2.2 AA (et RGAA si le projet l'exige).
+Cible : exigences d'accessibilité du projet ; ne pas déclarer la conformité WCAG
+ou RGAA à partir de cette checklist seule.
 
 ## Principes
-- HTML natif d'abord (`<button>`, `<details>`, `<dialog>`) ; ARIA seulement en complément.
+- HTML natif d'abord (`<button>`, `<details>`, `<dialog>`) ; n'ajouter ARIA que lorsque le HTML natif n'exprime pas déjà le rôle ou l'état.
 - Tout est utilisable au clavier ; focus visible ; pas de piège clavier ; ordre logique.
-- Modale : `<dialog>` + `showModal()` (focus piégé et Échap natifs) ; rendre le focus à l'élément déclencheur.
+- Modale : préférer un mécanisme natif adapté ; vérifier ouverture, fermeture, Échap, focus initial et restitution du focus dans le parcours réel.
 - États : `aria-expanded`, `aria-controls`, `aria-current`, `aria-selected` tenus à jour par le JS.
 - Mises à jour dynamiques annoncées : zone `aria-live="polite"` (`role="alert"` pour les erreurs).
 - Erreurs de formulaire reliées au champ (`aria-describedby`, `aria-invalid`).
 - Cibles tactiles suffisantes ; respect de `prefers-reduced-motion`.
 
-## Tests
-Clavier seul, lecteur d'écran, contrastes, zoom 200 %, responsive, états désactivé/chargement.
+## Vérification
+Tester au clavier les parcours et états (désactivé, chargement, erreur, ouvert), le focus visible, le zoom et une technologie d'assistance lorsque disponible. Vérifier contrastes et tailles de cibles selon le référentiel visé et ses exceptions.
 
 ## Règle commune
 
-Avant de proposer du code, vérifier la documentation et les API de la version
-Joomla réellement installée (source du CMS ou documentation versionnée).
-Ne pas reprendre d'exemples Joomla 3/4/5 sans les valider sur cette version.
+Éviter de dupliquer les noms accessibles dans le texte visible et les attributs ARIA. Vérifier les composants Joomla déjà présents avant d'en réimplémenter le comportement.

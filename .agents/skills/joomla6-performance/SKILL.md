@@ -1,30 +1,31 @@
 ---
 name: joomla6-performance
-description: Performance JavaScript des templates et extensions Joomla 6 : chargement, exécution, mémoire, mesure.
+description: Utiliser pour diagnostiquer ou optimiser une performance JavaScript mesurée (chargement, exécution, mémoire) dans Joomla 6.
 ---
 
 # Performance JavaScript Joomla 6
 
 ## Chargement
-Assets via Web Asset Manager, uniquement dans les vues qui en ont besoin ; modules ES (différés) ;
-`import()` dynamique pour le code rarement utilisé ; pas de dépendance superflue.
+Charger les ressources dans le contexte qui les utilise. Envisager le découpage
+ou le chargement différé uniquement si la fréquence d'usage et la mesure le justifient.
 
 ## Exécution
-Délégation d'événements ; lectures DOM groupées avant écritures ; `requestAnimationFrame`
-pour l'animation ; `debounce`/`throttle` pour `scroll`/`resize`/saisie ; écouteurs `passive`.
+Synchroniser les animations avec `requestAnimationFrame`. Appliquer `debounce` ou
+`throttle` seulement si cela correspond à la sémantique attendue. Rendre un écouteur
+`passive` uniquement s'il n'a pas besoin d'annuler l'événement.
 
 ## Différé
-`IntersectionObserver`, `loading="lazy"` sur images et iframes.
+Utiliser `IntersectionObserver` ou le chargement natif différé lorsqu'ils améliorent
+le cas mesuré ; ne pas différer les ressources essentielles au rendu initial.
 
 ## Mémoire
-Retirer les écouteurs (`AbortController`), ne pas garder de références à des nœuds supprimés.
+Libérer les écouteurs et références quand le composant est détruit ou remplacé ;
+choisir le mécanisme de nettoyage adapté à son cycle de vie.
 
 ## Mesure
-Lighthouse, Core Web Vitals, Performance API, onglet Performance.
-Mesurer avant et après chaque optimisation ; ne pas optimiser sans mesure.
+Choisir un profil adapté (Performance API, outils navigateur ou métrique terrain),
+reproduire le même scénario avant/après et vérifier que l'optimisation ne dégrade pas
+le comportement. Ne pas présenter une optimisation supposée comme un gain mesuré.
 
-## Règle commune
-
-Avant de proposer du code, vérifier la documentation et les API de la version
-Joomla réellement installée (source du CMS ou documentation versionnée).
-Ne pas reprendre d'exemples Joomla 3/4/5 sans les valider sur cette version.
+Préserver fonctionnalité, accessibilité et chargement des dépendances ; consulter
+`joomla6-web-asset-manager` pour les règles d'assets.

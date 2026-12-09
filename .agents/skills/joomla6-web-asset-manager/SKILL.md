@@ -1,13 +1,12 @@
 ---
 name: joomla6-web-asset-manager
-description: Déclaration et chargement des scripts et styles avec le Web Asset Manager de Joomla 6 (joomla.asset.json, dépendances, versions).
+description: Utiliser pour déclarer, dépendancer ou charger des scripts/styles avec le Web Asset Manager Joomla 6 et pour diagnostiquer leur ordre ou leur disponibilité.
 ---
 
 # Web Asset Manager Joomla 6
 
 ## Règle
-Enregistrer et charger toutes les ressources par le Web Asset Manager ; ne pas utiliser
-`addScript()` / `addStyleSheet()` dépréciés ni balises `<script>` écrites à la main.
+Privilégier le Web Asset Manager pour enregistrer et charger les ressources, conformément aux conventions du dépôt. Ne pas qualifier une API de dépréciée sans vérifier sa version ; éviter les balises script/style construites ad hoc.
 
 ## Déclaration : `media/com_example/joomla.asset.json`
 ```json
@@ -23,16 +22,16 @@ Enregistrer et charger toutes les ressources par le Web Asset Manager ; ne pas u
       "dependencies": ["core"],
       "attributes": { "type": "module" }
     },
-    { "name": "com_example.app", "type": "style", "uri": "com_example/app.css" }
+    { "name": "com_example.app-style", "type": "style", "uri": "com_example/app.css" }
   ]
 }
 ```
-Le `uri` est relatif à `media/` ; Joomla ajoute la version et le cache-busting.
+Valider la structure, les URI, versions et attributs contre le schéma et le registre correspondant à la version installée ; ne pas supposer que le cache-busting ou les chemins sont identiques dans tous les contextes.
 
 ## Chargement PHP
 ```php
 $wa = $this->getDocument()->getWebAssetManager(); // dans une vue
-$wa->useScript('com_example.app')->useStyle('com_example.app');
+$wa->useScript('com_example.app')->useStyle('com_example.app-style');
 ```
 Hors vue : `Factory::getApplication()->getDocument()->getWebAssetManager()`.
 
@@ -42,18 +41,12 @@ $this->getDocument()->addScriptOptions('com_example', ['url' => Route::_('index.
 Text::script('COM_EXAMPLE_ERROR_GENERIC');
 ```
 
-## Modules, plugins, templates
-- Composant actif et template actif : fichier `joomla.asset.json` pris en compte automatiquement.
-- Module ou plugin : enregistrer explicitement le registre avant `useScript()` :
-  `$wa->getRegistry()->addExtensionRegistryFile('mod_example');`
-- Vérifier que `joomla.asset.json` est bien listé dans `<media>` du manifeste d'installation.
+## Contexte d'enregistrement
+Le mécanisme de découverte varie selon le type d'extension et son emplacement. Vérifier le manifeste et les usages voisins du dépôt ; n'ajouter explicitement un registre qu'après avoir confirmé que ce contexte ne l'enregistre pas déjà.
 
 ## Règles
-Noms d'assets uniques et préfixés ; dépendances déclarées ; aucun script inline
-(si inévitable : `addInlineScript` avec nonce CSP géré par Joomla) ; ne charger que dans les vues concernées.
+Utiliser des noms préfixés et des dépendances explicites. Charger uniquement dans les vues concernées. Pour le code inline, suivre la politique CSP et les API de la version Joomla installée ; ne pas inventer ni transmettre soi-même un nonce.
 
 ## Règle commune
 
-Avant de proposer du code, vérifier la documentation et les API de la version
-Joomla réellement installée (source du CMS ou documentation versionnée).
-Ne pas reprendre d'exemples Joomla 3/4/5 sans les valider sur cette version.
+Tester le manifeste avec les outils disponibles et vérifier que l'asset est bien résolu et chargé dans le contexte qui l'utilise.

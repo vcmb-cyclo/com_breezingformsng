@@ -1,6 +1,9 @@
 ---
 name: joomla6-ajax-fetch
-description: Requêtes AJAX avec Fetch API vers Joomla 6 : URL, jeton CSRF, réponses JSON, erreurs et annulation.
+description: >-
+  Appels Fetch vers des endpoints Joomla 6 avec session : URL, jeton CSRF,
+  erreurs et annulation. Ne pas utiliser pour des API sans session ou une
+  intégration tierce sans adapter l'authentification.
 ---
 
 # AJAX et Fetch dans Joomla 6
@@ -9,35 +12,40 @@ description: Requêtes AJAX avec Fetch API vers Joomla 6 : URL, jeton CSRF, rép
 `fetch`, `FormData`, `URLSearchParams`, `AbortController`. Pas de `jQuery.ajax`.
 
 ## URL et jeton CSRF
-- URL générée côté PHP (`Route::_(…, false)`), transmise par `Joomla.getOptions()` ; ne pas la construire en JS.
-- Jeton CSRF : `Session::getFormToken()` côté PHP, envoyé en JS dans le corps ou l'en-tête ;
-  côté serveur `$this->checkToken()` (ou `Session::checkToken()`).
-- Pour du JSON : `format=json` dans l'URL ; réponse via `JsonResponse` (`success`, `message`, `data`).
+- Construire l'URL côté serveur avec l'API de routage appropriée et la transmettre
+  au JavaScript ; ne pas fabriquer les URLs Joomla en concaténant des chaînes.
+- Pour une requête avec session qui modifie l'état, transmettre le jeton généré
+  côté serveur dans le champ attendu par la vérification CSRF Joomla. Vérifier le
+  mode de requête et la méthode de validation sur le contrôleur concerné ; un
+  jeton CSRF ne remplace ni ACL ni validation d'entrée.
+- Choisir le format de réponse côté serveur et documenter son contrat ; `format=json`
+  ne garantit pas à lui seul une forme particulière de JSON.
 
 ## Exemple
 ```js
-async function post(url, data, { signal } = {}) {
+async function post(url, data, { csrfFieldName, signal } = {}) {
+    const body = data instanceof FormData ? data : new URLSearchParams(data);
+    // Joomla's form token is the request-field name; its value is "1".
+    if (csrfFieldName) body.append(csrfFieldName, '1');
     const response = await fetch(url, {
         method: 'POST',
-        body: data instanceof FormData ? data : new URLSearchParams(data),
+        body,
         headers: { Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
         signal,
     });
     if (!response.ok) throw new Error(`HTTP ${response.status}`);
-    const json = await response.json();
-    if (!json.success) throw new Error(json.message || Joomla.Text._('COM_EXAMPLE_ERROR_GENERIC'));
-    return json.data;
+    return response.json(); // Valider ici le contrat JSON propre à cet endpoint.
 }
 ```
 
 ## Règles
 - Une requête AJAX n'est pas une preuve d'authentification : ACL, CSRF et validation côté serveur.
-- Désactiver le bouton pendant l'envoi ; annuler la requête précédente (`AbortController`).
+- Désactiver le bouton pendant l'envoi si cela évite les doubles soumissions ;
+  n'annuler une requête précédente que si la sémantique de l'action le permet.
 - Erreurs affichées par `Joomla.renderMessages()` ou une zone `aria-live="polite"`.
 - Aucun secret dans les options injectées.
 
 ## Règle commune
 
-Avant de proposer du code, vérifier la documentation et les API de la version
-Joomla réellement installée (source du CMS ou documentation versionnée).
-Ne pas reprendre d'exemples Joomla 3/4/5 sans les valider sur cette version.
+Vérifier les API et le contrat du contrôleur dans le code Joomla et le dépôt
+installés. Ne pas supposer que le serveur accepte le jeton dans un en-tête.

@@ -1,6 +1,6 @@
 ---
 name: joomla6-template-javascript
-description: JavaScript Vanilla dans les templates Joomla 6 (Cassiopeia enfant ou template personnalisé) : assets, structure, accessibilité.
+description: Utiliser uniquement pour du JavaScript dont le propriétaire est un template Joomla 6 (template enfant ou personnalisé), pas pour les assets d'un composant.
 ---
 
 # JavaScript dans les templates Joomla 6
@@ -13,21 +13,18 @@ templates/mon_template/
 ├── joomla.asset.json
 └── js/ (template.js, modules/)
 ```
-(Alternative moderne : `media/templates/site/mon_template/` avec `joomla.asset.json`.)
+(Le chemin média et le manifeste dépendent de la structure réellement déclarée par le template et de la version Joomla ciblée.)
 
 ## Chargement
-Déclarer les assets dans `joomla.asset.json` du template et les charger dans `index.php` :
-`$wa->useScript('template.mon_template.app');`
+Déclarer les assets et les charger depuis le point d'entrée du template qui possède le document. Voir `joomla6-web-asset-manager` et vérifier les chemins du manifeste.
 
 ## Règles
-- Ne jamais modifier Cassiopeia : créer un **template enfant** ou des surcharges (`html/`).
+- Ne pas modifier directement les fichiers d'un template du cœur ou d'un tiers si une surcharge ou un template enfant est la voie de maintenance du projet.
 - Ne pas dépendre de classes CSS internes non garanties ; utiliser des attributs `data-*`.
-- Un fichier par fonctionnalité (menu mobile, accordéon, modale…), pas de monolithe.
+- Séparer les responsabilités quand cela améliore la compréhension ou le test ; ne pas imposer un fichier par contrôle indépendamment du besoin.
 - Tester avec plusieurs instances de module et en responsive.
 - Navigation clavier, états ARIA et focus visibles obligatoires.
 
 ## Règle commune
 
-Avant de proposer du code, vérifier la documentation et les API de la version
-Joomla réellement installée (source du CMS ou documentation versionnée).
-Ne pas reprendre d'exemples Joomla 3/4/5 sans les valider sur cette version.
+Vérifier le template actif, ses surcharges, les assets existants et le comportement sur site avant toute modification.

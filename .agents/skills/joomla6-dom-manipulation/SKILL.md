@@ -1,6 +1,6 @@
 ---
 name: joomla6-dom-manipulation
-description: Manipulation du DOM, délégation d'événements et cycle de vie des composants JavaScript dans Joomla 6.
+description: Utiliser pour initialiser des contrôles DOM Joomla, gérer les instances multiples, événements délégués ou contenu remplacé/injecté.
 ---
 
 # DOM Manipulation Joomla 6
@@ -10,18 +10,19 @@ description: Manipulation du DOM, délégation d'événements et cycle de vie de
 `createElement`, `append`, `replaceChildren`, `toggleAttribute`.
 
 ## Initialisation
-- Joomla charge les scripts en différé : le DOM est prêt, `DOMContentLoaded` souvent inutile
-  pour un module ; le garder pour du code qui peut s'exécuter plus tôt.
-- Marquer les éléments initialisés (`element.dataset.init = '1'`) pour éviter les doublons.
-- Gérer les instances multiples : cibler par `data-*` et `closest()`, jamais par `id` unique en dur.
-- Contenu injecté plus tard (AJAX, Joomla) : délégation d'événements sur un ancêtre stable.
+- Ne présumer ni de l'ordre de chargement ni de l'état du DOM : vérifier l'attribut et le point de chargement avant de décider si une attente est nécessaire.
+- Rendre l'initialisation idempotente si elle peut être appelée plusieurs fois ; choisir un marqueur adapté au cycle de vie réel plutôt qu'ajouter systématiquement `data-init`.
+- Gérer les instances multiples par une racine de composant et des sélecteurs limités à cette racine. N'utiliser un `id` que s'il est unique dans le document.
+- Pour le contenu dynamique, déléguer depuis un ancêtre qui survit au remplacement et vérifier que la cible appartient bien au composant concerné.
 
 ## Exemple de composant à instances multiples
 ```js
 document.querySelectorAll('[data-example-tabs]:not([data-init])').forEach((root) => {
     root.dataset.init = '1';
     root.addEventListener('click', (event) => {
-        const tab = event.target.closest('[role="tab"]');
+        const tab = event.target instanceof Element
+            ? event.target.closest('[role="tab"]')
+            : null;
         if (!tab || !root.contains(tab)) return;
         root.querySelectorAll('[role="tab"]').forEach((t) =>
             t.setAttribute('aria-selected', String(t === tab)));
@@ -34,6 +35,4 @@ Données non fiables : `textContent` ou `createElement`, jamais `innerHTML`.
 
 ## Règle commune
 
-Avant de proposer du code, vérifier la documentation et les API de la version
-Joomla réellement installée (source du CMS ou documentation versionnée).
-Ne pas reprendre d'exemples Joomla 3/4/5 sans les valider sur cette version.
+Consulter `joomla6-accessibility` si la manipulation change un état, le focus ou un contrôle interactif. Les données non fiables doivent rester du texte ou des nœuds construits explicitement, jamais être interprétées comme du HTML.

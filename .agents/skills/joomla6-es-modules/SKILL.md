@@ -1,6 +1,6 @@
 ---
 name: joomla6-es-modules
-description: Organisation du JavaScript Joomla 6 en ES Modules (import/export) et déclaration via le Web Asset Manager.
+description: Utiliser quand un script Joomla doit être organisé en ES modules ou quand des imports/exports et leur chargement sont en jeu.
 ---
 
 # ES Modules Joomla 6
@@ -16,10 +16,8 @@ media/com_example/js/
 ## Règles
 - `export` nommés par défaut ; `export default` seulement pour un module à usage unique.
 - Dépendances explicites, aucune globale.
-- Imports **relatifs avec extension** : `import { init } from './modules/menu.js';`
-  (le navigateur résout depuis l'URL finale du fichier, pas depuis les sources).
-- Pas de bundler requis ; si Vite/esbuild est utilisé, versionner le source ET le fichier construit,
-  et ne déclarer dans `joomla.asset.json` que le fichier construit.
+- Imports relatifs explicites (souvent avec extension) dont les chemins sont valides depuis les URLs réellement servies, pas seulement depuis l'arborescence source.
+- Ne pas introduire de bundler pour le seul fait de découper un fichier. Si un bundler existe déjà, suivre la stratégie de sources, artefacts et déploiement du dépôt.
 
 ## Déclaration de l'asset
 ```json
@@ -30,11 +28,8 @@ media/com_example/js/
   "attributes": { "type": "module" }
 }
 ```
-Un module est différé par nature : inutile d'ajouter `defer`.
-Ne pas mélanger un script classique et un module qui dépendent l'un de l'autre sans l'exprimer.
+Les modules navigateur sont différés par défaut. Ne pas mélanger script classique et module interdépendants sans vérifier leur ordre et leurs dépendances effectifs.
 
 ## Règle commune
 
-Avant de proposer du code, vérifier la documentation et les API de la version
-Joomla réellement installée (source du CMS ou documentation versionnée).
-Ne pas reprendre d'exemples Joomla 3/4/5 sans les valider sur cette version.
+Après découpage, vérifier les chemins servis, l'ordre de chargement, les dépendances et la prise en charge du type d'asset par le registre Joomla du dépôt.
