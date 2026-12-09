@@ -49,7 +49,8 @@
     opacity: 1;
 }
 .bf-about-top > .bf-about-intro {
-    flex: 0 0 24rem; /* wide enough for the name of the product, which stands on one line */
+    flex: 0 1 24rem; /* wide enough for the name of the product, which stands on one line */
+    min-width: 0; /* a phone is narrower than that */
 }
 .bf-about-top > .bf-about-version-accordion.card {
     background: transparent;
