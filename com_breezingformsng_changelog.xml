@@ -21,6 +21,7 @@
             <item>Show Emails, Scripts, Pieces and General as tabs of the form editor, instead of an Options tab.</item>
             <item>Show striped rows and row highlighting on all administrator lists.</item>
             <item>Keep the Atum page background in the administrator.</item>
+            <item>Refuse two field names differing only by case, which could merge two fields.</item>
         </fix>
     </changelog>
     <changelog>

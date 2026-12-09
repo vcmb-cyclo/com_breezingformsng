@@ -79,4 +79,29 @@ final class QuickmodeElementOwnershipTest extends TestCase
         self::assertSame(9, (int) $elements[50]['form']);
         self::assertCount(3, $elements);
     }
+
+    public function testElementsWhoseNamesDifferOnlyByCaseKeepTheirOwnRow(): void
+    {
+        $elements = $this->save([[1, 'a'], [2, 'A']]);
+
+        self::assertSame('Saved a', $elements[1]['title']);
+        self::assertSame('Saved A', $elements[2]['title']);
+        self::assertCount(3, $elements);
+    }
+
+    public function testAnElementTakingTheNameOfARemovedOneKeepsItsRow(): void
+    {
+        $elements = $this->save([[1, 'b']]);
+
+        self::assertSame('Saved b', $elements[1]['title']);
+        self::assertArrayNotHasKey(2, $elements);
+    }
+
+    public function testAnElementIdOfAnotherFormNeverTakesTheRowOfAnotherSavedElement(): void
+    {
+        $elements = $this->save([[50, 'A'], [1, 'a']]);
+
+        self::assertSame('Saved a', $elements[1]['title']);
+        self::assertCount(1, array_filter($elements, static fn (array $row): bool => $row['title'] === 'Saved A'));
+    }
 }
