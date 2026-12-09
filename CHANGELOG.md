@@ -11,7 +11,10 @@ Historical GitHub prerelease notes: [6.1.0 RCs](docs/release-archive/6.1.0-RC.md
 
 ### Fixed
 
-- Keep the form tree label synchronized after renaming an element, page or section.
+- Update the form tree while you type the name of the form, a page, a section or an element.
+- Rename the form, a page, a section or an element from the right-click menu of the form tree.
+- List the custom user fields of the default value picker under their field group.
+- Add icons to the Validation and Options tabs, give the option tabs more room and show the unsaved count of Save as a badge.
 - Disable Save when the editor has no differences and show the number of pending changes when it is dirty.
 - Preserve form data while saving large editor payloads and handle empty or rejected save responses safely.
 - Parse field choices consistently and avoid exposing submitted values through automatic script logging.

@@ -137,8 +137,22 @@ function enhancePanel(select) {
 		group.setAttribute('role', 'group');
 		group.setAttribute('aria-labelledby', heading.id);
 		group.appendChild(heading);
+		var subgroup = '';
+		var subheading = null;
 		options.forEach(function (option) {
 			var item = document.createElement('div');
+			// The recent choices are listed as picked, without their subgroups.
+			var own = className === 'bfng-type-panel__recent' ? '' : option.dataset.bfngSubgroup || '';
+
+			if (own !== subgroup) {
+				subgroup = own;
+				subheading = document.createElement('div');
+				subheading.id = heading.id + 'Sub' + items.length;
+				subheading.className = 'bfng-type-panel__subgroup';
+				subheading.setAttribute('role', 'presentation');
+				subheading.textContent = own;
+				group.appendChild(subheading);
+			}
 			var matchesCurrentUserValue = currentUserValueKey !== '' && option.value === currentUserValueKey;
 
 			// A recent choice is also rendered in its family: keep DOM ids unique while
@@ -146,6 +160,10 @@ function enhancePanel(select) {
 			item.id = prefix + (className === 'bfng-type-panel__recent' ? 'RecentOption-' : 'Option-')
 				+ (option.value || items.length);
 			item.className = 'bfng-type-menu__option ' + option.className;
+			if (own !== '') {
+				item.classList.add('bfng-type-menu__option--grouped');
+				item.setAttribute('aria-describedby', subheading.id);
+			}
 			item.setAttribute('role', 'option');
 			item.setAttribute('aria-selected', option.value === select.value || matchesCurrentUserValue ? 'true' : 'false');
 			item.textContent = option.textContent.trim();

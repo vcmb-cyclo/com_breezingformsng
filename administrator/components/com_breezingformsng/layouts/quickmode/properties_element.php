@@ -10,7 +10,7 @@ defined('_JEXEC') or die;
 
 /** @var string $active_language_code */
 /** @var bool $isAzureBootstrapTheme */
-/** @var list<array{key: string, labelKey?: string, label?: string, groupKey: string, labelArgument?: string}> $userValueOptions */
+/** @var list<array{key: string, labelKey?: string, label?: string, groupKey: string, labelArgument?: string, subGroup?: string}> $userValueOptions */
 use Joomla\CMS\Language\Text;
 
 $userValueOptions = isset($userValueOptions) && is_array($userValueOptions) ? $userValueOptions : [];
@@ -39,7 +39,8 @@ $userValuePicker = static function (string $target) use ($userValueOptions): voi
             <?php foreach ($groupedOptions as $groupKey => $options) : ?>
                 <optgroup label="<?php echo htmlspecialchars(Text::_($groupKey), ENT_QUOTES, 'UTF-8'); ?>"<?php echo $groupKey === 'COM_BREEZINGFORMSNG_QM_USER_VALUE_GROUP_CUSTOM' ? ' data-bfng-user-custom-fields' : ''; ?>>
                     <?php foreach ($options as $option) : ?>
-                        <option value="<?php echo htmlspecialchars($option['key'], ENT_QUOTES, 'UTF-8'); ?>"><?php echo htmlspecialchars(isset($option['label']) ? $option['label'] : (isset($option['labelArgument']) ? Text::sprintf($option['labelKey'] ?? '', $option['labelArgument']) : Text::_($option['labelKey'] ?? '')), ENT_QUOTES, 'UTF-8'); ?></option>
+                        <?php $subGroup = ($option['subGroup'] ?? '') === '' ? '' : htmlspecialchars(Text::_($option['subGroup']), ENT_QUOTES, 'UTF-8'); ?>
+                        <option value="<?php echo htmlspecialchars($option['key'], ENT_QUOTES, 'UTF-8'); ?>"<?php echo $subGroup === '' ? '' : ' data-bfng-subgroup="' . $subGroup . '" data-keywords="' . $subGroup . '"'; ?>><?php echo htmlspecialchars(isset($option['label']) ? $option['label'] : (isset($option['labelArgument']) ? Text::sprintf($option['labelKey'] ?? '', $option['labelArgument']) : Text::_($option['labelKey'] ?? '')), ENT_QUOTES, 'UTF-8'); ?></option>
                     <?php endforeach; ?>
                 </optgroup>
             <?php endforeach; ?>

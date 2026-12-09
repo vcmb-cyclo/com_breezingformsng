@@ -261,16 +261,17 @@ joomla-toolbar-button[task="save"] { position: relative; overflow: visible; }
   min-inline-size: 1.125rem;
   block-size: 1.125rem;
   padding-inline: .2rem;
-  border: 1px solid var(--bfng-warning);
+  /* The toolbar is outside .bfng, where the colour tokens live: same values here. */
   border-radius: 999px;
-  background: var(--bfng-surface);
-  color: var(--bfng-warning);
+  background: #96650f;
+  color: #fff;
   font-size: .6875rem;
   font-weight: 700;
   line-height: 1;
   pointer-events: none;
 }
 .bfng-save-change-count[hidden] { display: none; }
+[data-bs-theme="dark"] .bfng-save-change-count { background: #dba449; color: #131720; }
 
 /* .bfng-tree: cosmetic layer only, over jTree's own tree_component.css.
    jTree owns collapse/expand via .tree li.open/.closed toggling display
@@ -325,6 +326,10 @@ joomla-toolbar-button[task="save"] { position: relative; overflow: visible; }
 }
 /* display above would otherwise win over the hidden attribute. */
 .bfng-tabs__script[hidden] { display: none; }
+/* The tabs of the form options are a second row below those of the editor. */
+#bfOptionsFieldsWrap .nav-tabs.bfng-tabs { margin-top: .75rem; }
+/* Advanced starts as high as the Options tab. */
+#bfQuickModeWrapper #menutab > .tab-content > #fragment-2 > div { padding-top: calc(var(--bfng-space-2) + .75rem); }
 /* #menutab prefix: Bootstrap's own .nav-tabs .nav-link.active rule has
    the same class-only specificity as a bare .bfng-tabs .nav-link.active
    would, and sets color/background from --bs-emphasis-color/--bs-body-bg
@@ -789,6 +794,18 @@ main .bfng-html-modal.modal-dialog {
   flex-direction: column;
   gap: .5rem;
   min-width: 0;
+}
+/* A field group inside the custom fields: its name, then its fields set back. */
+.bfng-type-panel__subgroup {
+  padding: .5rem .5rem .15rem .5rem;
+  font-size: .8125rem;
+  font-weight: 700;
+  opacity: .75;
+}
+.bfng-type-panel__list .bfng-type-menu__option--grouped {
+  margin-inline-start: .75rem;
+  padding-inline-start: .75rem;
+  border-inline-start: 2px solid var(--bfng-border);
 }
 .bfng-type-panel__column > .bfng-type-panel__family + .bfng-type-panel__family {
   margin-top: .5rem;

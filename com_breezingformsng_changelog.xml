@@ -9,7 +9,9 @@
             <item>Keep page and section HTML editing actions usable while content loads and while the editor is scrolled.</item>
         </change>
         <fix>
-            <item>Keep the form tree label synchronized after renaming an element, page or section.</item>
+            <item>Update the form tree while you type the name of the form, a page, a section or an element.</item>
+            <item>Rename the form, a page, a section or an element from the right-click menu of the form tree.</item><item>List the custom user fields of the default value picker under their field group.</item>
+            <item>Add icons to the Validation and Options tabs, give the option tabs more room and show the unsaved count of Save as a badge.</item>
             <item>Disable Save when the editor has no differences and show the number of pending changes when it is dirty.</item>
             <item>Preserve form data while saving large editor payloads and handle empty or rejected save responses safely.</item>
             <item>Parse field choices consistently and avoid exposing submitted values through automatic script logging.</item>

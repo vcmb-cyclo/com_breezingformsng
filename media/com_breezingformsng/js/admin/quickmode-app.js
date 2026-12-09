@@ -829,6 +829,13 @@ import { QuickmodeTreeModel, getTreeKeyCommand } from 'com_breezingformsng.quick
                             var itemType = appScope.treeModel.getNodeType(item);
                             var menuItems = {};
 
+                            menuItems.rename = {
+                                label: Joomla.Text._('COM_BREEZINGFORMSNG_QM_TREE_RENAME'),
+                                action: function () {
+                                    renameFromMenu(node.id);
+                                }
+                            };
+
                             if (itemType === 'section' || itemType === 'element') {
                                 menuItems.copy = {
                                     label: Joomla.Text._('COM_BREEZINGFORMSNG_QM_TREE_COPY'),
@@ -1020,6 +1027,46 @@ import { QuickmodeTreeModel, getTreeKeyCommand } from 'com_breezingformsng.quick
                         appScope.refreshTree();
                     });
 
+                // The field that names each kind of node in the tree.
+                var treeTitleFields = {
+                    root: 'bfFormTitle', page: 'bfPageTitle', section: 'bfSectionTitle', element: 'bfElementLabel'
+                };
+
+                // Opens the node and puts the cursor in its name, ready to be replaced.
+                function renameFromMenu(id) {
+                    var instance = JQuery('#bfElementExplorer').jstree(true);
+
+                    if (!appScope.selectedTreeElement || appScope.selectedTreeElement.attributes.id !== id) {
+                        instance.deselect_all(true);
+                        instance.select_node(id);
+                    }
+                    document.getElementById('fragment-1-tab').click();
+
+                    // After the menu has closed and given the focus back to the tree.
+                    setTimeout(function () {
+                        var type = appScope.treeModel.getNodeType(appScope.selectedTreeElement);
+                        var field = document.getElementById(treeTitleFields[type]);
+                        field.focus();
+                        field.select();
+                    }, 50);
+                }
+
+                // The tree follows the name as it is typed; an emptied field keeps the former one.
+                function renameInTree(instance, field) {
+                    var node = appScope.selectedTreeElement;
+                    var type = appScope.treeModel.getNodeType(node);
+
+                    if (field.id !== treeTitleFields[type] || JQuery.trim(field.value) === '') {
+                        return;
+                    }
+
+                    instance.set_text(node.attributes.id, nodeLabel({
+                        attributes: node.attributes,
+                        properties: node.properties,
+                        data: { title: JQuery('<div/>').text(field.value).html() }
+                    }, type));
+                }
+
                 // Property values only reach dataObject when the panel is committed.
                 // Paint the current selection immediately while typing, then commit
                 // on change so the history and the tree stay in sync without
@@ -1032,6 +1079,7 @@ import { QuickmodeTreeModel, getTreeKeyCommand } from 'com_breezingformsng.quick
                     appScope.rememberModifiedPropertyField(event.target);
                     var instance = JQuery('#bfElementExplorer').jstree(true);
                     if (instance) {
+                        renameInTree(instance, event.target);
                         instance.get_node(appScope.selectedTreeElement.attributes.id, true)
                             .children('.jstree-anchor').addClass('bfng-tree-modified');
                     }

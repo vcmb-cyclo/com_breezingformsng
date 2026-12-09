@@ -187,7 +187,11 @@ class QuickmodeModel extends BaseDatabaseModel
         return $this->ignoredCodeColumns;
     }
 
-    /** @return list<array{key: string, labelKey?: string, label?: string, groupKey: string, labelArgument?: string}> */
+    /**
+     * The custom fields come last, those of a field group together, in the order of the groups.
+     *
+     * @return list<array{key: string, labelKey?: string, label?: string, groupKey: string, labelArgument?: string, subGroup?: string}>
+     */
     public function getUserValueOptions(): array
     {
         $context = 'com_users.user';
@@ -202,12 +206,19 @@ class QuickmodeModel extends BaseDatabaseModel
             ['key' => 'date.datetime', 'labelKey' => 'COM_BREEZINGFORMSNG_QM_USER_VALUE_CURRENT_DATETIME', 'groupKey' => 'COM_BREEZINGFORMSNG_QM_USER_VALUE_GROUP_DATETIME'],
         ];
 
+        // Fields without a group first: a NULL ordering sorts before the others.
         $query = $this->db->createQuery()
-            ->select($this->db->quoteName(['name', 'title']))
-            ->from($this->db->quoteName('#__fields'))
-            ->where($this->db->quoteName('context') . ' = :context')
-            ->where($this->db->quoteName('state') . ' = 1')
-            ->order($this->db->quoteName('title') . ' ASC')
+            ->select($this->db->quoteName(['f.name', 'f.title']))
+            ->select($this->db->quoteName('g.title', 'group_title'))
+            ->from($this->db->quoteName('#__fields', 'f'))
+            ->join(
+                'LEFT',
+                $this->db->quoteName('#__fields_groups', 'g'),
+                $this->db->quoteName('g.id') . ' = ' . $this->db->quoteName('f.group_id')
+            )
+            ->where($this->db->quoteName('f.context') . ' = :context')
+            ->where($this->db->quoteName('f.state') . ' = 1')
+            ->order($this->db->quoteName(['g.ordering', 'g.title', 'f.title']))
             ->bind(':context', $context, ParameterType::STRING);
 
         foreach ($this->db->setQuery($query)->loadObjectList() ?: [] as $field) {
@@ -218,6 +229,7 @@ class QuickmodeModel extends BaseDatabaseModel
                     'key' => 'field.' . $name,
                     'label' => (string) ($field->title ?: $name),
                     'groupKey' => 'COM_BREEZINGFORMSNG_QM_USER_VALUE_GROUP_CUSTOM',
+                    'subGroup' => (string) ($field->group_title ?? ''),
                 ];
             }
         }

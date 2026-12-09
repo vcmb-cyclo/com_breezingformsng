@@ -27,6 +27,7 @@ final class QuickmodeUserValueOptionsTest extends TestCase
         self::assertStringNotContainsString("'key' => 'user.username'", $method);
         self::assertStringContainsString("'key' => 'field.' . \$name,", $method);
         self::assertStringContainsString("'label' => (string) (\$field->title ?: \$name)", $method);
+        self::assertStringContainsString("'subGroup' => (string) (\$field->group_title ?? '')", $method);
         self::assertStringNotContainsString('Text::_(', $method);
         self::assertStringNotContainsString('Text::sprintf(', $method);
     }
