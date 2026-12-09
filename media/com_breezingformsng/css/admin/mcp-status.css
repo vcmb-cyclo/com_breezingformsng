@@ -73,6 +73,19 @@
     margin-bottom: 0.5rem;
 }
 
+.bf-tile__icon--logo {
+    display: block;
+    height: 1.5rem;
+    overflow: hidden; /* only the mark, on the left of the wide logo: the file itself is not altered */
+    width: 1.5rem;
+}
+
+.bf-tile__icon--logo .bf-mcp-logo {
+    height: 1.5rem;
+    vertical-align: top; /* an inline image would sit on the text baseline and lose its bottom */
+    max-width: none;
+}
+
 .bf-tile__title {
     color: var(--template-link-hover-color);
     font-weight: 700;

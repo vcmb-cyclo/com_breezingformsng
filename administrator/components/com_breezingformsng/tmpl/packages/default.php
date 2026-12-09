@@ -15,6 +15,7 @@ defined("_JEXEC") or die;
 use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Router\Route;
+use Joomla\CMS\Uri\Uri;
 
 /** @var \Vcmb\Component\BreezingformsNG\Administrator\View\Packages\HtmlView $this */
 /** @var \Vcmb\Component\BreezingformsNG\Administrator\View\Packages\HtmlView $view */
@@ -22,6 +23,7 @@ use Joomla\CMS\Router\Route;
 /** @psalm-suppress InvalidScope */
 $view = $this;
 $mcpActive = $view->mcpEnabled && $view->mcpRouted;
+$mcpLogo = Uri::root(true) . '/media/com_breezingformsng/images/mcp/';
 $layoutUrl = static fn (string $layout): string => Route::_(
     'index.php?option=com_breezingformsng&view=packages&layout=' . $layout
 );
@@ -33,13 +35,13 @@ $dashboardUrl = static fn (string $layout): string => Route::_(
 $maintenanceTiles = [
     ['id' => 'bf-tools-audit', 'icon' => 'fa-wave-square', 'title' => 'COM_BREEZINGFORMSNG_ABOUT_AUDIT',
         'desc' => 'COM_BREEZINGFORMSNG_TOOLS_TILE_AUDIT_DESC', 'form' => 'bf-tools-audit-form', 'async' => true],
-    ['id' => 'bf-tools-statistics', 'icon' => 'fa-chart-column', 'title' => 'COM_BREEZINGFORMSNG_TOOLS_STATISTICS_TITLE',
-        'desc' => 'COM_BREEZINGFORMSNG_TOOLS_TILE_STATISTICS_DESC', 'url' => $dashboardUrl('statistics')],
     ['id' => 'bf-tools-trash', 'icon' => 'fa-trash-can', 'title' => 'COM_BREEZINGFORMSNG_TOOLS_TRASH_TITLE',
         'desc' => 'COM_BREEZINGFORMSNG_TOOLS_TILE_TRASH_DESC', 'url' => $dashboardUrl('trash'), 'badge' => $view->trashedTotal],
     ['id' => 'bf-tools-log', 'icon' => 'fa-file-lines', 'title' => 'COM_BREEZINGFORMSNG_TOOLS_LOG_TITLE',
         'desc' => 'COM_BREEZINGFORMSNG_TOOLS_TILE_LOG_DESC', 'url' => $dashboardUrl('log')],
-    ['id' => 'bf-tools-mcp', 'icon' => 'fa-robot', 'title' => 'COM_BREEZINGFORMSNG_CONFIG_MCP_FIELDSET',
+    ['id' => 'bf-tools-statistics', 'icon' => 'fa-chart-column', 'title' => 'COM_BREEZINGFORMSNG_TOOLS_STATISTICS_TITLE',
+        'desc' => 'COM_BREEZINGFORMSNG_TOOLS_TILE_STATISTICS_DESC', 'url' => $dashboardUrl('statistics')],
+    ['id' => 'bf-tools-mcp', 'logo' => true, 'title' => 'COM_BREEZINGFORMSNG_TOOLS_MCP_TITLE',
         'desc' => 'COM_BREEZINGFORMSNG_TOOLS_TILE_MCP_DESC', 'url' => $dashboardUrl('mcp'), 'state' => $mcpActive],
 ];
 $packageTiles = [
@@ -52,7 +54,7 @@ $packageTiles = [
 ];
 
 /** One tile: a link, or a submit button of a form when the action needs a POST. */
-$renderTile = static function (array $tile) use ($layoutUrl): string {
+$renderTile = static function (array $tile) use ($layoutUrl, $mcpLogo): string {
     $classes = 'bf-tile' . (!empty($tile['danger']) ? ' bf-tile--danger' : '');
     $title = htmlspecialchars(Text::_($tile['title'] ?? $tile['label']), ENT_QUOTES, 'UTF-8');
     $desc = htmlspecialchars(Text::_($tile['desc']), ENT_QUOTES, 'UTF-8');
@@ -82,7 +84,14 @@ $renderTile = static function (array $tile) use ($layoutUrl): string {
                 . htmlspecialchars(Text::_('COM_BREEZINGFORMSNG_MCP_STATUS_DISABLED'), ENT_QUOTES, 'UTF-8') . '</span>';
     }
 
-    $inner = $badge . '<span class="bf-tile__icon fa-solid ' . $tile['icon'] . '" aria-hidden="true"></span>'
+    // The mark of the MCP logo, shown as the official files give it (light and dark variants), cropped by the CSS.
+    $icon = !empty($tile['logo'])
+        ? '<span class="bf-tile__icon bf-tile__icon--logo" aria-hidden="true">'
+            . '<img class="bf-mcp-logo bf-mcp-logo--light" src="' . $mcpLogo . 'light.svg" alt="">'
+            . '<img class="bf-mcp-logo bf-mcp-logo--dark" src="' . $mcpLogo . 'dark.svg" alt=""></span>'
+        : '<span class="bf-tile__icon fa-solid ' . $tile['icon'] . '" aria-hidden="true"></span>';
+
+    $inner = $badge . $icon
         . '<span class="bf-tile__title">' . $title . '</span>'
         . '<span class="bf-tile__desc">' . $desc . '</span>';
 

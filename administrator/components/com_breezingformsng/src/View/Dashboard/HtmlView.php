@@ -310,6 +310,7 @@ class HtmlView extends BaseHtmlView
             'statistics' => Text::_('COM_BREEZINGFORMSNG_TOOLS_STATISTICS_TITLE'),
             'trash' => Text::_('COM_BREEZINGFORMSNG_TOOLS_TRASH_TITLE'),
             'log' => Text::_('COM_BREEZINGFORMSNG_TOOLS_LOG_TITLE'),
+            'mcp' => Text::_('COM_BREEZINGFORMSNG_TOOLS_MCP_TITLE'),
             default => null,
         };
     }
