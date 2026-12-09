@@ -663,7 +663,7 @@ HTMLHelper::_('bootstrap.collapse');
                         </div>
                         <div class="bf-about-version-tile bf-about-version-tile--author">
                             <span class="bf-about-version-icon"><?php echo Text::_('COM_BREEZINGFORMSNG_AUTHOR_LABEL'); ?></span>
-                            <p class="bf-about-version-value"><?php echo str_replace('+', '+<wbr>', htmlspecialchars((string) $authorDisplay, ENT_QUOTES, 'UTF-8')); ?></p>
+                            <p class="bf-about-version-value"><?php echo str_replace('+', '+<wbr>', htmlspecialchars($authorDisplay, ENT_QUOTES, 'UTF-8')); ?></p>
                             <span class="bf-about-version-sub"><?php echo htmlspecialchars($copyrightLegend, ENT_QUOTES, 'UTF-8'); ?></span>
                         </div>
                         <div class="bf-about-version-tile bf-about-version-tile--license">
