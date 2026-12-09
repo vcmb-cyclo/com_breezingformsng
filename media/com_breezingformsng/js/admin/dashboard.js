@@ -574,7 +574,57 @@
             .catch(function () {});
     }
 
+    // The presentation block of the dashboard can be hidden; the choice is kept in this browser.
+    function initialiseAboutVisibility() {
+        var block = document.querySelector('[data-bf-about-top]');
+        var restore = document.querySelector('[data-bf-about-restore]');
+        var hide = document.querySelector('[data-bf-about-hide]');
+        var show = document.querySelector('[data-bf-about-show]');
+        var key = 'bfng.dashboard.aboutHidden';
+
+        if (!block || !restore || !hide || !show) {
+            return;
+        }
+
+        var apply = function (hidden) {
+            block.hidden = hidden;
+            restore.hidden = !hidden;
+        };
+        var store = function (hidden) {
+            try {
+                if (hidden) {
+                    window.localStorage.setItem(key, '1');
+                } else {
+                    window.localStorage.removeItem(key);
+                }
+            } catch {
+                // Storage can be blocked: the block is then hidden for this visit only.
+            }
+        };
+        var remembered;
+
+        try {
+            remembered = window.localStorage.getItem(key) === '1';
+        } catch {
+            // Without storage, nothing is remembered: the block is shown.
+            remembered = false;
+        }
+
+        apply(remembered);
+        hide.addEventListener('click', function () {
+            apply(true);
+            store(true);
+            show.focus();
+        });
+        show.addEventListener('click', function () {
+            apply(false);
+            store(false);
+            hide.focus();
+        });
+    }
+
     function initialiseAbout() {
+        initialiseAboutVisibility();
         initialiseGithubStars();
         initialiseTableInventorySorting();
         initializeEasterEgg();

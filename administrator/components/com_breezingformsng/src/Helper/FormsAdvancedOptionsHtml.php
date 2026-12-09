@@ -57,8 +57,8 @@ final class FormsAdvancedOptionsHtml
             'email-admin' => $emailAdmin,
             'email-user' => $emailUser,
             'scripts' => (int) ((int) ($f->script1cond ?? 0) > 0) + (int) ((int) ($f->script2cond ?? 0) > 0),
-            'form-pieces' => (int) ((int) ($f->piece1cond ?? 0) > 0) + (int) ((int) ($f->piece2cond ?? 0) > 0),
-            'submit-pieces' => (int) ((int) ($f->piece3cond ?? 0) > 0) + (int) ((int) ($f->piece4cond ?? 0) > 0),
+            'php-pieces' => (int) ((int) ($f->piece1cond ?? 0) > 0) + (int) ((int) ($f->piece2cond ?? 0) > 0)
+                + (int) ((int) ($f->piece3cond ?? 0) > 0) + (int) ((int) ($f->piece4cond ?? 0) > 0),
             'mailchimp' => $countConfigured([
                 $f->mailchimp_api_key ?? '', $f->mailchimp_list_id ?? '', $f->mailchimp_email_field ?? '',
                 $f->mailchimp_checkbox_field ?? '', $f->mailchimp_unsubscribe_field ?? '',

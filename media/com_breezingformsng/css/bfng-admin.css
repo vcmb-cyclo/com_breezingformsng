@@ -326,10 +326,6 @@ joomla-toolbar-button[task="save"] { position: relative; overflow: visible; }
 }
 /* display above would otherwise win over the hidden attribute. */
 .bfng-tabs__script[hidden] { display: none; }
-/* The tabs of the form options are a second row below those of the editor. */
-#bfOptionsFieldsWrap .nav-tabs.bfng-tabs { margin-top: .75rem; }
-/* Advanced starts as high as the Options tab. */
-#bfQuickModeWrapper #menutab > .tab-content > #fragment-2 > div { padding-top: calc(var(--bfng-space-2) + .75rem); }
 /* #menutab prefix: Bootstrap's own .nav-tabs .nav-link.active rule has
    the same class-only specificity as a bare .bfng-tabs .nav-link.active
    would, and sets color/background from --bs-emphasis-color/--bs-body-bg
@@ -438,7 +434,7 @@ joomla-toolbar-button[task="save"] { position: relative; overflow: visible; }
 }
 /* A value can be an expression; reserve it more room than its optional picker. */
 .bfng-user-value-control > :first-child { flex: 1 1 24rem; min-width: 0; }
-.bfng-user-value-control > .bfng-user-value-picker { flex: 0 1 14rem; min-width: 12rem; }
+.bfng-user-value-control > .bfng-user-value-picker { flex: 0 0 10.5rem; min-width: 9rem; }
 .bfng-user-value-picker .bfng-type-menu__button { font-size: var(--bfng-fs-sm); }
 /* A visible explanation sits under the control, past the 190px label and the space after it. */
 .bfng-field__help {
@@ -631,6 +627,109 @@ main .bfng-html-modal.modal-dialog {
 }
 @media (max-width: 900px) {
   .bfng-theme-options { grid-template-columns: 1fr; }
+}
+
+/* Advanced tab of the form: each group of settings sits in its own card. */
+#bfQuickModeWrapper #menutab .bfng-adv-card {
+  background: var(--bfng-surface);
+  border: 1px solid var(--bfng-border);
+  border-radius: var(--bfng-radius-lg);
+  margin: 0 0 var(--bfng-space-6);
+  padding: var(--bfng-space-4) var(--bfng-space-7);
+}
+#bfQuickModeWrapper #menutab .bfng-adv-card__title {
+  color: var(--bfng-text);
+  font-size: var(--bfng-fs-lg);
+  font-weight: 500;
+  margin: 0 0 var(--bfng-space-5);
+  padding: 0;
+}
+#bfQuickModeWrapper #menutab .bfng-adv-card > .form-text { margin: 0 0 var(--bfng-space-5); }
+/* Fields of a card: the label above its control, on a grid that fills the width. */
+#bfQuickModeWrapper #menutab .bfng-adv-card:has(> .bfng-field) {
+  align-items: start;
+  display: grid;
+  gap: var(--bfng-space-5) var(--bfng-space-7);
+  grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr));
+}
+#bfQuickModeWrapper #menutab .bfng-adv-card:has(> .bfng-field) > :not(.bfng-field),
+#bfQuickModeWrapper #menutab .bfng-adv-card .bfng-field:is(:has(textarea), :has(> select)) {
+  grid-column: 1 / -1;
+}
+#bfQuickModeWrapper #menutab .bfng-adv-card .bfng-field {
+  align-items: flex-start;
+  border-bottom: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--bfng-space-2);
+  margin: 0;
+  padding: 0;
+}
+#bfQuickModeWrapper #menutab .bfng-adv-card .bfng-field:hover { background: none; }
+#bfQuickModeWrapper #menutab .bfng-adv-card .bfng-field > .bfng-field__label {
+  flex: none;
+  font-size: var(--bfng-fs-base);
+  font-weight: 500;
+  margin: 0;
+  max-width: 100%;
+  padding: 0;
+  width: auto;
+}
+/* A single checkbox: the box first, then its text, on one line. */
+#bfQuickModeWrapper #menutab .bfng-adv-card .bfng-field:has(> input[type="checkbox"]) {
+  align-items: center;
+  flex-direction: row-reverse;
+  justify-content: flex-end;
+  min-height: 2.5rem;
+}
+/* Every switch of the tab has the size of the ones of the tree settings menu, centred on its text. */
+#bfQuickModeWrapper #menutab .bfng-adv-card .form-check-input[role="switch"] {
+  flex: none;
+  font-size: 1rem;
+  margin: 0;
+}
+#bfQuickModeWrapper #menutab .bfng-adv-card .bfng-theme-option .form-switch {
+  align-items: center;
+  display: flex;
+  margin: 0;
+  min-height: 0;
+  padding: 0;
+}
+/* A single on/off setting is a switch: Bootstrap draws it, the room it keeps beside the box is undone. */
+#bfQuickModeWrapper #menutab .bfng-adv-card .bfng-field.bfng-field--switch {
+  padding-inline-start: 0;
+}
+#bfQuickModeWrapper #menutab .bfng-adv-card .bfng-field--switch > .form-check-input {
+  flex: none;
+  margin: 0;
+}
+#bfQuickModeWrapper #menutab .bfng-adv-card .bfng-field input:is([type="number"], [type="text"]) { width: 8rem; }
+/* The label no longer sits beside the control: undo the room kept for it by the panel rules. */
+#bfQuickModeWrapper #menutab .bfAdvanced .bfng-adv-card .bfng-field.bfng-field > select {
+  max-width: 100%;
+  min-width: min(100%, 26rem);
+  width: auto;
+}
+#bfQuickModeWrapper #menutab .bfAdvanced .bfng-adv-card .bfng-field.bfng-field > textarea {
+  max-width: 100%;
+  width: 100%;
+}
+#bfQuickModeWrapper #menutab .bfAdvanced .bfng-adv-card .bfng-field.bfng-field > input[type="text"] {
+  max-width: 100%;
+  width: 16rem;
+}
+#bfQuickModeWrapper #menutab .bfAdvanced .bfng-adv-card .bfng-field .bfng-field__help { margin-inline-start: 0; }
+/* Yes/No settings: the group title on its own line, then the settings side by side. */
+#bfQuickModeWrapper #menutab .bfng-adv-card .bfng-theme-options {
+  border-bottom: 0;
+  grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr));
+  margin-bottom: var(--bfng-space-3);
+  padding: 0;
+}
+#bfQuickModeWrapper #menutab .bfng-adv-card .bfng-theme-options__title {
+  color: var(--bfng-text-2);
+  font-weight: 500;
+  grid-column: 1 / -1;
 }
 
 /* The type icon of an element named in a table, faded so the name stays first. */
@@ -1016,6 +1115,33 @@ main .bfng-html-modal.modal-dialog {
     position: relative;
 }
 
+/* Library lists: the height and the text of the other fields, instead of the larger ones of Atum. */
+#bfQuickModeWrapper .bf-library-select,
+#bfQuickModeWrapper .bf-library-select .choices__inner,
+#bfQuickModeWrapper .bf-library-select .choices__list--single .choices__item {
+    font-size: 14px;
+    line-height: 20px;
+}
+#bfQuickModeWrapper .bf-library-select .choices__inner {
+    min-height: 32px;
+    padding-block: 0;
+}
+#bfQuickModeWrapper .bf-library-select .choices__list--single {
+    width: 100%;
+    padding-block: 5px;
+}
+
+/* Scripts and pieces: the source follows its title closely. */
+:is(#pane-scripts, #pane-php-pieces) .card-header {
+    padding-block: var(--bfng-space-2);
+}
+:is(#pane-scripts, #pane-php-pieces) .card-body {
+    padding-block: var(--bfng-space-1);
+}
+:is(#pane-scripts, #pane-php-pieces) .card-body > .row {
+    margin-bottom: 0 !important;
+}
+
 /* Dense form editor: the settings stand two by two where the panel is wide enough, so that a
    screen of 1570px holds them without scrolling. */
 #bfQuickModeWrapper #menutab .tab-pane { container-type: inline-size; }
@@ -1049,6 +1175,18 @@ main .bfng-html-modal.modal-dialog {
     max-width: calc(100% - 145px);
   }
   #bfQuickModeWrapper #menutab :is(.bfProperties, .bfValidation, .bfAdvanced) .bfng-field__help { margin-inline-start: 145px; }
+}
+/* The validation of an element reads on one column: its settings are long (type choices, message,
+   script list), and two columns would squeeze them into half of the panel. */
+@container (min-width: 44rem) {
+  #bfQuickModeWrapper #menutab #bfElementValidationPanel :is(div, fieldset):has(> .bfng-field):not([hidden]) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+#bfQuickModeWrapper #menutab #bfValidationScript .bfng-field > :is(select, .choices),
+#bfQuickModeWrapper #menutab #bfValidationScriptLibrary .choices {
+  max-width: 100%;
+  width: 100%;
 }
 /* The margins Joomla leaves around the page cost the editor a line of settings each. */
 body:has(#bfQuickModeWrapper) main { padding-block: var(--bfng-space-3) !important; margin-block: var(--bfng-space-3) !important; }

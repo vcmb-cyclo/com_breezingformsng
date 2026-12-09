@@ -29,19 +29,30 @@ final class ToolsPageTemplateTest extends TestCase
         );
     }
 
-    public function testThreeCardsOneAccordionAndSevenQuickAccessTiles(): void
+    /** The sample data have their own screen, opened by the Examples box. */
+    private function samplesTemplate(): string
+    {
+        return (string) file_get_contents(
+            __DIR__ . '/../../administrator/components/com_breezingformsng/tmpl/packages/samples.php'
+        );
+    }
+
+    public function testTwoCardsAndNineQuickAccessTiles(): void
     {
         $template = $this->template();
 
-        self::assertSame(3, substr_count($template, '<section class="card"'));
-        self::assertSame(1, substr_count($template, '<section class="accordion"'));
-        foreach (['bf-tools-maintenance', 'bf-tools-packages', 'bf-mcp-status', 'bf-tools-sample'] as $id) {
+        self::assertSame(2, substr_count($template, '<section class="card"'));
+        // The sample data are not on this page: a box opens their own screen.
+        self::assertStringNotContainsString('bf-tools-sample', str_replace('bf-tools-samples', '', $template));
+        self::assertStringContainsString("'layout' => 'samples'", $template);
+        self::assertStringContainsString('<section class="card" id="bf-tools-sample"', $this->samplesTemplate());
+        foreach (['bf-tools-maintenance', 'bf-tools-packages'] as $id) {
             self::assertStringContainsString('aria-labelledby="' . $id . '-title"', $template);
         }
         foreach (
             [
-            'bf-tools-audit', 'bf-tools-statistics', 'bf-tools-trash', 'bf-tools-log',
-            'bf-tools-install', 'bf-tools-export', 'bf-tools-manage',
+            'bf-tools-audit', 'bf-tools-statistics', 'bf-tools-trash', 'bf-tools-log', 'bf-tools-mcp',
+            'bf-tools-install', 'bf-tools-export', 'bf-tools-manage', 'bf-tools-samples',
             ] as $tile
         ) {
             self::assertStringContainsString("'id' => '" . $tile . "'", $template);
@@ -55,8 +66,11 @@ final class ToolsPageTemplateTest extends TestCase
         foreach (['import', 'export', 'update'] as $layout) {
             self::assertStringContainsString("'layout' => '$layout'", $template);
         }
-        self::assertStringContainsString('option=com_config&view=component&component=com_breezingformsng', $template);
-        self::assertStringContainsString('$view->canConfigure', $template);
+        $mcpPage = (string) file_get_contents(
+            __DIR__ . '/../../administrator/components/com_breezingformsng/tmpl/dashboard/mcp.php'
+        );
+        self::assertStringContainsString('option=com_config&view=component&component=com_breezingformsng', $mcpPage);
+        self::assertStringContainsString('$view->canConfigure', $mcpPage);
     }
 
     public function testTrashTileShowsHowManyRecordsItHolds(): void
@@ -182,12 +196,12 @@ final class ToolsPageTemplateTest extends TestCase
         $install = substr($controller, (int) strpos($controller, 'public function installSample'));
         $install = substr($install, 0, (int) strpos($install, 'public function import'));
 
-        self::assertStringContainsString('task=packages.installSample', $this->template());
-        self::assertStringContainsString("HTMLHelper::_('form.token')", $this->template());
+        self::assertStringContainsString('task=packages.installSample', $this->samplesTemplate());
+        self::assertStringContainsString("HTMLHelper::_('form.token')", $this->samplesTemplate());
         // The confirmation names the forms ticked: it lives in the script of the card, not in the template.
         $script = (string) file_get_contents(__DIR__ . '/../../media/com_breezingformsng/js/admin/tools-samples.js');
         self::assertStringContainsString('window.confirm', $script);
-        self::assertStringContainsString('data-confirm', $this->template());
+        self::assertStringContainsString('data-confirm', $this->samplesTemplate());
         self::assertStringContainsString('$this->checkToken();', $install);
         self::assertStringContainsString('$this->assertAuthorised();', $install);
         self::assertStringContainsString('mayTransferTemplates()', $install);
@@ -200,7 +214,7 @@ final class ToolsPageTemplateTest extends TestCase
 
     public function testTheFormNameOfASampleIsALinkOnlyWhenTheFormExists(): void
     {
-        $template = $this->template();
+        $template = $this->samplesTemplate();
         $view = (string) file_get_contents(__DIR__ . '/../../administrator/components/com_breezingformsng/src/View/Packages/HtmlView.php');
 
         self::assertStringContainsString("'name' => \$sampleService->formName(),", $view);
@@ -227,7 +241,7 @@ final class ToolsPageTemplateTest extends TestCase
         $install = substr($controller, (int) strpos($controller, 'public function installSample'));
         $install = substr($install, 0, (int) strpos($install, 'public function import'));
 
-        self::assertStringContainsString('!$sample[\'nameTaken\']', $this->template());
+        self::assertStringContainsString('!$sample[\'nameTaken\']', $this->samplesTemplate());
         // A name already in use is a notice, never a "could not be installed" error.
         self::assertStringNotContainsString(
             "throw new \\RuntimeException(Text::_('COM_BREEZINGFORMSNG_TOOLS_SAMPLE_ALREADY'))",
@@ -237,7 +251,7 @@ final class ToolsPageTemplateTest extends TestCase
 
     public function testToolsTranslationKeysExistInEveryLanguage(): void
     {
-        preg_match_all("/'(COM_BREEZINGFORMSNG_TOOLS_[A-Z_]+)'/", $this->template(), $matches);
+        preg_match_all("/'(COM_BREEZINGFORMSNG_TOOLS_[A-Z_]+)'/", $this->template() . $this->samplesTemplate(), $matches);
         self::assertNotEmpty($matches[1]);
         // The sample keys are built from the catalog: a prefix in the template, the whole key checked here.
         $keys = array_filter($matches[1], static fn (string $key): bool => !str_ends_with($key, '_'));
@@ -259,19 +273,27 @@ final class ToolsPageTemplateTest extends TestCase
         }
     }
 
-    public function testTheSampleDataIsAnAccordionClosedByDefault(): void
+    public function testTheSampleDataHaveTheirOwnScreenOpenedByTheExamplesBox(): void
     {
-        $template = $this->template();
+        $template = $this->samplesTemplate();
+        $view = (string) file_get_contents(
+            __DIR__ . '/../../administrator/components/com_breezingformsng/src/View/Packages/HtmlView.php'
+        );
+        $controller = (string) file_get_contents(
+            __DIR__ . '/../../administrator/components/com_breezingformsng/src/Controller/PackagesController.php'
+        );
 
-        self::assertStringContainsString('<section class="accordion" id="bf-tools-sample"', $template);
-        self::assertStringContainsString('class="accordion-button collapsed', $template);
-        self::assertStringContainsString('aria-expanded="false" aria-controls="bf-tools-sample-panel"', $template);
-        self::assertStringContainsString('class="accordion-collapse collapse" id="bf-tools-sample-panel"', $template);
+        self::assertStringContainsString('<section class="card" id="bf-tools-sample"', $template);
+        self::assertStringNotContainsString('accordion', $template);
+        self::assertStringContainsString("if (\$this->getLayout() === 'samples')", $view);
+        self::assertStringContainsString("'samples' => Text::_('COM_BREEZINGFORMSNG_TOOLS_TILE_SAMPLES')", $view);
+        // After an installation the user comes back to the screen of the samples, to see the result.
+        self::assertStringContainsString('view=packages&layout=samples', $controller);
     }
 
     public function testSamplesAreTickedThenInstalledTogetherWithOneButton(): void
     {
-        $template = $this->template();
+        $template = $this->samplesTemplate();
         $base = __DIR__ . '/../../administrator/components/com_breezingformsng';
         $controller = (string) file_get_contents($base . '/src/Controller/PackagesController.php');
 

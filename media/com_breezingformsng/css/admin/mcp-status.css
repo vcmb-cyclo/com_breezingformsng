@@ -30,15 +30,14 @@
    instead of letting the two Bootstrap columns split MCP and Sample data. */
 .row.g-3:has(#bf-tools-maintenance) {
     display: grid;
+    margin-top: .75rem; /* the negative margin of a Bootstrap row would pull the cards over the presentation */
     grid-template-columns: minmax(0, 1fr);
 }
 .row.g-3:has(#bf-tools-maintenance) > [class*="col-"] {
     display: contents !important;
 }
 .row.g-3:has(#bf-tools-maintenance) #bf-tools-maintenance { order: 1; }
-.row.g-3:has(#bf-tools-maintenance) #bf-mcp-status { order: 2; }
 .row.g-3:has(#bf-tools-maintenance) #bf-tools-packages { order: 3; }
-.row.g-3:has(#bf-tools-maintenance) #bf-tools-sample { order: 4; }
 
 .bf-tile {
     background: var(--template-bg-light);
@@ -71,6 +70,19 @@
     color: var(--template-link-hover-color);
     font-size: 1.5rem;
     margin-bottom: 0.5rem;
+}
+
+.bf-tile__icon--logo {
+    display: block;
+    height: 1.5rem;
+    overflow: hidden; /* only the mark, on the left of the wide logo: the file itself is not altered */
+    width: 1.5rem;
+}
+
+.bf-tile__icon--logo .bf-mcp-logo {
+    height: 1.5rem;
+    vertical-align: top; /* an inline image would sit on the text baseline and lose its bottom */
+    max-width: none;
 }
 
 .bf-tile__title {

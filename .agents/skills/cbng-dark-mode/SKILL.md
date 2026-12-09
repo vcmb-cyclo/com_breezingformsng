@@ -1,8 +1,6 @@
 ---
 name: cbng-dark-mode
 description: Audite et optimise l'affichage en mode sombre des écrans frontend du composant Joomla 6 ContentBuilderNG. À utiliser pour corriger les problèmes CSS dark mode, contrastes, tableaux, formulaires, détails, listes et toolbars frontend.
-argument-hint: "[objectif-optionnel]"
-disable-model-invocation: true
 allowed-tools: Read Grep Glob Edit MultiEdit Bash
 ---
 
@@ -120,3 +118,22 @@ Préférer une approche de ce type, en adaptant les noms exacts au code existant
   --cbng-border-color: var(--bs-border-color);
   --cbng-muted-color: var(--bs-secondary-color);
 }
+```
+
+Ces sélecteurs sont illustratifs : confirmer la classe racine et les variables
+disponibles dans le template et les assets du projet avant de les reprendre.
+Éviter de dupliquer les règles Bootstrap si ses variables suffisent.
+
+### 4. Correction ciblée
+
+Modifier uniquement les sélecteurs et fichiers nécessaires. Préserver les
+styles du mode clair et limiter toute règle dark aux conteneurs frontend du
+composant. Ne pas modifier PHP ou JavaScript pour un défaut purement visuel.
+
+### 5. Vérification et compte rendu
+
+Vérifier le rendu en mode clair et sombre, à la taille desktop et mobile ;
+contrôler contraste, focus, formulaires, tableaux et contenus réellement touchés.
+Si l'environnement visuel n'est pas disponible, le signaler sans prétendre avoir
+validé le rendu. Rapporter les fichiers modifiés, les vérifications exécutées et
+les risques ou cas restant à vérifier.

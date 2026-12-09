@@ -76,7 +76,7 @@ test('the badge counts the unsaved changes of the form editor', async ({ page })
     await page.locator('#bfQuickModeRoot > a').click();
     await shows('3 Unsaved changes');
 
-    await page.locator('main [data-bs-toggle="tab"]:visible', { hasText: 'Options' }).first().click();
+    await page.locator('#tab-general:visible, #fragment-3-tab:visible').click();
     const option = page.locator('#fragment-3 input[type="text"]:visible').first();
     await option.fill(`${await option.inputValue()}x`);
     await shows('4 Unsaved changes');

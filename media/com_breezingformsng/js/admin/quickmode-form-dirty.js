@@ -188,6 +188,7 @@ document.addEventListener('DOMContentLoaded', function () {
     var selectedNode = null;
     var selectedNodeState = null;
     var previousTree = null;
+    var previousHistoryIndex = null;
     var nodeEdited = false;
     var pendingState = null;
     var lastSnapshot = null;
@@ -305,6 +306,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 selectedNode = nodeId;
                 selectedNodeState = node;
                 previousTree = tree;
+                previousHistoryIndex = window.BFQMApp.history?.index;
                 var early = userEdited || structure !== initialStructure;
                 var earlyCount = early ? countChanges(options, node, nodeId) : 0;
                 showBadge(early, earlyCount);
@@ -325,7 +327,10 @@ document.addEventListener('DOMContentLoaded', function () {
             // QuickMode commits the previous panel on every selection. That
             // commit can normalize stored properties even when nothing was
             // edited; treat that result as the new clean baseline.
-            if (!nodeEdited && previousTree === initialTree && structure === initialStructure) {
+            // An undo or redo also clears the selection: the tree it restores
+            // is a real change, never a new clean baseline.
+            if (!nodeEdited && previousTree === initialTree && structure === initialStructure
+                && window.BFQMApp.history?.index === previousHistoryIndex) {
                 initialTree = tree;
             }
             selectedNode = nodeId;
@@ -333,6 +338,7 @@ document.addEventListener('DOMContentLoaded', function () {
         }
         nodeEdited = node !== selectedNodeState;
         previousTree = tree;
+        previousHistoryIndex = window.BFQMApp.history?.index;
         // userEdited stays true to protect navigation during initialisation, but
         // it is not a persistent difference: a value restored to its baseline
         // must clear the badge and disable Save again.

@@ -43,6 +43,11 @@ export default [
             'media/com_breezingformsng/js/admin/quickmode-editor.js',
             'media/com_breezingformsng/js/admin/quickmode-form-dirty.js',
             'media/com_breezingformsng/js/admin/quickmode-tree-model.js',
+            'media/com_breezingformsng/js/admin/quickmode-history.js',
+            'media/com_breezingformsng/js/admin/quickmode-modification-indicators.js',
+            'media/com_breezingformsng/js/admin/quickmode-tree-view.js',
+            'media/com_breezingformsng/js/admin/quickmode-search.js',
+            'media/com_breezingformsng/js/admin/quickmode-save.js',
         ],
         languageOptions: {
             sourceType: 'module',

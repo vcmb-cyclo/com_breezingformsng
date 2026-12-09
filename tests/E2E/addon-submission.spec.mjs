@@ -18,16 +18,15 @@ const db = (...args) => execFileSync('docker', ['exec', '-i', CONTAINER, 'php', 
 }).toString();
 const enabled = (element) => JSON.parse(db('plugin', 'breezingforms_addons', element)).enabled;
 
-// The sample form of the Tools screen is a real, renderable form: it is installed as an administrator does.
+// The sample form of the Examples screen is a real, renderable form: it is installed as an administrator does.
 const installWidgetsSample = async (browser) => {
     const page = await browser.newPage();
     try {
         await page.route('**/plg_system_guidedtours/**', (route) => route.abort());
         await page.goto('administrator/index.php');
         await loginAsAdmin(page);
-        await page.goto('administrator/index.php?option=com_breezingformsng&view=packages');
+        await page.goto('administrator/index.php?option=com_breezingformsng&view=packages&layout=samples');
         page.on('dialog', (dialog) => dialog.accept());
-        await page.locator('#bf-tools-sample-title button').click();
         await page.locator('#bf-tools-sample-form input[name="samples[]"][value="widgets"]').check();
         await Promise.all([page.waitForNavigation(), page.locator('#bf-tools-sample-install').click()]);
     } finally {

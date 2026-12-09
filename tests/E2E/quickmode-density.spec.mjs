@@ -48,7 +48,7 @@ test('the form editor stands two settings by line and holds without scrolling', 
     const tab = (name) => page.locator('main [data-bs-toggle="tab"]:visible', { hasText: name }).first().click();
 
     await holds('form');
-    await tab('Options');
+    await page.locator('#tab-general:visible, #fragment-3-tab:visible').click();
     await holds('options');
     await (await node('page')).click();
     await holds('page');

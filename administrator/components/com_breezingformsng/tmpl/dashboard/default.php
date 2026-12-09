@@ -524,7 +524,6 @@ $sortHeader = static fn (string $labelKey, string $type): string => '<th scope="
 
 $versionValue = $versionInformation['version'] !== '' ? $versionInformation['version'] : $notAvailable;
 $creationDateValue = $versionInformation['creationDate'] !== '' ? $versionInformation['creationDate'] : $notAvailable;
-$authorValue = $versionInformation['author'] !== '' ? $versionInformation['author'] : $notAvailable;
 $copyrightValue = $versionInformation['copyright'] !== '' ? $versionInformation['copyright'] : $notAvailable;
 $licenseValue = trim((string) ($versionInformation['license'] ?? ''));
 $buildTypeValue = strtolower(trim((string) ($versionInformation['buildType'] ?? '')));
@@ -575,7 +574,7 @@ if ($versionInformation['creationDate'] !== '') {
     }
 }
 
-$authorDisplay = $authorValue;
+$authorDisplay = Text::_('COM_BREEZINGFORMSNG_AUTHORS_VALUE');
 $copyrightLegend = $copyrightValue;
 
 if (preg_match('/(\d{4})(?:\s*[-–]\s*(\d{4}))?/u', $copyrightValue, $copyrightYears) === 1) {
@@ -591,7 +590,17 @@ HTMLHelper::_('bootstrap.collapse');
 ?>
 
 <form action="index.php?option=com_breezingformsng&task=dashboard.display&amp;view=dashboard" method="post" name="adminForm" id="adminForm">
-    <div class="bf-about-top mt-3">
+    <div class="bf-about-restore" data-bf-about-restore hidden>
+        <button type="button" class="btn btn-sm bf-about-show" data-bf-about-show
+            aria-label="<?php echo htmlspecialchars(Text::_('JSHOW'), ENT_QUOTES, 'UTF-8'); ?>"
+            title="<?php echo htmlspecialchars(Text::_('JSHOW') . ' – ' . Text::_('COM_BREEZINGFORMSNG_VERSION_INFORMATION'), ENT_QUOTES, 'UTF-8'); ?>">
+            <span class="icon-info-circle" aria-hidden="true"></span>
+        </button>
+    </div>
+    <div class="bf-about-top mt-1" data-bf-about-top>
+        <button type="button" class="btn-close bf-about-close" data-bf-about-hide
+            aria-label="<?php echo htmlspecialchars(Text::_('JHIDE'), ENT_QUOTES, 'UTF-8'); ?>"
+            title="<?php echo htmlspecialchars(Text::_('JHIDE'), ENT_QUOTES, 'UTF-8'); ?>"></button>
         <div class="bf-about-intro">
             <div class="bf-about-intro-media">
                 <img
@@ -624,9 +633,10 @@ HTMLHelper::_('bootstrap.collapse');
             <h3 class="h5 mb-0 bf-about-version-title">
                 <button type="button" id="bf-about-version-toggle" class="bf-collapse-toggle collapsed btn p-0 border-0 bg-transparent text-reset text-start d-flex align-items-center gap-2"
                     data-bs-toggle="collapse" data-bs-target="#bf-about-version-collapse"
-                    aria-expanded="false" aria-controls="bf-about-version-collapse">
+                    aria-expanded="false" aria-controls="bf-about-version-collapse"
+                    title="<?php echo htmlspecialchars(Text::_('COM_BREEZINGFORMSNG_VERSION_INFORMATION'), ENT_QUOTES, 'UTF-8'); ?>">
                     <span class="icon-chevron-down bf-collapse-icon" aria-hidden="true"></span>
-                    <?php echo Text::_('COM_BREEZINGFORMSNG_VERSION_INFORMATION'); ?>
+                    <span class="bf-about-platform-badge bf-about-platform-badge--version"><?php echo htmlspecialchars(Text::_('COM_BREEZINGFORMSNG_VERSION_LABEL') . ' ' . $versionValue, ENT_QUOTES, 'UTF-8'); ?></span>
                 </button>
             </h3>
             <span class="bf-about-platform-badges" aria-label="<?php echo htmlspecialchars(Text::_('COM_BREEZINGFORMSNG_ABOUT_PLATFORM_BADGES_LABEL'), ENT_QUOTES, 'UTF-8'); ?>">
@@ -653,7 +663,7 @@ HTMLHelper::_('bootstrap.collapse');
                         </div>
                         <div class="bf-about-version-tile bf-about-version-tile--author">
                             <span class="bf-about-version-icon"><?php echo Text::_('COM_BREEZINGFORMSNG_AUTHOR_LABEL'); ?></span>
-                            <p class="bf-about-version-value"><?php echo htmlspecialchars((string) $authorDisplay, ENT_QUOTES, 'UTF-8'); ?></p>
+                            <p class="bf-about-version-value"><?php echo str_replace('+', '+<wbr>', htmlspecialchars($authorDisplay, ENT_QUOTES, 'UTF-8')); ?></p>
                             <span class="bf-about-version-sub"><?php echo htmlspecialchars($copyrightLegend, ENT_QUOTES, 'UTF-8'); ?></span>
                         </div>
                         <div class="bf-about-version-tile bf-about-version-tile--license">

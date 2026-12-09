@@ -6,6 +6,10 @@ allowed-tools: Bash(playwright-cli:*) Bash(npx:*) Bash(npm:*)
 
 # Browser Automation with playwright-cli
 
+Before relying on a command or option, inspect `playwright-cli --help` and the
+version installed by the project. This reference may lag the installed CLI;
+skip unsupported commands and report any resulting coverage limit.
+
 ## Quick start
 
 ```bash

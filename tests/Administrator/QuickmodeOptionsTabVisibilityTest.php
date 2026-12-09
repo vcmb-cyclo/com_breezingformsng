@@ -65,7 +65,7 @@ final class QuickmodeOptionsTabVisibilityTest extends TestCase
 
     public function testASecondSaveReloadsThePage(): void
     {
-        $script = (string) file_get_contents(__DIR__ . '/../../media/com_breezingformsng/js/admin/quickmode-app.js');
+        $script = (string) file_get_contents(__DIR__ . '/../../media/com_breezingformsng/js/admin/quickmode-save.js');
 
         self::assertStringContainsString('target.pathname + target.search === location.pathname + location.search', $script);
         self::assertStringContainsString('location.reload();', $script);
@@ -89,7 +89,7 @@ final class QuickmodeOptionsTabVisibilityTest extends TestCase
 
     public function testTheSaveProgressIsAFullSentenceWithTheChartTokens(): void
     {
-        $script = (string) file_get_contents(__DIR__ . '/../../media/com_breezingformsng/js/admin/quickmode-app.js');
+        $script = (string) file_get_contents(__DIR__ . '/../../media/com_breezingformsng/js/admin/quickmode-save.js');
         $helper = (string) file_get_contents(__DIR__ . '/../../administrator/components/com_breezingformsng/src/Helper/QuickmodeHtml.php');
 
         self::assertStringContainsString("labels['COM_BREEZINGFORMSNG_QM_SAVE_PROGRESS']", $script);

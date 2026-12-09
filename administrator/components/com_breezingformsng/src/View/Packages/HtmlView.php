@@ -179,6 +179,23 @@ final class HtmlView extends BaseHtmlView
             $database = Factory::getContainer()->get(DatabaseInterface::class);
             $this->trashedTotal = array_sum(array_column((new RecordInventoryService($database))->getInventory(), 'trashed'))
                 + array_sum(array_column((new TrashInventoryService($database))->getTrashedItems(), 'count'));
+            HTMLHelper::_('bootstrap.collapse');
+            $this->getDocument()->getWebAssetManager()
+                ->useStyle('com_breezingformsng.dashboard-style')
+                ->useStyle('com_breezingformsng.mcp-status')
+                ->useScript('com_breezingformsng.dashboard')
+                ->useScript('com_breezingformsng.tools-audit');
+            foreach (
+                [
+                    'TOOLS_AUDIT_ISSUES', 'TOOLS_AUDIT_ISSUES_1', 'TOOLS_AUDIT_CLEAN', 'TOOLS_AUDIT_UNAVAILABLE',
+                ] as $key
+            ) {
+                Text::script('COM_BREEZINGFORMSNG_' . $key);
+            }
+        }
+
+        if ($this->getLayout() === 'samples') {
+            $database = Factory::getContainer()->get(DatabaseInterface::class);
             foreach (SampleFormService::slugs() as $slug) {
                 $sampleService = new SampleFormService($database, $slug);
                 $installedId = $sampleService->getInstalledFormId();
@@ -202,21 +219,10 @@ final class HtmlView extends BaseHtmlView
                 }
             }
             $this->canInstallSample = $this->getCurrentUser()->authorise('core.admin', 'com_breezingformsng');
-            $this->canConfigure = $this->getCurrentUser()->authorise('core.admin', 'com_breezingformsng');
-            HTMLHelper::_('bootstrap.collapse');
             $this->getDocument()->getWebAssetManager()
-                ->useStyle('com_breezingformsng.dashboard-style')
-                ->useStyle('com_breezingformsng.mcp-status')
                 ->useStyle('com_breezingformsng.tools-samples-style')
-                ->useScript('com_breezingformsng.dashboard')
-                ->useScript('com_breezingformsng.tools-audit')
                 ->useScript('com_breezingformsng.tools-samples');
-            foreach (
-                [
-                    'TOOLS_AUDIT_ISSUES', 'TOOLS_AUDIT_ISSUES_1', 'TOOLS_AUDIT_CLEAN', 'TOOLS_AUDIT_UNAVAILABLE',
-                    'TOOLS_SAMPLE_HELP_NONE', 'TOOLS_SAMPLE_SELECTED_ONE', 'TOOLS_SAMPLE_SELECTED_MANY',
-                ] as $key
-            ) {
+            foreach (['TOOLS_SAMPLE_HELP_NONE', 'TOOLS_SAMPLE_SELECTED_ONE', 'TOOLS_SAMPLE_SELECTED_MANY'] as $key) {
                 Text::script('COM_BREEZINGFORMSNG_' . $key);
             }
         }
@@ -232,6 +238,7 @@ final class HtmlView extends BaseHtmlView
             'export' => Text::_('COM_BREEZINGFORMSNG_TOOLS_TILE_EXPORT'),
             'update' => Text::_('COM_BREEZINGFORMSNG_PACKAGE_TRANSFER_MANAGE_TITLE'),
             'import' => Text::_('COM_BREEZINGFORMSNG_INSTALLER'),
+            'samples' => Text::_('COM_BREEZINGFORMSNG_TOOLS_TILE_SAMPLES'),
             default => null,
         };
     }
@@ -311,6 +318,10 @@ final class HtmlView extends BaseHtmlView
                         ->icon('icon-trash');
                 }
                 $toolbar->linkButton('close', 'JTOOLBAR_CANCEL')->url($home)->icon('icon-times');
+                break;
+
+            case 'samples':
+                $toolbar->linkButton('close', 'JTOOLBAR_CLOSE')->url($home)->icon('icon-times');
                 break;
 
             case 'import':

@@ -19,7 +19,7 @@ const firstLine = (page) => page.evaluate(() => {
     return -1;
 });
 
-test('the Advanced tab starts as high as the Options tab, and the thank you page is named shortly', async ({ page }) => {
+test('the option tabs stand in the editor bar, Advanced starts as high as Scripts, and the thank you page is named shortly', async ({ page }) => {
     await page.route('**/plg_system_guidedtours/**', (route) => route.abort());
     await page.goto('administrator/index.php');
     await loginAsAdmin(page);
@@ -35,15 +35,23 @@ test('the Advanced tab starts as high as the Options tab, and the thank you page
 
     await expect(page.getByText('Thank you page', { exact: true })).toBeVisible();
 
-    const open = async (name) => {
-        const tab = page.locator('main [data-bs-toggle="tab"]:visible', { hasText: name }).first();
+    await expect(page.locator('#fragment-3-tab')).toBeHidden();
+    await expect(page.locator('#menutab > ul > li:last-child #tab-general')).toBeVisible();
+
+    // The first option tab picked shows its own content only.
+    await page.locator('#tab-scripts').click();
+    await expect(page.locator('#pane-scripts')).toBeVisible();
+    await expect(page.locator('#pane-general')).toBeHidden();
+
+    const open = async (selector) => {
+        const tab = page.locator(selector);
         await tab.click();
         await expect(page.locator(await tab.getAttribute('data-bs-target'))).toHaveCSS('opacity', '1');
 
         return firstLine(page);
     };
-    const options = await open('Options');
-    const advanced = await open('Advanced');
+    const options = await open('#tab-scripts');
+    const advanced = await open('#fragment-2-tab');
     expect(options).toBeGreaterThan(0);
     expect(Math.abs(advanced - options)).toBeLessThanOrEqual(4);
 });

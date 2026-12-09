@@ -2,6 +2,27 @@
 
 Historical GitHub prerelease notes: [6.1.0 RCs](docs/release-archive/6.1.0-RC.md) and [6.1.1 RCs](docs/release-archive/6.1.1-RC.md). The Git tags remain available for code comparisons.
 
+## 6.1.2-RC4
+
+### Changed
+
+- Group the Advanced tab settings in cards and show on/off settings as switches.
+- Show MCP as a dashboard box with its own page and breadcrumb.
+- Show the version as a badge and credit the authors on the dashboard.
+- Hide the dashboard presentation block with a discreet cross, and bring it back with a small button.
+- Open the sample forms from an Examples box with their own screen.
+- Show the validation settings of an element on the full width.
+- Narrow the Available values list and widen the Value field in the form editor.
+
+### Fixed
+
+- Keep Save and the unsaved counter active after undoing then redoing changes.
+- Show an undo button above the form tree, active when there is a change to undo.
+- Group the form and submit pieces in one "Pieces" tab, and tighten the library lists and script cards of the form editor.
+- Show Emails, Scripts, Pieces and General as tabs of the form editor, instead of an Options tab.
+- Show striped rows and row highlighting on all administrator lists.
+- Keep the Atum page background in the administrator.
+
 ## 6.1.2-RC3
 
 ### Changed

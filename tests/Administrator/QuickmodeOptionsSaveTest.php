@@ -32,19 +32,19 @@ final class QuickmodeOptionsSaveTest extends TestCase
 
     public function testTheOptionsPostDoesNotPutBackWhatTheTreeSaved(): void
     {
-        $app = $this->read('media/com_breezingformsng/js/admin/quickmode-app.js');
+        $save = $this->read('media/com_breezingformsng/js/admin/quickmode-save.js');
 
-        self::assertStringContainsString("JQuery('#jf_pages').val(app.dataObject.children.length);", $app);
-        self::assertStringContainsString("JQuery('#jf_emailadr').val(recipient);", $app);
-        self::assertStringContainsString("\$wrap.find('[name=\"script2code\"]').val(mdata.submittedScriptCode);", $app);
+        self::assertStringContainsString("JQuery('#jf_pages').val(app.dataObject.children.length);", $save);
+        self::assertStringContainsString("JQuery('#jf_emailadr').val(recipient);", $save);
+        self::assertStringContainsString("wrap.find('[name=\"script2code\"]').val(mdata.submittedScriptCode);", $save);
     }
 
     public function testASaveCanBeTriedAgainAfterAFailure(): void
     {
-        $app = $this->read('media/com_breezingformsng/js/admin/quickmode-app.js');
+        $save = $this->read('media/com_breezingformsng/js/admin/quickmode-save.js');
 
-        self::assertStringContainsString('function optionsSaveFailed(message)', $app);
-        self::assertStringContainsString("rndAdd = Math.random();\n                            chunki = 0;", $app);
+        self::assertStringContainsString('function optionsSaveFailed(message)', $save);
+        self::assertStringContainsString("randomAdd = Math.random();\n            chunkIndex = 0;", $save);
     }
 
     public function testAnEmptyFormNameFallsBackToTheSanitizedTitle(): void

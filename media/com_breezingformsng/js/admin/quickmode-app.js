@@ -5,6 +5,11 @@ import { JoomlaEditor } from 'editor-api';
 // Through the import map, which carries the version: a relative import has none,
 // and a browser would keep an old copy of the module after an update.
 import { QuickmodeTreeModel, getTreeKeyCommand } from 'com_breezingformsng.quickmode-tree-model';
+import { createQuickmodeHistory } from 'com_breezingformsng.quickmode-history';
+import { createQuickmodeTreeView } from 'com_breezingformsng.quickmode-tree-view';
+import { initializeQuickmodeSearch } from 'com_breezingformsng.quickmode-search';
+import { installQuickmodeModificationIndicators } from 'com_breezingformsng.quickmode-modification-indicators';
+import { createQuickmodeSave } from 'com_breezingformsng.quickmode-save';
 
 (function () {
     'use strict';
@@ -111,238 +116,11 @@ import { QuickmodeTreeModel, getTreeKeyCommand } from 'com_breezingformsng.quick
                 // The editor keeps its changes in one JSON tree until the form is
                 // submitted.  Snapshotting that tree makes undo/redo deterministic
                 // for property, insertion, deletion and move operations alike.
-                var panelEdited = false;
-                var history = {
-                    snapshots: [],
-                    index: -1,
-                    baseline: null,
-                    limit: 50,
-                    clone: function (value) {
-                        return JSON.parse(JSON.stringify(value));
-                    },
-                    same: function (left, right) {
-                        return JSON.stringify(left) === JSON.stringify(right);
-                    },
-                    initialize: function () {
-                        var snapshot = this.clone(appScope.dataObject);
-                        this.snapshots = [snapshot];
-                        this.index = 0;
-                        this.baseline = this.clone(snapshot);
-                        appScope.refreshModificationIndicators();
-                    },
-                    capture: function () {
-                        if (this.index < 0) {
-                            return;
-                        }
-                        var snapshot = this.clone(appScope.dataObject);
-                        if (this.same(snapshot, this.snapshots[this.index])) {
-                            return;
-                        }
-                        this.snapshots.splice(this.index + 1);
-                        this.snapshots.push(snapshot);
-                        if (this.snapshots.length > this.limit) {
-                            this.snapshots.shift();
-                        }
-                        this.index = this.snapshots.length - 1;
-                        appScope.refreshModificationIndicators();
-                    },
-                    // Leaving a panel nobody typed in writes the defaults the node
-                    // did not hold yet: that is no change, and no step to undo.
-                    absorbDefaults: function () {
-                        if (this.index < 0) {
-                            return;
-                        }
-                        var current = this.clone(appScope.dataObject);
-                        var added = [];
-                        var onlyAdds = function (before, after, nodeId, path) {
-                            if (before === after) {
-                                return true;
-                            }
-                            if (!before || !after || typeof before !== 'object' || typeof after !== 'object'
-                                || (Array.isArray(after) && before.length !== after.length)) {
-                                return false;
-                            }
-                            if (after.attributes && after.attributes.id) {
-                                nodeId = after.attributes.id;
-                                path = [];
-                            }
-                            return Object.keys(before).every(function (key) { return key in after; })
-                                && Object.keys(after).every(function (key) {
-                                    if (key in before) {
-                                        return onlyAdds(before[key], after[key], nodeId, path.concat(key));
-                                    }
-                                    added.push({ nodeId: nodeId, path: path.concat(key), value: after[key] });
-                                    return true;
-                                });
-                        };
-                        if (!onlyAdds(this.snapshots[this.index], current, null, []) || !added.length) {
-                            return;
-                        }
-                        this.snapshots[this.index] = current;
-                        // The reference and every step get them: else the node would
-                        // look modified as soon as undo repaints the tree.
-                        var clone = this.clone;
-                        var states = [this.baseline].concat(this.snapshots).map(nodeIndex);
-                        added.forEach(function (addition) {
-                            var key = addition.path[addition.path.length - 1];
-                            states.forEach(function (nodes) {
-                                var entry = nodes.get(addition.nodeId);
-                                var owner = entry && entry.node;
-                                addition.path.slice(0, -1).forEach(function (step) { owner = owner && owner[step]; });
-                                if (owner && !(key in owner)) {
-                                    owner[key] = clone(addition.value);
-                                }
-                            });
-                        });
-                    },
-                    restore: function (index) {
-                        if (index < 0 || index >= this.snapshots.length) {
-                            return;
-                        }
-                        var selectedId = appScope.selectedTreeElement && appScope.selectedTreeElement.attributes.id;
-                        appScope.dataObject = this.clone(this.snapshots[index]);
-                        appScope.treeModel.root = appScope.dataObject;
-                        appScope.treeModel.rebuildIndex();
-                        // The old panel still contains the values from before undo.
-                        // It must not auto-commit those values into the restored tree.
-                        appScope.selectedTreeElement = null;
-                        panelEdited = false;
-                        this.index = index;
-                        appScope.refreshTree(function () {
-                            appScope.selectTreeBranch(appScope.treeModel.find(selectedId) ? selectedId : 'bfQuickModeRoot');
-                            appScope.refreshModificationIndicators();
-                        });
-                    },
-                    commitCurrent: function () {
-                        if (!panelEdited || !appScope.selectedTreeElement) {
-                            return;
-                        }
-                        switch (appScope.getNodeClass(appScope.selectedTreeElement)) {
-                            case 'bfQuickModeRootClass': appScope.saveFormProperties(); break;
-                            case 'bfQuickModeSectionClass': appScope.saveSectionProperties(); break;
-                            case 'bfQuickModeElementClass': appScope.saveSelectedElementProperties(); break;
-                            case 'bfQuickModePageClass': appScope.savePageProperties(); break;
-                        }
-                        this.capture();
-                        panelEdited = false;
-                    },
-                    undo: function () { this.commitCurrent(); this.restore(this.index - 1); },
-                    redo: function () { this.commitCurrent(); this.restore(this.index + 1); }
-                };
+                var history = createQuickmodeHistory(appScope);
                 this.history = history;
-                var originalPropertyFields = new Map();
+                installQuickmodeModificationIndicators(appScope, history);
 
-                function propertyValue(target) {
-                    if (target.type === 'checkbox' || target.type === 'radio') {
-                        return target.checked;
-                    }
-                    return target.value;
-                }
-
-                this.rememberPropertyBaseline = function () {
-                    var selected = appScope.selectedTreeElement;
-                    if (!selected || originalPropertyFields.has(selected.attributes.id)) {
-                        return;
-                    }
-                    var values = new Map();
-                    JQuery('#bfQuickModeRight .bfProperties, #bfQuickModeRight .bfValidation, #bfQuickModeRight .bfAdvanced, #bfOptionsFieldsWrap')
-                        .filter(function () { return this.style.display !== 'none'; })
-                        .find(':input[id]').each(function () {
-                            values.set(this.id, propertyValue(this));
-                        });
-                    originalPropertyFields.set(selected.attributes.id, values);
-                };
-
-                this.rememberModifiedPropertyField = function (target) {
-                    var selected = appScope.selectedTreeElement;
-                    var field = JQuery(target).closest('.bfng-field, #bfOptionsFieldsWrap .row.mb-3');
-                    if (!selected || !field.length) {
-                        return;
-                    }
-                    var values = originalPropertyFields.get(selected.attributes.id);
-                    var modified = values && values.has(target.id)
-                        && values.get(target.id) !== propertyValue(target);
-                    field.toggleClass('bfng-field-modified', Boolean(modified) && field.hasClass('bfng-field'));
-                    field.toggleClass('bfng-option-modified', Boolean(modified) && !field.hasClass('bfng-field'));
-                };
-
-                this.restoreModifiedPropertyFields = function () {
-                    var selected = appScope.selectedTreeElement;
-                    var values = selected ? originalPropertyFields.get(selected.attributes.id) : null;
-                    if (!values) {
-                        return;
-                    }
-                    values.forEach(function (_value, key) {
-                        var target = document.getElementById(key);
-                        if (target) {
-                            appScope.rememberModifiedPropertyField(target);
-                        }
-                    });
-                };
-
-                function nodeIndex(root) {
-                    var result = new Map();
-                    function visit(node, parentId, position) {
-                        if (!node || !node.attributes || !node.attributes.id) {
-                            return;
-                        }
-                        result.set(node.attributes.id, { node: node, parentId: parentId, position: position });
-                        (node.children || []).forEach(function (child, index) { visit(child, node.attributes.id, index); });
-                    }
-                    visit(root, null, 0);
-                    return result;
-                }
-
-                this.nodeIsModified = function (node) {
-                    if (!history.baseline || !node || !node.attributes) {
-                        return false;
-                    }
-                    var current = nodeIndex(appScope.dataObject).get(node.attributes.id);
-                    var original = nodeIndex(history.baseline).get(node.attributes.id);
-                    if (!current || !original || current.parentId !== original.parentId || current.position !== original.position) {
-                        return true;
-                    }
-                    return JSON.stringify({ attributes: current.node.attributes, data: current.node.data, properties: current.node.properties })
-                        !== JSON.stringify({ attributes: original.node.attributes, data: original.node.data, properties: original.node.properties });
-                };
-
-                // Marks the Advanced tab when the selected element runs a script
-                // of its own there: initialisation or action.
-                this.refreshScriptBadge = function () {
-                    var badge = document.getElementById('bfScriptBadge');
-                    var selected = appScope.selectedTreeElement;
-
-                    if (!badge) {
-                        return;
-                    }
-
-                    var properties = selected && appScope.getNodeClass(selected) === 'bfQuickModeElementClass'
-                        ? selected.properties || {}
-                        : {};
-                    var names = [['initCondition', 'bfInitScript'], ['actionCondition', 'bfActionScript']]
-                        .filter(function (script) { return Number(properties[script[0]]) > 0; })
-                        .map(function (script) {
-                            return document.querySelector('#' + script[1] + ' legend').textContent.trim();
-                        })
-                        .join(', ');
-
-                    badge.hidden = names === '';
-                    badge.title = names;
-                    badge.setAttribute('aria-label', names);
-                };
-
-                this.refreshModificationIndicators = function () {
-                    appScope.refreshScriptBadge();
-                    var selected = appScope.selectedTreeElement;
-                    var instance = JQuery('#bfElementExplorer').jstree(true);
-                    if (instance && selected) {
-                        var selectedNode = instance.get_node(selected.attributes.id, true);
-                        if (selectedNode && selectedNode.children) {
-                            selectedNode.children('.jstree-anchor')
-                                .toggleClass('bfng-tree-modified', appScope.nodeIsModified(selected));
-                        }
-                    }
-                };
+                Object.assign(this, BFQMElements);
 
                 this.normalizeQuickModeIcons = function (item) {
                     if (!item) {
@@ -365,9 +143,7 @@ import { QuickmodeTreeModel, getTreeKeyCommand } from 'com_breezingformsng.quick
                     }
                 };
 
-                this.normalizeQuickModeIcons(this.dataObject);
-
-                Object.assign(this, BFQMElements);
+                appScope.normalizeQuickModeIcons(appScope.dataObject);
 
                 /**
                  Helper methods
@@ -460,20 +236,61 @@ import { QuickmodeTreeModel, getTreeKeyCommand } from 'com_breezingformsng.quick
                 /**
                  Main application
                  */
-                // The Options tab holds form-level settings: only the form root shows it.
-                // Its fields stay in the DOM, so saving from another node still posts them.
-                this.toggleOptionsTab = function (visible) {
-                    var tab = document.getElementById('fragment-3-tab');
+                // On a saved form the option tabs stand in the bar of the editor, in
+                // place of the "Options" tab; their panes stay in its pane (#fragment-3).
+                // A form not saved yet keeps that tab, which asks to save first.
+                var editorNav = document.querySelector('#menutab > ul.nav');
+                var optionsPane = document.getElementById('fragment-3');
+                var optionTabs = Array.from(document.querySelectorAll('#bfOptionsFormTabs [data-bs-toggle="tab"]'));
 
-                    if (!tab) {
+                optionTabs.forEach(function (button) {
+                    // An instance made before the move would keep looking at the former bar.
+                    bootstrap.Tab.getInstance(button)?.dispose();
+                    button.classList.remove('active');
+                    button.setAttribute('aria-selected', 'false');
+                    // Its pane too, or it would stay open below the first tab picked.
+                    document.querySelector(button.dataset.bsTarget)?.classList.remove('active', 'show');
+                    button.dataset.bfngOptionTab = '';
+                    editorNav.appendChild(button.parentElement);
+                });
+                // General, the first of the options, closes the bar.
+                if (optionTabs.length) {
+                    editorNav.appendChild(optionTabs[0].parentElement);
+                }
+                document.getElementById('bfOptionsFormTabs')?.remove();
+                editorNav?.addEventListener('show.bs.tab', function (event) {
+                    var inOptions = event.target.id === 'fragment-3-tab' || 'bfngOptionTab' in event.target.dataset;
+                    optionsPane.classList.toggle('active', inOptions);
+                    optionsPane.classList.toggle('show', inOptions);
+                });
+
+                this.showOptionsTab = function (button) {
+                    var tab = button || optionTabs[0] || document.getElementById('fragment-3-tab');
+
+                    if (tab) {
+                        bootstrap.Tab.getOrCreateInstance(tab).show();
+                    }
+                };
+
+                // The options are form-level settings: only the form root shows them.
+                // Their fields stay in the DOM, so saving from another node still posts them.
+                this.toggleOptionsTab = function (visible) {
+                    var optionsTab = document.getElementById('fragment-3-tab');
+
+                    if (!optionsTab) {
                         return;
                     }
 
-                    if (!visible && tab.classList.contains('active')) {
+                    var tabs = optionTabs.length ? optionTabs : [optionsTab];
+
+                    if (!visible && tabs.some(function (tab) { return tab.classList.contains('active'); })) {
                         bootstrap.Tab.getOrCreateInstance(document.getElementById('fragment-1-tab')).show();
                     }
 
-                    tab.parentElement.classList.toggle('d-none', !visible);
+                    optionsTab.parentElement.classList.toggle('d-none', !visible || optionTabs.length > 0);
+                    optionTabs.forEach(function (tab) {
+                        tab.parentElement.classList.toggle('d-none', !visible);
+                    });
                 };
 
                 this.toggleProperties = function (property) {
@@ -525,213 +342,9 @@ import { QuickmodeTreeModel, getTreeKeyCommand } from 'com_breezingformsng.quick
                     tab.parentElement.classList.toggle('d-none', !visible);
                 };
 
-                // --- jsTree 3.x adapter ---------------------------------------------
-                // appScope.treeModel / appScope.dataObject remain the single source of
-                // truth (the same JSON shape persisted to the server). jsTree only
-                // ever gets a freshly-converted, throw-away read-only view of that data;
-                // every mutation goes through the model first, then refreshTree() re-derives
-                // the view from it - mirroring the old jTree 0.9.8 tree.refresh() pattern.
-                // Same Lucide glyph as the #bfElementType list, for an element.
-                // data.icon is left as persisted.
-                function elementTypeIcon(node) {
-                    var option = appScope.treeModel.getElementTypeOption(node);
-
-                    return option && JQuery('#bfElementType option[value="' + option + '"]').length
-                        ? 'bfng-tree__icon bfng-type-icon--' + option
-                        : null;
-                }
-
-                // Display label of a tree node. In debug mode the number of the form or of
-                // the element is shown before its name ("125 - Name").
-                function nodeLabel(node, type) {
-                    // data.title (the tree's own display label) only gets kept in
-                    // sync by saveFormProperties(), itself only triggered by
-                    // switching tree selection away from the node - a freshly
-                    // created form's root can reach this before that ever
-                    // happens. properties.title (the real, server-sourced title)
-                    // is a more reliable fallback than the raw internal id.
-                    var title = (node.data && node.data.title)
-                        || (node.properties && node.properties.title)
-                        || node.attributes.id;
-                    var debugId = 0;
-
-                    if (BFQMConfig.debugMode) {
-                        debugId = type === 'root'
-                            ? parseInt(BFQMConfig.formId, 10) || 0
-                            : (type === 'element' ? parseInt(node.properties && node.properties.dbId, 10) || 0 : 0);
-                    }
-
-                    return debugId > 0 ? debugId + ' - ' + title : title;
-                }
-
-                function toJsTreeNode(node) {
-                    var type = appScope.treeModel.getNodeType(node) || 'default';
-                    var properties = node.properties || {};
-                    var hasEmptyCustomValidation = Number(properties.validationCondition) === 2
-                        && String(properties.validationCode || '').trim() === '';
-
-                    var classes = [];
-                    if (hasEmptyCustomValidation) {
-                        classes.push('bfng-tree-validation-error');
-                    }
-                    if (appScope.nodeIsModified(node)) {
-                        classes.push('bfng-tree-modified');
-                    }
-
-                    return {
-                        id: node.attributes.id,
-                        text: nodeLabel(node, type),
-                        icon: elementTypeIcon(node) || (node.data && node.data.icon) || true,
-                        a_attr: classes.length ? Object.assign({ class: classes.join(' ') }, hasEmptyCustomValidation ? {
-                            title: Joomla.Text._('COM_BREEZINGFORMSNG_QM_EMPTY_CUSTOM_VALIDATION')
-                        } : {}) : {},
-                        type: type,
-                        state: { opened: node.state !== 'close' },
-                        children: appScope.treeModel.getChildren(node).map(toJsTreeNode)
-                    };
-                }
-
-                // The debug switch of the form acts without reloading the page: the
-                // labels of the tree follow it, without losing the selected node.
-                // Debug mode: the number of the selected element in a badge of its properties.
-                appScope.updateElementIdBadge = function () {
-                    var badge = document.getElementById('bfElementIdBadge');
-                    var selected = appScope.selectedTreeElement;
-                    var dbId = selected && selected.properties ? parseInt(selected.properties.dbId, 10) || 0 : 0;
-
-                    if (!badge) {
-                        return;
-                    }
-
-                    badge.textContent = '#' + dbId;
-                    badge.hidden = !BFQMConfig.debugMode || dbId < 1;
-                };
-
-                window.addEventListener('bfqm:debug', function () {
-                    appScope.updateElementIdBadge();
-
-                    var instance = JQuery('#bfElementExplorer').jstree(true);
-
-                    if (!instance) {
-                        return;
-                    }
-
-                    (function relabel(node) {
-                        var id = node.attributes.id;
-
-                        if (instance.get_node(id)) {
-                            instance.set_text(id, nodeLabel(node, appScope.treeModel.getNodeType(node) || 'default'));
-                        }
-
-                        appScope.treeModel.getChildren(node).forEach(relabel);
-                    }(appScope.dataObject));
-                });
-
-                appScope.refreshTree = function (onComplete) {
-                    history.capture();
-                    var instance = JQuery('#bfElementExplorer').jstree(true);
-                    if (instance) {
-                        instance.settings.core.data = [toJsTreeNode(appScope.dataObject)];
-                        // refresh() rebuilds the model asynchronously (same load path as
-                        // the initial .jstree() call, including its optional worker) - a
-                        // node created just before this call isn't reliably selectable
-                        // until refresh.jstree actually fires.
-                        if (typeof onComplete === 'function') {
-                            JQuery('#bfElementExplorer').one('refresh.jstree', onComplete);
-                        }
-                        instance.refresh();
-                    } else if (typeof onComplete === 'function') {
-                        onComplete();
-                    }
-                };
-
-                appScope.selectTreeBranch = function (id) {
-                    var instance = JQuery('#bfElementExplorer').jstree(true);
-                    if (instance) {
-                        instance.deselect_all();
-                        instance.select_node(id);
-                    }
-                };
-
-                JQuery('#bfFormSearch').on('input', function () {
-                    var term = this.value.trim().toLocaleLowerCase();
-                    var results = JQuery('#bfFormSearchResults').empty();
-                    if (!term) {
-                        return;
-                    }
-
-                    function visit(node) {
-                        if (!node || typeof node !== 'object') {
-                            return;
-                        }
-                        var title = String((node.properties && (node.properties.label || node.properties.title || node.properties.name)) || (node.data && node.data.title) || '');
-                        var content = JSON.stringify([node.properties || {}, node.attributes && node.attributes.mdata || '']).toLocaleLowerCase();
-                        if (content.includes(term) && node.attributes && node.attributes.id) {
-                            JQuery('<button type="button" class="list-group-item list-group-item-action"></button>')
-                                .text(title)
-                                .on('click', function () {
-                                    appScope.selectTreeBranch(node.attributes.id);
-                                })
-                                .appendTo(results);
-                        }
-                        (node.children || []).forEach(visit);
-                    }
-
-                    visit(appScope.dataObject);
-
-                    var optionsWrap = document.getElementById('bfOptionsFieldsWrap');
-                    if (!optionsWrap) {
-                        return;
-                    }
-
-                    ['pane-scripts', 'pane-form-pieces', 'pane-submit-pieces'].forEach(function (paneId) {
-                        var pane = document.getElementById(paneId);
-                        if (!pane || !optionsWrap.contains(pane)) {
-                            return;
-                        }
-
-                        pane.querySelectorAll('.card').forEach(function (card) {
-                            var values = [];
-                            card.querySelectorAll('input, select, textarea').forEach(function (field) {
-                                if (field.type === 'hidden' || field.type === 'password') {
-                                    return;
-                                }
-                                values.push(field.value || '');
-                                if (field.tagName === 'SELECT') {
-                                    values.push(field.selectedOptions[0]?.textContent || '');
-                                }
-                            });
-                            card.querySelectorAll('[data-bf-search-code]').forEach(function (code) {
-                                values.push(code.dataset.bfSearchCode || '');
-                                var textarea = code.querySelector('textarea');
-                                if (textarea) {
-                                    try {
-                                        values.push(JoomlaEditor.get(textarea.id)?.getValue() || '');
-                                    } catch (e) {
-                                        // The saved code and textarea remain searchable.
-                                    }
-                                }
-                            });
-                            if (!values.join(' ').toLocaleLowerCase().includes(term)) {
-                                return;
-                            }
-
-                            var paneTab = optionsWrap.querySelector('[data-bs-target="#' + paneId + '"]');
-                            var label = [document.getElementById('fragment-3-tab')?.firstChild?.textContent,
-                                paneTab?.firstChild?.textContent, card.querySelector('.card-header')?.textContent]
-                                .map(function (part) { return (part || '').trim(); }).filter(Boolean).join(' / ');
-                            JQuery('<button type="button" class="list-group-item list-group-item-action"></button>')
-                                .text(label)
-                                .on('click', function () {
-                                    appScope.selectTreeBranch('bfQuickModeRoot');
-                                    new bootstrap.Tab(document.getElementById('fragment-3-tab')).show();
-                                    new bootstrap.Tab(paneTab).show();
-                                    card.scrollIntoView({ block: 'center' });
-                                })
-                                .appendTo(results);
-                        });
-                    });
-                });
+                // jsTree receives a fresh read-only projection of the canonical tree.
+                var treeView = createQuickmodeTreeView(appScope);
+                initializeQuickmodeSearch(appScope, JoomlaEditor);
 
                 // Keyboard equivalents of drag and drop and of the right click:
                 // Alt+ArrowUp / Alt+ArrowDown move the focused node one step,
@@ -801,7 +414,7 @@ import { QuickmodeTreeModel, getTreeKeyCommand } from 'com_breezingformsng.quick
                             'shift-f10': treeKeyboardHandler('context-menu'),
                             '93': treeKeyboardHandler('context-menu')
                         },
-                        data: [toJsTreeNode(appScope.dataObject)],
+                        data: [treeView.toJsTreeNode(appScope.dataObject)],
                         multiple: false,
                         check_callback: function (operation, node, node_parent) {
                             if (operation !== 'move_node') {
@@ -939,7 +552,7 @@ import { QuickmodeTreeModel, getTreeKeyCommand } from 'com_breezingformsng.quick
                                 if (instance && instance.get_node(previousId)) {
                                     instance.set_text(
                                         previousId,
-                                        nodeLabel(
+                                        treeView.nodeLabel(
                                             appScope.selectedTreeElement,
                                             appScope.treeModel.getNodeType(appScope.selectedTreeElement) || 'default'
                                         )
@@ -948,12 +561,12 @@ import { QuickmodeTreeModel, getTreeKeyCommand } from 'com_breezingformsng.quick
                             }
                         }
 
-                        if (!panelEdited) {
+                        if (!appScope.history.isPanelEdited()) {
                             appScope.history.absorbDefaults();
                         }
 
                         appScope.selectedTreeElement = node;
-                        panelEdited = false;
+                        appScope.history.setPanelEdited(false);
                         JQuery('#bfQuickModeRight .bfng-field-modified, #bfQuickModeRight .bfng-option-modified')
                             .removeClass('bfng-field-modified bfng-option-modified');
                         appScope.toggleOptionsTab(appScope.getNodeClass(node) === 'bfQuickModeRootClass');
@@ -1005,7 +618,7 @@ import { QuickmodeTreeModel, getTreeKeyCommand } from 'com_breezingformsng.quick
                         // every refreshTree() afterwards (e.g. after the auto-save-
                         // on-switch path above triggers one) - not just on a real
                         // user click. A node with no .state at all is already
-                        // implicitly "open" (see toJsTreeNode()'s state.opened),
+                        // implicitly "open" (see treeView.toJsTreeNode()'s state.opened),
                         // so only write when this is a genuine close->open
                         // transition; writing 'open' unconditionally would add a
                         // brand new key to dataObject on every such replay, falsely
@@ -1060,7 +673,7 @@ import { QuickmodeTreeModel, getTreeKeyCommand } from 'com_breezingformsng.quick
                         return;
                     }
 
-                    instance.set_text(node.attributes.id, nodeLabel({
+                    instance.set_text(node.attributes.id, treeView.nodeLabel({
                         attributes: node.attributes,
                         properties: node.properties,
                         data: { title: JQuery('<div/>').text(field.value).html() }
@@ -1075,7 +688,7 @@ import { QuickmodeTreeModel, getTreeKeyCommand } from 'com_breezingformsng.quick
                     if ((event.originalEvent && event.originalEvent.isTrusted === false) || !appScope.selectedTreeElement) {
                         return;
                     }
-                    panelEdited = true;
+                    appScope.history.setPanelEdited(true);
                     appScope.rememberModifiedPropertyField(event.target);
                     var instance = JQuery('#bfElementExplorer').jstree(true);
                     if (instance) {
@@ -1087,11 +700,12 @@ import { QuickmodeTreeModel, getTreeKeyCommand } from 'com_breezingformsng.quick
                     if (!event.originalEvent || event.originalEvent.isTrusted === false) {
                         return;
                     }
-                    panelEdited = true;
+                    appScope.history.setPanelEdited(true);
                     appScope.rememberModifiedPropertyField(event.target);
                     history.commitCurrent();
                     appScope.refreshModificationIndicators();
                 });
+                JQuery('#bfUndoButton').on('click', function () { history.undo(); });
                 // A text field the history does not record keeps the undo of the
                 // browser, so do the dialogs and the Options tab.
                 var historyOwnsShortcut = function (target) {
@@ -1693,259 +1307,13 @@ import { QuickmodeTreeModel, getTreeKeyCommand } from 'com_breezingformsng.quick
             window.createValidationCode = createValidationCode;
             window.createActionCode = createActionCode;
 
-            // Posts the "Options" tab's fields after the tree, so the single
-            // standard toolbar Save button persists both - callback runs once
-            // that post has succeeded. It answers without a redirect and keeps
-            // its messages for the reload: see FormsController::saveOptions().
-            // No-ops immediately if the Options tab was never rendered
-            // (formId === 0, nothing to save there yet).
-            function syncOptionsEditors($wrap) {
-                $wrap.find('textarea').each(function () {
-                    var field = this;
-                    var editor = JoomlaEditor.get(field.id);
-
-                    if (!editor && field.name) {
-                        editor = JoomlaEditor.get(field.name);
-                    }
-
-                    if (editor && typeof editor.getValue === 'function') {
-                        field.value = editor.getValue();
-                    }
-                });
-            }
-
-            // The tree save above writes these columns too, and the Options post
-            // would put back the values of the page load. The tree decides the
-            // number of pages; the mail and script fields exist on both sides, so
-            // the tree only decides what was changed on its side since the load.
-            function syncTreeValuesToOptions($wrap) {
-                var mdata = app.findDataObjectItem('bfQuickModeRoot', app.dataObject).properties;
-                var recipient = String(mdata.mailRecipient || '');
-
-                JQuery('#jf_pages').val(app.dataObject.children.length);
-
-                if (recipient !== BFQMConfig.formEmailadr || !!mdata.mailNotification !== !!BFQMConfig.formEmailntf) {
-                    JQuery('#jf_emailadr').val(recipient);
-                    // As QuickmodeModel::save2().
-                    JQuery('#entf' + (!mdata.mailNotification ? 0 : (recipient.trim() === '' ? 1 : 2))).prop('checked', true);
-                }
-
-                if (mdata.submittedScriptCondidtion != -1
-                    && (mdata.submittedScriptCondidtion != loadedSubmittedScript.condition
-                        || mdata.submittedScriptCode !== loadedSubmittedScript.code)) {
-                    JQuery('#s2c' + mdata.submittedScriptCondidtion).prop('checked', true);
-                    $wrap.find('[name="script2code"]').val(mdata.submittedScriptCode);
-                }
-            }
-
-            // The requests of a save run in the background, and the page reloads
-            // after the last one: whatever is edited in between would be lost.
-            function lockEditor(locked) {
-                document.querySelectorAll('#bfQuickModeWrapper, #subhead-container').forEach(function (element) {
-                    element.inert = locked;
-                });
-                document.body.style.cursor = locked ? 'progress' : '';
-            }
-
-            function showSaveMessage(text) {
-                JQuery('#bfSaveQueue')
-                    .text(text)
-                    .css({ display: '', visibility: 'visible' })
-                    .bfcenter();
-            }
-
-            function hideSaveMessage() {
-                JQuery('#bfSaveQueue').css({ display: 'none', visibility: 'hidden' });
-            }
-
-            // Nothing more will be sent: hand the editor back for a new try.
-            function endSave() {
-                lockEditor(false);
-                hideSaveMessage();
-                saveButtonClicked = false;
-            }
-
-            function treeSaveFailed() {
-                endSave();
-                Joomla.renderMessages({ error: [BFQMConfig.labels['COM_BREEZINGFORMSNG_QM_SAVE_FAILED']] });
-            }
-
-            // Only a failure that can pass by itself is worth sending again: no
-            // answer, or a server or gateway that is momentarily unavailable.
-            function retrySaveLater() {
-                var secs = 120;
-                var text = document.createElement('span');
-                var cancel = document.createElement('button');
-                var count = function () {
-                    text.textContent = BFQMConfig.labels['COM_BREEZINGFORMSNG_QM_SAVE_RETRY'].replace('%s', secs);
-                };
-                var timer = setInterval(function () {
-                    secs--;
-                    if (secs > 0) {
-                        count();
-                        return;
-                    }
-                    clearInterval(timer);
-                    postTheStuff();
-                }, 1000);
-
-                cancel.type = 'button';
-                cancel.className = 'bfng-btn ms-3';
-                cancel.textContent = BFQMConfig.labels['JCANCEL'];
-                cancel.addEventListener('click', function () {
-                    clearInterval(timer);
-                    endSave();
-                });
-
-                count();
-                showSaveMessage('');
-                JQuery('#bfSaveQueue').append(text, cancel).bfcenter();
-            }
-
-            // The tree is saved at this point: say what is missing and allow a new try.
-            function optionsSaveFailed(message) {
-                endSave();
-                var messages = [BFQMConfig.labels['COM_BREEZINGFORMSNG_QM_SAVE_FAILED']];
-                if (message) {
-                    messages.push(message);
-                }
-                Joomla.renderMessages({ error: messages });
-            }
-
-            function submitOptionsTab(callback) {
-                var $wrap = JQuery('#bfOptionsFieldsWrap');
-                if ($wrap.length === 0) {
-                    callback();
-                    return;
-                }
-
-                // title/name/description are stored both in the QuickMode JSON
-                // tree (just uploaded above) and as their own SQL columns on
-                // #__facileforms_forms, which is what this Options POST writes -
-                // see QuickmodeModel::save()'s column list. The Options tab's own
-                // jf_title/jf_name/jf_description fields hold whatever they were
-                // when this tab was last rendered, which is stale the moment
-                // QuickMode's own title/name/description fields get edited in the
-                // same session; submitting them as-is would silently revert that
-                // edit. Sync from the QuickMode fields immediately before posting.
-                JQuery('#jf_title').val(JQuery('#bfFormTitle').val());
-                JQuery('#jf_name').val(JQuery('#bfFormName').val());
-                JQuery('#jf_description').val(JQuery('#bfFormDescription').val());
-                syncOptionsEditors($wrap);
-
-                syncTreeValuesToOptions($wrap);
-
-                var body = new URLSearchParams();
-                $wrap.find(':input').serializeArray().forEach(function (field) {
-                    body.append(field.name, field.value);
-                });
-
-                fetch('index.php?option=com_breezingformsng', { method: 'POST', body: body })
-                    .then(function (response) {
-                        return response.json();
-                    })
-                    .then(function (answer) {
-                        if (answer.success) {
-                            // The note belongs to the version just stored: the next save starts without one.
-                            JQuery('#jf_version_note').val('');
-                            callback();
-                        } else {
-                            optionsSaveFailed(answer.message);
-                        }
-                    })
-                    .catch(function () {
-                        optionsSaveFailed('');
-                    });
-            }
-
-            function postTheStuff() {
-                var postData = {
-                    option: 'com_breezingformsng',
-                    task: "quickmode.doAjaxSave",
-                    form: document.adminForm.form.value,
-                    chunksLength: chunks.length,
-                    chunkIdx: chunki,
-                    chunk: chunks[chunki],
-                    rndAdd: rndAdd,
-                    formRevision: formRevision,
-                    // The Options tab is posted next and records the version
-                    // (forms.save); without it, this save records it.
-                    recordVersion: JQuery('#bfOptionsFieldsWrap').length === 0 ? 1 : 0
-                };
-                postData[BFQMConfig.csrfToken] = '1';
-
-                lockEditor(true);
-
-                if (chunks.length > 1) {
-                    showSaveMessage(BFQMConfig.labels['COM_BREEZINGFORMSNG_QM_SAVE_PROGRESS']
-                        .replace('%1$s', chunki + 1)
-                        .replace('%2$s', chunks.length));
-                } else {
-                    hideSaveMessage();
-                }
-
-                JQuery.ajax({
-                    type: 'POST',
-                    url: 'index.php',
-                    data: postData,
-                    success: function (data, _status, xhr) {
-
-                        var answer = JQuery.trim(data);
-                        var lastChunk = chunki === chunks.length - 1;
-                        if (lastChunk && /^[1-9][0-9]*$/.test(answer)) {
-
-                            formRevision = xhr.getResponseHeader('X-BFNG-Form-Revision') || '';
-                            document.adminForm.form.value = answer;
-                            var activeTab = JQuery('#menutab > .tab-content > .tab-pane.active').attr('id');
-                            var returnUrl = "index.php?option=com_breezingformsng&task=quickmode.display&form=" + encodeURIComponent(answer) + "&active_language_code=" + encodeURIComponent(document.adminForm.active_language_code.value)
-                                + (activeTab ? "#" + activeTab : "");
-                            // Whatever fails before the page leaves must not leave it locked.
-                            try {
-                                submitOptionsTab(function () {
-                                    window.dispatchEvent(new Event('bfqm:saved'));
-                                    // Only the hash would change, whatever the open tab: no reload,
-                                    // an old version number and a Save button left locked.
-                                    var target = new URL(returnUrl, location.href);
-                                    if (target.pathname + target.search === location.pathname + location.search) {
-                                        location.hash = target.hash;
-                                        location.reload();
-                                    } else {
-                                        location.href = returnUrl;
-                                    }
-                                });
-                            } catch (error) {
-                                window.console.error(error);
-                                optionsSaveFailed('');
-                            }
-
-                        } else if (!lastChunk && answer === '') {
-                            chunki++;
-                            postTheStuff();
-                        } else {
-                            // Not what this request of the save should answer.
-                            treeSaveFailed();
-                        }
-                    },
-                    error: function (xhr) {
-                        if (xhr.status === 409) {
-                            endSave();
-                            Joomla.renderMessages({ error: [Joomla.Text._('COM_BREEZINGFORMSNG_QM_SAVE_CONFLICT')] });
-                        } else if ([0, 408, 429, 502, 503, 504].indexOf(xhr.status) !== -1) {
-                            // The editor stays locked: the same tree is sent again.
-                            retrySaveLater();
-                        } else {
-                            treeSaveFailed();
-                        }
-                    }
-                });
-            }
-
             var loadedSubmittedScript = {};
-            var formRevision = Joomla.getOptions('com_breezingformsng.quickmode-save', {}).revision || '';
-            var chunki = 0;
-            var rndAdd = Math.random();
-            var chunks = new Array();
-            var saveButtonClicked = false;
+            var quickmodeSave = createQuickmodeSave({
+                getApp: function () { return app; },
+                getLoadedSubmittedScript: function () { return loadedSubmittedScript; },
+                config: BFQMConfig,
+                editor: JoomlaEditor
+            });
 
             function makeModalDraggable(modalId) {
                 var modal = document.getElementById(modalId);
@@ -2014,14 +1382,11 @@ import { QuickmodeTreeModel, getTreeKeyCommand } from 'com_breezingformsng.quick
                 makeModalDraggable('bfPreviewModal');
                 makeModalDraggable('bfPreviewModal2');
 
-                // After a redirect from the "Options" tab's own save (bfOptionsForm ->
+                // After a redirect from the options' own save (bfOptionsForm ->
                 // forms.save -> back here with #fragment-3), reopen that tab instead of
                 // the default one.
                 if (location.hash === '#fragment-3') {
-                    var optionsTabEl = document.getElementById('fragment-3-tab');
-                    if (optionsTabEl && window.bootstrap && window.bootstrap.Tab) {
-                        new bootstrap.Tab(optionsTabEl).show();
-                    }
+                    appScope.showOptionsTab();
                 }
 
                 JQuery('#adminForm').get(0).onsubmit = function () {
@@ -2063,11 +1428,11 @@ import { QuickmodeTreeModel, getTreeKeyCommand } from 'com_breezingformsng.quick
                             };
 
                             if (!app.saveButton() || !app.stripeAmountFieldsAreSet()) {
-                                saveButtonClicked = false;
+                                quickmodeSave.reset();
                                 return;
                             }
 
-                            if (saveButtonClicked) {
+                            if (quickmodeSave.isSaving()) {
                                 return;
                             }
 
@@ -2079,29 +1444,11 @@ import { QuickmodeTreeModel, getTreeKeyCommand } from 'com_breezingformsng.quick
                                 return;
                             }
 
-                            saveButtonClicked = true;
-
-                            form.task.value = 'quickmode.display';
-
-
-                            if (app.lostSofortOnlyPayment && !app.containsPayment(app.dataObject)) {
-                                JQuery('#pub0').prop('checked', true);
-                            }
-
-                            var bytes = new TextEncoder().encode(JSON.stringify(app.dataObject));
-                            var binary = '';
-                            for (var byte of bytes) {
-                                binary += String.fromCharCode(byte);
-                            }
-                            var cVal = btoa(binary);
-                            rndAdd = Math.random();
-                            chunki = 0;
-                            chunks = new Array();
-                            for (var i = 0; i < cVal.length; i += 20000) {
-                                chunks.push(cVal.slice(i, i + 20000));
-                            }
-
-                            postTheStuff();
+                            quickmodeSave.start(form, function () {
+                                if (app.lostSofortOnlyPayment && !app.containsPayment(app.dataObject)) {
+                                    JQuery('#pub0').prop('checked', true);
+                                }
+                            });
 
                             break;
                         case 'preview':

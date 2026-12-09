@@ -40,6 +40,53 @@
     },
 
     {
+      "name": "com_breezingformsng.quickmode-history",
+      "type": "script",
+      "uri": "media/com_breezingformsng/js/admin/quickmode-history.js",
+      "importmap": true,
+      "attributes": {"type": "module"},
+      "version": "auto"
+    },
+
+    {
+      "name": "com_breezingformsng.quickmode-modification-indicators",
+      "type": "script",
+      "uri": "media/com_breezingformsng/js/admin/quickmode-modification-indicators.js",
+      "dependencies": ["com_breezingformsng.quickmode-history"],
+      "importmap": true,
+      "attributes": {"type": "module"},
+      "version": "auto"
+    },
+
+    {
+      "name": "com_breezingformsng.quickmode-tree-view",
+      "type": "script",
+      "uri": "media/com_breezingformsng/js/admin/quickmode-tree-view.js",
+      "dependencies": ["com_breezingformsng.quickmode-tree-model"],
+      "importmap": true,
+      "attributes": {"type": "module"},
+      "version": "auto"
+    },
+
+    {
+      "name": "com_breezingformsng.quickmode-search",
+      "type": "script",
+      "uri": "media/com_breezingformsng/js/admin/quickmode-search.js",
+      "importmap": true,
+      "attributes": {"type": "module"},
+      "version": "auto"
+    },
+
+    {
+      "name": "com_breezingformsng.quickmode-save",
+      "type": "script",
+      "uri": "media/com_breezingformsng/js/admin/quickmode-save.js",
+      "importmap": true,
+      "attributes": {"type": "module"},
+      "version": "auto"
+    },
+
+    {
       "name": "com_breezingformsng.quickmode-elements",
       "type": "script",
       "uri": "media/com_breezingformsng/js/admin/quickmode-elements.js",
@@ -100,6 +147,11 @@
         "com_breezingformsng.quickmode-validity",
         "com_breezingformsng.quickmode-app-properties",
         "com_breezingformsng.quickmode-tree-model",
+        "com_breezingformsng.quickmode-history",
+        "com_breezingformsng.quickmode-modification-indicators",
+        "com_breezingformsng.quickmode-tree-view",
+        "com_breezingformsng.quickmode-search",
+        "com_breezingformsng.quickmode-save",
         "com_breezingformsng.jstree3",
         "bootstrap.tab",
         "com_breezingformsng.base64",

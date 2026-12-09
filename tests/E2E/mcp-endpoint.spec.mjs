@@ -32,7 +32,7 @@ test.describe('MCP endpoint', () => {
     // The "Enable MCP" switch of the BreezingForms NG options.
     // The MCP status of the Configuration page of BreezingForms NG.
     const status = async () => {
-        await page.goto(`${ADMIN}?option=com_breezingformsng&view=packages`);
+        await page.goto(`${ADMIN}?option=com_breezingformsng&task=dashboard.display&view=dashboard&layout=mcp`);
         const card = page.locator('#bf-mcp-status');
         await expect(card.locator('img.bf-mcp-logo:visible')).toHaveCount(1);
         return card.locator('[data-mcp-state]').getAttribute('data-mcp-state');

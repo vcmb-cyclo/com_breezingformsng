@@ -1,0 +1,180 @@
+/**
+ * Undo/redo history for the QuickMode editor's single mutable form tree.
+ */
+export function indexQuickmodeTree(root) {
+    var result = new Map();
+
+    function visit(node, parentId, position) {
+        if (!node || !node.attributes || !node.attributes.id) {
+            return;
+        }
+
+        result.set(node.attributes.id, { node: node, parentId: parentId, position: position });
+        (node.children || []).forEach(function (child, index) {
+            visit(child, node.attributes.id, index);
+        });
+    }
+
+    visit(root, null, 0);
+
+    return result;
+}
+
+export function quickmodeNodeIsModified(appScope, history, node) {
+    if (!history.baseline || !node || !node.attributes) {
+        return false;
+    }
+
+    var current = indexQuickmodeTree(appScope.dataObject).get(node.attributes.id);
+    var original = indexQuickmodeTree(history.baseline).get(node.attributes.id);
+
+    if (!current || !original || current.parentId !== original.parentId || current.position !== original.position) {
+        return true;
+    }
+
+    return JSON.stringify({ attributes: current.node.attributes, data: current.node.data, properties: current.node.properties })
+        !== JSON.stringify({ attributes: original.node.attributes, data: original.node.data, properties: original.node.properties });
+}
+
+export function createQuickmodeHistory(appScope) {
+    var panelEdited = false;
+
+    return {
+        snapshots: [],
+        index: -1,
+        baseline: null,
+        limit: 50,
+        clone: function (value) {
+            return JSON.parse(JSON.stringify(value));
+        },
+        same: function (left, right) {
+            return JSON.stringify(left) === JSON.stringify(right);
+        },
+        isPanelEdited: function () {
+            return panelEdited;
+        },
+        setPanelEdited: function (edited) {
+            panelEdited = edited;
+        },
+        updateControls: function () {
+            var button = document.getElementById('bfUndoButton');
+            if (button) {
+                button.disabled = this.index <= 0;
+            }
+        },
+        initialize: function () {
+            var snapshot = this.clone(appScope.dataObject);
+            this.snapshots = [snapshot];
+            this.index = 0;
+            this.baseline = this.clone(snapshot);
+            this.updateControls();
+            appScope.refreshModificationIndicators();
+        },
+        capture: function () {
+            if (this.index < 0) {
+                return;
+            }
+            var snapshot = this.clone(appScope.dataObject);
+            if (this.same(snapshot, this.snapshots[this.index])) {
+                return;
+            }
+            this.snapshots.splice(this.index + 1);
+            this.snapshots.push(snapshot);
+            if (this.snapshots.length > this.limit) {
+                this.snapshots.shift();
+            }
+            this.index = this.snapshots.length - 1;
+            this.updateControls();
+            appScope.refreshModificationIndicators();
+        },
+        // Leaving a panel nobody typed in writes defaults the node did not hold
+        // yet: that is no change, and no step to undo.
+        absorbDefaults: function () {
+            if (this.index < 0) {
+                return;
+            }
+            var current = this.clone(appScope.dataObject);
+            var added = [];
+            var onlyAdds = function (before, after, nodeId, path) {
+                if (before === after) {
+                    return true;
+                }
+                if (!before || !after || typeof before !== 'object' || typeof after !== 'object'
+                    || (Array.isArray(after) && before.length !== after.length)) {
+                    return false;
+                }
+                if (after.attributes && after.attributes.id) {
+                    nodeId = after.attributes.id;
+                    path = [];
+                }
+                return Object.keys(before).every(function (key) { return key in after; })
+                    && Object.keys(after).every(function (key) {
+                        if (key in before) {
+                            return onlyAdds(before[key], after[key], nodeId, path.concat(key));
+                        }
+                        added.push({ nodeId: nodeId, path: path.concat(key), value: after[key] });
+                        return true;
+                    });
+            };
+            if (!onlyAdds(this.snapshots[this.index], current, null, []) || !added.length) {
+                return;
+            }
+            this.snapshots[this.index] = current;
+            // The reference and every step get them: else the node would look
+            // modified as soon as undo repaints the tree.
+            var clone = this.clone;
+            var states = [this.baseline].concat(this.snapshots).map(indexQuickmodeTree);
+            added.forEach(function (addition) {
+                var key = addition.path[addition.path.length - 1];
+                states.forEach(function (nodes) {
+                    var entry = nodes.get(addition.nodeId);
+                    var owner = entry && entry.node;
+                    addition.path.slice(0, -1).forEach(function (step) { owner = owner && owner[step]; });
+                    if (owner && !(key in owner)) {
+                        owner[key] = clone(addition.value);
+                    }
+                });
+            });
+        },
+        restore: function (index) {
+            if (index < 0 || index >= this.snapshots.length) {
+                return;
+            }
+            var selectedId = appScope.selectedTreeElement && appScope.selectedTreeElement.attributes.id;
+            appScope.dataObject = this.clone(this.snapshots[index]);
+            appScope.treeModel.root = appScope.dataObject;
+            appScope.treeModel.rebuildIndex();
+            // The old panel still contains the values from before undo. It must
+            // not auto-commit those values into the restored tree.
+            appScope.selectedTreeElement = null;
+            panelEdited = false;
+            this.index = index;
+            this.updateControls();
+            appScope.refreshTree(function () {
+                appScope.selectTreeBranch(appScope.treeModel.find(selectedId) ? selectedId : 'bfQuickModeRoot');
+                appScope.refreshModificationIndicators();
+            });
+        },
+        commitCurrent: function () {
+            if (!panelEdited || !appScope.selectedTreeElement) {
+                return;
+            }
+            switch (appScope.getNodeClass(appScope.selectedTreeElement)) {
+                case 'bfQuickModeRootClass': appScope.saveFormProperties(); break;
+                case 'bfQuickModeSectionClass': appScope.saveSectionProperties(); break;
+                case 'bfQuickModeElementClass': appScope.saveSelectedElementProperties(); break;
+                case 'bfQuickModePageClass': appScope.savePageProperties(); break;
+            }
+            this.capture();
+            panelEdited = false;
+        },
+        undo: function () {
+            this.commitCurrent();
+            this.restore(this.index - 1);
+        },
+        redo: function () {
+            this.commitCurrent();
+            this.restore(this.index + 1);
+        }
+    };
+}

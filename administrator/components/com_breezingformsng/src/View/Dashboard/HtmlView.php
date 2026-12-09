@@ -20,6 +20,7 @@ use Joomla\CMS\Toolbar\Toolbar;
 use Joomla\CMS\Toolbar\ToolbarHelper;
 use Joomla\CMS\Uri\Uri;
 use Joomla\Database\DatabaseInterface;
+use Vcmb\Component\BreezingformsNG\Administrator\Mcp\McpAvailability;
 use Vcmb\Component\BreezingformsNG\Administrator\Model\DashboardModel;
 use Vcmb\Component\BreezingformsNG\Administrator\Service\AreaAccess;
 use Vcmb\Component\BreezingformsNG\Administrator\Service\DatabaseAuditService;
@@ -40,6 +41,10 @@ class HtmlView extends BaseHtmlView
 
     /** The changelog popup is served by the Installer component: it needs the right to manage it. */
     public bool $canViewChangelog = false;
+    /** MCP: enabled in the options, and its route plugin enabled. */
+    public bool $mcpEnabled = false;
+    public bool $mcpRouted = false;
+    public bool $canConfigure = false;
     /** @var array<mixed> */
     public array $logReport = [];
     /** @var array<mixed> */
@@ -90,7 +95,7 @@ class HtmlView extends BaseHtmlView
         /** @var Toolbar $toolbar */
         $toolbar = $document->getToolbar('toolbar');
 
-        if (in_array($layout, ['statistics', 'trash', 'log'], true)) {
+        if (in_array($layout, ['statistics', 'trash', 'log', 'mcp'], true)) {
             $toolbar->linkButton('about_back')
                 ->url(Route::_('index.php?option=com_breezingformsng&view=packages', false))
                 ->text('JTOOLBAR_BACK')
@@ -183,6 +188,11 @@ class HtmlView extends BaseHtmlView
             $app->setUserState('com_breezingformsng.dashboard.audit', []);
             $this->auditError = (string) $app->getUserState('com_breezingformsng.dashboard.audit_error', '');
             $app->setUserState('com_breezingformsng.dashboard.audit_error', '');
+        } elseif ($layout === 'mcp') {
+            $this->mcpEnabled = McpAvailability::isEnabled();
+            $this->mcpRouted = McpAvailability::isRouted();
+            $this->canConfigure = $user->authorise('core.admin', 'com_breezingformsng');
+            $wa->useStyle('com_breezingformsng.mcp-status');
         } elseif ($layout === 'log') {
             try {
                 $this->logReport = (new InstallLogReader((string) $app->get('offset', 'UTC')))->read();
@@ -300,6 +310,7 @@ class HtmlView extends BaseHtmlView
             'statistics' => Text::_('COM_BREEZINGFORMSNG_TOOLS_STATISTICS_TITLE'),
             'trash' => Text::_('COM_BREEZINGFORMSNG_TOOLS_TRASH_TITLE'),
             'log' => Text::_('COM_BREEZINGFORMSNG_TOOLS_LOG_TITLE'),
+            'mcp' => Text::_('COM_BREEZINGFORMSNG_TOOLS_MCP_TITLE'),
             default => null,
         };
     }

@@ -1,7 +1,7 @@
 ---
 
 name: github-pr-review-comment
-description: Analyse une Pull Request GitHub, produit une review structurée, puis publie un commentaire Markdown sur la PR avec gh pr comment.
+description: Analyser une Pull Request GitHub et préparer une review structurée ; publier le commentaire uniquement si l’utilisateur le demande explicitement.
 allowed-tools: Bash, Read, Grep, Glob, LS, Write
 ---
 
@@ -21,7 +21,7 @@ L’argument peut être :
 2. Inspecter le diff et les fichiers modifiés.
 3. Vérifier les risques fonctionnels, techniques, sécurité, tests et CI.
 4. Rédiger une review claire et actionnable.
-5. Publier cette review comme commentaire GitHub sur la PR.
+5. Publier cette review comme commentaire GitHub uniquement si l’utilisateur l’a explicitement demandé.
 
 ## RÈGLES IMPORTANTES
 
@@ -30,7 +30,8 @@ L’argument peut être :
 3. Tu ne pushes rien.
 4. Tu ne changes aucune branche distante.
 5. Tu peux créer un fichier temporaire local contenant le commentaire de review.
-6. Tu peux publier un commentaire sur la PR avec `gh pr comment`.
+6. La publication est une écriture externe : sans demande explicite de publication,
+   présente le texte final et attends l’accord avant d’appeler `gh pr comment`.
 7. Tu dois être factuel, précis et utile.
 8. Ne fais pas semblant d’avoir lancé des tests si tu ne les as pas lancés.
 9. Si les checks CI sont indisponibles, indique-le dans le commentaire.
@@ -359,7 +360,11 @@ CONTENU_MARKDOWN_DE_LA_REVIEW
 EOF
 ````
 
-Puis publie le commentaire :
+Si l’utilisateur a explicitement demandé la publication dans sa requête, publie
+le commentaire préparé. Sinon, affiche le texte exact et attends son accord.
+Ne publie jamais un contenu différent de celui qui a été présenté ou autorisé.
+
+Commande de publication autorisée :
 
 ```bash
 gh pr comment "$ARGUMENTS" --body-file /tmp/pr-review-comment.md

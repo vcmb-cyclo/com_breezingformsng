@@ -68,7 +68,7 @@ $deletedFormMark = static fn (\stdClass $rec): string => $rec->form_id === null
         <?= Text::_('COM_BREEZINGFORMSNG_NO_RECORDS_FOUND'); ?>
       </div>
     <?php else: ?>
-      <table class="table" id="recordList" data-name="bfng-records">
+      <table class="table table-striped table-hover" id="recordList" data-name="bfng-records">
         <caption class="visually-hidden">
           <?= Text::_('COM_BREEZINGFORMSNG_RECORDS'); ?>,
           <span id="orderedBy"><?= Text::_('JGLOBAL_SORTED_BY'); ?> </span>,

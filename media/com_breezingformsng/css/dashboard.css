@@ -7,18 +7,78 @@
     align-items: stretch;
     gap: 1rem;
 }
-.bf-about-top > .bf-about-intro {
-    flex: 0 1 23rem;
+/* The block can be closed with a discreet cross at its right end; neither the cross nor the
+   button that brings the block back takes room: they sit over the free corner. */
+.bf-about-top {
+    padding-inline-end: 1.5rem;
+    position: relative;
 }
-.bf-about-top > .bf-about-version-accordion {
-    flex: 1 1 30rem;
+.bf-about-top[hidden] {
+    display: none;
+}
+.bf-about-close {
+    font-size: .6rem;
+    inset-block-start: .25rem;
+    inset-inline-end: .25rem;
+    opacity: .35;
+    position: absolute;
+}
+.bf-about-close:hover,
+.bf-about-close:focus-visible {
+    opacity: .9;
+}
+.bf-about-restore {
+    height: 0;
+    position: relative;
+    z-index: 2;
+}
+.bf-about-restore[hidden] {
+    display: none;
+}
+.bf-about-show {
+    color: var(--bs-secondary-color);
+    inset-block-start: .35rem;
+    inset-inline-end: .5rem;
+    line-height: 1;
+    opacity: .6;
+    padding: .15rem .3rem;
+    position: absolute;
+}
+.bf-about-show:hover,
+.bf-about-show:focus-visible {
+    opacity: 1;
+}
+.bf-about-top > .bf-about-intro {
+    flex: 0 1 24rem; /* wide enough for the name of the product, which stands on one line */
+    min-width: 0; /* a phone is narrower than that */
+}
+.bf-about-top > .bf-about-version-accordion.card {
+    background: transparent;
+    border: 0;
+    box-shadow: none;
+    flex: 1 1 20rem;
     min-width: 0;
     container-type: inline-size;
 }
 .bf-about-intro {
     display: flex;
-    align-items: center;
+    align-items: flex-start;
     gap: 1rem;
+    position: relative;
+}
+/* The name of the product stands at the top, partly behind the logo, and the links under it. */
+.bf-about-intro > .bf-about-intro-media {
+    z-index: 1;
+}
+.bf-about-intro-content > p {
+    left: 6.5rem;
+    position: absolute !important;
+    top: 0;
+    white-space: nowrap;
+    z-index: 0;
+}
+.bf-about-intro-content > .bf-about-intro-links {
+    margin-top: 2rem;
 }
 .bf-about-intro-media {
     position: relative;
@@ -121,14 +181,19 @@
     .bf-about-intro {
         flex-wrap: wrap;
     }
+    /* On a narrow screen the name goes back under the logo, on as many lines as needed. */
+    .bf-about-intro-content > p {
+        left: auto;
+        position: static !important;
+        white-space: normal;
+    }
+    .bf-about-intro-content > .bf-about-intro-links {
+        margin-top: .35rem;
+    }
 }
 .bf-about-version-card {
     --bf-version-line: var(--bs-border-color, #aab4c0);
-    background-color: var(--bs-body-bg);
-    border: 1px solid var(--bf-version-line);
-    border-radius: 0;
-    overflow: hidden;
-    margin-top: 1rem;
+    margin-top: .5rem;
 }
 .bf-about-version-header {
     display: flex;
@@ -167,6 +232,16 @@
     content: "\2713";
 }
 .bf-about-platform-badge--joomla::before {
+    content: none;
+}
+/* The version of the component, as a badge like the platforms, in the blue of its tile below. */
+.bf-about-platform-badge--version {
+    background-color: var(--bs-primary-bg-subtle, #cfe2ff);
+    color: var(--bs-primary-text-emphasis, #052c65);
+    font-size: .9rem;
+    padding: .45rem .75rem;
+}
+.bf-about-platform-badge--version::before {
     content: none;
 }
 .bf-about-version-grid {

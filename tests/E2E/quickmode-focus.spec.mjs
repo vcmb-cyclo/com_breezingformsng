@@ -78,11 +78,12 @@ for (const theme of ['light', 'dark']) {
         };
 
         await check('form properties');
-        for (const tab of ['Advanced', 'Options']) {
-            await page.locator('main [data-bs-toggle="tab"]:visible', { hasText: tab }).first().click();
-            await check(`form ${tab}`);
-        }
-        for (const pane of await page.locator('#bfOptionsFieldsWrap [data-bs-toggle="tab"]:visible').all()) {
+        await page.locator('main [data-bs-toggle="tab"]:visible', { hasText: 'Advanced' }).first().click();
+        await check('form Advanced');
+        await page.locator('#tab-general:visible, #fragment-3-tab:visible').click();
+        await check('form options');
+        const optionTabs = '#menutab [data-bfng-option-tab]:visible, #bfOptionsFieldsWrap [data-bs-toggle="tab"]:visible';
+        for (const pane of await page.locator(optionTabs).all()) {
             await pane.click();
             await check(`options ${await pane.innerText()}`);
         }

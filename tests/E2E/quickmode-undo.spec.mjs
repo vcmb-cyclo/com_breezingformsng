@@ -97,15 +97,19 @@ async function history(page, keys) {
     await page.keyboard.press(keys);
 }
 
-test('The tree has no undo button, the keys bring a deleted page back', async ({ page }) => {
+test('The undo button follows the history, the keys bring a deleted page back', async ({ page }) => {
     await openNewForm(page);
     const nodes = page.locator('#bfElementExplorer li.jstree-node');
-    await expect(page.locator('#bfUndoButton, #bfRedoButton')).toHaveCount(0);
+    await expect(page.locator('#bfRedoButton')).toHaveCount(0);
+    const undo = page.locator('#bfUndoButton');
+    await expect(undo).toBeDisabled();
     const before = await nodes.count();
     await page.locator('#bfNewPageButton').click();
     await expect(nodes).toHaveCount(before + 1);
-    await history(page, 'Control+z');
+    await expect(undo).toBeEnabled();
+    await undo.click();
     await expect(nodes).toHaveCount(before);
+    await expect(undo).toBeDisabled();
     await history(page, 'Control+y');
     await expect(nodes).toHaveCount(before + 1);
 
@@ -191,4 +195,38 @@ test('Undo does not mark a page that was only visited', async ({ page }) => {
         await expect(visited).toBeVisible();
         await expect(visited).not.toHaveClass(/bfng-tree-modified/);
     }
+});
+
+test('Redo after undoing back to the start keeps Save enabled and the change count', async ({ page }) => {
+    test.setTimeout(120000);
+    await openNewForm(page);
+    // The change count only exists on a saved form.
+    await page.locator('#bfFormName').fill(`RedoDirty${Date.now()}`);
+    const reloaded = page.waitForEvent('load', { timeout: 60000 });
+    await page.locator('joomla-toolbar-button[task="save"] button').click();
+    await reloaded;
+    await page.waitForFunction(() => window.BFQMApp?.selectedTreeElement);
+    const title = page.locator('#bfFormTitle');
+    const save = page.locator('joomla-toolbar-button[task="save"]');
+    const count = page.locator('#bfSaveChangeCount');
+    const badge = page.locator('#bfUnsavedBadge');
+
+    await title.fill('Redo dirty check');
+    await expect(save.locator('button')).toBeEnabled();
+    await expect(count).toBeVisible();
+
+    await title.press('Control+z');
+    await expect(title).not.toHaveValue('Redo dirty check');
+    await expect(count).toBeHidden();
+    await expect(badge).toBeHidden();
+    await expect(save.locator('button')).toBeDisabled();
+
+    await page.locator('#bfQuickModeRoot > a').press('Control+y');
+    await expect(page.locator('#bfFormTitle')).toHaveValue('Redo dirty check');
+    // The dirty check polls every 500 ms: wait past several ticks.
+    await page.waitForTimeout(1500);
+    await expect(badge).toBeVisible();
+    await expect(count).toBeVisible();
+    await expect(count).toHaveText('1');
+    await expect(save.locator('button')).toBeEnabled();
 });
