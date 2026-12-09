@@ -236,20 +236,59 @@ import { createQuickmodeSave } from 'com_breezingformsng.quickmode-save';
                 /**
                  Main application
                  */
-                // The Options tab holds form-level settings: only the form root shows it.
-                // Its fields stay in the DOM, so saving from another node still posts them.
-                this.toggleOptionsTab = function (visible) {
-                    var tab = document.getElementById('fragment-3-tab');
+                // On a saved form the option tabs stand in the bar of the editor, in
+                // place of the "Options" tab; their panes stay in its pane (#fragment-3).
+                // A form not saved yet keeps that tab, which asks to save first.
+                var editorNav = document.querySelector('#menutab > ul.nav');
+                var optionsPane = document.getElementById('fragment-3');
+                var optionTabs = Array.from(document.querySelectorAll('#bfOptionsFormTabs [data-bs-toggle="tab"]'));
 
-                    if (!tab) {
+                optionTabs.forEach(function (button) {
+                    // An instance made before the move would keep looking at the former bar.
+                    bootstrap.Tab.getInstance(button)?.dispose();
+                    button.classList.remove('active');
+                    button.setAttribute('aria-selected', 'false');
+                    button.dataset.bfngOptionTab = '';
+                    editorNav.appendChild(button.parentElement);
+                });
+                // General, the first of the options, closes the bar.
+                if (optionTabs.length) {
+                    editorNav.appendChild(optionTabs[0].parentElement);
+                }
+                document.getElementById('bfOptionsFormTabs')?.remove();
+                editorNav?.addEventListener('show.bs.tab', function (event) {
+                    var inOptions = event.target.id === 'fragment-3-tab' || 'bfngOptionTab' in event.target.dataset;
+                    optionsPane.classList.toggle('active', inOptions);
+                    optionsPane.classList.toggle('show', inOptions);
+                });
+
+                this.showOptionsTab = function (button) {
+                    var tab = button || optionTabs[0] || document.getElementById('fragment-3-tab');
+
+                    if (tab) {
+                        bootstrap.Tab.getOrCreateInstance(tab).show();
+                    }
+                };
+
+                // The options are form-level settings: only the form root shows them.
+                // Their fields stay in the DOM, so saving from another node still posts them.
+                this.toggleOptionsTab = function (visible) {
+                    var optionsTab = document.getElementById('fragment-3-tab');
+
+                    if (!optionsTab) {
                         return;
                     }
 
-                    if (!visible && tab.classList.contains('active')) {
+                    var tabs = optionTabs.length ? optionTabs : [optionsTab];
+
+                    if (!visible && tabs.some(function (tab) { return tab.classList.contains('active'); })) {
                         bootstrap.Tab.getOrCreateInstance(document.getElementById('fragment-1-tab')).show();
                     }
 
-                    tab.parentElement.classList.toggle('d-none', !visible);
+                    optionsTab.parentElement.classList.toggle('d-none', !visible || optionTabs.length > 0);
+                    optionTabs.forEach(function (tab) {
+                        tab.parentElement.classList.toggle('d-none', !visible);
+                    });
                 };
 
                 this.toggleProperties = function (property) {
@@ -1341,14 +1380,11 @@ import { createQuickmodeSave } from 'com_breezingformsng.quickmode-save';
                 makeModalDraggable('bfPreviewModal');
                 makeModalDraggable('bfPreviewModal2');
 
-                // After a redirect from the "Options" tab's own save (bfOptionsForm ->
+                // After a redirect from the options' own save (bfOptionsForm ->
                 // forms.save -> back here with #fragment-3), reopen that tab instead of
                 // the default one.
                 if (location.hash === '#fragment-3') {
-                    var optionsTabEl = document.getElementById('fragment-3-tab');
-                    if (optionsTabEl && window.bootstrap && window.bootstrap.Tab) {
-                        new bootstrap.Tab(optionsTabEl).show();
-                    }
+                    appScope.showOptionsTab();
                 }
 
                 JQuery('#adminForm').get(0).onsubmit = function () {

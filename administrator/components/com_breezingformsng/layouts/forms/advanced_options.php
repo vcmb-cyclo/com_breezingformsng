@@ -85,8 +85,7 @@ foreach (['mailchimp', 'salesforce', 'dropbox'] as $addon) {
  */
 $optionTabs = array_filter(
     [
-        'form-pieces' => Text::_('COM_BREEZINGFORMSNG_FORMS_FORMPIECES'),
-        'submit-pieces' => Text::_('COM_BREEZINGFORMSNG_FORMS_SUBMPIECES'),
+        'php-pieces' => Text::_('COM_BREEZINGFORMSNG_FORMS_TAB_PIECES'),
         'mailchimp' => 'MailChimp®',
         'salesforce' => 'Salesforce®',
         'dropbox' => 'Dropbox®',
@@ -161,10 +160,7 @@ $missingPieces = FormsAdvancedOptionsHtml::missingPieces(
     $formOptions,
     [1 => $piecesBefore, 2 => $piecesAfter, 3 => $piecesBeginSubmit, 4 => $piecesEndSubmit]
 );
-$paneErrors = [
-    'form-pieces' => isset($missingPieces[1]) || isset($missingPieces[2]),
-    'submit-pieces' => isset($missingPieces[3]) || isset($missingPieces[4]),
-];
+$paneErrors = ['php-pieces' => $missingPieces !== []];
 ?>
   <ul class="nav nav-tabs bfng-tabs" id="<?= $tabIdentifier; ?>" role="tablist">
     <li class="nav-item" role="presentation">
@@ -611,11 +607,10 @@ $paneErrors = [
         3 => ['COM_BREEZINGFORMSNG_FORMS_PIECE_BEGIN_SUBMIT', $piecesBeginSubmit, 'piece3cond', 'piece3id', 'piece3code', 'p3'],
         4 => ['COM_BREEZINGFORMSNG_FORMS_PIECE_END_SUBMIT', $piecesEndSubmit, 'piece4cond', 'piece4id', 'piece4code', 'p4'],
     ];
-    foreach (['form-pieces' => [1, 2], 'submit-pieces' => [3, 4]] as $piecePane => $pieceIndexes): ?>
-    <div class="tab-pane fade" id="pane-<?= $piecePane; ?>" role="tabpanel">
+    ?>
+    <div class="tab-pane fade" id="pane-php-pieces" role="tabpanel">
       <?php
-      foreach ($pieceIndexes as $pieceIndex):
-      [$label, $pieces, $condName, $idName, $codeName, $pfx] = $pieceLabels[$pieceIndex]; ?>
+      foreach ($pieceLabels as $pieceIndex => [$label, $pieces, $condName, $idName, $codeName, $pfx]): ?>
       <div class="card mb-3">
         <div class="card-header"><?= Text::_($label); ?></div>
         <div class="card-body">
@@ -650,7 +645,6 @@ $paneErrors = [
       </div>
       <?php endforeach; ?>
     </div>
-    <?php endforeach; ?>
 
     <?php if ($addonEnabled['mailchimp']) : ?>
       <div class="tab-pane fade" id="pane-mailchimp" role="tabpanel">

@@ -32,7 +32,7 @@ export function initializeQuickmodeSearch(appScope, JoomlaEditor) {
             return;
         }
 
-        ['pane-scripts', 'pane-form-pieces', 'pane-submit-pieces'].forEach(function (paneId) {
+        ['pane-scripts', 'pane-php-pieces'].forEach(function (paneId) {
             var pane = document.getElementById(paneId);
             if (!pane || !optionsWrap.contains(pane)) {
                 return;
@@ -64,16 +64,14 @@ export function initializeQuickmodeSearch(appScope, JoomlaEditor) {
                     return;
                 }
 
-                var paneTab = optionsWrap.querySelector('[data-bs-target="#' + paneId + '"]');
-                var label = [document.getElementById('fragment-3-tab')?.firstChild?.textContent,
-                    paneTab?.firstChild?.textContent, card.querySelector('.card-header')?.textContent]
+                var paneTab = document.querySelector('#menutab [data-bs-target="#' + paneId + '"]');
+                var label = [paneTab?.firstChild?.textContent, card.querySelector('.card-header')?.textContent]
                     .map(function (part) { return (part || '').trim(); }).filter(Boolean).join(' / ');
                 JQuery('<button type="button" class="list-group-item list-group-item-action"></button>')
                     .text(label)
                     .on('click', function () {
                         appScope.selectTreeBranch('bfQuickModeRoot');
-                        new bootstrap.Tab(document.getElementById('fragment-3-tab')).show();
-                        new bootstrap.Tab(paneTab).show();
+                        appScope.showOptionsTab(paneTab);
                         card.scrollIntoView({ block: 'center' });
                     })
                     .appendTo(results);

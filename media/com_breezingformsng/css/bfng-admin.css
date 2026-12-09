@@ -326,10 +326,6 @@ joomla-toolbar-button[task="save"] { position: relative; overflow: visible; }
 }
 /* display above would otherwise win over the hidden attribute. */
 .bfng-tabs__script[hidden] { display: none; }
-/* The tabs of the form options are a second row below those of the editor. */
-#bfOptionsFieldsWrap .nav-tabs.bfng-tabs { margin-top: .75rem; }
-/* Advanced starts as high as the Options tab. */
-#bfQuickModeWrapper #menutab > .tab-content > #fragment-2 > div { padding-top: calc(var(--bfng-space-2) + .75rem); }
 /* #menutab prefix: Bootstrap's own .nav-tabs .nav-link.active rule has
    the same class-only specificity as a bare .bfng-tabs .nav-link.active
    would, and sets color/background from --bs-emphasis-color/--bs-body-bg
@@ -1117,6 +1113,33 @@ main .bfng-html-modal.modal-dialog {
 .bf-library-select .choices__list--dropdown.is-active,
 .bf-library-select .choices__list[aria-expanded="true"] {
     position: relative;
+}
+
+/* Library lists: the height and the text of the other fields, instead of the larger ones of Atum. */
+#bfQuickModeWrapper .bf-library-select,
+#bfQuickModeWrapper .bf-library-select .choices__inner,
+#bfQuickModeWrapper .bf-library-select .choices__list--single .choices__item {
+    font-size: 14px;
+    line-height: 20px;
+}
+#bfQuickModeWrapper .bf-library-select .choices__inner {
+    min-height: 32px;
+    padding-block: 0;
+}
+#bfQuickModeWrapper .bf-library-select .choices__list--single {
+    width: 100%;
+    padding-block: 5px;
+}
+
+/* Scripts and pieces: the source follows its title closely. */
+:is(#pane-scripts, #pane-php-pieces) .card-header {
+    padding-block: var(--bfng-space-2);
+}
+:is(#pane-scripts, #pane-php-pieces) .card-body {
+    padding-block: var(--bfng-space-1);
+}
+:is(#pane-scripts, #pane-php-pieces) .card-body > .row {
+    margin-bottom: 0 !important;
 }
 
 /* Dense form editor: the settings stand two by two where the panel is wide enough, so that a

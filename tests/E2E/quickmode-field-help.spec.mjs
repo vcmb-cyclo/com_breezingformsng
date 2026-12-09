@@ -131,7 +131,7 @@ test('every help of the form editor opens by keyboard and by touch', async ({ pa
     await openShown('form properties');
     await page.locator('main [data-bs-toggle="tab"]:visible', { hasText: 'Advanced' }).first().click();
     await openShown('form advanced');
-    await page.locator('main [data-bs-toggle="tab"]:visible', { hasText: 'Options' }).first().click();
+    await page.locator('#tab-general:visible, #fragment-3-tab:visible').click();
     await openShown('form options');
 
     await page.locator('main [data-bs-toggle="tab"]:visible', { hasText: 'Properties' }).first().click();

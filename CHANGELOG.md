@@ -18,6 +18,8 @@ Historical GitHub prerelease notes: [6.1.0 RCs](docs/release-archive/6.1.0-RC.md
 
 - Keep Save and the unsaved counter active after undoing then redoing changes.
 - Show an undo button above the form tree, active when there is a change to undo.
+- Group the form and submit pieces in one "Pieces" tab, and tighten the library lists and script cards of the form editor.
+- Show Emails, Scripts, Pieces and General as tabs of the form editor, instead of an Options tab.
 - Show striped rows and row highlighting on all administrator lists.
 - Keep the Atum page background in the administrator.
 
