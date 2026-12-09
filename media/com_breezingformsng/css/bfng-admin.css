@@ -438,7 +438,7 @@ joomla-toolbar-button[task="save"] { position: relative; overflow: visible; }
 }
 /* A value can be an expression; reserve it more room than its optional picker. */
 .bfng-user-value-control > :first-child { flex: 1 1 24rem; min-width: 0; }
-.bfng-user-value-control > .bfng-user-value-picker { flex: 0 1 14rem; min-width: 12rem; }
+.bfng-user-value-control > .bfng-user-value-picker { flex: 0 0 10.5rem; min-width: 9rem; }
 .bfng-user-value-picker .bfng-type-menu__button { font-size: var(--bfng-fs-sm); }
 /* A visible explanation sits under the control, past the 190px label and the space after it. */
 .bfng-field__help {
