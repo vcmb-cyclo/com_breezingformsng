@@ -32,7 +32,7 @@ test('the Dashboard combines About before the former Tools content', async ({ br
 
         const versionToggle = page.locator('#bf-about-version-toggle');
         const versionContent = page.locator('#bf-about-version-collapse');
-        await expect(versionToggle).toHaveText(/Informations de version|Version information/i);
+        await expect(versionToggle).toHaveText(/^\s*Version \d+\.\d+\.\d+/);
         await expect(versionToggle).toHaveAttribute('aria-expanded', 'false');
         await expect(versionContent).toBeHidden();
         await versionToggle.click();

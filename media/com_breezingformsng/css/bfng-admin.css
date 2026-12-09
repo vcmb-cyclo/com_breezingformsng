@@ -639,7 +639,7 @@ main .bfng-html-modal.modal-dialog {
   border: 1px solid var(--bfng-border);
   border-radius: var(--bfng-radius-lg);
   margin: 0 0 var(--bfng-space-6);
-  padding: var(--bfng-space-6) var(--bfng-space-7);
+  padding: var(--bfng-space-4) var(--bfng-space-7);
 }
 #bfQuickModeWrapper #menutab .bfng-adv-card__title {
   color: var(--bfng-text);
