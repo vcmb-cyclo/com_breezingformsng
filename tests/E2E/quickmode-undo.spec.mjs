@@ -192,3 +192,37 @@ test('Undo does not mark a page that was only visited', async ({ page }) => {
         await expect(visited).not.toHaveClass(/bfng-tree-modified/);
     }
 });
+
+test('Redo after undoing back to the start keeps Save enabled and the change count', async ({ page }) => {
+    test.setTimeout(120000);
+    await openNewForm(page);
+    // The change count only exists on a saved form.
+    await page.locator('#bfFormName').fill(`RedoDirty${Date.now()}`);
+    const reloaded = page.waitForEvent('load', { timeout: 60000 });
+    await page.locator('joomla-toolbar-button[task="save"] button').click();
+    await reloaded;
+    await page.waitForFunction(() => window.BFQMApp?.selectedTreeElement);
+    const title = page.locator('#bfFormTitle');
+    const save = page.locator('joomla-toolbar-button[task="save"]');
+    const count = page.locator('#bfSaveChangeCount');
+    const badge = page.locator('#bfUnsavedBadge');
+
+    await title.fill('Redo dirty check');
+    await expect(save.locator('button')).toBeEnabled();
+    await expect(count).toBeVisible();
+
+    await title.press('Control+z');
+    await expect(title).not.toHaveValue('Redo dirty check');
+    await expect(count).toBeHidden();
+    await expect(badge).toBeHidden();
+    await expect(save.locator('button')).toBeDisabled();
+
+    await page.locator('#bfQuickModeRoot > a').press('Control+y');
+    await expect(page.locator('#bfFormTitle')).toHaveValue('Redo dirty check');
+    // The dirty check polls every 500 ms: wait past several ticks.
+    await page.waitForTimeout(1500);
+    await expect(badge).toBeVisible();
+    await expect(count).toBeVisible();
+    await expect(count).toHaveText('1');
+    await expect(save.locator('button')).toBeEnabled();
+});
