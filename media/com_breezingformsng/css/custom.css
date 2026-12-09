@@ -11,12 +11,8 @@ and open the template in the editor.
 */
 
 @charset "UTF-8";
-body {
-    background-color: #EEEEEE !important;
-}
-
 main .alert {
-    border-radius: 0 !important;
+    border-radius: 0;
 }
 
 /*
@@ -650,7 +646,7 @@ main #adminForm table.top-table tbody tr td {
 }
 
 main .modal-dialog{
-    margin-top: 60px !important;
+    margin-top: 60px;
     max-width: 1024px !important;
 }
 
@@ -697,7 +693,7 @@ main .adminlist a:hover, main .adminlist a:focus {
 
 main [role="tablist"] a, main fieldset a,
 main [role="tablist"] a:focus, main fieldset a:focus{
-    text-decoration: none !important;
+    text-decoration: none;
 }
 
 /*
@@ -921,7 +917,7 @@ Manage forms
 quick mode
 */
 .toggle_fullscreen a{
-    color: #3071a9 !important;
+    color: #3071a9;
 }
 .tree li a, .tree li span {
     height: inherit;
@@ -990,11 +986,11 @@ quick mode
 
 #menutab .tab-content {
     border: 1px solid #eaeaea !important;
-    padding: 15px !important;
+    padding: 15px;
 	overflow: hidden;
 }
 
-legend {
+#bfQuickModeWrapper legend {
     display: block;
     width: 100%;
     padding: 0;
@@ -1565,12 +1561,12 @@ toogle sidebar and main-content
         }
     }
     main .modal-header {
-        border-bottom: 0 !important;
+        border-bottom: 0;
     }
 
     main .modal-header > button{
 
-        border-left: 0 !important;
+        border-left: 0;
     }
 
     main joomla-tab[view="tabs"] ul{
