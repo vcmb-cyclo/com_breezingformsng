@@ -3,17 +3,19 @@ name: joomla-translations
 description: >
   Use this skill whenever creating, editing, or reviewing any user-facing
   string in a Joomla 6 extension (component, module, plugin, template): admin
-  field labels and descriptions, form/XML labels, toolbar buttons, error and
+  field labels and descriptions, XML field labels and hints, toolbar buttons, error and
   success messages, tooltips, JS-exposed strings (Text::script), email
   templates. Triggers on any edit to a language .ini file, any new or changed
-  Text::_() / Text::sprintf() / Text::plural() call, any <field> label/
-  description/hint in XML manifests or forms, or any request to add/update a
-  translation. Always update en-GB, fr-FR, and de-DE together, keep wording
-  aligned across the three, and apply correct French typography (fine
-  non-breaking spaces, French quotation marks, capitalization rules).
+  Text::_() / Text::sprintf() / Text::plural() call, any XML field label,
+  description or hint in manifests or forms, or any request to add/update a
+  translation. Always update en-GB, fr-FR, de-DE, es-ES, hu-HU, it-IT, nl-NL
+  and tr-TR together, keep wording aligned, and follow each locale's conventions.
 ---
 
-# Traductions Joomla 6 (en-GB / fr-FR / de-DE)
+# Traductions Joomla 6
+
+Langues requises par le projet : `en-GB`, `fr-FR`, `de-DE`, `es-ES`, `hu-HU`,
+`it-IT`, `nl-NL` et `tr-TR`.
 
 ## Quand s'applique cette skill
 Dès qu'une chaîne destinée à l'utilisateur est créée ou modifiée :
@@ -23,23 +25,19 @@ chaînes exposées au JS via `Text::script()`.
 
 ## Règle d'or
 **Une clé de langue ne doit jamais être ajoutée ou modifiée dans une seule
-langue.** Les trois fichiers `en-GB`, `fr-FR`, `de-DE` sont édités dans le
-même tour de modification, avec un sens strictement équivalent.
+langue.** Les huit locales du projet sont mises à jour dans la même modification,
+avec un sens strictement équivalent. Si une traduction fiable manque, ne pas
+inventer ni recopier silencieusement l'anglais : signaler le blocage.
 
 ## 1. Emplacement des fichiers
 
 ```
-admin/language/en-GB/en-GB.com_xxx.ini
-admin/language/en-GB/en-GB.com_xxx.sys.ini   (nom, description du manifeste)
-admin/language/fr-FR/fr-FR.com_xxx.ini
-admin/language/fr-FR/fr-FR.com_xxx.sys.ini
-admin/language/de-DE/de-DE.com_xxx.ini
-admin/language/de-DE/de-DE.com_xxx.sys.ini
-
-site/language/en-GB/en-GB.com_xxx.ini   (chaînes front-end, si différentes)
-site/language/fr-FR/fr-FR.com_xxx.ini
-site/language/de-DE/de-DE.com_xxx.ini
+admin/language/<locale>/<locale>.com_xxx.ini
+admin/language/<locale>/<locale>.com_xxx.sys.ini  (nom/description du manifeste)
+site/language/<locale>/<locale>.com_xxx.ini        (si les chaînes diffèrent)
 ```
+
+`<locale>` désigne chacune des huit langues listées ci-dessus.
 
 - `*.sys.ini` : uniquement le nom et la description visibles dans le
   gestionnaire d'extensions (chargé même quand l'extension est désactivée).
@@ -67,7 +65,7 @@ Suffixes courants à respecter pour la cohérence avec le cœur Joomla :
 
 ## 3. Alignement du sens entre les langues
 
-Pour chaque clé, les trois traductions doivent :
+Pour chaque clé, les huit traductions doivent :
 - exprimer **exactement** la même information (pas de paraphrase libre ni
   d'ajout/suppression de nuance) ;
 - avoir un registre cohérent (vouvoiement en français, formel en allemand —
@@ -100,9 +98,10 @@ COM_CONTENTBUILDERNG_MSG_REINDEXED="%1$s Elemente in %2$s Sekunden neu indiziert
 - **Guillemets français** « comme ceci » avec espace insécable interne,
   jamais de guillemets droits `"..."` dans le texte affiché (les guillemets
   droits restent les délimiteurs INI, ce n'est pas le sujet ici).
-- **Majuscules** : seule la première lettre d'un libellé de champ est
-  capitalisée (« Clé API », pas « Clé API » → correct ; éviter
-  « Clé Api » ou « CLÉ API » sauf si l'anglais lui-même est tout en
+- **Majuscules** : employer le style phrase (« Clé API », pas « Clé Api ») ;
+  éviter les capitales intégrales sauf acronymes ou convention explicite du projet.
+  Éviter
+  « CLÉ API » sauf si l'anglais lui-même est tout en
   capitales pour un acronyme volontaire).
 - **Accents obligatoires**, y compris sur les majuscules (« Écrire »,
   pas « Ecrire »).
@@ -112,9 +111,9 @@ COM_CONTENTBUILDERNG_MSG_REINDEXED="%1$s Elemente in %2$s Sekunden neu indiziert
 ## 5. Workflow de modification
 
 1. Identifier ou créer la clé dans `en-GB` (source de vérité sémantique).
-2. Ajouter immédiatement la même clé dans `fr-FR` et `de-DE`, dans le
+2. Ajouter immédiatement la clé dans les sept autres locales, dans le
    fichier correspondant (`.ini` ou `.sys.ini` selon le contexte, cf. §1).
-3. Vérifier que les trois fichiers gardent le même **ordre de clés** (facilite
+3. Vérifier que les huit fichiers gardent le même **ordre de clés** (facilite
    la relecture en diff).
 4. Si la chaîne est utilisée en JS, vérifier qu'elle est bien déclarée via
    `Text::script('COM_XXX_KEY')` côté PHP avant d'être consommée par
@@ -125,7 +124,7 @@ COM_CONTENTBUILDERNG_MSG_REINDEXED="%1$s Elemente in %2$s Sekunden neu indiziert
    anglais comme valeur fr-FR/de-DE.
 
 ## 6. Ce que cette skill ne couvre pas
-- La création de nouvelles langues au-delà de en-GB/fr-FR/de-DE (hors
-  périmètre, cf. `AGENTS.md`/`AGENTS.md`).
+- La création de langues supplémentaires au-delà des huit locales du projet ;
+  demander confirmation avant d'élargir ce périmètre.
 - La logique de fallback de langue Joomla (gérée nativement par le cœur,
   pas de workaround à coder).

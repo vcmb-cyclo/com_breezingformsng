@@ -1,5 +1,4 @@
 ---
-
 name: joomla-translations
 description: >
   Use this skill whenever creating, editing, or reviewing any user-facing

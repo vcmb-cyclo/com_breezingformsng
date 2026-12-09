@@ -351,18 +351,21 @@ Complète en inspectant les scripts inline pour les fonctions de redirection (`l
 
 ### Test d'accès sans authentification
 
-Pour chaque URL d'action trouvée (patterns `task=edit`, `task=delete`, `task=state`, `action=edit`, `action=delete`, `/admin/`, `/manage/`, etc.) :
+La présence d'un mot comme `delete`, `state` ou `save` ne suffit pas à établir
+qu'une URL est sans effet de bord. Une navigation GET peut modifier l'état.
 
-1. **Navigue vers l'URL** dans la même session anonyme (sans cookies de session, sans authentification).
-2. **Vérifie ce qui est retourné** :
-   - HTTP 401 ou 403 ou redirection vers login → protégé, OK
-   - HTTP 200 avec formulaire ou données → **Bloquant** : accès non autorisé
-   - HTTP 200 avec message d'erreur applicatif → documenter selon impact
-3. **Prends un screenshot** si la page est accessible sans auth.
-4. **Compte les champs exposés** si un formulaire est présent.
-5. **Note les données sensibles visibles** (données personnelles, IDs internes, tokens).
+- Ne navigue jamais vers une URL d'action découverte automatiquement.
+- Ne teste pas un endpoint dont la sémantique ou la méthode HTTP est inconnue.
+- Une vérification d'autorisation n'est permise que si l'endpoint est confirmé
+  comme strictement en lecture seule et que le test est dans le périmètre autorisé.
+- Pour les endpoints mutateurs ou ambigus, limite-toi à documenter l'URL comme
+  non testée et recommande un test dans une instance jetable, avec données
+  réinitialisables et méthode de test contrôlée.
+- Ne soumets aucun formulaire et ne transmets aucun jeton, identifiant privé ou
+  donnée personnelle.
 
-> **Important :** naviguer vers une URL pour vérifier son accessibilité n'est pas une action destructrice. Ne pas soumettre de formulaire, ne pas confirmer de suppression, ne pas finaliser d'action irréversible.
+Un statut HTTP 200 n'établit pas à lui seul un accès non autorisé : vérifie le
+contenu réellement exposé et le contexte d'authentification avant de conclure.
 
 ### Détection des panneaux de debug / admin
 
@@ -378,8 +381,8 @@ Documente comme **Warning** tout panneau exposant : IDs internes, permissions, c
 
 Pour chaque page, note dans le rapport :
 - Nombre d'URLs d'action trouvées
-- Nombre testées en session anonyme
-- Résultat : protégées / accessibles / non testées (avec raison)
+- Nombre non testées parce que mutatrices ou ambiguës
+- Résultat des seules vérifications de lecture autorisées, avec leur justification
 
 ---
 
@@ -564,12 +567,13 @@ Liste les pages sélectionnées et explique pourquoi elles ont été choisies.
 
 ## Section sécurité
 
-Un tableau par page listant les URLs d'action trouvées et leur résultat en session anonyme :
+Un tableau par page listant les URLs d'action trouvées, leur statut de vérification
+et la raison si elles n'ont pas été testées :
 
-* URL testée
-* HTTP status obtenu en session anonyme
-* Résultat : Protégé / Accessible / Non testé
-* Gravité si accessible
+* URL ou motif d'action (sans jeton ni donnée sensible)
+* Test effectué uniquement si la route est confirmée en lecture seule et autorisée
+* Résultat ou raison de non-vérification (mutatrice, ambiguë, hors périmètre)
+* Gravité si une exposition est effectivement observée
 
 ## Section bugs
 
@@ -694,7 +698,7 @@ Le rapport est autonome, lisible sans serveur, sans dépendance externe. Style s
   <!-- Chemin webm + chapitres -->
 
   <h2>Sécurité</h2>
-  <!-- Tableau URLs d'action testées en session anonyme -->
+  <!-- URLs d'action repérées, vérifications de lecture autorisées et motifs de non-test -->
 
   <h2>Bugs</h2>
   <!-- Blocs bugs triés par gravité -->
@@ -739,8 +743,8 @@ Avant d'écrire le rapport final, vérifie que :
 * La vidéo est arrêtée proprement.
 * Le navigateur est fermé proprement.
 * Le snapshot de chaque page a bien été développé intégralement pour ne manquer aucun lien d'action.
-* Les URLs d'action trouvées ont bien été testées en session anonyme.
-* La section sécurité est présente dans le rapport avec le résultat de chaque URL d'action.
+* Les URLs d'action découvertes ont été classées ; aucune route mutatrice ou ambiguë n'a été visitée.
+* La section sécurité consigne les vérifications de lecture autorisées et les URLs non testées avec leur raison.
 
 ---
 
