@@ -10,6 +10,7 @@ import { createQuickmodeTreeView } from 'com_breezingformsng.quickmode-tree-view
 import { initializeQuickmodeSearch } from 'com_breezingformsng.quickmode-search';
 import { installQuickmodeModificationIndicators } from 'com_breezingformsng.quickmode-modification-indicators';
 import { createQuickmodeSave } from 'com_breezingformsng.quickmode-save';
+import { createQuickmodeClipboard } from 'com_breezingformsng.quickmode-clipboard';
 
 (function () {
     'use strict';
@@ -35,7 +36,6 @@ import { createQuickmodeSave } from 'com_breezingformsng.quickmode-save';
                 });
 
                 var selectedTreeElement = null;
-                var copyTreeElement = null;
                 var appScope = this;
 
                 // Editor errors go through Joomla's message area (joomla-alert,
@@ -211,15 +211,29 @@ import { createQuickmodeSave } from 'com_breezingformsng.quickmode-save';
                     return Boolean(result);
                 };
 
-                this.insertElementInto = function (source, target) {
+                this.insertElementInto = function (source, target, keepNames) {
                     if (source && target) {
-                        appScope.treeModel.recreateIds(source);
+                        appScope.treeModel.recreateIds(source, keepNames);
 
                         return Boolean(appScope.treeModel.insert(target.attributes.id, source));
                     }
 
                     return false;
                 };
+
+                var storage = null;
+
+                try {
+                    storage = window.localStorage;
+                } catch {
+                    // Storage blocked by the browser: the copy stays in this page.
+                }
+
+                var clipboard = createQuickmodeClipboard({
+                    storage: storage,
+                    key: 'com_breezingformsng.quickmode.clipboard.' + BFQMConfig.siteRoot,
+                    formId: parseInt(BFQMConfig.formId, 10) || 0
+                });
 
                 this.recreatedIds = function (startObj) {
                     return appScope.treeModel.recreateIds(startObj);
@@ -444,6 +458,7 @@ import { createQuickmodeSave } from 'com_breezingformsng.quickmode-save';
 
                             menuItems.rename = {
                                 label: Joomla.Text._('COM_BREEZINGFORMSNG_QM_TREE_RENAME'),
+                                icon: 'icon-pencil-alt',
                                 action: function () {
                                     renameFromMenu(node.id);
                                 }
@@ -452,18 +467,25 @@ import { createQuickmodeSave } from 'com_breezingformsng.quickmode-save';
                             if (itemType === 'section' || itemType === 'element') {
                                 menuItems.copy = {
                                     label: Joomla.Text._('COM_BREEZINGFORMSNG_QM_TREE_COPY'),
+                                    icon: 'icon-copy',
                                     action: function () {
-                                        appScope.copyTreeElement = item;
+                                        appScope.history.commitCurrent();
+                                        clipboard.copy(item);
                                     }
                                 };
                             }
 
-                            if (appScope.copyTreeElement && (itemType === 'section' || itemType === 'page')) {
+                            if (clipboard.read() && (itemType === 'section' || itemType === 'page')) {
                                 menuItems.paste = {
                                     label: Joomla.Text._('COM_BREEZINGFORMSNG_QM_TREE_PASTE'),
+                                    icon: 'icon-clipboard',
                                     action: function () {
-                                        appScope.insertElementInto(clone_obj(appScope.copyTreeElement), item);
-                                        appScope.refreshTree();
+                                        var copied = clipboard.read();
+
+                                        if (copied) {
+                                            appScope.insertElementInto(copied.node, item, !copied.sameForm);
+                                            appScope.refreshTree();
+                                        }
                                     }
                                 };
                             }
@@ -1476,34 +1498,6 @@ import { createQuickmodeSave } from 'com_breezingformsng.quickmode-save';
 
             function addslashes(str) {
                 return (str + '').replace(/([\\"'])/g, "\\$1").replace(/\0/g, "\\0");
-            }
-
-            function clone_obj(obj) {
-                var c = obj instanceof Array ? [] : {};
-
-                for (var i in obj) {
-                    var prop = obj[i];
-
-                    if (typeof prop == 'object') {
-                        if (prop instanceof Array) {
-                            c[i] = [];
-
-                            for (var j = 0; j < prop.length; j++) {
-                                if (typeof prop[j] != 'object') {
-                                    c[i].push(prop[j]);
-                                } else {
-                                    c[i].push(clone_obj(prop[j]));
-                                }
-                            }
-                        } else {
-                            c[i] = clone_obj(prop);
-                        }
-                    } else {
-                        c[i] = prop;
-                    }
-                }
-
-                return c;
             }
 
 }());

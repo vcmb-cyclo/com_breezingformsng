@@ -462,31 +462,69 @@ export class QuickmodeTreeModel {
         return this.insert(targetId, clone, index);
     }
 
-    recreateIds(node) {
+    /**
+     * Gives a copied node and its children identifiers of their own. With
+     * keepNames (a paste into another form), a name stays when it is free there.
+     * An element's identifier is its name, as when the editor saves it.
+     */
+    recreateIds(node, keepNames = false, reserved = this.getReservedNames()) {
         if (!node) {
             return node;
         }
 
         const type = this.getNodeType(node);
-        const prefix = type === 'section' ? 'bfQuickModeSection' : 'bfQuickMode';
-        const id = this.createUniqueIdentifier(prefix);
-
-        node.attributes.id = id;
 
         if (!node.properties) {
             node.properties = {};
         }
 
+        let id;
+
         if (type === 'element') {
+            const name = node.properties.bfName;
+
+            if (keepNames && name && !this.nodes.has(name) && !reserved.elements.has(name.toLowerCase())) {
+                id = name;
+            } else {
+                do {
+                    id = this.createUniqueIdentifier('bfQuickMode');
+                } while (reserved.elements.has(id.toLowerCase()));
+            }
+
+            reserved.elements.add(id.toLowerCase());
             node.properties.bfName = id;
             node.properties.dbId = 0;
+            node.properties.name = id;
+        } else {
+            id = this.createUniqueIdentifier(type === 'section' ? 'bfQuickModeSection' : 'bfQuickMode');
+
+            const name = node.properties.name;
+            node.properties.name = keepNames && name && !reserved.sections.has(name) ? name : id;
+            reserved.sections.add(node.properties.name);
         }
 
-        node.properties.name = id;
+        node.attributes.id = id;
 
-        this.getChildren(node).forEach((child) => this.recreateIds(child));
+        this.getChildren(node).forEach((child) => this.recreateIds(child, keepNames, reserved));
 
         return node;
+    }
+
+    /** Element names are lowercased: the database does not tell their case apart. */
+    getReservedNames() {
+        const reserved = { elements: new Set(), sections: new Set() };
+
+        this.nodes.forEach((node) => {
+            const type = this.getNodeType(node);
+
+            if (type === 'element') {
+                reserved.elements.add(String(node.properties?.bfName ?? '').toLowerCase());
+            } else if (type === 'section') {
+                reserved.sections.add(node.properties?.name);
+            }
+        });
+
+        return reserved;
     }
 
     renumberPages(pageLabel = 'Page') {
