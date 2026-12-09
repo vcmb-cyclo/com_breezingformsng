@@ -25,10 +25,11 @@ async function menu(page, id, command) {
 const elements = (page) => page.evaluate(() => window.BFQMApp.treeModel.getElements()
     .map((node) => ({ name: node.properties.bfName, label: node.properties.label })));
 
+// The editor reloads itself once saved: wait for that load before going on.
 async function save(page) {
+    const reloaded = page.waitForEvent('load', { timeout: 60000 });
     await page.locator('joomla-toolbar-button[task="save"] button').click();
-    await expect(page.locator('#bfSaveQueue')).toBeHidden();
-    await page.waitForLoadState('networkidle');
+    await reloaded;
     await ready(page);
 }
 
