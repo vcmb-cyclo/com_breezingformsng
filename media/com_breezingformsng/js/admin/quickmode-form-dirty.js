@@ -190,6 +190,7 @@ document.addEventListener('DOMContentLoaded', function () {
     var previousTree = null;
     var nodeEdited = false;
     var pendingState = null;
+    var lastSnapshot = null;
     var stableTicks = 0;
     var totalTicks = 0;
     var saved = false;
@@ -275,6 +276,20 @@ document.addEventListener('DOMContentLoaded', function () {
         var nodeId = window.BFQMApp.selectedTreeElement?.attributes?.id || null;
         var currentState = options + ' ' + tree + ' ' + node;
 
+        // A user can edit a field before the settling window has captured the
+        // initial baseline (notably while an E2E test creates a new element).
+        // Keep the last observed clean snapshot so that the first real edit
+        // cannot accidentally become the baseline and disable Save again.
+        if (initialState === null && userEdited && lastSnapshot && lastSnapshot.state !== currentState) {
+            initialState = lastSnapshot.state;
+            initialOptions = lastSnapshot.options;
+            initialTree = lastSnapshot.tree;
+            initialStructure = lastSnapshot.structure;
+            selectedNode = lastSnapshot.nodeId;
+            selectedNodeState = lastSnapshot.node;
+            previousTree = lastSnapshot.tree;
+        }
+
         if (initialState === null) {
             if (initialStructure === null) {
                 initialStructure = structure;
@@ -300,6 +315,9 @@ document.addEventListener('DOMContentLoaded', function () {
                 syncSaveChangeCount(0);
             }
 
+            lastSnapshot = { state: currentState, options: options, tree: tree, structure: structure,
+                nodeId: nodeId, node: node };
+
             return;
         }
 
@@ -324,6 +342,10 @@ document.addEventListener('DOMContentLoaded', function () {
         showBadge(dirty, count);
         syncSaveButton(dirty);
         syncSaveChangeCount(count);
+        // From now on, any difference from the saved state is reported.
+        form.setAttribute('data-bfng-baseline', 'ready');
+        lastSnapshot = { state: currentState, options: options, tree: tree, structure: structure,
+            nodeId: nodeId, node: node };
     }
 
     function onFieldEdit(event) {

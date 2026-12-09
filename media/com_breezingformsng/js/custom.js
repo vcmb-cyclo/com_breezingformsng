@@ -120,6 +120,8 @@ jQuery(document).ready(function () {
     jQuery('#bfQuickModeRight .tab-items').prepend('<i class="fa-solid fa-gear" aria-hidden="true"></i> ');
 
     jQuery('#bfQuickModeRight .tab-element').prepend('<i class="fa-solid fa-gears" aria-hidden="true"></i> ');
+    jQuery('#fragment-4-tab').prepend('<i class="fa-solid fa-circle-check" aria-hidden="true"></i> ');
+    jQuery('#fragment-3-tab').prepend('<i class="fa-solid fa-sliders" aria-hidden="true"></i> ');
 
 
     //Check to see if the window is top if not then display button

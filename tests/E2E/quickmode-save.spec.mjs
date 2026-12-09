@@ -161,6 +161,8 @@ test('an error while the options are read leaves the editor usable', async ({ pa
     await saveButton(page).click();
     await page.waitForURL(/[?&]form=[1-9]\d*/);
     await page.waitForFunction(() => window.BFQMApp?.selectedTreeElement);
+    // Save is only offered once something changed.
+    await page.locator('#bfFormTitle').fill('Changed after the first save');
 
     await page.evaluate(() => {
         window.URLSearchParams = class {

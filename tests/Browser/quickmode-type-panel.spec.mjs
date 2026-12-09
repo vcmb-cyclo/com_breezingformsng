@@ -225,6 +225,34 @@ test('marks the user value referenced by the PHP default in the enhanced selecto
         .not.toHaveClass(/bfng-type-menu__option--current-user-value/);
 });
 
+test('sets the fields of a field group back under its name', async ({ page }) => {
+    await page.setContent(`<!doctype html><html><body><span class="bfng-type-select">
+        <select id="userValues" data-bfng-type-panel data-bfng-type-user-values data-search-label="Search a value"
+            data-recent-label="Recent" data-empty-label="None found">
+            <option value="">Available values</option>
+            <optgroup label="Custom fields" data-bfng-user-custom-fields>
+                <option value="field.free">Free field</option>
+                <option value="field.name" data-bfng-subgroup="Club" data-keywords="Club">Name</option>
+                <option value="field.town" data-bfng-subgroup="Club" data-keywords="Club">Town</option>
+                <option value="field.bike" data-bfng-subgroup="Rides" data-keywords="Rides">Bike</option>
+            </optgroup>
+        </select></span></body></html>`);
+    await page.addStyleTag({ path: 'media/com_breezingformsng/css/bfng-admin.css' });
+    await page.addScriptTag({ path: 'media/com_breezingformsng/js/admin/quickmode-type-menu.js' });
+    await page.locator('#userValuesButton').click();
+
+    const rows = page.locator('#userValuesPanel .bfng-type-panel__family > :not(.bfng-type-menu__group)');
+    await expect(rows).toHaveText(['Free field', 'Club', 'Name', 'Town', 'Rides', 'Bike']);
+    const left = async (name) => (await page.locator(`#userValuesPanel [data-value="${name}"]`).boundingBox()).x;
+    expect(await left('field.name')).toBeGreaterThan(await left('field.free'));
+
+    // The keyboard goes through the fields only, and a group name finds its fields.
+    await page.keyboard.press('ArrowDown');
+    await expect(page.locator('#userValuesPanel .is-active')).toHaveText('Name');
+    await page.keyboard.type('rides');
+    await expect(rows).toHaveText(['Rides', 'Bike']);
+});
+
 test('reads the select again at each opening and closes outside', async ({ page }) => {
     await open(page);
     await page.evaluate(() => {

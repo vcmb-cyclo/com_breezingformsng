@@ -14,6 +14,7 @@ const form = {
     fields: [option, nodeField, stripeField, stripeChoice, optionEditor, nodeEditor],
     events: new Map(),
     addEventListener(name, callback) { this.events.set(name, callback); },
+    setAttribute() {},
     querySelectorAll() { return this.fields; },
 };
 const badge = { hidden: false };

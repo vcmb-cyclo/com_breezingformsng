@@ -37,6 +37,8 @@ test('the Dashboard combines About before the former Tools content', async ({ br
         await expect(versionContent).toBeHidden();
         await versionToggle.click();
         await expect(versionToggle).toHaveAttribute('aria-expanded', 'true');
+        // The panel is still growing: wait for it to settle before clicking inside it.
+        await expect(versionContent).toHaveClass('collapse show');
         await expect(page.locator('#bf-about-php-libraries-toggle')).toBeVisible();
         await expect(page.locator('#bf-about-js-libraries-toggle')).toBeVisible();
         await expect(page.locator('#bf-about-php-libraries-collapse')).toBeHidden();

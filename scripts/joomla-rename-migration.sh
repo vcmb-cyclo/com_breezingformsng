@@ -7,7 +7,7 @@ set -euo pipefail
 
 old_archive="${1:?Usage: scripts/joomla-rename-migration.sh old-package.zip new-package.zip}"
 new_archive="${2:?Usage: scripts/joomla-rename-migration.sh old-package.zip new-package.zip}"
-joomla_image="${JOOMLA_IMAGE:-joomla:6.2.0-php8.4-apache}"
+joomla_image="${JOOMLA_IMAGE:-joomla:6.2.2-php8.4-apache}"
 mysql_image="${MYSQL_IMAGE:-mysql:8.4}"
 run_id="${GITHUB_RUN_ID:-local}-$$"
 network="bfng-rename-${run_id}"

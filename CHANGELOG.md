@@ -11,10 +11,73 @@ Historical GitHub prerelease notes: [6.1.0 RCs](docs/release-archive/6.1.0-RC.md
 
 ### Fixed
 
-- Keep the form tree label synchronized after renaming an element, page or section.
+- Update the form tree while you type the name of the form, a page, a section or an element.
+- Rename the form, a page, a section or an element from the right-click menu of the form tree.
+- List the custom user fields of the default value picker under their field group.
+- Add icons to the Validation and Options tabs, give the option tabs more room and show the unsaved count of Save as a badge.
 - Disable Save when the editor has no differences and show the number of pending changes when it is dirty.
 - Preserve form data while saving large editor payloads and handle empty or rejected save responses safely.
 - Parse field choices consistently and avoid exposing submitted values through automatic script logging.
+
+## 6.1.2-RC2
+
+### Added
+
+- Set a field's default value from the current Joomla user's account, profile or custom profile fields, or the current date and time, using a searchable grouped selector.
+- Highlight the proposed user value that matches a generated PHP default value.
+
+### Changed
+
+- Let stored PHP values call `UserValueResolver::current()` without exposing the component's namespace.
+- Keep the optional anti-spam timing and hourly submission-limit controls on one line each.
+- Tighten Dashboard project-link spacing and clarify the developer credit.
+- Group version metadata and the PHP/JavaScript library lists in a collapsed-by-default Dashboard accordion.
+- Show field help without adding a "?" mark: hover the label, reach it with the keyboard, or tap its underlined text.
+- Start the Advanced tabs of the form editor as high as the Options tab.
+- Name the thank you page setting "Thank you page".
+- Show how many changes are unsaved in the form editor and the script editor.
+- Name the Joomla menu entry, the breadcrumb and the screens "Dashboard" instead of "Tools" and "About".
+- Make the form editor denser: settings stand two by line, with fewer blank lines and smaller margins.
+- Gather field validation and the form's validity period in a new Validation tab next to Properties.
+
+### Fixed
+
+- Avoid an undefined-variable warning when the form editor renders without user-value options.
+- Stop reporting unsaved changes after moving quickly between items in the form editor.
+- Remove the undo and redo buttons above the form tree; undo and redo stay available with Ctrl+Z and Ctrl+Y.
+
+## 6.1.2-RC1
+
+### Added
+
+- Undo and redo changes in the form editor, with buttons or Ctrl+Z and Ctrl+Y, and see which fields and items were modified.
+- Protect a form against spam with an optional hidden trap field, a minimum completion time and an hourly submission limit per session.
+- Review a report before converting a legacy form, with the items that block the conversion; the unpublished copy is created only after confirmation.
+- Mark the Advanced tab with an "S" when the selected field has an initialisation or action script.
+- Set the minimum, maximum and step of number fields through MCP, and reorder fields and pages.
+- Make lists, radio buttons and number fields required through MCP, with a server check on submission.
+
+### Changed
+
+- Merge the About and Tools screens into a Dashboard.
+- Upload files with a built-in uploader that replaces Plupload.
+- Open field help with a "?" button, using the keyboard or touch.
+- Sample forms share the common script library instead of importing copies; new and converted forms are no longer assigned to a package.
+
+### Fixed
+
+- Store submissions of one-page forms, which 6.1.0 and 6.1.1 reported as sent without saving them.
+- Confirm a one-page submission only when the server reports it saved; otherwise show the problem and keep the entries.
+- Save forms in the editor without freezing the browser, keeping the editor locked until the save ends.
+- Retry an editor save after a lost connection or temporary unavailability, with a Cancel button; after other failures, report the error and unlock the editor.
+- Keep the files of the former site uploads folder during updates, removing only unfinished upload fragments; the update stops if the folder cannot be protected.
+- Hold the form when an upload fails, so the file can be sent again or removed.
+- Fix upload errors on sites whose home page lists featured articles.
+- Show validation errors under their fields, without internal numbers in the summary.
+- Restore the keyboard focus outline in the form editor.
+- Start the signature field of the demonstration form with the Bootstrap theme.
+- Add submit, cancel and page buttons to forms created through MCP.
+- Update a form through MCP without sending its title.
 
 ## 6.1.1.1-RC9
 

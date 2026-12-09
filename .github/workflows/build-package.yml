@@ -196,12 +196,12 @@ jobs:
         uses: actions/cache@v6
         with:
           path: joomla-stubs
-          key: joomla-stubs-6.2.0-php8.4
+          key: joomla-stubs-6.2.2-php8.4
 
       - name: Extract Joomla core for class discovery
         if: steps.joomla-stubs-cache.outputs.cache-hit != 'true'
         run: |
-          container="$(docker create joomla:6.2.0-php8.4-apache)"
+          container="$(docker create joomla:6.2.2-php8.4-apache)"
           mkdir -p joomla-stubs
           docker cp "${container}:/usr/src/joomla/libraries" joomla-stubs/libraries
           docker rm -v "${container}"
@@ -257,9 +257,9 @@ jobs:
           set -euo pipefail
           archive="$RUNNER_TEMP/joomla.zip"
           curl -fsSL -o "$archive" \
-            https://github.com/joomla/joomla-cms/releases/download/6.2.0/Joomla_6.2.0-Stable-Full_Package.zip
+            https://github.com/joomla/joomla-cms/releases/download/6.2.2/Joomla_6.2.2-Stable-Full_Package.zip
           # Pinned: the archive is refused when it is not the one the suite was written against.
-          echo "eaafc68b5990d7b9dd9156656d4c3c3547743d1d7a85682a92e2f9121b58f018  $archive" | sha256sum --check --strict -
+          echo "1866010a481cd5c089ab14c839849dcc345427343f0b372ad402a92a23ef6263  $archive" | sha256sum --check --strict -
           mkdir -p "$RUNNER_TEMP/joomla"
           unzip -q "$archive" 'libraries/*' -d "$RUNNER_TEMP/joomla"
           echo "BFNG_JOOMLA_LIBRARIES=$RUNNER_TEMP/joomla/libraries" >> "$GITHUB_ENV"
@@ -336,33 +336,58 @@ jobs:
       - name: Validate package contents
         run: scripts/validate-package.sh "${{ steps.package.outputs.archive }}"
 
-      - name: Test installation, update and migration on Joomla
-        run: scripts/joomla-install-smoke.sh "${{ steps.package.outputs.archive }}"
-
-      # The module and the content plugin were renamed after 6.1.0: an update from the published package must keep
-      # the module instances placed in the site and the state of the plugin.
-      - name: Update from the published 6.1.0 package (renamed module and plugin)
-        run: |
-          set -euo pipefail
-          published="$RUNNER_TEMP/com_breezingformsng-6.1.0.zip"
-          curl -fsSL -o "$published" \
-            https://github.com/vcmb-cyclo/com_breezingformsng/releases/download/v6.1.0/com_breezingformsng-6.1.0.zip
-          # Pinned: the release is refused when its package is not the one the check was written against.
-          echo "32e4c436c8697a7571a70d4a2a75dbc924cf06ca050f38bc94adef0691e6f5d9  $published" | sha256sum --check --strict -
-          scripts/joomla-rename-migration.sh "$published" "${{ steps.package.outputs.archive }}"
-
       - name: Setup Node.js for the browser journeys
+        id: node
         uses: actions/setup-node@v7
         with:
           node-version: '24'
+
+      - name: Cache Playwright browsers
+        uses: actions/cache@v6
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-chromium-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+          restore-keys: playwright-chromium-${{ runner.os }}-
 
       - name: Install the browser journeys tooling
         run: |
           npm ci
           npx playwright install --with-deps chromium
 
-      - name: Run the browser journeys on an installed Joomla
-        run: scripts/joomla-e2e.sh "${{ steps.package.outputs.archive }}"
+      # These suites use isolated Docker networks and containers. Running them
+      # concurrently keeps the migration and browser checks from extending the
+      # package job one after another.
+      - name: Run Joomla smoke, migration and browser journeys in parallel
+        run: |
+          set +e
+          scripts/joomla-install-smoke.sh "${{ steps.package.outputs.archive }}" >"$RUNNER_TEMP/smoke.log" 2>&1 &
+          smoke_pid=$!
+          published="$RUNNER_TEMP/com_breezingformsng-6.1.0.zip"
+          curl -fsSL -o "$published" \
+            https://github.com/vcmb-cyclo/com_breezingformsng/releases/download/v6.1.0/com_breezingformsng-6.1.0.zip \
+            >"$RUNNER_TEMP/migration-download.log" 2>&1
+          migration_download_status=$?
+          if [[ "$migration_download_status" -eq 0 ]]; then
+            echo "32e4c436c8697a7571a70d4a2a75dbc924cf06ca050f38bc94adef0691e6f5d9  $published" | sha256sum --check --strict - \
+              >"$RUNNER_TEMP/migration-checksum.log" 2>&1
+            migration_status=$?
+            if [[ "$migration_status" -eq 0 ]]; then
+              scripts/joomla-rename-migration.sh "$published" "${{ steps.package.outputs.archive }}" \
+                >"$RUNNER_TEMP/migration.log" 2>&1 &
+              migration_pid=$!
+            fi
+          fi
+          scripts/joomla-e2e.sh "${{ steps.package.outputs.archive }}" >"$RUNNER_TEMP/e2e.log" 2>&1 &
+          e2e_pid=$!
+          wait "$smoke_pid"; smoke_status=$?
+          if [[ "${migration_pid:-}" ]]; then wait "$migration_pid"; migration_status=$?; fi
+          wait "$e2e_pid"; e2e_status=$?
+          if [[ "$smoke_status" -ne 0 || "${migration_status:-1}" -ne 0 || "$e2e_status" -ne 0 ]]; then
+            for log in "$RUNNER_TEMP"/{smoke,migration,e2e,migration-download,migration-checksum}.log; do
+              [[ -f "$log" ]] && { echo "===== $log"; cat "$log"; }
+            done
+            exit 1
+          fi
 
       - name: Upload the journey traces
         if: failure()

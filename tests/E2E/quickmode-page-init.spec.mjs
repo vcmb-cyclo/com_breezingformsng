@@ -51,7 +51,7 @@ test('a hidden element runs Page Entry on the first visible page of an open form
     await expect(page.locator('#bfInitFormEntry')).not.toBeChecked();
 
     await page.locator('#bfQuickModeRoot > a').click();
-    await page.locator('#fragment-2-tab').click();
+    await page.locator('#fragment-4-tab').click();
     await page.locator('#bfValidityOpenDate').fill('2000-01-01');
     await page.locator('#bfValidityCloseDate').fill('2099-01-01');
     await page.locator('[data-bfng-validity-page="before"]').selectOption('1');
