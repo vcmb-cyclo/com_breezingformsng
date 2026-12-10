@@ -56,9 +56,11 @@ final class IntegratorCommentTest extends TestCase
         $view = $this->read(self::ADMIN . 'src/View/Integrator/HtmlView.php');
 
         self::assertMatchesRegularExpression(
-            "/apply\('integrator\.apply'\).*save\('integrator\.save'\).*versions\(.*cancel\('integrator\.display'.*renderItemPagination\(/s",
+            "/apply\('integrator\.apply'\).*versions\(.*cancel\('integrator\.display'.*renderItemPagination\(/s",
             $view
         );
+        // No Save & Close button: Save stays on the screen, Close leaves it.
+        self::assertStringNotContainsString("save('integrator.save')", $view);
 
         $model = $this->read(self::ADMIN . 'src/Model/IntegratorModel.php');
         self::assertSame(1, preg_match('/function saveDetails\(.*?\n    \}\n/s', $model, $method));
