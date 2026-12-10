@@ -22,6 +22,7 @@ use Joomla\CMS\Uri\Uri;
 use Joomla\Database\DatabaseInterface;
 use Vcmb\Component\BreezingformsNG\Administrator\Mcp\McpAvailability;
 use Vcmb\Component\BreezingformsNG\Administrator\Model\DashboardModel;
+use Vcmb\Component\BreezingformsNG\Administrator\Helper\HelpButton;
 use Vcmb\Component\BreezingformsNG\Administrator\Service\AreaAccess;
 use Vcmb\Component\BreezingformsNG\Administrator\Service\DatabaseAuditService;
 use Vcmb\Component\BreezingformsNG\Administrator\Service\NgExtensions;
@@ -94,6 +95,8 @@ class HtmlView extends BaseHtmlView
         $layout = $this->getLayout();
 
         if ($layout === 'default') {
+            // The page belongs to the configuration area, as it did at its former address.
+            AreaAccess::assert($user, AreaAccess::CONFIGURATION);
             $this->mcpEnabled = McpAvailability::isEnabled();
             $this->mcpRouted = McpAvailability::isRouted();
             $database = Factory::getContainer()->get(DatabaseInterface::class);
@@ -149,14 +152,27 @@ class HtmlView extends BaseHtmlView
                 ->listCheck(false);
         }
 
+        if ($layout === 'default') {
+            $toolbar->linkButton('dashboard_extensions')
+                ->url(Route::_('index.php?option=com_breezingformsng&task=dashboard.display&view=dashboard&layout=extensions', false))
+                ->text('COM_BREEZINGFORMSNG_ABOUT_EXTENSIONS')
+                ->icon('fa-solid fa-puzzle-piece');
+        }
+
+        // Last: Joomla right-aligns Options and every button after it.
         if ($user->authorise('core.admin', 'com_breezingformsng') || $user->authorise('core.options', 'com_breezingformsng')) {
             ToolbarHelper::preferences('com_breezingformsng');
         }
-        ToolbarHelper::help(
-            'COM_BREEZINGFORMSNG_HELP_ABOUT_TITLE',
-            false,
-            Uri::base() . 'index.php?option=com_breezingformsng&task=dashboard.display&view=dashboard&layout=help&tmpl=component'
-        );
+
+        if ($layout === 'default') {
+            HelpButton::add($toolbar, 'dashboard');
+        } else {
+            ToolbarHelper::help(
+                'COM_BREEZINGFORMSNG_HELP_ABOUT_TITLE',
+                false,
+                Uri::base() . 'index.php?option=com_breezingformsng&task=dashboard.display&view=dashboard&layout=help&tmpl=component'
+            );
+        }
 
         if ($layout === 'extensions') {
             $this->plugins = $this->getInstalledPlugins();

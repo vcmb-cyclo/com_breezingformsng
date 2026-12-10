@@ -21,8 +21,6 @@ use Joomla\Database\DatabaseInterface;
 use Joomla\CMS\Language\Text;
 use Vcmb\Component\BreezingformsNG\Administrator\Service\DatabaseRepairService;
 
-$librariesPlacedByCaller = true;
-
 
 if (!function_exists('bf_about_read_json_file')) {
     /**
@@ -685,12 +683,6 @@ HTMLHelper::_('bootstrap.collapse');
     </div>
     </div>
 
-    <?php
-    // The Dashboard places the libraries in its Information section instead.
-    if (empty($librariesPlacedByCaller)) {
-        require __DIR__ . '/default_libraries.php';
-    }
-    ?>
 
     <input type="hidden" name="option" value="com_breezingformsng" />
     <input type="hidden" name="task" id="bf-about-task" value="dashboard.display" />

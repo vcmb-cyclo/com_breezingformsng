@@ -72,7 +72,7 @@ class DisplayController extends BaseController
         }
 
         if ($task === '' && $view === 'packages' && $input->getCmd('layout', '') === '') {
-            $this->app->redirect(Route::_('index.php?option=com_breezingformsng&view=dashboard', false));
+            $this->setRedirect(Route::_('index.php?option=com_breezingformsng&view=dashboard', false));
 
             return $this;
         }

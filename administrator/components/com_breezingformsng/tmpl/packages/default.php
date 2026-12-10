@@ -11,6 +11,8 @@
 defined('_JEXEC') or die;
 
 use Joomla\CMS\Factory;
+use Joomla\CMS\HTML\HTMLHelper;
+use Joomla\CMS\Language\Text;
 use Joomla\CMS\Router\Route;
 use Joomla\CMS\Uri\Uri;
 
@@ -106,8 +108,6 @@ $renderTile = static function (array $tile) use ($layoutUrl, $mcpLogo): string {
 };
 ?>
 <?php
-// The libraries are shown further down, in the Information section.
-$librariesPlacedByCaller = true;
 /** @psalm-suppress MissingFile Joomla resolves this administrator component path at runtime. */
 require JPATH_COMPONENT_ADMINISTRATOR . '/tmpl/dashboard/default.php';
 ?>

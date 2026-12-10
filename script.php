@@ -2825,7 +2825,7 @@ class com_breezingformsngInstallerScript implements InstallerScriptInterface
                 [
                     'COM_BREEZINGFORMSNG_CONFIGURATION',
                     'breezingformsng-configuration',
-                    'view=packages',
+                    'view=dashboard',
                     [],
                 ],
             ];

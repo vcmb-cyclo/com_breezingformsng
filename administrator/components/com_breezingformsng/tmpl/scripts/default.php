@@ -54,7 +54,7 @@ $author = static function (mixed $value) use ($authorNames, $view): string {
             <th scope="col" class="w-1 text-center"><?= HTMLHelper::_('searchtools.sort', 'JSTATUS', 'published', $listDirn, $listOrder); ?></th>
             <th scope="col"><?= HTMLHelper::_('searchtools.sort', 'COM_BREEZINGFORMSNG_SCRIPTS_TITLE', 'title', $listDirn, $listOrder); ?></th>
             <th scope="col"><?= HTMLHelper::_('searchtools.sort', 'COM_BREEZINGFORMSNG_SCRIPTS_NAME', 'name', $listDirn, $listOrder); ?></th>
-            <th scope="col"><?= HTMLHelper::_('searchtools.sort', 'COM_BREEZINGFORMSNG_SCRIPTS_PACKAGE', 'package', $listDirn, $listOrder); ?></th>
+            <th scope="col" class="d-none"><?= HTMLHelper::_('searchtools.sort', 'COM_BREEZINGFORMSNG_SCRIPTS_PACKAGE', 'package', $listDirn, $listOrder); ?></th>
             <th scope="col"><?= HTMLHelper::_('searchtools.sort', 'COM_BREEZINGFORMSNG_SCRIPTS_TYPE', 'type', $listDirn, $listOrder); ?></th>
             <th scope="col"><?= HTMLHelper::_('searchtools.sort', 'COM_BREEZINGFORMSNG_SCRIPTS_DESCRIPTION', 'description', $listDirn, $listOrder); ?></th>
             <th scope="col" class="d-none text-nowrap"><?= HTMLHelper::_('searchtools.sort', 'COM_BREEZINGFORMSNG_FORMS_CREATED', 'created', $listDirn, $listOrder); ?></th>
@@ -108,7 +108,7 @@ $author = static function (mixed $value) use ($authorNames, $view): string {
               <?php else: ?>
                 <td><?= $this->escape((string) $row->name); ?></td>
               <?php endif; ?>
-              <td><?= $this->escape((string) $row->package); ?></td>
+              <td class="d-none"><?= $this->escape((string) $row->package); ?></td>
               <td><?= isset(ScriptModel::TYPES[$row->type]) ? Text::_(ScriptModel::TYPES[$row->type]) : '???'; ?></td>
               <td><?= $this->escape(mb_strimwidth((string) $row->description, 0, 100, '...')); ?></td>
               <td class="d-none text-nowrap"><?= $row->created ? HTMLHelper::_('date', $row->created, 'Y-m-d H:i') : '-'; ?></td>
