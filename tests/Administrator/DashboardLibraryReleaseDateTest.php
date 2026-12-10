@@ -101,7 +101,7 @@ final class DashboardLibraryReleaseDateTest extends TestCase
     public function testLibraryTablesAreSortableOnEveryColumn(): void
     {
         $template = file_get_contents(
-            __DIR__ . '/../../administrator/components/com_breezingformsng/tmpl/dashboard/default.php'
+            __DIR__ . '/../../administrator/components/com_breezingformsng/tmpl/dashboard/default_libraries.php'
         );
         self::assertIsString($template);
 

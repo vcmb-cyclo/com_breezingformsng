@@ -52,8 +52,9 @@ The installer enables each of these plugins when it is installed for the first t
 1. Go to **Components**, then **BreezingForms NG**.
 2. The component menu has these entries: **Records**, **Forms**, **Scripts (JS)**, **Pieces (PHP)**, **Integrator**, **Tools** and **About**.
 3. Open **Tools**. The screen is called "BreezingForms Tools". It has these parts:
-   - **Maintenance** ("Check and clean up BreezingForms NG"). Tiles: **Audit** (checks the tables and the installation), **Statistics** (number of rows and size of each table), **Trash** (restore or permanently delete) and **Log** ("Latest installation log of BreezingForms NG").
-   - **Packages** ("Transfer forms, scripts, pieces and menus from one site to another"). Tiles: **Install**, **Create / edit** and **Dissolve**. Dissolve removes a package and is irreversible.
+   - **Maintenance** ("Check and clean up BreezingForms NG"). Tiles: **Audit** (checks the tables and the installation), **Trash** (restore or permanently delete) and **Log** ("Latest installation log of BreezingForms NG").
+   - **Packages** ("Transfer forms, scripts, pieces and menus from one site to another"). Tiles: **Import**, **Create / edit** and **Dissolve**. Dissolve removes a package and is irreversible.
+   - **Information**. The **Libraries** frame lists the PHP and JavaScript libraries; the **Statistics** tile shows the number of rows and size of each table.
    - **Sample data** ("Ready-made forms to start from"). See below.
    - An MCP status box, with the title of the MCP option group. It shows whether MCP is enabled or disabled.
 

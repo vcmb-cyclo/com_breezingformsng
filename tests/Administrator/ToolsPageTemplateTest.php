@@ -37,16 +37,16 @@ final class ToolsPageTemplateTest extends TestCase
         );
     }
 
-    public function testTwoCardsAndNineQuickAccessTiles(): void
+    public function testThreeCardsAndNineQuickAccessTiles(): void
     {
         $template = $this->template();
 
-        self::assertSame(2, substr_count($template, '<section class="card"'));
+        self::assertSame(3, substr_count($template, '<section class="card"'));
         // The sample data are not on this page: a box opens their own screen.
         self::assertStringNotContainsString('bf-tools-sample', str_replace('bf-tools-samples', '', $template));
         self::assertStringContainsString("'layout' => 'samples'", $template);
         self::assertStringContainsString('<section class="card" id="bf-tools-sample"', $this->samplesTemplate());
-        foreach (['bf-tools-maintenance', 'bf-tools-packages'] as $id) {
+        foreach (['bf-tools-maintenance', 'bf-tools-packages', 'bf-tools-information'] as $id) {
             self::assertStringContainsString('aria-labelledby="' . $id . '-title"', $template);
         }
         foreach (
@@ -57,6 +57,18 @@ final class ToolsPageTemplateTest extends TestCase
         ) {
             self::assertStringContainsString("'id' => '" . $tile . "'", $template);
         }
+    }
+
+    public function testInformationFollowsThePackagesWithTheLibrariesAndTheStatistics(): void
+    {
+        $template = $this->template();
+        $information = substr($template, (int) strpos($template, 'id="bf-tools-information"'));
+
+        self::assertGreaterThan(strpos($template, 'id="bf-tools-packages"'), strpos($template, 'id="bf-tools-information"'));
+        self::assertStringContainsString('/tmpl/dashboard/default_libraries.php', $information);
+        self::assertStringContainsString('foreach ($informationTiles as $tile)', $information);
+        self::assertMatchesRegularExpression("/\\\$informationTiles = \\[\\s*\\['id' => 'bf-tools-statistics'/", $template);
+        self::assertStringContainsString('$librariesPlacedByCaller = true;', $template);
     }
 
     public function testPackageActionsAndOptionsLinkAreKept(): void
