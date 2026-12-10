@@ -10,9 +10,19 @@
  * SPDX-License-Identifier: GPL-2.0-or-later
  **/
 
-\defined('_JEXEC') or die;
+/** @psalm-suppress ParadoxicalCondition The including template has already made this check. */
+defined('_JEXEC') or die;
 
 use Joomla\CMS\Language\Text;
+
+/** @var list<array<string, mixed>> $phpLibraries */
+/** @var list<array<string, mixed>> $javascriptLibraries */
+/** @var string $notAvailable */
+/** @var Closure(mixed): string $escape */
+/** @var Closure(array<string, mixed>): string $libraryName */
+/** @var Closure(array<string, mixed>): string $libraryUse */
+/** @var Closure(string, string): string $sortHeader */
+/** @var Closure(string): string $formatLibraryDate */
 
 /*
  * The Libraries frame. Required by the About template (default.php), whose library lists and cell
@@ -55,7 +65,7 @@ use Joomla\CMS\Language\Text;
                                         <tr>
                                             <td><?php echo $libraryName($library); ?></td>
                                             <td><?php echo htmlspecialchars((string) (($library['version'] ?? '') !== '' ? $library['version'] : $notAvailable), ENT_QUOTES, 'UTF-8'); ?></td>
-                                            <td data-bf-sort-value="<?php echo htmlspecialchars(substr((string) ($library['released'] ?? ''), 0, 10), ENT_QUOTES, 'UTF-8'); ?>"><?php echo htmlspecialchars(bf_about_format_library_date((string) ($library['released'] ?? '')) ?: $notAvailable, ENT_QUOTES, 'UTF-8'); ?></td>
+                                            <td data-bf-sort-value="<?php echo htmlspecialchars(substr((string) ($library['released'] ?? ''), 0, 10), ENT_QUOTES, 'UTF-8'); ?>"><?php echo htmlspecialchars($formatLibraryDate((string) ($library['released'] ?? '')) ?: $notAvailable, ENT_QUOTES, 'UTF-8'); ?></td>
                                             <td><?php echo $escape(($library['license'] ?? '') !== '' ? $library['license'] : $notAvailable); ?></td>
                                             <?php echo $libraryUse($library); ?>
                                         </tr>
@@ -104,7 +114,7 @@ use Joomla\CMS\Language\Text;
                                         <tr>
                                             <td><?php echo $libraryName($library); ?></td>
                                             <td><?php echo htmlspecialchars((string) ($library['version'] ?? $notAvailable), ENT_QUOTES, 'UTF-8'); ?></td>
-                                            <td data-bf-sort-value="<?php echo htmlspecialchars(substr((string) ($library['released'] ?? ''), 0, 10), ENT_QUOTES, 'UTF-8'); ?>"><?php echo htmlspecialchars(bf_about_format_library_date((string) ($library['released'] ?? '')) ?: $notAvailable, ENT_QUOTES, 'UTF-8'); ?></td>
+                                            <td data-bf-sort-value="<?php echo htmlspecialchars(substr((string) ($library['released'] ?? ''), 0, 10), ENT_QUOTES, 'UTF-8'); ?>"><?php echo htmlspecialchars($formatLibraryDate((string) ($library['released'] ?? '')) ?: $notAvailable, ENT_QUOTES, 'UTF-8'); ?></td>
                                             <td class="text-break"><?php echo htmlspecialchars((string) ($library['assets'] ?? $notAvailable), ENT_QUOTES, 'UTF-8'); ?></td>
                                             <td>
                                                 <?php if (!empty($library['external'])) : ?>

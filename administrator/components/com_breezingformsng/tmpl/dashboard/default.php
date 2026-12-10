@@ -486,6 +486,7 @@ if (!function_exists('bf_about_get_javascript_libraries')) {
 }
 
 $versionInformation = bf_about_get_version_information();
+$formatLibraryDate = bf_about_format_library_date(...);
 $phpLibraries = bf_about_get_php_libraries();
 $javascriptLibraries = bf_about_get_javascript_libraries();
 $notAvailable = Text::_('COM_BREEZINGFORMSNG_NOT_AVAILABLE');
