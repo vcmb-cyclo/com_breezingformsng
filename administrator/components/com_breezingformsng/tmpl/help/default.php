@@ -23,6 +23,7 @@ $keys = [
     'menus'           => 'MENUS',
     'menu'            => 'MENU',
     'packages'        => 'PACKAGES',
+    'dashboard'       => 'DASHBOARD',
     'recordsimport'   => 'RECORDSIMPORT',
     'recordstransfer' => 'RECORDSTRANSFER',
     'script'          => 'SCRIPT',
