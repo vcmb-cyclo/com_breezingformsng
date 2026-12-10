@@ -81,6 +81,12 @@ class HtmlView extends BaseHtmlView
 
         HelpButton::add($toolbar, 'menus');
 
+        // Not deferred: it must run before the table.columns module reads the state.
+        $document->getWebAssetManager()->registerAndUseScript(
+            'com_breezingformsng.forms-columns',
+            'media/com_breezingformsng/js/admin/forms-columns.js',
+            ['version' => 'auto']
+        );
         $document->getWebAssetManager()->useScript('table.columns')->useScript('multiselect');
     }
 }
