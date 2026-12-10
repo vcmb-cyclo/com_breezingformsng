@@ -249,6 +249,7 @@ a.bfng-seg__opt {
 }
 /* The Dirty count is attached to Joomla's native Save toolbar component,
    rather than its component-owned button, so it cannot affect activation. */
+joomla-toolbar-button[data-bf-save-count="true"],
 joomla-toolbar-button[task="save"] { position: relative; overflow: visible; }
 .bfng-save-change-count {
   position: absolute;

@@ -257,6 +257,7 @@ class HtmlView extends \Vcmb\Component\BreezingformsNG\Administrator\View\Breezi
         UnsavedChanges::useConfirmation($document);
         Text::script('COM_BREEZINGFORMSNG_TEST_NO_CHANGES');
         $wa->useScript('com_breezingformsng.admin-edit-history');
+        $document->addScriptOptions('com_breezingformsng.admin-edit-history', ['saveTask' => 'integrator.apply']);
         Text::script('COM_BREEZINGFORMSNG_QM_UNSAVED_CHANGES_ONE');
         Text::script('COM_BREEZINGFORMSNG_QM_UNSAVED_CHANGES_COUNT');
         $wa->useStyle('com_breezingformsng.admin-style');

@@ -173,6 +173,7 @@ class HtmlView extends BaseHtmlView
         }
 
         $wa = $document->getWebAssetManager();
+        $wa->useStyle('com_breezingformsng.admin-style');
         $wa->useScript('keepalive');
         if ($this->canEditState) {
             $wa->registerAndUseScript(
@@ -197,6 +198,7 @@ class HtmlView extends BaseHtmlView
         );
         UnsavedChanges::useConfirmation($document);
         $wa->useScript('com_breezingformsng.admin-edit-history');
+        $document->addScriptOptions('com_breezingformsng.admin-edit-history', ['saveTask' => 'script.apply']);
         $document->addScriptOptions('com_breezingformsng.scripts-edit', [
             'initialState' => ($this->canEditState ? [] : ['published' => (string) (int) ($item->published ?? 1)]) + [
                 'title' => (string) $item->title,

@@ -210,6 +210,7 @@ class HtmlView extends BaseHtmlView
         );
         UnsavedChanges::useConfirmation($document);
         $wa->useScript('com_breezingformsng.admin-edit-history');
+        $document->addScriptOptions('com_breezingformsng.admin-edit-history', ['saveTask' => 'record.apply']);
         Text::script('COM_BREEZINGFORMSNG_QM_UNSAVED_CHANGES_ONE');
         Text::script('COM_BREEZINGFORMSNG_QM_UNSAVED_CHANGES_COUNT');
         $document->addScriptOptions('com_breezingformsng.record-flags', ['csrfToken' => Session::getFormToken()]);
