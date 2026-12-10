@@ -29,9 +29,9 @@ test('lists the entries without sections, keeps the selection and renews the sea
     await expect(page.locator('#list')).toHaveValue('2');
     await expect(page.locator('#list optgroup')).toHaveCount(0);
     await expect(page.locator('#list option')).toHaveText([
-        'Checked — FF::ff_checked',
+        'FF::ff_checked — Checked',
         'FF::ff_die',
-        'Format -> Ville — GN::gn_format_ville',
+        'GN::gn_format_ville — Format -> Ville',
     ]);
 
     // The editor fills the list again for each element.
@@ -43,6 +43,15 @@ test('lists the entries without sections, keeps the selection and renews the sea
         ['destroy'],
         ['new', 'list', 'COM_BREEZINGFORMSNG_LIBRARY_SEARCH'],
     ]);
+});
+
+test('without a stored choice, takes the standard library rather than the first package', async ({ page }) => {
+    await open(page, '<select id="list"></select>');
+    await page.evaluate((list) => {
+        window.bfLibrarySelect.fill(document.getElementById('list'), list, 0);
+    }, [{ id: '9', package: 'BFNG Samples', name: 'ff_checked', title: 'Checked' }, ...items]);
+
+    await expect(page.locator('#list')).toHaveValue('1');
 });
 
 test('shows the description of the selected option, without its comment lines', async ({ page }) => {
