@@ -210,6 +210,12 @@
     color: var(--bs-emphasis-color);
     font-weight: 700;
 }
+/* The version, with its date below, then the platforms, together on the right. */
+.bf-about-version-header {
+    justify-content: flex-end;
+    align-items: flex-start; /* the two-line version and the platforms start at the same height */
+    padding-top: .95rem;
+}
 .bf-about-platform-badges {
     display: inline-flex;
     flex-wrap: wrap;
@@ -228,21 +234,16 @@
     padding: .4rem .6rem;
     white-space: nowrap;
 }
-.bf-about-platform-badge::before {
-    content: "\2713";
-}
-.bf-about-platform-badge--joomla::before {
-    content: none;
-}
 /* The version of the component, as a badge like the platforms, in the blue of its tile below. */
 .bf-about-platform-badge--version {
     background-color: var(--bs-primary-bg-subtle, #cfe2ff);
     color: var(--bs-primary-text-emphasis, #052c65);
-    font-size: .9rem;
     padding: .45rem .75rem;
+    flex-direction: column;
+    gap: .2rem;
 }
-.bf-about-platform-badge--version::before {
-    content: none;
+.bf-about-version-date {
+    font-weight: 400;
 }
 .bf-about-version-grid {
     display: grid;
@@ -617,9 +618,15 @@ details.bf-audit-section-block[open] > :not(summary) + :not(summary) {
 .bf-about-version-title .bf-collapse-toggle { cursor: pointer; }
 .bf-about-version-title .bf-collapse-icon { transition: transform .15s ease-in-out; display: inline-block; }
 .bf-about-version-title .bf-collapse-toggle:not(.collapsed) .bf-collapse-icon { transform: rotate(180deg); }
+/* The Libraries frame, with its two accordions. */
+.bf-libraries {
+    border: 1px solid var(--border-color, var(--bs-border-color, #aab4c0));
+    border-radius: var(--border-radius, .25rem);
+    padding: 1rem;
+}
 .bf-about-libraries-title {
     --bf-version-head-bg: var(--bs-primary-bg-subtle, #d4e1f1);
-    padding: 1rem 2rem;
+    padding: .75rem 1rem;
     font-weight: 600;
     background-color: var(--bf-version-head-bg);
 }
@@ -627,7 +634,7 @@ details.bf-audit-section-block[open] > :not(summary) + :not(summary) {
 .bf-about-libraries-title .bf-collapse-icon { transition: transform .15s ease-in-out; display: inline-block; }
 .bf-about-libraries-title .bf-collapse-toggle:not(.collapsed) .bf-collapse-icon { transform: rotate(180deg); }
 .bf-about-libraries-body {
-    padding: 1rem 2rem;
+    padding: .75rem 1rem;
     border-top: 1px solid var(--bs-border-color, #aab4c0);
 }
 [data-bs-theme="dark"] .bf-about-libraries-title {

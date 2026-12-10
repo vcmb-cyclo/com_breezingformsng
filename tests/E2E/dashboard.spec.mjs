@@ -32,13 +32,21 @@ test('the Dashboard combines About before the former Tools content', async ({ br
 
         const versionToggle = page.locator('#bf-about-version-toggle');
         const versionContent = page.locator('#bf-about-version-collapse');
-        await expect(versionToggle).toHaveText(/^\s*Version \d+\.\d+\.\d+/);
+        await expect(versionToggle).toHaveText(/^\s*Version \d+\.\d+\.\d+\S*\s+\d{1,2}\s+\S+\s+\d{4}\s*$/);
+        await expect(page.locator('#bf-tools-install .bf-tile__title')).toHaveText('Import');
         await expect(versionToggle).toHaveAttribute('aria-expanded', 'false');
         await expect(versionContent).toBeHidden();
         await versionToggle.click();
         await expect(versionToggle).toHaveAttribute('aria-expanded', 'true');
-        // The panel is still growing: wait for it to settle before clicking inside it.
-        await expect(versionContent).toHaveClass('collapse show');
+        await expect(versionContent.locator('#bf-libraries')).toHaveCount(0);
+
+        const information = page.locator('#bf-tools-information');
+        await expect(information.locator('#bf-libraries')).toBeVisible();
+        await expect(information.locator('#bf-tools-statistics')).toHaveAttribute('href', /layout=statistics/);
+        await expect(page.locator('#bf-tools-maintenance #bf-tools-statistics')).toHaveCount(0);
+        const packagesBox = await page.locator('#bf-tools-packages').boundingBox();
+        expect((await information.boundingBox()).y).toBeGreaterThan(packagesBox.y + packagesBox.height - 1);
+
         await expect(page.locator('#bf-about-php-libraries-toggle')).toBeVisible();
         await expect(page.locator('#bf-about-js-libraries-toggle')).toBeVisible();
         await expect(page.locator('#bf-about-php-libraries-collapse')).toBeHidden();
@@ -48,6 +56,25 @@ test('the Dashboard combines About before the former Tools content', async ({ br
         expect(await about.evaluate((element, other) => (
             Boolean(other) && (element.compareDocumentPosition(other) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0
         ), await tools.elementHandle())).toBe(true);
+
+        // On every card, the title sits beside the icon and the badge never covers it.
+        for (const [width, height] of [[1536, 864], [1280, 720], [375, 812]]) {
+            await page.setViewportSize({ width, height });
+            const faults = await page.locator('.bf-tile').evaluateAll((tiles) => tiles.filter((tile) => {
+                const box = (selector) => tile.querySelector(selector)?.getBoundingClientRect();
+                const icon = box('.bf-tile__icon');
+                const title = box('.bf-tile__title');
+                const badge = box('.bf-tile__badge');
+                return title.left < icon.right || title.top >= icon.bottom || tile.scrollWidth > tile.clientWidth
+                    || (badge && badge.left < title.right);
+            }).map((tile) => tile.id));
+            expect(faults, `cards at ${width}px`).toEqual([]);
+            if (width > 1000) {
+                const tops = await page.locator('.bf-about-platform-badge')
+                    .evaluateAll((badges) => badges.map((badge) => badge.getBoundingClientRect().top));
+                expect(Math.max(...tops) - Math.min(...tops), `tops of the badges at ${width}px`).toBeLessThanOrEqual(1);
+            }
+        }
     } finally {
         await page.close();
     }

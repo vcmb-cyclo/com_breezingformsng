@@ -636,13 +636,18 @@ HTMLHelper::_('bootstrap.collapse');
                     aria-expanded="false" aria-controls="bf-about-version-collapse"
                     title="<?php echo htmlspecialchars(Text::_('COM_BREEZINGFORMSNG_VERSION_INFORMATION'), ENT_QUOTES, 'UTF-8'); ?>">
                     <span class="icon-chevron-down bf-collapse-icon" aria-hidden="true"></span>
-                    <span class="bf-about-platform-badge bf-about-platform-badge--version"><?php echo htmlspecialchars(Text::_('COM_BREEZINGFORMSNG_VERSION_LABEL') . ' ' . $versionValue, ENT_QUOTES, 'UTF-8'); ?></span>
+                    <span class="bf-about-platform-badge bf-about-platform-badge--version">
+                        <span><?php echo htmlspecialchars(Text::_('COM_BREEZINGFORMSNG_VERSION_LABEL') . ' ' . $versionValue, ENT_QUOTES, 'UTF-8'); ?></span>
+                        <?php if ($versionInformation['creationDate'] !== '') : ?>
+                            <span class="bf-about-version-date"><?php echo htmlspecialchars($creationDateDisplay, ENT_QUOTES, 'UTF-8'); ?></span>
+                        <?php endif; ?>
+                    </span>
                 </button>
             </h3>
             <span class="bf-about-platform-badges" aria-label="<?php echo htmlspecialchars(Text::_('COM_BREEZINGFORMSNG_ABOUT_PLATFORM_BADGES_LABEL'), ENT_QUOTES, 'UTF-8'); ?>">
                 <span class="bf-about-platform-badge bf-about-platform-badge--joomla">
                     <span class="icon-joomla" aria-hidden="true"></span>
-                    <?php echo Text::_('COM_BREEZINGFORMSNG_ABOUT_PLATFORM_JOOMLA_6'); ?>
+                    <span class="visually-hidden">Joomla </span><?php echo Text::_('COM_BREEZINGFORMSNG_ABOUT_PLATFORM_JOOMLA_6'); ?>
                 </span>
                 <span class="bf-about-platform-badge"><?php echo Text::_('COM_BREEZINGFORMSNG_ABOUT_PLATFORM_PHP_84'); ?></span>
             </span>
@@ -673,114 +678,17 @@ HTMLHelper::_('bootstrap.collapse');
                         </div>
                     </div>
                 </div>
-
-    <div class="card mt-3">
-        <div class="card-body p-0">
-            <div class="bf-about-libraries" id="bf-about-php-libraries">
-                <h3 class="h6 mb-0 bf-about-libraries-title">
-                    <a href="#" id="bf-about-php-libraries-toggle" class="bf-collapse-toggle collapsed d-block text-decoration-none text-reset"
-                        data-bs-toggle="collapse" data-bs-target="#bf-about-php-libraries-collapse"
-                        aria-expanded="false" aria-controls="bf-about-php-libraries-collapse">
-                        <span class="icon-chevron-down bf-collapse-icon" aria-hidden="true"></span> <?php echo Text::plural('COM_BREEZINGFORMSNG_N_PHP_LIBRARIES', count($phpLibraries)); ?>
-                    </a>
-                </h3>
-                <div id="bf-about-php-libraries-collapse" class="collapse">
-                    <div class="bf-about-libraries-body">
-                        <?php if (empty($phpLibraries)) : ?>
-                            <div class="alert alert-info mb-0">
-                                <?php echo Text::_('COM_BREEZINGFORMSNG_PHP_LIBRARIES_NOT_AVAILABLE'); ?>
-                            </div>
-                        <?php else : ?>
-                            <div class="table-responsive">
-                                <table class="table table-sm table-striped align-middle mb-0" data-bf-sortable-table>
-                                    <thead>
-                                    <tr>
-                                        <?php echo $sortHeader('COM_BREEZINGFORMSNG_PHP_LIBRARY', 'text'); ?>
-                                        <?php echo $sortHeader('COM_BREEZINGFORMSNG_PHP_LIBRARY_VERSION', 'text'); ?>
-                                        <?php echo $sortHeader('COM_BREEZINGFORMSNG_LIBRARY_RELEASED', 'text'); ?>
-                                        <?php echo $sortHeader('COM_BREEZINGFORMSNG_LIBRARY_LICENSE', 'text'); ?>
-                                        <?php echo $sortHeader('COM_BREEZINGFORMSNG_LIBRARY_USE', 'text'); ?>
-                                    </tr>
-                                    </thead>
-                                    <tbody>
-                                    <?php foreach ($phpLibraries as $library) : ?>
-                                        <tr>
-                                            <td><?php echo $libraryName($library); ?></td>
-                                            <td><?php echo htmlspecialchars((string) (($library['version'] ?? '') !== '' ? $library['version'] : $notAvailable), ENT_QUOTES, 'UTF-8'); ?></td>
-                                            <td data-bf-sort-value="<?php echo htmlspecialchars(substr((string) ($library['released'] ?? ''), 0, 10), ENT_QUOTES, 'UTF-8'); ?>"><?php echo htmlspecialchars(bf_about_format_library_date((string) ($library['released'] ?? '')) ?: $notAvailable, ENT_QUOTES, 'UTF-8'); ?></td>
-                                            <td><?php echo $escape(($library['license'] ?? '') !== '' ? $library['license'] : $notAvailable); ?></td>
-                                            <?php echo $libraryUse($library); ?>
-                                        </tr>
-                                    <?php endforeach; ?>
-                                    </tbody>
-                                </table>
-                            </div>
-                        <?php endif; ?>
-                    </div>
-                </div>
-            </div>
         </div>
+    </div>
+    </div>
     </div>
 
-    <div class="card mt-3">
-        <div class="card-body p-0">
-            <div class="bf-about-libraries" id="bf-about-js-libraries">
-                <h3 class="h6 mb-0 bf-about-libraries-title">
-                    <a href="#" id="bf-about-js-libraries-toggle" class="bf-collapse-toggle collapsed d-block text-decoration-none text-reset"
-                        data-bs-toggle="collapse" data-bs-target="#bf-about-js-libraries-collapse"
-                        aria-expanded="false" aria-controls="bf-about-js-libraries-collapse">
-                        <span class="icon-chevron-down bf-collapse-icon" aria-hidden="true"></span> <?php echo Text::plural('COM_BREEZINGFORMSNG_N_JS_LIBRARIES', count($javascriptLibraries)); ?>
-                    </a>
-                </h3>
-                <div id="bf-about-js-libraries-collapse" class="collapse">
-                    <div class="bf-about-libraries-body">
-                        <?php if (empty($javascriptLibraries)) : ?>
-                            <div class="alert alert-info mb-0">
-                                <?php echo Text::_('COM_BREEZINGFORMSNG_JS_LIBRARIES_NOT_AVAILABLE'); ?>
-                            </div>
-                        <?php else : ?>
-                            <div class="table-responsive">
-                                <table class="table table-sm table-striped align-middle mb-0" data-bf-sortable-table>
-                                    <thead>
-                                    <tr>
-                                        <?php echo $sortHeader('COM_BREEZINGFORMSNG_JS_LIBRARY', 'text'); ?>
-                                        <?php echo $sortHeader('COM_BREEZINGFORMSNG_JS_LIBRARY_VERSION', 'text'); ?>
-                                        <?php echo $sortHeader('COM_BREEZINGFORMSNG_LIBRARY_RELEASED', 'text'); ?>
-                                        <?php echo $sortHeader('COM_BREEZINGFORMSNG_JS_LIBRARY_ASSETS', 'text'); ?>
-                                        <?php echo $sortHeader('COM_BREEZINGFORMSNG_JS_LIBRARY_SOURCE', 'text'); ?>
-                                        <?php echo $sortHeader('COM_BREEZINGFORMSNG_LIBRARY_LICENSE', 'text'); ?>
-                                    </tr>
-                                    </thead>
-                                    <tbody>
-                                    <?php foreach ($javascriptLibraries as $library) : ?>
-                                        <tr>
-                                            <td><?php echo $libraryName($library); ?></td>
-                                            <td><?php echo htmlspecialchars((string) ($library['version'] ?? $notAvailable), ENT_QUOTES, 'UTF-8'); ?></td>
-                                            <td data-bf-sort-value="<?php echo htmlspecialchars(substr((string) ($library['released'] ?? ''), 0, 10), ENT_QUOTES, 'UTF-8'); ?>"><?php echo htmlspecialchars(bf_about_format_library_date((string) ($library['released'] ?? '')) ?: $notAvailable, ENT_QUOTES, 'UTF-8'); ?></td>
-                                            <td class="text-break"><?php echo htmlspecialchars((string) ($library['assets'] ?? $notAvailable), ENT_QUOTES, 'UTF-8'); ?></td>
-                                            <td>
-                                                <?php if (!empty($library['external'])) : ?>
-                                                    <span class="bf-about-source-badge bf-about-source-badge--external"><?php echo htmlspecialchars((string) ($library['source'] ?? $notAvailable), ENT_QUOTES, 'UTF-8'); ?></span>
-                                                <?php else : ?>
-                                                    <?php echo htmlspecialchars((string) ($library['source'] ?? $notAvailable), ENT_QUOTES, 'UTF-8'); ?>
-                                                <?php endif; ?>
-                                            </td>
-                                            <td><?php echo $escape(($library['license'] ?? '') !== '' ? $library['license'] : $notAvailable); ?></td>
-                                        </tr>
-                                    <?php endforeach; ?>
-                                    </tbody>
-                                </table>
-                            </div>
-                        <?php endif; ?>
-                    </div>
-                </div>
-            </div>
-        </div>
-            </div>
-        </div>
-    </div>
-    </div>
-    </div>
+    <?php
+    // The Dashboard places the libraries in its Information section instead.
+    if (empty($librariesPlacedByCaller)) {
+        require __DIR__ . '/default_libraries.php';
+    }
+    ?>
 
     <input type="hidden" name="option" value="com_breezingformsng" />
     <input type="hidden" name="task" id="bf-about-task" value="dashboard.display" />

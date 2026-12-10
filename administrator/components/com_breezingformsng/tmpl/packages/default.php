@@ -39,10 +39,12 @@ $maintenanceTiles = [
         'desc' => 'COM_BREEZINGFORMSNG_TOOLS_TILE_TRASH_DESC', 'url' => $dashboardUrl('trash'), 'badge' => $view->trashedTotal],
     ['id' => 'bf-tools-log', 'icon' => 'fa-file-lines', 'title' => 'COM_BREEZINGFORMSNG_TOOLS_LOG_TITLE',
         'desc' => 'COM_BREEZINGFORMSNG_TOOLS_TILE_LOG_DESC', 'url' => $dashboardUrl('log')],
-    ['id' => 'bf-tools-statistics', 'icon' => 'fa-chart-column', 'title' => 'COM_BREEZINGFORMSNG_TOOLS_STATISTICS_TITLE',
-        'desc' => 'COM_BREEZINGFORMSNG_TOOLS_TILE_STATISTICS_DESC', 'url' => $dashboardUrl('statistics')],
     ['id' => 'bf-tools-mcp', 'logo' => true, 'title' => 'COM_BREEZINGFORMSNG_TOOLS_MCP_TITLE',
         'desc' => 'COM_BREEZINGFORMSNG_TOOLS_TILE_MCP_DESC', 'url' => $dashboardUrl('mcp'), 'state' => $mcpActive],
+];
+$informationTiles = [
+    ['id' => 'bf-tools-statistics', 'icon' => 'fa-chart-column', 'title' => 'COM_BREEZINGFORMSNG_TOOLS_STATISTICS_TITLE',
+        'desc' => 'COM_BREEZINGFORMSNG_TOOLS_TILE_STATISTICS_DESC', 'url' => $dashboardUrl('statistics')],
 ];
 $packageTiles = [
     ['id' => 'bf-tools-install', 'layout' => 'import', 'label' => 'COM_BREEZINGFORMSNG_TOOLS_TILE_INSTALL',
@@ -107,6 +109,8 @@ $renderTile = static function (array $tile) use ($layoutUrl, $mcpLogo): string {
 };
 ?>
 <?php
+// The libraries are shown further down, in the Information section.
+$librariesPlacedByCaller = true;
 /** @psalm-suppress MissingFile Joomla resolves this administrator component path at runtime. */
 require JPATH_COMPONENT_ADMINISTRATOR . '/tmpl/dashboard/default.php';
 ?>
@@ -134,6 +138,21 @@ require JPATH_COMPONENT_ADMINISTRATOR . '/tmpl/dashboard/default.php';
                 <p class="text-muted"><?= Text::_('COM_BREEZINGFORMSNG_TOOLS_PACKAGES_DESC'); ?></p>
                 <div class="bf-tiles">
                     <?php foreach ($packageTiles as $tile) : ?>
+                        <?= $renderTile($tile); ?>
+                    <?php endforeach; ?>
+                </div>
+            </div>
+        </section>
+
+        <section class="card" id="bf-tools-information" aria-labelledby="bf-tools-information-title">
+            <div class="card-body">
+                <h2 class="h5" id="bf-tools-information-title"><?= htmlspecialchars(Text::_('COM_BREEZINGFORMSNG_TOOLS_INFORMATION_TITLE'), ENT_QUOTES, 'UTF-8'); ?></h2>
+                <?php
+                /** @psalm-suppress MissingFile Joomla resolves this administrator component path at runtime. */
+                require JPATH_COMPONENT_ADMINISTRATOR . '/tmpl/dashboard/default_libraries.php';
+                ?>
+                <div class="bf-tiles mt-3">
+                    <?php foreach ($informationTiles as $tile) : ?>
                         <?= $renderTile($tile); ?>
                     <?php endforeach; ?>
                 </div>
