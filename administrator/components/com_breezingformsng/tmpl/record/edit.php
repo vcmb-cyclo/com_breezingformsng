@@ -189,6 +189,9 @@ $paginationNav = static function (string $spacing) use ($pages, $pageLink, $posi
   <div class="card mb-3">
     <div class="card-header d-flex align-items-center">
       <span><?= Text::_('COM_BREEZINGFORMSNG_RECORD_META'); ?></span>
+      <span class="badge bg-light text-dark border ms-2">
+        <?= Text::_('COM_BREEZINGFORMSNG_ID'); ?> : <?= (int) $record->id; ?>
+      </span>
       <div class="bfng-edit-history bfng-edit-history--inline ms-2" role="toolbar" aria-label="<?= htmlspecialchars(Text::_('COM_BREEZINGFORMSNG_QM_UNDO'), ENT_QUOTES, 'UTF-8'); ?>">
         <button type="button" class="btn btn-outline-secondary btn-sm" id="bfEditUndoButton" disabled title="<?= htmlspecialchars(Text::_('COM_BREEZINGFORMSNG_QM_UNDO'), ENT_QUOTES, 'UTF-8'); ?>">
           <span class="fa-solid fa-rotate-left" aria-hidden="true"></span>
@@ -200,9 +203,6 @@ $paginationNav = static function (string $spacing) use ($pages, $pageLink, $posi
         </button>
         <span class="bfng-edit-history__badge badge bg-warning text-dark" id="bfEditDirtyBadge" hidden></span>
       </div>
-      <span class="badge bg-light text-dark border ms-2">
-        <?= Text::_('COM_BREEZINGFORMSNG_ID'); ?> : <?= (int) $record->id; ?>
-      </span>
       <?php $paginationNav('ms-auto'); ?>
     </div>
     <div class="card-body py-2">
