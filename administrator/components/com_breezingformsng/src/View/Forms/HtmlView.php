@@ -24,6 +24,7 @@ use Joomla\CMS\Toolbar\ToolbarHelper;
 use Joomla\Database\DatabaseInterface;
 use Vcmb\Component\BreezingformsNG\Administrator\Helper\FormsAdvancedOptionsHtml;
 use Vcmb\Component\BreezingformsNG\Administrator\Helper\HelpButton;
+use Vcmb\Component\BreezingformsNG\Administrator\Helper\UnsavedChanges;
 use Vcmb\Component\BreezingformsNG\Administrator\Model\FormOptionsModel;
 use Vcmb\Component\BreezingformsNG\Administrator\Model\FormsModel;
 use Vcmb\Component\BreezingformsNG\Administrator\Model\LegacyConversionModel;
@@ -134,6 +135,14 @@ class HtmlView extends \Vcmb\Component\BreezingformsNG\Administrator\View\Breezi
                 ['defer' => true],
                 ['core']
             );
+            $wa->registerAndUseScript(
+                'com_breezingformsng.admin-form-dirty',
+                'media/com_breezingformsng/js/admin/admin-form-dirty.js',
+                ['version' => 'auto'],
+                ['defer' => true],
+                ['com_breezingformsng.admin-form', 'com_breezingformsng.admin-confirm-discard']
+            );
+            UnsavedChanges::useConfirmation($document);
             $wa->useScript('com_breezingformsng.admin-edit-history');
             Text::script('COM_BREEZINGFORMSNG_QM_UNSAVED_CHANGES_ONE');
             Text::script('COM_BREEZINGFORMSNG_QM_UNSAVED_CHANGES_COUNT');

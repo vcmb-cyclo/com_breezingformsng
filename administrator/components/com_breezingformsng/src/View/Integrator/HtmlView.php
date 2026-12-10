@@ -26,6 +26,7 @@ use Joomla\CMS\Pagination\Pagination;
 use Joomla\Database\DatabaseInterface;
 use Joomla\Registry\Registry;
 use Vcmb\Component\BreezingformsNG\Administrator\Helper\HelpButton;
+use Vcmb\Component\BreezingformsNG\Administrator\Helper\UnsavedChanges;
 use Vcmb\Component\BreezingformsNG\Administrator\Model\IntegratorModel;
 use Vcmb\Component\BreezingformsNG\Administrator\Model\IntegratorRulesModel;
 use Vcmb\Component\BreezingformsNG\Administrator\Service\AreaAccess;
@@ -251,8 +252,10 @@ class HtmlView extends \Vcmb\Component\BreezingformsNG\Administrator\View\Breezi
             'media/com_breezingformsng/js/admin/admin-form-dirty.js',
             ['version' => 'auto'],
             ['defer' => true],
-            ['com_breezingformsng.admin-form', 'joomla.dialog']
+            ['com_breezingformsng.admin-form', 'com_breezingformsng.admin-confirm-discard']
         );
+        UnsavedChanges::useConfirmation($document);
+        Text::script('COM_BREEZINGFORMSNG_TEST_NO_CHANGES');
         $wa->useScript('com_breezingformsng.admin-edit-history');
         Text::script('COM_BREEZINGFORMSNG_QM_UNSAVED_CHANGES_ONE');
         Text::script('COM_BREEZINGFORMSNG_QM_UNSAVED_CHANGES_COUNT');
@@ -262,7 +265,6 @@ class HtmlView extends \Vcmb\Component\BreezingformsNG\Administrator\View\Breezi
             'saveTask' => 'integrator.apply',
         ]);
         $toolbar->apply('integrator.apply');
-        $toolbar->save('integrator.save');
 
         if ($this->rule !== null && FormVersioning::isEnabled()) {
             $toolbar->versions(IntegratorVersioning::TYPE_ALIAS, $id);

@@ -1451,8 +1451,19 @@ import { createQuickmodeClipboard } from 'com_breezingformsng.quickmode-clipboar
                                 return false;
                             };
                             // quickmode.close checks the form in before going back to the list.
-                            location.href = "index.php?option=com_breezingformsng&task=quickmode.close&form="
+                            var closeUrl = "index.php?option=com_breezingformsng&task=quickmode.close&form="
                                 + encodeURIComponent(form.form.value) + "&" + Joomla.getOptions('csrf.token') + "=1";
+                            // Same confirmation as the other edit screens, instead of the browser's leave prompt.
+                            if (window.bfngQuickModeUnsaved && window.bfngQuickModeUnsaved.isDirty()) {
+                                window.bfngConfirmDiscard().then(function (confirmed) {
+                                    if (confirmed) {
+                                        window.bfngQuickModeUnsaved.discard();
+                                        location.href = closeUrl;
+                                    }
+                                });
+                                break;
+                            }
+                            location.href = closeUrl;
                             break;
                         case 'save':
 

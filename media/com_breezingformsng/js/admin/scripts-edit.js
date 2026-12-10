@@ -22,6 +22,15 @@ function checkIdentifier(value, name)
 					Joomla.renderMessages({ warning: [Joomla.Text._('COM_BREEZINGFORMSNG_TEST_SAVE_SCRIPT_BEFORE_CONTINUE')] });
 					return;
 				}
+				if (action == 'cancel' && isEditDirty()) {
+					window.bfngConfirmDiscard().then(function (confirmed) {
+						if (confirmed) {
+							__bfEditSubmitting = true;
+							Joomla.submitform('script.cancel', form);
+						}
+					});
+					return;
+				}
 				if (action == 'apply' || action == 'save') {
 					error += checkIdentifier(getFieldValue('name'), 'name');
 					if (getFieldValue('title') == '') error += Joomla.Text._('COM_BREEZINGFORMSNG_SCRIPTS_ENTTITLE') + "\n";

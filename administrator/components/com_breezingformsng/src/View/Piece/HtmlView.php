@@ -23,6 +23,7 @@ use Joomla\CMS\Language\Text;
 use Joomla\CMS\Router\Route;
 use Joomla\CMS\Session\Session;
 use Vcmb\Component\BreezingformsNG\Administrator\Helper\HelpButton;
+use Vcmb\Component\BreezingformsNG\Administrator\Helper\UnsavedChanges;
 use Vcmb\Component\BreezingformsNG\Administrator\Model\PieceModel;
 use Vcmb\Component\BreezingformsNG\Administrator\Service\AreaAccess;
 use Vcmb\Component\BreezingformsNG\Administrator\Service\FormVersioning;
@@ -186,7 +187,6 @@ class HtmlView extends BaseHtmlView
 
         if ($this->canEdit) {
             $toolbar->apply('piece.apply');
-            $toolbar->save('piece.save');
         }
 
         if ($saved && $this->canEdit) {
@@ -225,8 +225,9 @@ class HtmlView extends BaseHtmlView
             'media/com_breezingformsng/js/admin/pieces-edit.js',
             ['version' => 'auto'],
             [],
-            ['core']
+            ['core', 'com_breezingformsng.admin-confirm-discard']
         );
+        UnsavedChanges::useConfirmation($document);
         $wa->useScript('com_breezingformsng.admin-edit-history');
         Text::script('COM_BREEZINGFORMSNG_QM_UNSAVED_CHANGES_ONE');
         Text::script('COM_BREEZINGFORMSNG_QM_UNSAVED_CHANGES_COUNT');
