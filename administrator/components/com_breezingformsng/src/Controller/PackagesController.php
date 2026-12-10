@@ -38,7 +38,16 @@ final class PackagesController extends BaseController
     public function display($cachable = false, $urlparams = []): static
     {
         $this->assertAuthorised();
-        Factory::getApplication()->getInput()->set('view', 'packages');
+        $app = Factory::getApplication();
+        $input = $app->getInput();
+
+        if ($input->getCmd('layout', '') === '') {
+            $app->redirect(Route::_('index.php?option=com_breezingformsng&view=dashboard', false));
+
+            return $this;
+        }
+
+        $input->set('view', 'packages');
 
         return parent::display($cachable, $urlparams);
     }

@@ -21,6 +21,7 @@ use Joomla\Database\DatabaseInterface;
 use Joomla\CMS\Language\Text;
 use Vcmb\Component\BreezingformsNG\Administrator\Service\DatabaseRepairService;
 
+$librariesPlacedByCaller = true;
 
 
 if (!function_exists('bf_about_read_json_file')) {
@@ -696,6 +697,11 @@ HTMLHelper::_('bootstrap.collapse');
     <input type="hidden" name="view" value="dashboard" />
     <?php echo HTMLHelper::_('form.token'); ?>
 </form>
+
+<?php
+/** @psalm-suppress MissingFile Joomla resolves this administrator component path at runtime. */
+require __DIR__ . '/tools.php';
+?>
 
 <div class="bf-about-easter-egg" data-bf-easter-egg hidden aria-hidden="true">
     <div class="bf-about-easter-egg-dialog" role="dialog" aria-modal="true" aria-label="<?php echo htmlspecialchars(Text::_('COM_BREEZINGFORMSNG_ABOUT'), ENT_QUOTES, 'UTF-8'); ?>">

@@ -10,7 +10,8 @@ test('the Dashboard combines About before the former Tools content', async ({ br
         await page.route('**/plg_system_guidedtours/**', (route) => route.abort());
         await page.goto(ADMIN);
         await loginAsAdmin(page);
-        await page.goto(`${ADMIN}?option=com_breezingformsng&view=packages`);
+        await page.goto(`${ADMIN}?option=com_breezingformsng&view=dashboard`);
+        await expect(page).toHaveURL(/view=dashboard/);
 
         const extensions = page.getByRole('navigation', { name: 'Toolbar' })
             .getByRole('link', { name: 'Extensions', exact: true });
@@ -56,6 +57,13 @@ test('the Dashboard combines About before the former Tools content', async ({ br
         expect(await about.evaluate((element, other) => (
             Boolean(other) && (element.compareDocumentPosition(other) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0
         ), await tools.elementHandle())).toBe(true);
+
+        await page.goto(`${ADMIN}?option=com_breezingformsng&view=packages`);
+        await expect(page).toHaveURL(/view=dashboard/);
+        await page.goto(`${ADMIN}?option=com_breezingformsng&view=packages&layout=import`);
+        await expect(page).toHaveURL(/view=packages&layout=import/);
+        await expect(page.locator('#bf-package-import')).toBeVisible();
+        await page.goto(`${ADMIN}?option=com_breezingformsng&view=dashboard`);
 
         // On every card, the title sits beside the icon and the badge never covers it.
         for (const [width, height] of [[1536, 864], [1280, 720], [375, 812]]) {

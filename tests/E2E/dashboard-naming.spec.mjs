@@ -21,9 +21,9 @@ test.describe('dashboard responsive naming', () => {
 
             try {
         await page.setViewportSize({ width, height });
-        await page.goto('administrator/index.php?option=com_breezingformsng&view=packages');
+        await page.goto('administrator/index.php?option=com_breezingformsng&view=dashboard');
 
-        const menu = page.locator('#sidebarmenu a[href*="com_breezingformsng&view=packages"]');
+        const menu = page.locator('#sidebarmenu a[href*="com_breezingformsng&view=dashboard"]');
         await expect(menu).toHaveText(/^\s*Dashboard\s*$/);
         await expect(page.locator('.page-title')).toContainText('Dashboard');
 
@@ -44,7 +44,7 @@ test.describe('dashboard responsive naming', () => {
         await expect(title).toContainText(/Dashboard.*Extensions/s);
         await expect(title).not.toContainText('About');
         await title.getByRole('link', { name: 'Dashboard' }).click();
-        await expect(page).toHaveURL(/view=packages/);
+        await expect(page).toHaveURL(/view=dashboard/);
             } finally {
                 await context.close();
             }

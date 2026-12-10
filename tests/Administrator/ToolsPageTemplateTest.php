@@ -17,15 +17,14 @@ namespace Vcmb\Component\BreezingformsNG\Tests\Administrator;
 use PHPUnit\Framework\TestCase;
 
 /**
- * The Tools page (packages view, default layout) shows its actions in Atum-style
- * cards, not in the toolbar.
+ * The Dashboard shows its package, maintenance and information actions in Atum-style cards.
  */
 final class ToolsPageTemplateTest extends TestCase
 {
     private function template(): string
     {
         return (string) file_get_contents(
-            __DIR__ . '/../../administrator/components/com_breezingformsng/tmpl/packages/default.php'
+            __DIR__ . '/../../administrator/components/com_breezingformsng/tmpl/dashboard/tools.php'
         );
     }
 
@@ -68,7 +67,10 @@ final class ToolsPageTemplateTest extends TestCase
         self::assertStringContainsString('/tmpl/dashboard/default_libraries.php', $information);
         self::assertStringContainsString('foreach ($informationTiles as $tile)', $information);
         self::assertMatchesRegularExpression("/\\\$informationTiles = \\[\\s*\\['id' => 'bf-tools-statistics'/", $template);
-        self::assertStringContainsString('$librariesPlacedByCaller = true;', $template);
+        $dashboard = (string) file_get_contents(
+            __DIR__ . '/../../administrator/components/com_breezingformsng/tmpl/dashboard/default.php'
+        );
+        self::assertStringContainsString('$librariesPlacedByCaller = true;', $dashboard);
     }
 
     public function testPackageActionsAndOptionsLinkAreKept(): void

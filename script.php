@@ -4810,6 +4810,7 @@ class com_breezingformsngInstallerScript implements InstallerScriptInterface
             // never drops them), so it needs the same cleanup. Idempotent - only
             // rewrites rows that still contain the literal old reference.
             $this->migrateLegacyComponentOptionReferences();
+            $this->migrateAdminDashboardMenuLink();
             // A first NG installation can reuse BF Pro tables. The install SQL
             // preserves them, so apply the same migrations as an NG update.
             if ($type !== 'update') {
@@ -4887,6 +4888,41 @@ class com_breezingformsngInstallerScript implements InstallerScriptInterface
         }
 
         return true;
+    }
+
+    /** Keep the existing administrator submenu entry on the canonical Dashboard route. */
+    private function migrateAdminDashboardMenuLink(): void
+    {
+        $db = self::getDatabase();
+        $componentId = $this->getComponentExtensionId(self::TARGET_COMPONENT);
+
+        if ($componentId <= 0) {
+            $this->log('BFNG component row not found; administrator menu link migration skipped.', Log::WARNING);
+            return;
+        }
+
+        $oldLink = 'index.php?option=' . self::TARGET_COMPONENT . '&view=packages';
+        $newLink = 'index.php?option=' . self::TARGET_COMPONENT . '&view=dashboard';
+
+        try {
+            $db->setQuery(
+                $db->createQuery()
+                    ->update($db->quoteName('#__menu'))
+                    ->set($db->quoteName('link') . ' = ' . $db->quote($newLink))
+                    ->where($db->quoteName('client_id') . ' = 1')
+                    ->where($db->quoteName('type') . ' = ' . $db->quote('component'))
+                    ->where($db->quoteName('component_id') . ' = ' . (int) $componentId)
+                    ->where($db->quoteName('link') . ' = ' . $db->quote($oldLink))
+            );
+            $db->execute();
+            $updated = (int) $db->getAffectedRows();
+
+            if ($updated > 0) {
+                $this->log("Updated {$updated} BFNG administrator menu link(s) to the Dashboard.");
+            }
+        } catch (\Throwable $exception) {
+            $this->log('Unable to update the BFNG administrator menu link: ' . $exception->getMessage(), Log::WARNING);
+        }
     }
 
     /**

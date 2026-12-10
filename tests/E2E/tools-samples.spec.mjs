@@ -26,7 +26,7 @@ test.describe('sample data of the Tools screen', () => {
     const button = () => page.locator('#bf-tools-sample-install');
 
     test('the Examples box of the tools page opens the screen of the sample data', async () => {
-        await page.goto(`${ADMIN}?option=com_breezingformsng&view=packages`);
+        await page.goto(`${ADMIN}?option=com_breezingformsng&view=dashboard`);
         await page.locator('#bf-tools-samples').click();
 
         await expect(page).toHaveURL(/layout=samples/);

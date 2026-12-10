@@ -173,9 +173,13 @@ class HtmlView extends BaseHtmlView
                 'label' => Text::_('COM_BREEZINGFORMSNG_INTEGRATOR'),
                 'url' => 'index.php?option=com_breezingformsng&view=integrator',
             ],
-            $view === 'packages', $view === 'dashboard', $view === 'about', $act === 'configuration' => [
+            $view === 'dashboard', $view === 'about', $act === 'configuration' => [
                 'label' => Text::_('COM_BREEZINGFORMSNG_CONFIG'),
-                'url' => 'index.php?option=com_breezingformsng&view=packages',
+                'url' => 'index.php?option=com_breezingformsng&view=dashboard',
+            ],
+            $view === 'packages' => [
+                'label' => Text::_('COM_BREEZINGFORMSNG_PACKAGES_TITLE'),
+                'url' => 'index.php?option=com_breezingformsng&view=dashboard',
             ],
             default => null,
         };

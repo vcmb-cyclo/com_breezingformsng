@@ -45,6 +45,7 @@ class HtmlView extends BaseHtmlView
     public bool $mcpEnabled = false;
     public bool $mcpRouted = false;
     public bool $canConfigure = false;
+    public int $trashedTotal = 0;
     /** @var array<mixed> */
     public array $logReport = [];
     /** @var array<mixed> */
@@ -92,19 +93,34 @@ class HtmlView extends BaseHtmlView
         }
         $layout = $this->getLayout();
 
+        if ($layout === 'default') {
+            $this->mcpEnabled = McpAvailability::isEnabled();
+            $this->mcpRouted = McpAvailability::isRouted();
+            $database = Factory::getContainer()->get(DatabaseInterface::class);
+            $this->trashedTotal = array_sum(array_column((new RecordInventoryService($database))->getInventory(), 'trashed'))
+                + array_sum(array_column((new TrashInventoryService($database))->getTrashedItems(), 'count'));
+            $wa->useStyle('com_breezingformsng.mcp-status')
+                ->useScript('com_breezingformsng.tools-audit');
+            foreach (
+                ['TOOLS_AUDIT_ISSUES', 'TOOLS_AUDIT_ISSUES_1', 'TOOLS_AUDIT_CLEAN', 'TOOLS_AUDIT_UNAVAILABLE'] as $key
+            ) {
+                Text::script('COM_BREEZINGFORMSNG_' . $key);
+            }
+        }
+
         /** @var Toolbar $toolbar */
         $toolbar = $document->getToolbar('toolbar');
 
         if (in_array($layout, ['statistics', 'trash', 'log', 'mcp'], true)) {
             $toolbar->linkButton('about_back')
-                ->url(Route::_('index.php?option=com_breezingformsng&view=packages', false))
+                ->url(Route::_('index.php?option=com_breezingformsng&view=dashboard', false))
                 ->text('JTOOLBAR_BACK')
                 ->icon('fa-solid fa-arrow-left');
         }
 
         if ($layout === 'extensions') {
             $toolbar->linkButton('about_extensions_back')
-                ->url(Route::_('index.php?option=com_breezingformsng&view=packages', false))
+                ->url(Route::_('index.php?option=com_breezingformsng&view=dashboard', false))
                 ->text('JTOOLBAR_BACK')
                 ->icon('fa-solid fa-arrow-left');
             // The Extensions Manager of Joomla, on the BreezingForms extensions.
@@ -123,7 +139,7 @@ class HtmlView extends BaseHtmlView
 
         if ($layout === 'audit') {
             $toolbar->linkButton('about_audit_back')
-                ->url(Route::_('index.php?option=com_breezingformsng&view=packages', false))
+                ->url(Route::_('index.php?option=com_breezingformsng&view=dashboard', false))
                 ->text('JTOOLBAR_BACK')
                 ->icon('fa-solid fa-arrow-left');
             $toolbar->standardButton('about_audit')

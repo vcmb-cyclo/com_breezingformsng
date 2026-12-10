@@ -321,6 +321,21 @@ test.describe('forms', () => {
         await expect(page.locator('joomla-alert[type="success"]')).toContainText(formRow(formId).title);
     });
 
+    test('saving the published option then closing returns to the forms list', async () => {
+        await page.goto(`${ADMIN}?option=com_breezingformsng&view=forms&layout=edit&id=${formId}&advanced=1`);
+        await page.locator('#pub0').check();
+        await Promise.all([page.waitForNavigation(), page.locator('#toolbar-apply').click()]);
+
+        expect(formRow(formId).published).toBe('0');
+        await Promise.all([
+            page.waitForNavigation(),
+            page.locator('joomla-toolbar-button[task="close"]').click(),
+        ]);
+
+        await expect(page).toHaveURL(/view=forms/);
+        expect(await page.locator('#toolbar-new').count()).toBe(1);
+    });
+
     test('a QuickMode save stores the tree values and the options of the mail', async () => {
         db('set', String(formId), 'pages', '9');
         await openQuickMode();

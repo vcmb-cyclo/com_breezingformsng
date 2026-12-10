@@ -43,6 +43,15 @@ final class InstallerLegacyMigrationTest extends TestCase
         $this->assertMigrationOrder($installer->calls);
     }
 
+    public function testUpdateMigratesTheAdministratorDashboardMenuLink(): void
+    {
+        $installer = $this->createLifecycleRunner();
+        $installer->update($this->adapter());
+        $installer->postflight('update', $this->adapter());
+
+        self::assertSame(1, count(array_keys($installer->calls, 'migrateAdminDashboardMenuLink', true)));
+    }
+
     public function testUninstallDoesNotMigrateOrImportData(): void
     {
         $installer = $this->createLifecycleRunner();

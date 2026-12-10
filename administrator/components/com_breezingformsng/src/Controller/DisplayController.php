@@ -63,8 +63,18 @@ class DisplayController extends BaseController
             return parent::display($cachable, $urlparams);
         }
 
+        if ($task === '' && $view === 'dashboard') {
+            return parent::display($cachable, $urlparams);
+        }
+
         if ($task === '' && in_array($view, ['recordsimport', 'recordstransfer'], true)) {
             return parent::display($cachable, $urlparams);
+        }
+
+        if ($task === '' && $view === 'packages' && $input->getCmd('layout', '') === '') {
+            $this->app->redirect(Route::_('index.php?option=com_breezingformsng&view=dashboard', false));
+
+            return $this;
         }
 
         if ($task === '' && $view === 'packages') {
