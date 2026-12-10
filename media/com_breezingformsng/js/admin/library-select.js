@@ -22,12 +22,12 @@
         .join('\n')
         .replace(/^\n+|\n+$/g, '');
 
-    // The title says what the function does, "package::name" tells which one it is.
+    // "package::name" tells which function it is, the title says what it does.
     const label = (item) => {
         const key = item.package + '::' + item.name;
         const title = String(item.title || '').trim();
 
-        return title === '' || title === item.name ? key : title + ' — ' + key;
+        return title === '' || title === item.name ? key : key + ' — ' + title;
     };
 
     const release = (select) => {
@@ -64,13 +64,17 @@
     };
 
     // Replaces the entries of a list; "items" keeps the order of the library: package, then name.
+    // Without a stored choice, the standard library "FF" provides the entry, not the first package.
     const fill = (select, items, selected) => {
         release(select);
         select.replaceChildren();
 
+        const chosen = items.find((item) => String(item.id) === String(selected))
+            || items.find((item) => item.package === 'FF');
+
         items.forEach((item) => {
             const option = new Option(label(item), item.id);
-            option.defaultSelected = String(item.id) === String(selected);
+            option.defaultSelected = item === chosen;
             select.append(option);
         });
 

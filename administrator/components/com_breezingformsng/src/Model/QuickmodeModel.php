@@ -343,6 +343,8 @@ class QuickmodeModel extends BaseDatabaseModel
                 ->from($this->db->quoteName('#__facileforms_scripts'))
                 ->where($this->db->quoteName('published') . ' = 1')
                 ->where($this->db->quoteName('type') . ' = :type')
+                // The order of the form lists: package, then name.
+                ->order([$this->db->quoteName('package'), $this->db->quoteName('name'), $this->db->quoteName('id') . ' DESC'])
                 ->bind(':type', $type, ParameterType::STRING);
             $this->db->setQuery($query);
             $result[$key] = $this->db->loadObjectList();

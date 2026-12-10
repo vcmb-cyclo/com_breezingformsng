@@ -34,10 +34,10 @@ final class LibrarySelectTest extends TestCase
         ];
     }
 
-    public function testTheTitleLeadsTheEntryWhenItSaysMoreThanTheName(): void
+    public function testTheNameLeadsTheEntryFollowedByTheTitleWhenItSaysMore(): void
     {
         self::assertSame(
-            'Init Library — FF::ff_InitLib',
+            'FF::ff_InitLib — Init Library',
             FormsAdvancedOptionsHtml::libraryLabel($this->piece(1, 'FF', 'ff_InitLib', 'Init Library'))
         );
         self::assertSame(
@@ -62,7 +62,7 @@ final class LibrarySelectTest extends TestCase
         // "package::name" already tells the package: no section titles.
         self::assertStringNotContainsString('<optgroup', $html);
         self::assertStringContainsString('<option value="6" selected', $html);
-        self::assertStringContainsString('Stop &lt;the&gt; form — FF::ff_die', $html);
+        self::assertStringContainsString('FF::ff_die — Stop &lt;the&gt; form', $html);
         self::assertStringContainsString(
             'data-bf-description="Does &lt;b&gt;this&lt;/b&gt; &amp; &quot;that&quot;"',
             $html
@@ -80,6 +80,16 @@ final class LibrarySelectTest extends TestCase
             self::assertIsString($source);
             self::assertStringContainsString("useScript('com_breezingformsng.library-select')", $source, $view);
         }
+    }
+
+    public function testTheElementListsAreSortedByPackageThenName(): void
+    {
+        $model = file_get_contents(self::ADMIN . 'src/Model/QuickmodeModel.php');
+        self::assertIsString($model);
+        self::assertMatchesRegularExpression(
+            '/function getElementScripts\(\).*?->order\(\[\$this->db->quoteName\(\'package\'\), \$this->db->quoteName\(\'name\'\)/s',
+            $model
+        );
     }
 
     public function testValidationListLeadsWithTheRequiredValueCheck(): void

@@ -956,9 +956,13 @@ import { createQuickmodeClipboard } from 'com_breezingformsng.quickmode-clipboar
                             case 'bfElementTypeConsent': {
                                 // A required, unchecked box with the library check of a checked box.
                                 obj = appScope.createCheckbox(id);
-                                var check = (appScope.elementScripts.validation || []).find(function (script) {
+                                var checks = (appScope.elementScripts.validation || []).filter(function (script) {
                                     return script.name === 'ff_checked';
                                 });
+                                // Copies of it come with other packages: the standard one first.
+                                var check = checks.find(function (script) {
+                                    return script.package === 'FF';
+                                }) || checks[0];
                                 Object.assign(obj.properties, {
                                     widget: 'consent',
                                     consentUrl: '',

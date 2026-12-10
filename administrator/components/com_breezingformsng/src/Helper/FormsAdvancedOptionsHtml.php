@@ -93,14 +93,14 @@ final class FormsAdvancedOptionsHtml
         return $out;
     }
 
-    /** The title says what the function does, "package::name" tells which one it is. */
+    /** "package::name" tells which function it is, the title says what it does. */
     public static function libraryLabel(\stdClass $item): string
     {
         $title = trim((string) ($item->title ?? ''));
 
         return $title === '' || $title === (string) ($item->name ?? '')
             ? (string) $item->text
-            : $title . ' — ' . $item->text;
+            : $item->text . ' — ' . $title;
     }
 
     /**
