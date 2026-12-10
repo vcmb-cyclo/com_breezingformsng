@@ -208,6 +208,9 @@ class HtmlView extends BaseHtmlView
             ['defer' => true],
             ['com_breezingformsng.admin-form', 'joomla.dialog']
         );
+        $wa->useScript('com_breezingformsng.admin-edit-history');
+        Text::script('COM_BREEZINGFORMSNG_QM_UNSAVED_CHANGES_ONE');
+        Text::script('COM_BREEZINGFORMSNG_QM_UNSAVED_CHANGES_COUNT');
         $document->addScriptOptions('com_breezingformsng.record-flags', ['csrfToken' => Session::getFormToken()]);
         $document->addScriptOptions('com_breezingformsng.admin-form', [
             'cancelTask' => 'record.cancel',

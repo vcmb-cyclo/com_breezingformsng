@@ -79,13 +79,23 @@ $typeLabelOf = static fn(string $type): string => isset($elementIcons[$type])
   <?= HTMLHelper::_('form.token'); ?>
 </form>
 
-<?php if ($this->itemPagination !== '') : ?>
-<div class="d-flex mb-3"><?= $this->itemPagination; ?></div>
-<?php endif; ?>
-
 <?php /* ── Base data card ── */ ?>
 <div class="card mb-3">
-  <div class="card-header"><strong><?= Text::_('COM_BREEZINGFORMSNG_INTEGRATOR_BASE_DATA'); ?></strong></div>
+  <div class="card-header d-flex flex-wrap align-items-center gap-2">
+    <strong><?= Text::_('COM_BREEZINGFORMSNG_INTEGRATOR_BASE_DATA'); ?></strong>
+    <div class="bfng-edit-history bfng-edit-history--inline" role="toolbar" aria-label="<?= htmlspecialchars(Text::_('COM_BREEZINGFORMSNG_QM_UNDO'), ENT_QUOTES, 'UTF-8'); ?>">
+      <button type="button" class="btn btn-outline-secondary btn-sm" id="bfEditUndoButton" disabled title="<?= htmlspecialchars(Text::_('COM_BREEZINGFORMSNG_QM_UNDO'), ENT_QUOTES, 'UTF-8'); ?>">
+        <span class="fa-solid fa-rotate-left" aria-hidden="true"></span>
+        <span class="visually-hidden"><?= Text::_('COM_BREEZINGFORMSNG_QM_UNDO'); ?></span>
+      </button>
+      <button type="button" class="btn btn-outline-secondary btn-sm" id="bfEditRedoButton" disabled title="<?= htmlspecialchars(Text::_('COM_BREEZINGFORMSNG_QM_REDO'), ENT_QUOTES, 'UTF-8'); ?>">
+        <span class="fa-solid fa-rotate-right" aria-hidden="true"></span>
+        <span class="visually-hidden"><?= Text::_('COM_BREEZINGFORMSNG_QM_REDO'); ?></span>
+      </button>
+      <span class="bfng-edit-history__badge badge bg-warning text-dark" id="bfEditDirtyBadge" hidden></span>
+    </div>
+    <?php if ($this->itemPagination !== '') : ?><div class="ms-auto"><?= $this->itemPagination; ?></div><?php endif; ?>
+  </div>
   <div class="card-body">
     <form action="<?= $baseUrl; ?>" method="post" name="adminForm" id="adminForm">
       <div class="row g-3 align-items-start">

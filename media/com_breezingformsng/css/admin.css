@@ -404,6 +404,46 @@ overflow:hidden;width: 100%;
     --bs-table-color: #e7ebf0;
 }
 
+.bfng-edit-history {
+    display: flex;
+    align-items: center;
+    gap: .35rem;
+    margin-bottom: 1rem;
+}
+
+.bfng-edit-history .bfng-edit-history__badge {
+    margin-right: auto;
+}
+
+.bfng-edit-history--inline {
+    margin-bottom: 0;
+}
+
+.bfng-edit-history--inline .bfng-edit-history__badge {
+    margin-right: 0;
+    margin-left: .25rem;
+}
+
+.bfng-edit-field-modified {
+    border-left: 3px solid #d4a017;
+    background-color: #fff8d6;
+}
+
+:is(input, select, textarea).bfng-edit-field-modified {
+    border-color: #d4a017;
+    background-color: #fff8d6 !important;
+}
+
+[data-bs-theme="dark"] .bfng-edit-field-modified {
+    border-left-color: #ffda6a;
+    background-color: #332701;
+}
+
+[data-bs-theme="dark"] :is(input, select, textarea).bfng-edit-field-modified {
+    border-color: #ffda6a;
+    background-color: #332701 !important;
+}
+
 [data-bs-theme="dark"] :is(.table-primary, .table-secondary, .table-warning) > :is(th, td) {
     background-color: var(--bs-table-bg);
     box-shadow: none;

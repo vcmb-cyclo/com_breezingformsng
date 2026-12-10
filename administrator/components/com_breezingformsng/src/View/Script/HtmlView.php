@@ -195,6 +195,7 @@ class HtmlView extends BaseHtmlView
             [],
             ['core']
         );
+        $wa->useScript('com_breezingformsng.admin-edit-history');
         $document->addScriptOptions('com_breezingformsng.scripts-edit', [
             'initialState' => ($this->canEditState ? [] : ['published' => (string) (int) ($item->published ?? 1)]) + [
                 'title' => (string) $item->title,

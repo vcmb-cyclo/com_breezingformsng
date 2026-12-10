@@ -413,6 +413,13 @@ function checkIdentifier(value, name)
 							syncEditPrevNextToolbarButtons();
 						});
 					});
+					form.addEventListener('breezingformsng:edit-history-restored', function () {
+						syncEditUnitTestsButton();
+						syncEditDirtyBadge();
+						syncEditSaveToolbarButton();
+						syncEditTestToolbarButton();
+						syncEditPrevNextToolbarButtons();
+					});
 					window.setInterval(function () {
 						syncEditUnitTestsButton();
 						syncEditDirtyBadge();

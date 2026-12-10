@@ -85,6 +85,7 @@ document.addEventListener('DOMContentLoaded', function () {
 	});
 	form.addEventListener('input', function () { bfDirtySyncSaveButton(form); });
 	form.addEventListener('change', function () { bfDirtySyncSaveButton(form); });
+	form.addEventListener('breezingformsng:edit-history-restored', function () { bfDirtySyncSaveButton(form); });
 	customElements.whenDefined('joomla-toolbar-button').then(function () { bfDirtySyncSaveButton(form); });
 
 	window.addEventListener('beforeunload', function (event) {

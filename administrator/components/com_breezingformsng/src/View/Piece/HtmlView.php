@@ -227,6 +227,9 @@ class HtmlView extends BaseHtmlView
             [],
             ['core']
         );
+        $wa->useScript('com_breezingformsng.admin-edit-history');
+        Text::script('COM_BREEZINGFORMSNG_QM_UNSAVED_CHANGES_ONE');
+        Text::script('COM_BREEZINGFORMSNG_QM_UNSAVED_CHANGES_COUNT');
         $document->addScriptOptions('com_breezingformsng.pieces-edit', [
             'initialState' => ($this->canEditState ? [] : ['published' => (string) (int) ($item->published ?? 1)]) + [
                 'title' => (string) $item->title,

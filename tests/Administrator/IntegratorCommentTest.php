@@ -45,6 +45,9 @@ final class IntegratorCommentTest extends TestCase
         $edit = $this->read(self::ADMIN . 'tmpl/integrator/edit.php');
 
         self::assertStringContainsString("htmlspecialchars((string) (\$rule->comment ?? \$draft['comment'] ?? ''))", $edit);
+        self::assertStringContainsString('bfEditUndoButton', $edit);
+        self::assertStringContainsString('bfEditRedoButton', $edit);
+        self::assertStringContainsString('bfEditDirtyBadge', $edit);
         self::assertStringNotContainsString('comment', $this->read(self::ADMIN . 'tmpl/integrator/default.php'));
     }
 

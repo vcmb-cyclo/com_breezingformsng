@@ -37,6 +37,10 @@ final class RecordSectionsPersistenceTest extends TestCase
         $template = (string) file_get_contents($base . '/tmpl/record/edit.php');
 
         self::assertStringContainsString('record-sections.js', $view);
+        self::assertStringContainsString("admin-edit-history", $view);
+        self::assertStringContainsString('bfEditUndoButton', $template);
+        self::assertStringContainsString('bfEditRedoButton', $template);
+        self::assertStringContainsString('bfEditDirtyBadge', $template);
         foreach (['values', 'subinfo', 'recordinfo', 'payment', 'forminfo', 'auditinfo'] as $section) {
             self::assertStringContainsString('record-section-' . $section, $template);
         }

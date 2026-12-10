@@ -345,6 +345,14 @@
     },
 
     {
+      "name": "com_breezingformsng.admin-edit-history",
+      "type": "script",
+      "uri": "media/com_breezingformsng/js/admin/admin-edit-history.js",
+      "dependencies": ["core"],
+      "version": "auto"
+    },
+
+    {
       "name": "com_breezingformsng.admin-toggle-published",
       "type": "script",
       "uri": "com_breezingformsng/js/admin/admin-toggle-published.js",

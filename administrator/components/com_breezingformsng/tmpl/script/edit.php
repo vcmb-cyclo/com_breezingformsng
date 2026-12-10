@@ -24,19 +24,14 @@ $hasUnitTests = $saved && trim((string) $this->item->unit_tests) !== '';
 $action = Route::_('index.php?option=com_breezingformsng&view=script&layout=edit&id=' . (int) $this->item->id);
 ?>
 <form action="<?= $action; ?>" method="post" name="adminForm" id="adminForm">
-  <div id="bf-edit-script-dirty-badge" class="badge text-bg-warning mb-3" role="status" hidden>
-    <?= Text::_('COM_BREEZINGFORMSNG_QM_UNSAVED_CHANGES'); ?>
-  </div>
-
   <?php if (!$this->canEdit): ?>
     <div class="alert alert-info"><?= Text::_('COM_BREEZINGFORMSNG_READ_ONLY_NOTICE'); ?></div>
   <?php endif; ?>
 
   <fieldset class="border-0 p-0 m-0"<?= $this->canEdit ? '' : ' disabled'; ?>>
     <div class="card mb-3">
-      <?php if ($this->canEditState || $this->itemPagination !== '') : ?>
-        <div class="card-header d-flex flex-wrap align-items-center gap-3">
-            <?php if ($this->canEditState) : ?>
+      <div class="card-header d-flex flex-wrap align-items-center gap-3">
+          <?php if ($this->canEditState) : ?>
             <div class="d-inline-flex align-items-center gap-2">
               <span class="fw-semibold" title="<?= htmlspecialchars(Text::_('COM_BREEZINGFORMSNG_SCRIPTS_TIPPUBLISHED'), ENT_QUOTES, 'UTF-8'); ?>">
                 <?= Text::_('COM_BREEZINGFORMSNG_SCRIPTS_PUBLISHED'); ?>
@@ -52,10 +47,18 @@ $action = Route::_('index.php?option=com_breezingformsng&view=script&layout=edit
                 <span class="<?= $this->item->published ? 'icon-publish' : 'icon-unpublish'; ?>" aria-hidden="true"></span>
               </button>
             </div>
-            <?php endif; ?>
-            <?= $this->itemPagination; ?>
-        </div>
-      <?php endif; ?>
+          <?php endif; ?>
+          <div class="bfng-edit-history bfng-edit-history--inline" role="toolbar" aria-label="<?= htmlspecialchars(Text::_('COM_BREEZINGFORMSNG_QM_UNSAVED_CHANGES'), ENT_QUOTES, 'UTF-8'); ?>">
+            <button type="button" id="bfEditUndoButton" class="btn btn-outline-secondary btn-sm" disabled title="<?= htmlspecialchars(Text::_('COM_BREEZINGFORMSNG_QM_UNDO'), ENT_QUOTES, 'UTF-8'); ?>">
+              <span class="fa-solid fa-rotate-left" aria-hidden="true"></span><span class="visually-hidden"><?= Text::_('COM_BREEZINGFORMSNG_QM_UNDO'); ?></span>
+            </button>
+            <button type="button" id="bfEditRedoButton" class="btn btn-outline-secondary btn-sm" disabled title="<?= htmlspecialchars(Text::_('COM_BREEZINGFORMSNG_QM_REDO'), ENT_QUOTES, 'UTF-8'); ?>">
+              <span class="fa-solid fa-rotate-right" aria-hidden="true"></span><span class="visually-hidden"><?= Text::_('COM_BREEZINGFORMSNG_QM_REDO'); ?></span>
+            </button>
+            <span id="bf-edit-script-dirty-badge" class="bfng-edit-history__badge badge text-bg-warning" role="status" hidden></span>
+          </div>
+          <?php if ($this->itemPagination !== '') : ?><div class="ms-auto"><?= $this->itemPagination; ?></div><?php endif; ?>
+      </div>
       <div class="card-body">
         <?= $this->form->renderFieldset('details'); ?>
       </div>

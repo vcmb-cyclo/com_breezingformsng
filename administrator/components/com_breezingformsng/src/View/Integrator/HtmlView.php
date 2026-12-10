@@ -238,6 +238,29 @@ class HtmlView extends \Vcmb\Component\BreezingformsNG\Administrator\View\Breezi
         /** @var HtmlDocument $document */
         $document = $this->getDocument();
         $toolbar = $document->getToolbar() ?? throw new \RuntimeException('The toolbar is not available.');
+        $wa = $document->getWebAssetManager();
+        $wa->registerAndUseScript(
+            'com_breezingformsng.admin-form',
+            'media/com_breezingformsng/js/admin/admin-form.js',
+            ['version' => 'auto'],
+            ['defer' => true],
+            ['core']
+        );
+        $wa->registerAndUseScript(
+            'com_breezingformsng.admin-form-dirty',
+            'media/com_breezingformsng/js/admin/admin-form-dirty.js',
+            ['version' => 'auto'],
+            ['defer' => true],
+            ['com_breezingformsng.admin-form', 'joomla.dialog']
+        );
+        $wa->useScript('com_breezingformsng.admin-edit-history');
+        Text::script('COM_BREEZINGFORMSNG_QM_UNSAVED_CHANGES_ONE');
+        Text::script('COM_BREEZINGFORMSNG_QM_UNSAVED_CHANGES_COUNT');
+        $wa->useStyle('com_breezingformsng.admin-style');
+        $document->addScriptOptions('com_breezingformsng.admin-form', [
+            'cancelTask' => 'integrator.display',
+            'saveTask' => 'integrator.apply',
+        ]);
         $toolbar->apply('integrator.apply');
         $toolbar->save('integrator.save');
 

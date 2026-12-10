@@ -11,6 +11,7 @@
 use Joomla\CMS\Factory;
 use Joomla\CMS\Editor\Editor;
 use Joomla\CMS\HTML\HTMLHelper;
+use Joomla\CMS\Language\Text;
 use Vcmb\Component\BreezingformsNG\Administrator\Helper\FormsAdvancedOptionsHtml;
 
 $f   = $this->form ?? throw new \RuntimeException('The form is not loaded.');
@@ -23,6 +24,19 @@ $tabEntryCounts = FormsAdvancedOptionsHtml::countEntries($f);
 ?>
 <form action="index.php?option=com_breezingformsng" method="post" name="adminForm" id="adminForm"
       class="bf-forms-edit">
+  <div class="bfng-edit-history" aria-label="<?= htmlspecialchars(Text::_('COM_BREEZINGFORMSNG_QM_UNSAVED_CHANGES'), ENT_QUOTES, 'UTF-8'); ?>">
+    <span id="bfEditDirtyBadge" class="badge text-bg-warning bfng-edit-history__badge" role="status" hidden></span>
+    <button type="button" id="bfEditUndoButton" class="btn btn-outline-secondary" disabled
+      title="<?= htmlspecialchars(Text::_('COM_BREEZINGFORMSNG_QM_UNDO'), ENT_QUOTES, 'UTF-8'); ?>">
+      <span class="fa-solid fa-rotate-left" aria-hidden="true"></span>
+      <span class="visually-hidden"><?= Text::_('COM_BREEZINGFORMSNG_QM_UNDO'); ?></span>
+    </button>
+    <button type="button" id="bfEditRedoButton" class="btn btn-outline-secondary" disabled
+      title="<?= htmlspecialchars(Text::_('COM_BREEZINGFORMSNG_QM_REDO'), ENT_QUOTES, 'UTF-8'); ?>">
+      <span class="fa-solid fa-rotate-right" aria-hidden="true"></span>
+      <span class="visually-hidden"><?= Text::_('COM_BREEZINGFORMSNG_QM_REDO'); ?></span>
+    </button>
+  </div>
 
 <?php
 FormsAdvancedOptionsHtml::render([
@@ -50,6 +64,7 @@ FormsAdvancedOptionsHtml::render([
 $app = Factory::getApplication();
 $bfDocument = $app->getDocument() ?? throw new \RuntimeException('The document is not available.');
 $bfDocument->getWebAssetManager()->useScript('com_breezingformsng.admin-form');
+$bfDocument->getWebAssetManager()->useScript('com_breezingformsng.admin-edit-history');
 $bfDocument->getWebAssetManager()->useScript('com_breezingformsng.form-mail-template');
 $bfDocument->addScriptOptions('com_breezingformsng.admin-form', ['cancelTask' => 'forms.cancel']);
 ?>
