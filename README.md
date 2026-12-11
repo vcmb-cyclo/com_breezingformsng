@@ -6,13 +6,30 @@
 **Form builder for Joomla 6.** BreezingForms NG ("new generation") is the community-maintained
 continuation of BreezingForms by Crosstec, rebuilt on the native Joomla 6 MVC for PHP 8.4+.
 It lets you build multi-page forms visually, store and export submissions, send notification
-emails, take payments, and extend each form with PHP and JavaScript.
+emails, take payments, and extend each form with PHP and JavaScript. AI assistants can build
+and check forms through [MCP](#ai-assistants-mcp).
 
 - Website: <https://breezingforms-ng.vcmb.fr>
 - Code quality: the component's own PHP code is analysed with PHPStan 2.x at level 8 with an empty baseline (bundled libraries and `vendor/` excluded), by the CI workflow above, together with PHPUnit and Playwright tests
 - Releases: <https://github.com/vcmb-cyclo/com_breezingformsng/releases>
 - Upgrading from Crosstec BreezingForms: see [Upgrading from BreezingForms](#upgrading-from-breezingforms-crosstec)
 - AI agents: [`llms.txt`](llms.txt) and the agent skill in [`skills/breezingformsng`](skills/breezingformsng/SKILL.md)
+
+## Beyond a form builder
+
+The direction we want to explore: a Joomla application built and administered with the help of
+AI, in which BreezingForms NG is one building block.
+
+| Building block | Role | Today |
+|---|---|---|
+| BreezingForms NG | The data entry screens | Available |
+| MCP | Lets the AI drive the forms | Available for forms, not for submissions |
+| SQL | Stores the information | Available (Joomla database, Integrator rules for your own tables) |
+| [ContentBuilder NG](https://github.com/vcmb-cyclo/com_contentbuilderng) | Turns submissions into Joomla content and lists | Available as a separate extension |
+| AI agents | Automate business processes | A direction, not a feature of this component |
+
+The aim is an environment for AI-assisted application development on Joomla, rather than only a
+form generator.
 
 ## Historical lineage
 
@@ -44,8 +61,14 @@ the [August 2005 Joomla forum discussion](https://forum.joomla.org/viewtopic.php
   select, checkbox, checkbox group, radio group, calendar, responsive calendar, file upload,
   hidden field, submit button, summarize (calculated field), image captcha, Google reCAPTCHA
   (classic or invisible), signature pad, PayPal and Stripe (card, Klarna, Wero).
+- **Ready-made fields**: email address, web address, GDPR consent, rating (stars or scale) and
+  anti-robot, found with a searchable, grouped type selector.
 - **Multi-page forms** with per-page validation and an optional progress bar, or a **one-page layout**.
 - **Visibility rules** to show and hide fields depending on other answers.
+- **Opening and closing dates** and a record limit, each with its own message or page.
+- **Anti-spam**: hidden trap field, minimum completion time and hourly submission limit, all optional.
+- **Versions** of forms, scripts and pieces, with notes and comparison of form versions.
+- Sample forms to start from.
 - Set a field's default value from the current Joomla user's account, profile or custom profile fields, or the current date and time.
 - **File uploads** in HTML5 with chunking, multiple files, size and extension checks, and image resizing.
 - **Themes**: a Bootstrap 5 renderer, plus the classic BreezingForms skins.
@@ -80,7 +103,11 @@ the [August 2005 Joomla forum discussion](https://forum.joomla.org/viewtopic.php
 - Native Joomla ACL, action logs and help screens.
 - **GDPR**: a Joomla privacy plugin handles export and removal requests; storing IP addresses can be turned off.
 - Packages: export and import forms, scripts, pieces and menus as JSON.
-- Test and debug tools: per-form debug trace, form preview, database audit and repair (indexes, collations), log viewer.
+- A **Dashboard** with the database audit, statistics, trash, log, packages and MCP status.
+- **Database audit with repairs**: it reports problems and proposes corrections that the
+  administrator chooses and applies, such as collations, duplicate indexes, orphan data, duplicate
+  forms, broken menu items, legacy extensions and leftover installer folders.
+- Test and debug tools: per-form debug trace and form preview.
 - Available in 8 languages: English, French, German, Italian, Spanish, Hungarian, Dutch and Turkish.
 
 ---
@@ -125,11 +152,13 @@ so that assistants such as Claude Code or Codex can read, check and build your f
 Joomla API token. Every action follows the permissions of the account that owns the token.
 
 - Endpoint: `POST <your-site>/api/index.php/v1/breezingformsng/mcp`
-- Tools: list and read forms, check a form for inconsistencies, audit the database
-  (read-only); create a form, update its settings, add, change, move or remove fields and
+- Reading tools: list and read forms, check a form for inconsistencies, and run the database
+  audit. Through MCP the audit only reports: its corrections are applied by an administrator
+  from the Dashboard.
+- Writing tools: create a form, update its settings, add, change, move or remove fields and
   pages, configure field visibility rules and safe text-field widgets, and trash or restore a form.
 - PHP code stays out of reach without the `breezingformsng.code` permission.
-- **System → Tools** shows the status and the address. See [`llms.txt`](llms.txt) for agents.
+- The **MCP** box of the component's Dashboard shows the status and the address. See [`llms.txt`](llms.txt) for agents.
 
 ## Upgrading from BreezingForms (Crosstec)
 
