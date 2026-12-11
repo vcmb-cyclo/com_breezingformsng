@@ -144,14 +144,14 @@ require JPATH_COMPONENT_ADMINISTRATOR . '/tmpl/dashboard/default.php';
         <section class="card" id="bf-tools-information" aria-labelledby="bf-tools-information-title">
             <div class="card-body">
                 <h2 class="h5" id="bf-tools-information-title"><?= htmlspecialchars(Text::_('COM_BREEZINGFORMSNG_TOOLS_INFORMATION_TITLE'), ENT_QUOTES, 'UTF-8'); ?></h2>
-                <?php
-                /** @psalm-suppress MissingFile Joomla resolves this administrator component path at runtime. */
-                require JPATH_COMPONENT_ADMINISTRATOR . '/tmpl/dashboard/default_libraries.php';
-                ?>
-                <div class="bf-tiles mt-3">
+                <div class="bf-tiles">
                     <?php foreach ($informationTiles as $tile) : ?>
                         <?= $renderTile($tile); ?>
                     <?php endforeach; ?>
+                    <?php
+                    /** @psalm-suppress MissingFile Joomla resolves this administrator component path at runtime. */
+                    require JPATH_COMPONENT_ADMINISTRATOR . '/tmpl/dashboard/default_libraries.php';
+                    ?>
                 </div>
             </div>
         </section>
