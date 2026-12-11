@@ -26,6 +26,18 @@
     grid-template-columns: repeat(auto-fit, minmax(min(12rem, 100%), 1fr));
 }
 
+/* Information: at most four columns, so that its boxes are as wide as those of the packages.
+   The libraries lists unfold under the boxes, across the whole width. */
+#bf-tools-information .bf-tiles {
+    grid-template-columns: repeat(auto-fill, minmax(max(min(12rem, 100%), calc((100% - 3rem) / 4)), 1fr));
+}
+#bf-tools-information .bf-libraries {
+    display: contents;
+}
+#bf-libraries-collapse {
+    grid-column: 1 / -1;
+}
+
 /* The tools view is one ordered dashboard: keep related blocks together
    instead of letting the two Bootstrap columns split MCP and Sample data. */
 .row.g-3:has(#bf-tools-maintenance) {

@@ -658,12 +658,6 @@ details.bf-audit-section-block[open] > :not(summary) + :not(summary) {
 .bf-about-version-title .bf-collapse-toggle { cursor: pointer; }
 .bf-about-version-title .bf-collapse-icon { transition: transform .15s ease-in-out; display: inline-block; }
 .bf-about-version-title .bf-collapse-toggle:not(.collapsed) .bf-collapse-icon { transform: rotate(180deg); }
-/* The Libraries frame, with its two accordions. */
-.bf-libraries {
-    border: 1px solid var(--border-color, var(--bs-border-color, #aab4c0));
-    border-radius: var(--border-radius, .25rem);
-    padding: 1rem;
-}
 .bf-about-libraries-title {
     --bf-version-head-bg: var(--bs-primary-bg-subtle, #d4e1f1);
     padding: .75rem 1rem;
