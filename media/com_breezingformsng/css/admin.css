@@ -111,9 +111,54 @@ overflow:hidden;width: 100%;
 	color: var(--bfng-qm-ink) !important;
 }
 
+/* Modified markers keep their yellow background in the dark theme: dark text on it.
+   The selected node has the dark selection background below, so it keeps the light text. */
+[data-bs-theme="dark"] #bfQuickModeWrapper.bfng .jstree-anchor.bfng-tree-modified:not(.jstree-clicked),
+[data-bs-theme="dark"] #bfQuickModeWrapper.bfng #bfQuickModeRight :is(.bfng-field-modified, .bfng-option-modified) label {
+	color: #4d3900 !important;
+}
+
 /* The selected node of the tree: Bootstrap's light blue under the light text of the dark theme. */
 [data-bs-theme="dark"] #bfQuickModeWrapper.bfng .jstree-anchor.jstree-clicked {
 	background: color-mix(in oklab, var(--bfng-accent-500) 35%, transparent);
+}
+
+/* jsTree appends its context menu to <body>, outside #bfQuickModeWrapper.
+   Override the vendor light-only colors in dark mode without changing the
+   bundled library or the light-theme appearance. */
+[data-bs-theme="dark"] .vakata-context,
+[data-bs-theme="dark"] .vakata-context ul {
+	background: var(--body-bg, #212529);
+	border-color: var(--atum-bg-color-dark, #495057);
+	box-shadow: 2px 2px 8px rgb(0 0 0 / 45%);
+}
+
+[data-bs-theme="dark"] .vakata-context li > a {
+	color: var(--body-color, #dee2e6);
+	text-shadow: none;
+}
+
+[data-bs-theme="dark"] .vakata-context li > a:hover,
+[data-bs-theme="dark"] .vakata-context .vakata-context-hover > a {
+	background-color: color-mix(in srgb, var(--body-color, #dee2e6) 12%, var(--body-bg, #212529));
+	box-shadow: 0 0 2px var(--atum-link-color, #6ea8fe);
+}
+
+[data-bs-theme="dark"] .vakata-context .vakata-context-separator > a,
+[data-bs-theme="dark"] .vakata-context .vakata-context-separator > a:hover {
+	background: transparent;
+	border-color: var(--atum-bg-color-dark, #495057);
+	box-shadow: none;
+}
+
+[data-bs-theme="dark"] .vakata-context .vakata-contextmenu-disabled a,
+[data-bs-theme="dark"] .vakata-context .vakata-contextmenu-disabled a:hover {
+	color: var(--atum-text-muted, #adb5bd);
+}
+
+[data-bs-theme="dark"] .vakata-context li > a:focus-visible {
+	outline: 2px solid var(--atum-link-color, #6ea8fe);
+	outline-offset: -2px;
 }
 
 /* ##### hr ##### */

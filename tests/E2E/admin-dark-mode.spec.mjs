@@ -110,3 +110,21 @@ test('administrator screens use dark surfaces with readable text in dark mode', 
 
     expect(failures, `Dark theme issues:\n${failures.join('\n')}`).toEqual([]);
 });
+
+test('the yellow modification markers of the form editor stay readable in dark mode', async ({ page, baseURL }) => {
+    await page.route('**/plg_system_guidedtours/**', (route) => route.abort());
+    await page.context().addCookies([{ name: 'userColorScheme', value: 'dark', url: baseURL }]);
+    await page.goto(ADMIN);
+    await loginAsAdmin(page);
+    // A new form, never saved: nothing to clean up.
+    await page.goto(`${ADMIN}?option=com_breezingformsng&task=quickmode.display&form=0`);
+    await page.waitForFunction(() => window.BFQMApp?.selectedTreeElement);
+    await expect(page.locator('html')).toHaveAttribute('data-bs-theme', 'dark');
+    await page.locator('#bfNewPageButton').click();
+    await page.locator('#bfNewElementButton').click();
+    await page.locator('#bfElementLabel').fill('Email');
+
+    const nodes = page.locator('#bfElementExplorer .jstree-anchor.bfng-tree-modified:not(.jstree-clicked)');
+    await expect(nodes.first()).toHaveCSS('color', 'rgb(77, 57, 0)');
+    await expect(page.locator('#bfQuickModeRight .bfng-field-modified label').first()).toHaveCSS('color', 'rgb(77, 57, 0)');
+});
