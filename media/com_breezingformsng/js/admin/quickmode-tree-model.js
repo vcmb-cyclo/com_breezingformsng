@@ -210,7 +210,8 @@ export class QuickmodeTreeModel {
         }
 
         if (bfType === 'bfTextfield') {
-            return this.getWidgetOption(node.properties.widget) || 'bfElementTypeText';
+            return this.getWidgetOption(node.properties.widget)
+                || (node.properties.password ? 'bfElementTypePassword' : 'bfElementTypeText');
         }
 
         if (bfType === 'bfCheckbox' && node.properties.widget === 'consent') {
@@ -255,7 +256,7 @@ export class QuickmodeTreeModel {
             return option;
         }
 
-        if (this.getWidgetFromOption(option)) {
+        if (this.getWidgetFromOption(option) || option === 'bfElementTypePassword') {
             return 'bfElementTypeText';
         }
 

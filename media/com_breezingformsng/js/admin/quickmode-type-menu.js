@@ -59,7 +59,9 @@ function enhancePanel(select) {
 	var button = document.createElement('button');
 	var buttonText = document.createElement('span');
 	var panel = document.createElement('div');
+	var header = document.createElement('div');
 	var search = document.createElement('input');
+	var closeButton = document.createElement('button');
 	var list = document.createElement('div');
 	var empty = document.createElement('p');
 	var items = [];
@@ -81,6 +83,13 @@ function enhancePanel(select) {
 	panel.className = 'bfng bfng-type-panel';
 	panel.setAttribute('role', 'dialog');
 	panel.hidden = true;
+
+	header.className = 'bfng-type-panel__header';
+	closeButton.type = 'button';
+	closeButton.className = 'bfng-type-panel__close';
+	closeButton.textContent = '\u00d7';
+	closeButton.setAttribute('aria-label', select.dataset.closeLabel || 'Close');
+	closeButton.title = select.dataset.closeLabel || 'Close';
 
 	search.type = 'text';
 	search.className = 'bfng-type-panel__search';
@@ -449,6 +458,11 @@ function enhancePanel(select) {
 		}
 	});
 
+	closeButton.addEventListener('click', function () {
+		close();
+		anchor().focus();
+	});
+
 	panel.addEventListener('mousedown', function (event) {
 		// Keeps the focus on the search, which owns the keyboard.
 		if (event.target !== search) {
@@ -492,7 +506,9 @@ function enhancePanel(select) {
 		open();
 	});
 
-	panel.appendChild(search);
+	header.appendChild(search);
+	header.appendChild(closeButton);
+	panel.appendChild(header);
 	panel.appendChild(list);
 	panel.appendChild(empty);
 	select.hidden = true;

@@ -6,7 +6,7 @@ const MARKUP = `<!doctype html><html><head><meta charset="utf-8"></head><body><d
     <label for="bfElementType">Type</label>
     <span class="bfng-type-select" id="bfElementTypeIcon">
         <select id="bfElementType" data-bfng-type-panel data-search-label="Search a type" data-recent-label="Recent"
-            data-empty-label="No type found.">
+            data-empty-label="No type found." data-close-label="Close the type list">
             <option value="" disabled selected>Choose</option>
             <optgroup label="Input">${option('text', 'Text', 'mail name')}${option('phone', 'Phone')}${option('date', 'Date')}</optgroup>
             <optgroup label="Choice">${option('radio', 'Radio group', 'single choice')}${option('select', 'Select')}</optgroup>
@@ -33,6 +33,23 @@ const panel = (page) => page.locator('.bfng-type-panel');
 const search = (page) => page.getByRole('combobox', { name: 'Search a type' });
 const group = (page, name) => page.getByRole('group', { name });
 const active = (page) => page.locator('.bfng-type-menu__option.is-active');
+
+test('closes with the cross at the top right of the panel', async ({ page }) => {
+    await open(page);
+    await button(page).click();
+
+    const cross = page.getByRole('button', { name: 'Close the type list' });
+    await expect(cross).toBeVisible();
+    const panelBox = await panel(page).boundingBox();
+    const crossBox = await cross.boundingBox();
+    expect(crossBox.x + crossBox.width).toBeGreaterThan(panelBox.x + panelBox.width - 40);
+    expect(crossBox.y).toBeLessThan(panelBox.y + 40);
+
+    await cross.click();
+    await expect(panel(page)).toBeHidden();
+    await expect(button(page)).toBeFocused();
+    expect(await page.evaluate(() => window.changes)).toEqual([]);
+});
 
 test('shows Input and Choice beside the two separately headed stacked families', async ({ page }) => {
     await open(page);

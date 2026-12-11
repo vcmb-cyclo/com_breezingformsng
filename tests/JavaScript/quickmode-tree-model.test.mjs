@@ -178,6 +178,10 @@ test('Textfield widget presets map to their own type option', () => {
     assert.equal(model.getPropertiesPanel('bfElementTypeSlider'), 'bfElementTypeNumberInput');
     assert.equal(model.getPropertiesPanel('bfElementTypeUrl'), 'bfElementTypeText');
     assert.equal(model.getPropertiesPanel('bfElementTypeSelect'), 'bfElementTypeSelect');
+    assert.equal(model.getPropertiesPanel('bfElementTypePassword'), 'bfElementTypeText');
+    assert.equal(model.getElementTypeOption(typed({ bfType: 'bfTextfield', password: true })), 'bfElementTypePassword');
+    assert.equal(model.getElementTypeOption(typed({ bfType: 'bfTextfield', password: false })), 'bfElementTypeText');
+    assert.equal(model.getElementTypeOption(typed({ bfType: 'bfTextfield', widget: 'email', password: true })), 'bfElementTypeEmail');
     assert.equal(model.getElementTypeOption(typed({ bfType: 'bfTextfield', widget: 'phone' })), 'bfElementTypePhone');
     assert.equal(model.getElementTypeOption(typed({ bfType: 'bfTextfield', widget: 'datetime' })), 'bfElementTypeDateTime');
     assert.equal(model.getElementTypeOption(typed({ bfType: 'bfTextfield', widget: 'country' })), 'bfElementTypeCountry');

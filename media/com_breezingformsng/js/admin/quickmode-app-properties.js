@@ -1884,7 +1884,7 @@ JQuery(document).on('change', 'input[name="bfStripeReturnMode"]', function () {
                                 appScope.populateElementInitScript();
                                 break;
                             case 'bfTextfield':
-                                JQuery('#bfElementType').val(appScope.treeModel.getWidgetOption(mdata.widget) || 'bfElementTypeText');
+                                JQuery('#bfElementType').val(appScope.treeModel.getWidgetOption(mdata.widget) || (mdata.password ? 'bfElementTypePassword' : 'bfElementTypeText'));
                                 appScope.populateTextProperties(mdata);
                                 appScope.populateElementValidationScript();
                                 appScope.populateElementInitScript();
