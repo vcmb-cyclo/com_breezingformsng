@@ -59,7 +59,9 @@ final class QuickModeSeparatorBuilder
         $line = '<span class="bfSeparatorLine" aria-hidden="true"></span>';
         $content = $text !== '' ? $line . '<span class="bfSeparatorText">' . $escaped . '</span>' . $line : $line;
 
-        return '<div class="' . implode(' ', ['bfSeparator', ...self::classNames($mdata['cssClass'] ?? null)]) . '"'
+        $classes = implode(' ', ['bfSeparator', ...self::classNames($mdata['cssClass'] ?? null)]);
+
+        return '<div class="' . htmlspecialchars($classes, ENT_QUOTES, 'UTF-8') . '"'
             . ' role="separator"' . ($text !== '' ? ' aria-label="' . $escaped . '"' : '')
             . ' style="' . $style . '">' . $content . '</div>' . "\n";
     }
@@ -71,7 +73,9 @@ final class QuickModeSeparatorBuilder
      */
     private static function classNames(mixed $value): array
     {
-        return array_values(preg_grep('/^-?[A-Za-z_][A-Za-z0-9_-]*$/D', preg_split('/\s+/', self::text($value)) ?: []) ?: []);
+        preg_match_all('/(?<!\S)-?[A-Za-z_][A-Za-z0-9_-]*(?!\S)/', self::text($value), $matches);
+
+        return $matches[0];
     }
 
     private static function pixels(mixed $value, int $default, int $maximum): int
