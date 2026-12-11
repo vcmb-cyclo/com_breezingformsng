@@ -60,7 +60,7 @@ Deux librairies vendorisées sont identiques, octet par octet, aux paquets npm d
 
 ## intl-tel-input (widget téléphone international)
 
-- Version épinglée : `intl-tel-input` 29.5.12 (licence MIT, `LICENSE` du paquet npm), dans `dependencies` de `package.json`, empreinte dans `package-lock.json`.
+- Version épinglée : `intl-tel-input` 29.5.13 (licence MIT, `LICENSE` du paquet npm), dans `dependencies` de `package.json`, empreinte dans `package-lock.json`.
 - Copié par `npm run vendor:sync` sous `media/com_breezingformsng/libraries/intl-tel-input/`, en gardant l'arborescence de `dist/` : `js/intlTelInputWithUtils.min.js`, `css/intlTelInput.min.css`, `img/flags.webp`, `img/flags@2x.webp` et `js/locale/{en,fr,de,it,es,hu,nl,tr}.js`. Ce découpage permet à la feuille de style, qui référence `../img/flags.webp`, de trouver les drapeaux sans modifier le CSS vendorisé ; `vendor:check` compare chaque fichier octet par octet.
 - Build « WithUtils » : il embarque les métadonnées de numérotation (libphonenumber allégé) nécessaires à la validation et au format E.164, sans second fichier à charger. Les fichiers de langue sont des modules ES chargés à la demande par `bfng-widgets.js` (`import()`).
 - Poids ajouté : environ 500 Ko sur disque (script 307 Ko, CSS 17 Ko, drapeaux 124 Ko, langues ~ 20 Ko), chargé uniquement dans les pages qui contiennent un champ téléphone. Les variantes PNG et non minifiées ne sont pas copiées.
