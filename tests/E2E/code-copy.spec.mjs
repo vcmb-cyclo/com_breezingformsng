@@ -35,6 +35,7 @@ async function copyFromRow(page, { editorId, inline, none, code, copied = code, 
     await setCode(page, editorId, code);
     await button.click();
     await expect.poll(() => clipboard(page)).toBe(copied);
+    await expect(button).toHaveAttribute('aria-label', await button.getAttribute('data-copied'));
     await expect(button.locator('.icon-check')).toHaveCount(1);
 }
 

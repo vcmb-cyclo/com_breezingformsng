@@ -320,6 +320,7 @@ final class FormsAdvancedOptionsHtml
      */
     public static function render(array $vars): void
     {
+        $vars['copyCodeButton'] = static fn (string $editorId): string => self::copyCodeButton($editorId);
         extract($vars, EXTR_SKIP);
 
         require JPATH_ADMINISTRATOR . '/components/com_breezingformsng/layouts/forms/advanced_options.php';

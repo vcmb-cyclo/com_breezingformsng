@@ -176,6 +176,7 @@ final class QuickmodeHtml
         $optionsPieceBeginSubmit = $advancedOptions['pieceBeginSubmit'] ?? [];
         $optionsPieceEndSubmit = $advancedOptions['pieceEndSubmit'] ?? [];
         $userValueOptions = $advancedOptions['userValueOptions'] ?? [];
+        $copyCodeButton = static fn (string $editorId): string => FormsAdvancedOptionsHtml::copyCodeButton($editorId);
 
         /** @var CMSApplication $app */
         $app = Factory::getApplication();

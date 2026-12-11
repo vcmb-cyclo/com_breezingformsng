@@ -8,6 +8,7 @@
 defined('_JEXEC') or die;
 
 /** @var string $active_language_code */
+/** @var callable(string): string $copyCodeButton */
 use Joomla\CMS\Language\Text;
 ?>
                                     <div class="bfAdvanced" id="bfSectionAdvanced" style="display:none">
@@ -1094,7 +1095,7 @@ use Joomla\CMS\Language\Text;
                                                             style="cursor: pointer;" onclick="createInitCode()">
                                                             <?php echo Text::_('COM_BREEZINGFORMSNG_CREATE_CODE_FRAMEWORK') ?>
                                                         </div>
-                                                        <?php echo \Vcmb\Component\BreezingformsNG\Administrator\Helper\FormsAdvancedOptionsHtml::copyCodeButton('bfInitCode'); ?>
+                                                        <?php echo $copyCodeButton('bfInitCode'); ?>
                                                     </div>
 
                                                     <?php
@@ -1187,7 +1188,7 @@ use Joomla\CMS\Language\Text;
                                                             style="cursor: pointer;" onclick="createActionCode()">
                                                             <?php echo Text::_('COM_BREEZINGFORMSNG_CREATE_CODE_FRAMEWORK') ?>
                                                         </div>
-                                                        <?php echo \Vcmb\Component\BreezingformsNG\Administrator\Helper\FormsAdvancedOptionsHtml::copyCodeButton('bfActionCode'); ?>
+                                                        <?php echo $copyCodeButton('bfActionCode'); ?>
                                                     </div>
                                                     <?php
                                                     echo \Vcmb\Component\BreezingformsNG\Administrator\Helper\QuickmodeHtml::renderCodeMirror('bfActionCode');

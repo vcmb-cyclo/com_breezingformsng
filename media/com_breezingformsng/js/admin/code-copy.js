@@ -41,6 +41,7 @@ document.addEventListener('click', async (event) => {
 	const id = button.dataset.bfCopyCode;
 	const code = JoomlaEditor.get(id)?.getValue() ?? document.getElementById(id).value;
 	const icon = button.firstElementChild;
+	const copyLabel = button.getAttribute('aria-label');
 
 	try {
 		await copy(code);
@@ -51,9 +52,11 @@ document.addEventListener('click', async (event) => {
 	}
 
 	button.title = button.dataset.copied;
+	button.setAttribute('aria-label', button.dataset.copied);
 	icon.className = 'icon-check';
 	window.setTimeout(() => {
-		button.title = button.getAttribute('aria-label');
+		button.title = copyLabel;
+		button.setAttribute('aria-label', copyLabel);
 		icon.className = 'fa-regular fa-clone';
 	}, 2000);
 });
