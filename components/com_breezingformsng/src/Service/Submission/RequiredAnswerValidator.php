@@ -25,7 +25,16 @@ final class RequiredAnswerValidator
     public const MARKER = 'bfngServerRequired';
 
     /** The element types that can carry the marker. */
-    public const TYPES = ['bfSelect', 'bfRadioGroup', 'bfNumberInput'];
+    public const TYPES = ['bfSelect', 'bfRadioGroup', 'bfNumberInput', 'bfCheckbox'];
+
+    /** The standard validation of a required checkbox: it must be ticked. */
+    public const CHECKBOX_CHECK = 'ff_checked';
+
+    /** The standard validation script that makes a field of this type required. */
+    public static function requiredCheck(string $bfType): string
+    {
+        return $bfType === 'bfCheckbox' ? self::CHECKBOX_CHECK : 'ff_valuenotempty';
+    }
 
     private const RULE = '/^turn (on|off) element (\S+) if (\S+) (is|isnot) (.+)$/D';
 
@@ -79,7 +88,7 @@ final class RequiredAnswerValidator
     {
         return ($properties[self::MARKER] ?? false) === true
             && \in_array($properties['bfType'] ?? '', self::TYPES, true)
-            && ($properties['validationFunctionName'] ?? '') === 'ff_valuenotempty'
+            && ($properties['validationFunctionName'] ?? '') === self::requiredCheck((string) $properties['bfType'])
             && (int) ($properties['validationCondition'] ?? 0) === 1;
     }
 

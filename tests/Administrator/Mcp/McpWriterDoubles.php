@@ -58,9 +58,16 @@ if (!class_exists(\Joomla\Database\ParameterType::class)) {
 /** A query builder that accepts every call of the writer and builds nothing. */
 final class FakeQuery
 {
+    /** @var list<mixed> The values the writer bound to the query. */
+    public array $bound = [];
+
     /** @param list<mixed> $arguments */
     public function __call(string $method, array $arguments): self
     {
+        if ($method === 'bind') {
+            $this->bound[] = $arguments[1] ?? null;
+        }
+
         return $this;
     }
 }
@@ -73,9 +80,12 @@ final class FakeWriterDatabase implements DatabaseInterface
 
     public mixed $result = '0';
 
+    /** @var list<FakeQuery> */
+    public array $queries = [];
+
     public function createQuery(): FakeQuery
     {
-        return new FakeQuery();
+        return $this->queries[] = new FakeQuery();
     }
 
     public function quoteName(mixed $name): string

@@ -292,7 +292,7 @@ final class FormCatalog
                 );
                 $element['quickmode_settings']['maximum_length'] = is_numeric($length) ? (int) $length : 0;
             }
-            if (in_array($type, ['bfTextfield', 'bfTextarea', 'bfNumberInput', 'bfSelect', 'bfRadioGroup'], true)) {
+            if (in_array($type, ['bfTextfield', 'bfTextarea', 'bfNumberInput', 'bfSelect', 'bfRadioGroup', 'bfCheckbox'], true)) {
                 $validationName = is_string($properties['validationFunctionName'] ?? null)
                     ? $properties['validationFunctionName'] : '';
                 $validationCode = is_string($properties['validationCode'] ?? null)
@@ -301,7 +301,7 @@ final class FormCatalog
                     ? (int) $properties['validationId'] : 0;
                 $validationCondition = is_numeric($properties['validationCondition'] ?? null)
                     ? (int) $properties['validationCondition'] : 0;
-                $standardRequired = $validationName === 'ff_valuenotempty'
+                $standardRequired = $validationName === \Vcmb\Component\BreezingformsNG\Site\Service\Submission\RequiredAnswerValidator::requiredCheck($type)
                     && $validationCondition === 1 && $validationCode === '';
                 $hasOtherValidation = $validationId !== 0 || $validationCode !== '' || $validationName !== '';
                 $element['quickmode_settings']['required'] = $standardRequired ? true : ($hasOtherValidation ? null : false);

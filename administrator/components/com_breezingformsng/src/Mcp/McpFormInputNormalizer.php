@@ -12,6 +12,7 @@ namespace Vcmb\Component\BreezingformsNG\Administrator\Mcp;
 
 use Joomla\Database\DatabaseInterface;
 use Joomla\Database\ParameterType;
+use Vcmb\Component\BreezingformsNG\Site\Service\Submission\RequiredAnswerValidator;
 
 /** Validates and normalizes MCP form and field input at the write boundary. */
 final class McpFormInputNormalizer
@@ -19,7 +20,8 @@ final class McpFormInputNormalizer
     /** Widgets that are safe to configure as bounded text fields through MCP. */
     private const EDITABLE_WIDGETS = ['email', 'url', 'phone', 'datetime', 'country', 'address'];
 
-    private ?int $requiredValidationId = null;
+    /** @var array<string, int> The id of each standard validation script, by name. */
+    private array $requiredValidationIds = [];
 
     public function __construct(private readonly DatabaseInterface $db)
     {
@@ -169,9 +171,9 @@ final class McpFormInputNormalizer
             $required = $field['required'] ?? false;
             if (
                 !is_bool($required) || ((array_key_exists('required', $field) || array_key_exists('required_message', $field))
-                && !in_array($type, ['text', 'textarea', 'number', 'select', 'radio'], true))
+                && !in_array($type, ['text', 'textarea', 'number', 'select', 'radio', 'checkbox'], true))
             ) {
-                throw new ToolException('Only text, textarea, number, select and radio fields can use the required setting.');
+                throw new ToolException('Only text, textarea, number, select, radio and checkbox fields can use the required setting.');
             }
             $requiredMessage = $field['required_message'] ?? '';
             if (!is_string($requiredMessage) || mb_strlen($requiredMessage) > 255) {
@@ -183,7 +185,7 @@ final class McpFormInputNormalizer
             }
             $this->assertPlainText($requiredMessage);
             if ($required) {
-                $this->requiredValidationScriptId();
+                $this->requiredValidationScriptId(RequiredAnswerValidator::requiredCheck($type === 'checkbox' ? 'bfCheckbox' : ''));
             }
             $allowMultipleSelections = $type === 'checkbox_group' || ($type === 'select' && $multiple);
             $choices = $this->normalizeChoices($field['options'] ?? [], $allowMultipleSelections, $type === 'select' && !$multiple);
@@ -363,14 +365,13 @@ final class McpFormInputNormalizer
         }
     }
 
-    public function requiredValidationScriptId(): int
+    public function requiredValidationScriptId(string $scriptName = 'ff_valuenotempty'): int
     {
-        if ($this->requiredValidationId !== null) {
-            return $this->requiredValidationId;
+        if (isset($this->requiredValidationIds[$scriptName])) {
+            return $this->requiredValidationIds[$scriptName];
         }
 
         $scriptType = 'Element Validation';
-        $scriptName = 'ff_valuenotempty';
         $query = $this->db->createQuery()
             ->select($this->db->quoteName('id'))
             ->from($this->db->quoteName('#__facileforms_scripts'))
@@ -382,9 +383,9 @@ final class McpFormInputNormalizer
             ->bind(':name', $scriptName, ParameterType::STRING);
         $id = $this->intValue($this->db->setQuery($query, 0, 1)->loadResult());
         if ($id <= 0) {
-            throw new ToolException('The standard ff_valuenotempty validation is unavailable or unpublished.');
+            throw new ToolException('The standard ' . $scriptName . ' validation is unavailable or unpublished.');
         }
-        $this->requiredValidationId = $id;
+        $this->requiredValidationIds[$scriptName] = $id;
 
         return $id;
     }

@@ -167,8 +167,9 @@ final class McpQuickModeTree
             $properties['mailbackConnectWith'] = '';
         }
         if ($field['required']) {
-            $properties['validationId'] = $this->input->requiredValidationScriptId();
-            $properties['validationFunctionName'] = 'ff_valuenotempty';
+            $check = RequiredAnswerValidator::requiredCheck($type);
+            $properties['validationId'] = $this->input->requiredValidationScriptId($check);
+            $properties['validationFunctionName'] = $check;
             $properties['validationCondition'] = 1;
             $properties['validationMessage'] = $field['required_message'];
             if (in_array($type, RequiredAnswerValidator::TYPES, true)) {

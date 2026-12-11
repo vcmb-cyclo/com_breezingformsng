@@ -184,7 +184,12 @@ final class McpFormWriter
             }
         }
 
-        if (count($data) === 1) {
+        $theme = null;
+        if (array_key_exists('theme', $arguments)) {
+            $theme = $this->normalizeTheme($arguments['theme'], $id);
+        }
+
+        if (count($data) === 1 && $theme === null) {
             throw new ToolException('Give at least one form metadata or settings change to update.');
         }
 
@@ -200,7 +205,7 @@ final class McpFormWriter
             $versioning = new FormVersioning($this->db, $this->forms);
             $versioning->keepOrigin($id);
             $this->options->saveForm($data);
-            $this->syncQuickModeRoot($id, $data);
+            $this->syncQuickModeRoot($id, $data, $theme);
 
             try {
                 $versioning->record($id);
@@ -227,8 +232,42 @@ final class McpFormWriter
                 'autoheight' => (bool) ($data['autoheight'] ?? $form->autoheight),
                 'email_notifications' => (bool) ($data['emailntf'] ?? $form->emailntf),
             ],
+            'theme' => $theme ?? $this->currentTheme($id),
             'versioned' => $versioned,
         ];
+    }
+
+    /**
+     * The Bootstrap theme to apply: one installed on this site, or an empty string for the default look.
+     *
+     * @throws ToolException
+     */
+    private function normalizeTheme(mixed $theme, int $formId): string
+    {
+        if (!is_string($theme)) {
+            throw new ToolException('The theme must be a text value.');
+        }
+        $theme = trim($theme);
+        $available = $this->quickmode->getThemesBootstrap();
+        if ($theme !== '' && !in_array($theme, $available, true)) {
+            throw new ToolException(sprintf('Unknown theme. Available themes: %s.', implode(', ', $available)));
+        }
+        $tree = json_decode($this->quickmode->getTemplateCode($formId), true);
+        if (!is_array($tree) || !is_array($tree['properties'] ?? null)) {
+            throw new ToolException('Only QuickMode forms can use a theme.');
+        }
+
+        return $theme;
+    }
+
+    private function currentTheme(int $formId): string
+    {
+        $tree = json_decode($this->quickmode->getTemplateCode($formId), true);
+        $properties = is_array($tree) && is_array($tree['properties'] ?? null) ? $tree['properties'] : [];
+
+        return ($properties['themebootstrapThemeEngine'] ?? '') === 'bootstrap'
+            ? $this->stringValue($properties['themebootstrap'] ?? '')
+            : '';
     }
 
     /**
@@ -1145,7 +1184,7 @@ final class McpFormWriter
      *
      * @param array<string, mixed> $data
      */
-    private function syncQuickModeRoot(int $id, array $data): void
+    private function syncQuickModeRoot(int $id, array $data, ?string $theme = null): void
     {
         $tree = json_decode($this->quickmode->getTemplateCode($id), true);
         if (!is_array($tree) || !isset($tree['properties']) || !is_array($tree['properties'])) {
@@ -1160,6 +1199,12 @@ final class McpFormWriter
         }
         if (array_key_exists('emailntf', $data)) {
             $tree['properties']['mailNotification'] = $this->intValue($data['emailntf']) > 0;
+        }
+        if ($theme !== null) {
+            // The same properties as the Bootstrap theme choice of the editor; no theme returns to the default look.
+            $tree['properties']['themebootstrapThemeEngine'] = $theme === '' ? '' : 'bootstrap';
+            $tree['properties']['themebootstrap'] = $theme;
+            $tree['properties']['themebootstrapbefore'] = $theme;
         }
 
         $encoded = base64_encode(json_encode($tree, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR));
@@ -1210,15 +1255,16 @@ final class McpFormWriter
      */
     private function normalizeRequiredChange(array $change, array $current): array
     {
-        if (!in_array($current['bfType'] ?? '', ['bfTextfield', 'bfTextarea', 'bfNumberInput', 'bfSelect', 'bfRadioGroup'], true)) {
-            throw new ToolException('Only text, textarea, number, select and radio fields can use the required setting.');
+        if (!in_array($current['bfType'] ?? '', ['bfTextfield', 'bfTextarea', 'bfNumberInput', 'bfSelect', 'bfRadioGroup', 'bfCheckbox'], true)) {
+            throw new ToolException('Only text, textarea, number, select, radio and checkbox fields can use the required setting.');
         }
+        $requiredCheck = RequiredAnswerValidator::requiredCheck($this->stringValue($current['bfType'] ?? ''));
         if (($current['bfType'] ?? '') === 'bfNumberInput' && WidgetOptions::widget($current) !== '') {
             throw new ToolException('The required setting of a number field that uses a widget is set in the QuickMode editor.');
         }
 
         $validationFunction = $this->stringValue($current['validationFunctionName'] ?? '');
-        $isRequired = $validationFunction === 'ff_valuenotempty'
+        $isRequired = $validationFunction === $requiredCheck
             && $this->intValue($current['validationCondition'] ?? 0) === 1
             && $this->stringValue($current['validationCode'] ?? '') === '';
         $hasValidation = $this->intValue($current['validationId'] ?? 0) !== 0
@@ -1248,7 +1294,7 @@ final class McpFormWriter
             throw new ToolException('A field with another validation cannot be made required through MCP.');
         }
         if ($required) {
-            $this->requiredValidationScriptId();
+            $this->requiredValidationScriptId($requiredCheck);
         }
 
         return ['required' => $required, 'message' => $message, 'requested' => ($change['required'] ?? null) === true];
@@ -1268,10 +1314,11 @@ final class McpFormWriter
             $properties['required'] = $configuration['required'];
         }
 
+        $requiredCheck = RequiredAnswerValidator::requiredCheck($this->stringValue($properties['bfType'] ?? ''));
         if ($configuration['required']) {
-            $properties['validationId'] = $this->requiredValidationScriptId();
+            $properties['validationId'] = $this->requiredValidationScriptId($requiredCheck);
             $properties['validationCode'] = '';
-            $properties['validationFunctionName'] = 'ff_valuenotempty';
+            $properties['validationFunctionName'] = $requiredCheck;
             $properties['validationCondition'] = 1;
             $properties['validationMessage'] = $configuration['message'];
 
@@ -1279,7 +1326,7 @@ final class McpFormWriter
         }
 
         if (
-            ($properties['validationFunctionName'] ?? '') === 'ff_valuenotempty'
+            ($properties['validationFunctionName'] ?? '') === $requiredCheck
             && $this->intValue($properties['validationCondition'] ?? 0) === 1
             && $this->stringValue($properties['validationCode'] ?? '') === ''
         ) {
@@ -1291,9 +1338,9 @@ final class McpFormWriter
         }
     }
 
-    private function requiredValidationScriptId(): int
+    private function requiredValidationScriptId(string $scriptName = 'ff_valuenotempty'): int
     {
-        return $this->input->requiredValidationScriptId();
+        return $this->input->requiredValidationScriptId($scriptName);
     }
 
     /** @param QuickModeTree $tree
