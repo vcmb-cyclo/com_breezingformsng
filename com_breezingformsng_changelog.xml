@@ -3,6 +3,34 @@
     <changelog>
         <element>com_breezingformsng</element>
         <type>component</type>
+        <version>6.1.2-RC5</version>
+        <addition>
+            <item>Add a Separator element to the form editor.</item>
+            <item>Add an element from the right-click menu of a page or a section.</item>
+            <item>Add a Password shortcut to the element type list.</item>
+            <item>Add sections to a page through MCP.</item>
+            <item>Copy the embedded code to the clipboard.</item>
+        </addition>
+        <change>
+            <item>Show the function name before its description in the editor.</item>
+            <item>Show compact dashboard cards, an Information section and the libraries in a collapsible box.</item>
+            <item>Show the number of changes on Save and ask once to confirm unsaved changes.</item>
+            <item>Hide the Package column by default in lists.</item>
+            <item>Show a cross to close the element type list and the debug bar.</item>
+            <item>Share the edit history controls and show the record ID before them.</item>
+            <item>Make the change markers and the context menu readable in dark mode.</item>
+            <item>Preview unpublished forms and show an Unpublished form badge in debug mode.</item>
+            <item>Show the debug bar in the site preview.</item>
+        </change>
+        <fix>
+            <item>Update the form tree when an element is renamed.</item>
+            <item>Open the user profile from the edit task and escape user links once.</item>
+            <item>Keep the required checkbox and the theme of forms created through MCP.</item>
+        </fix>
+    </changelog>
+    <changelog>
+        <element>com_breezingformsng</element>
+        <type>component</type>
         <version>6.1.2-RC4</version>
         <change>
             <item>Group the Advanced tab settings in cards and show on/off settings as switches.</item>
