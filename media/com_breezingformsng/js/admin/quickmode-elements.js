@@ -991,6 +991,66 @@ var BFQMElements = (function () {
 		};
 	};
 
+	// A horizontal line, with or without a text: it holds no value, so nothing of it is ever submitted.
+	self.createSeparator = function (id) {
+		var title = BFQMConfig.labels.COM_BREEZINGFORMSNG_ELEMENT_SEPARATOR || untitledLabel();
+
+		return {
+			attributes: {
+				"class": 'bfQuickModeElementClass',
+				id: id,
+				mdata: JSON.stringify({ deletable: true, type: 'element' })
+			},
+			data: { title: title, icon: BFQMConfig.iconBase + 'icon_separator.png' },
+			properties: {
+				type: 'element',
+				bfType: 'bfSeparator',
+				label: title,
+				labelPosition: 'left',
+				bfName: id,
+				dbId: 0,
+				orderNumber: -1,
+				tabIndex: -1,
+				logging: false,
+				hideLabel: true,
+				required: false,
+				hint: '',
+				readonly: false,
+				off: false,
+				hideInMailback: true,
+
+				borderWidth: 1,
+				borderColor: '',
+				marginTop: 16,
+				marginBottom: 16,
+				marginLeft: 0,
+				marginRight: 0,
+				text: '',
+
+				validationCondition: 0,
+				validationId: 0,
+				validationCode: '',
+				validationMessage: '',
+				validationFunctionName: '',
+				initCondition: 0,
+				initId: 0,
+				initCode: '',
+				initFunctionName: '',
+				initFormEntry: 0,
+				initPageEntry: 0,
+				actionCondition: 0,
+				actionId: 0,
+				actionCode: '',
+				actionFunctionName: '',
+				actionClick: 0,
+				actionBlur: 0,
+				actionChange: 0,
+				actionFocus: 0,
+				actionSelect: 0
+			}
+		};
+	};
+
 	self.createSummarize = function (id) {
 		return {
 			attributes: {

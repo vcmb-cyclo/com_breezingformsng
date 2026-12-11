@@ -45,6 +45,7 @@ You choose a type in the **Type** panel of the element properties. It shows four
 | Stripe | Card payment through Stripe | The payment data | Needs Stripe keys |
 | Submit Button | Send the form | Nothing stored | Label is the button text |
 | Summarize | Recap or calculated total | The shown value | Shows other fields |
+| Separator | Horizontal line, with or without a text | Nothing stored | Display only |
 
 ## Choosing a field type
 
@@ -64,6 +65,7 @@ You choose a type in the **Type** panel of the element properties. It shows four
 - **Take a payment**: Stripe or PayPal.
 - **Carry data the visitor must not change**: Hidden input. A visitor can still alter a hidden value in the browser, so never trust it for prices.
 - **Show a recap or a total**: Summarize.
+- **Mark a break between groups of fields**: Separator.
 
 ## Textfield
 
@@ -411,6 +413,14 @@ The type list has one **Anti-robot** entry. Its **Method** option chooses the **
 **Options.** Connect with (the field to show), Empty message (default "not available"), Hide row if empty, Use element label, Calculate fields (JavaScript that adds up values, for example `value = Number( value ) + Number( bfField( 'FIELDNAME' ) );`).
 
 **Stored.** The shown value.
+
+## Separator
+
+**Use.** Draw a horizontal line between two groups of fields, with an optional text in its middle.
+
+**Options.** Label and Name (shown in the editor only), Border width (0 to 20 px, default 1; 0 draws no line), Border color (empty follows the theme), Top and Bottom margin (default 16 px), Left and Right margin (default 0 px; each never exceeds a quarter of the column), Text (translatable).
+
+**Stored.** Nothing: it appears in no submission, e-mail or export.
 
 ## See also
 

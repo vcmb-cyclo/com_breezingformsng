@@ -926,6 +926,10 @@ var toggleFieldsArray = ' . $this->toggleFields . ';
                         $this->renderHiddenField($mdata);
                         break;
 
+                    case 'bfSeparator':
+                        echo QuickModeSeparatorBuilder::build($mdata, (string) $this->language_tag);
+                        break;
+
                     case 'bfSummarize':
                         $this->renderBootstrapStyleSummarizeField($mdata, $label);
                         break;

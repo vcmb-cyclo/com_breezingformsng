@@ -1005,6 +1005,9 @@ import { createQuickmodeClipboard } from 'com_breezingformsng.quickmode-clipboar
                             case 'bfElementTypeHidden':
                                 obj = appScope.createHidden(id);
                                 break;
+                            case 'bfElementTypeSeparator':
+                                obj = appScope.createSeparator(id);
+                                break;
                             case 'bfElementTypeSummarize':
                                 obj = appScope.createSummarize(id);
                                 break;
