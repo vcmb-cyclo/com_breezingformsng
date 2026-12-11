@@ -231,6 +231,7 @@ class HtmlView extends BaseHtmlView
         $wa->useScript('com_breezingformsng.jquery-restore');
         $doc->addScriptOptions('com_breezingformsng.admin-toggle-published', [
             'csrfToken' => Session::getFormToken(),
+            'published' => $this->published,
         ]);
         $doc->addScriptOptions('com_breezingformsng.quickmode-save', [
             'revision' => $options === null ? '' : FormOptionsModel::quickmodeRevision($options),
@@ -238,6 +239,7 @@ class HtmlView extends BaseHtmlView
         Text::script('COM_BREEZINGFORMSNG_QM_SAVE_CONFLICT');
         Text::script('JPUBLISHED');
         Text::script('JUNPUBLISHED');
+        Text::script('COM_BREEZINGFORMSNG_SITE_PREVIEW_UNPUBLISHED');
         Text::script('COM_BREEZINGFORMSNG_DEBUG_MODE_ENABLED');
         Text::script('COM_BREEZINGFORMSNG_DEBUG_MODE_DISABLED');
         Text::script('COM_BREEZINGFORMSNG_AJAX_STATE_ERROR');

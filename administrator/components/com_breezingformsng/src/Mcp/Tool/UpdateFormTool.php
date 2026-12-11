@@ -37,7 +37,7 @@ final class UpdateFormTool implements McpTool
     public function description(): string
     {
         return 'Updates one existing BreezingForms NG form by id. Give one or more form metadata or settings changes. '
-            . 'It can configure publication, dimensions and administrative email notifications. Publishing requires core.edit.state. It does not change fields, scripts or third-party integrations.';
+            . 'It can configure publication, dimensions, the Bootstrap theme of a QuickMode form and administrative email notifications. Publishing requires core.edit.state. It does not change fields, scripts or third-party integrations.';
     }
 
     #[\Override]
@@ -57,6 +57,7 @@ final class UpdateFormTool implements McpTool
                 'heightmode' => ['type' => 'integer', 'enum' => [0, 1], 'description' => '0 for fixed height; 1 for automatic height.'],
                 'autoheight' => ['type' => 'boolean', 'description' => 'Whether the form grows to fit its content.'],
                 'email_notifications' => ['type' => 'boolean', 'description' => 'Whether submissions send the standard administrator notification email.'],
+                'theme' => ['type' => 'string', 'maxLength' => 100, 'description' => 'Bootstrap theme of a QuickMode form, such as "carte"; the themes installed on the site are listed in the error of an unknown name. An empty string returns to the default look.'],
                 'notification_recipient' => ['type' => 'string', 'maxLength' => 254, 'description' => 'Single email address for administrator submission notifications. An empty string clears it; notifications cannot remain enabled without a valid address.'],
             ],
             'required' => ['id'],

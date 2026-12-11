@@ -12,6 +12,7 @@ namespace Vcmb\Component\BreezingformsNG\Administrator\Mcp;
 
 use Joomla\Database\DatabaseInterface;
 use Joomla\Database\ParameterType;
+use Vcmb\Component\BreezingformsNG\Site\Service\Submission\RequiredAnswerValidator;
 
 /** Validates and normalizes MCP form and field input at the write boundary. */
 final class McpFormInputNormalizer
@@ -19,7 +20,8 @@ final class McpFormInputNormalizer
     /** Widgets that are safe to configure as bounded text fields through MCP. */
     private const EDITABLE_WIDGETS = ['email', 'url', 'phone', 'datetime', 'country', 'address'];
 
-    private ?int $requiredValidationId = null;
+    /** @var array<string, int> The id of each standard validation script, by name. */
+    private array $requiredValidationIds = [];
 
     public function __construct(private readonly DatabaseInterface $db)
     {
@@ -56,7 +58,7 @@ final class McpFormInputNormalizer
     }
 
     /**
-     * @return list<array{type: string, name: string, label: string, placeholder: string, hint: string, size: string, width: string, height: string, default_value: string, max_length: int, min: string, max: string, step: string, readonly: bool, widget: string, options: list<array{label: string, value: string, selected: bool}>, multiple: bool, checked: bool, value: string, required: bool, required_message: string, page: int}>
+     * @return list<array{type: string, name: string, label: string, placeholder: string, hint: string, size: string, width: string, height: string, default_value: string, max_length: int, min: string, max: string, step: string, readonly: bool, widget: string, options: list<array{label: string, value: string, selected: bool}>, multiple: bool, checked: bool, value: string, required: bool, required_message: string, page: int, section: string, section_description: string}>
      * @throws ToolException
      */
     public function normalizeFields(mixed $fields): array
@@ -169,9 +171,9 @@ final class McpFormInputNormalizer
             $required = $field['required'] ?? false;
             if (
                 !is_bool($required) || ((array_key_exists('required', $field) || array_key_exists('required_message', $field))
-                && !in_array($type, ['text', 'textarea', 'number', 'select', 'radio'], true))
+                && !in_array($type, ['text', 'textarea', 'number', 'select', 'radio', 'checkbox'], true))
             ) {
-                throw new ToolException('Only text, textarea, number, select and radio fields can use the required setting.');
+                throw new ToolException('Only text, textarea, number, select, radio and checkbox fields can use the required setting.');
             }
             $requiredMessage = $field['required_message'] ?? '';
             if (!is_string($requiredMessage) || mb_strlen($requiredMessage) > 255) {
@@ -183,7 +185,7 @@ final class McpFormInputNormalizer
             }
             $this->assertPlainText($requiredMessage);
             if ($required) {
-                $this->requiredValidationScriptId();
+                $this->requiredValidationScriptId(RequiredAnswerValidator::requiredCheck($type === 'checkbox' ? 'bfCheckbox' : ''));
             }
             $allowMultipleSelections = $type === 'checkbox_group' || ($type === 'select' && $multiple);
             $choices = $this->normalizeChoices($field['options'] ?? [], $allowMultipleSelections, $type === 'select' && !$multiple);
@@ -199,6 +201,12 @@ final class McpFormInputNormalizer
             $page = $field['page'] ?? 1;
             if (!is_int($page) || $page < 1) {
                 throw new ToolException('A field page must be a positive page number.');
+            }
+
+            $section = $this->normalizeSectionTitle($field['section'] ?? '');
+            $sectionDescription = $this->normalizeSectionDescription($field['section_description'] ?? '');
+            if ($section === '' && $sectionDescription !== '') {
+                throw new ToolException('A section description needs the section title in the same field.');
             }
 
             $key = strtolower($name);
@@ -229,6 +237,8 @@ final class McpFormInputNormalizer
                 'required' => $required,
                 'required_message' => $requiredMessage,
                 'page' => $page,
+                'section' => $section,
+                'section_description' => $sectionDescription,
             ];
         }
 
@@ -248,6 +258,31 @@ final class McpFormInputNormalizer
         }
 
         return $widget;
+    }
+
+    /** The title of a section of a page; an empty string means the field is not in a section. */
+    public function normalizeSectionTitle(mixed $title): string
+    {
+        if (!is_string($title) || mb_strlen(trim($title)) > 255 || preg_match('/[\x00-\x1F\x7F]/u', $title) === 1) {
+            throw new ToolException('A section title must be single-line plain text of at most 255 characters.');
+        }
+        $title = trim($title);
+        $this->assertPlainText($title);
+
+        return $title;
+    }
+
+    public function normalizeSectionDescription(mixed $description): string
+    {
+        if (!is_string($description) || mb_strlen($description) > 1000) {
+            throw new ToolException('A section description must be plain text of at most 1000 characters.');
+        }
+        $description = trim($description);
+        if (strpbrk($description, '<>{}') !== false) {
+            throw new ToolException('A section description cannot contain markup or module/plugin syntax.');
+        }
+
+        return $description;
     }
 
     public function normalizePageIntro(mixed $intro): string
@@ -363,14 +398,13 @@ final class McpFormInputNormalizer
         }
     }
 
-    public function requiredValidationScriptId(): int
+    public function requiredValidationScriptId(string $scriptName = 'ff_valuenotempty'): int
     {
-        if ($this->requiredValidationId !== null) {
-            return $this->requiredValidationId;
+        if (isset($this->requiredValidationIds[$scriptName])) {
+            return $this->requiredValidationIds[$scriptName];
         }
 
         $scriptType = 'Element Validation';
-        $scriptName = 'ff_valuenotempty';
         $query = $this->db->createQuery()
             ->select($this->db->quoteName('id'))
             ->from($this->db->quoteName('#__facileforms_scripts'))
@@ -382,9 +416,9 @@ final class McpFormInputNormalizer
             ->bind(':name', $scriptName, ParameterType::STRING);
         $id = $this->intValue($this->db->setQuery($query, 0, 1)->loadResult());
         if ($id <= 0) {
-            throw new ToolException('The standard ff_valuenotempty validation is unavailable or unpublished.');
+            throw new ToolException('The standard ' . $scriptName . ' validation is unavailable or unpublished.');
         }
-        $this->requiredValidationId = $id;
+        $this->requiredValidationIds[$scriptName] = $id;
 
         return $id;
     }

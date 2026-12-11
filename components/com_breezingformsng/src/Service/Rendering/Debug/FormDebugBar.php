@@ -24,6 +24,8 @@ use Joomla\CMS\MVC\Factory\MVCFactoryServiceInterface;
 use Joomla\CMS\Router\Route;
 use Joomla\CMS\Session\Session;
 use Joomla\CMS\Uri\Uri;
+use Joomla\CMS\User\User;
+use Joomla\CMS\User\UserFactoryInterface;
 use stdClass;
 use Vcmb\Component\BreezingformsNG\Administrator\Model\FormOptionsModel;
 use Vcmb\Component\BreezingformsNG\Site\Service\Runtime\RuntimeAssetLoader;
@@ -82,13 +84,20 @@ final class FormDebugBar
     {
         $app = $processor->app;
         $identity = $app->getIdentity();
+        $superUser = $identity !== null && $identity->authorise('core.admin');
+
+        if (!$superUser) {
+            // The preview of the editor: a ticket of an administrator, for this form.
+            $identity = self::previewAdministrator($app, (int) $processor->form);
+            $superUser = $identity !== null;
+        }
 
         if (
             $identity === null
             || !FormDebugContext::isActive(
                 $processor->formrow->debug_mode ?? 0,
                 $app->isClient('site'),
-                $identity->authorise('core.admin')
+                $superUser
             )
         ) {
             return null;
@@ -184,6 +193,21 @@ final class FormDebugBar
                 is_array($tree) ? self::withTypeNames(FormDebugContext::fields($tree), $tag) : []
             ),
         ]);
+    }
+
+    /** The administrator who issued the ticket of the address, while he still may see the bar. */
+    private static function previewAdministrator(CMSApplication $app, int $formId): ?User
+    {
+        $ticket = $app->getInput()->getString(DebugPreviewTicket::PARAM, '');
+        $userId = DebugPreviewTicket::userId($ticket, $formId, (string) $app->get('secret'), time());
+
+        if ($userId === null) {
+            return null;
+        }
+
+        $user = Factory::getContainer()->get(UserFactoryInterface::class)->loadUserById($userId);
+
+        return $user->id === $userId && !$user->block && $user->authorise('core.admin') ? $user : null;
     }
 
     private static function saveUrl(string $tag): string

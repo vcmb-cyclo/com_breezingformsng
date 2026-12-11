@@ -239,6 +239,42 @@ final class McpFormWriterTest extends TestCase
         self::assertSame(600, $result['settings']['width']);
     }
 
+    public function testUpdateAppliesAnInstalledBootstrapTheme(): void
+    {
+        $this->options->method('getForm')->willReturn(self::storedForm());
+        $this->forms->method('checkout')->willReturn(true);
+        $this->quickmode->method('getThemesBootstrap')->willReturn(['carte', 'Azure']);
+        $this->quickmode->method('getTemplateCode')->willReturn('{"properties":{"title":"A"}}');
+        $this->options->method('saveForm')->willReturn(7);
+
+        $result = $this->writer->update(['id' => 7, 'theme' => 'carte'], McpTestDoubles::user(['core.edit']));
+
+        $stored = '';
+        foreach ($this->db->queries as $query) {
+            foreach ($query->bound as $value) {
+                if (is_string($value) && base64_decode($value, true) !== false && str_contains((string) base64_decode($value), 'themebootstrap')) {
+                    $stored = (string) base64_decode($value);
+                }
+            }
+        }
+        $properties = json_decode($stored, true, 512, JSON_THROW_ON_ERROR)['properties'];
+        self::assertSame('bootstrap', $properties['themebootstrapThemeEngine']);
+        self::assertSame('carte', $properties['themebootstrap']);
+        self::assertSame('carte', $properties['themebootstrapbefore']);
+        self::assertSame('A', $properties['title']);
+        self::assertSame('carte', $result['theme']);
+    }
+
+    public function testUpdateRefusesAThemeThatIsNotInstalled(): void
+    {
+        $this->options->method('getForm')->willReturn(self::storedForm());
+        $this->quickmode->method('getThemesBootstrap')->willReturn(['carte']);
+        $this->options->expects(self::never())->method('saveForm');
+
+        $this->expectRefusal('Available themes: carte');
+        $this->writer->update(['id' => 7, 'theme' => '../evil'], McpTestDoubles::user(['core.edit']));
+    }
+
     public function testUpdatePublishesOnlyWithTheStateRight(): void
     {
         $this->options->method('getForm')->willReturn(self::storedForm());

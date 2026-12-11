@@ -90,7 +90,12 @@ final class FormsTrashTest extends TestCase
     public function testATrashedFormIsNeverServedOrOffered(): void
     {
         $renderer = $this->read('components/com_breezingformsng/src/Service/FormRenderer.php');
-        self::assertSame(2, substr_count($renderer, "->where(\$this->database->quoteName('published') . ' = 1')"));
+        // By name, only a published form; by id, a preview ticket also shows the unpublished ones, never the trashed.
+        self::assertSame(1, substr_count($renderer, "->where(\$this->database->quoteName('published') . ' = 1')"));
+        self::assertSame(1, substr_count(
+            $renderer,
+            "->where(\$this->database->quoteName('published') . (\$previewFormId === null ? ' = 1' : ' <> -2'))"
+        ));
         self::assertStringContainsString("'form.published = 1'", str_replace('->where(\'form.published = 1\')', "'form.published = 1'", $this->read('components/com_breezingformsng/src/Service/Callback/FlashUploadCallback.php')));
         self::assertStringContainsString('loadChoices("#__facileforms_forms", true)', $this->admin('src/Model/PackageTransferModel.php'));
         self::assertStringContainsString("quoteName('published') . ' >= 0'", $this->admin('src/Model/RecordstransferModel.php'));

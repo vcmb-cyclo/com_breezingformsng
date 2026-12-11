@@ -235,7 +235,8 @@ $ff_request = array();
             ->select('*')
             ->from($this->database->quoteName('#__facileforms_forms'))
             ->where($this->database->quoteName('id') . ' = :formIdInt')
-            ->where($this->database->quoteName('published') . ' = 1')
+            // An administrator's preview ticket shows the form whatever its status, except in the trash.
+            ->where($this->database->quoteName('published') . ($previewFormId === null ? ' = 1' : ' <> -2'))
             ->bind(':formIdInt', $formIdInt, ParameterType::INTEGER);
         $this->database->setQuery($query);
         $forms = $this->loadFormRows();

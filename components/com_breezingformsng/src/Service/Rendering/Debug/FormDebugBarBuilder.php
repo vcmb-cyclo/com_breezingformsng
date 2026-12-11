@@ -123,7 +123,10 @@ final class FormDebugBarBuilder
             . '<span class="bfng-debug__help-box">'
             . '<button type="button" class="bfng-debug__help" aria-label="' . $help . '">'
             . self::icon('circle-question') . '</button>'
-            . '<span class="bfng-debug__tooltip" aria-hidden="true">' . $help . '</span></span>';
+            . '<span class="bfng-debug__tooltip" aria-hidden="true">' . $help . '</span></span>'
+            // Hides the bar until the page is loaded again: the debug mode of the form stays on.
+            . '<button type="button" class="bfng-debug__close" data-bfng-debug-close title="' . $this->label('CLOSE')
+            . '" aria-label="' . $this->label('CLOSE') . '"><span aria-hidden="true">&times;</span></button>';
 
         $html .= '</div><details class="bfng-debug__details"><summary>' . $this->label('DETAILS') . '</summary><dl>';
 

@@ -1143,7 +1143,8 @@ class HTML_facileFormsProcessor
         $this->formrow = new FormTable($this->database);
         $this->formrow->load($form);
 
-        if ($this->formrow->published) {
+        // An administrator's preview shows the fields of a form whatever its status.
+        if ($this->formrow->published || $runmode === _FF_RUNMODE_PREVIEW) {
             $formId = (int) $this->form;
             $this->rows = (new FormElementLoader($this->database))->loadPublished($formId);
             $this->rowcount = count($this->rows);
@@ -1162,7 +1163,8 @@ class HTML_facileFormsProcessor
             (int) $form,
             (int) $this->page,
             (string) $this->mospath,
-            (string) $this->mossite
+            (string) $this->mossite,
+            $runmode === _FF_RUNMODE_PREVIEW
         );
         $this->ip = $runtimeContext->requestMetadata->ip;
         $this->agent = $runtimeContext->requestMetadata->agent;

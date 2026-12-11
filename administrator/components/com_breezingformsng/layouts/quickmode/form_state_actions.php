@@ -14,6 +14,9 @@ use Joomla\CMS\Language\Text;
 ?>
 <div class="d-flex align-items-center gap-3 ms-auto">
     <div class="d-inline-flex align-items-center gap-2">
+        <span id="bfFormNotPublishedNotice" class="bfng-badge bfng-badge--unpublished" role="status"<?php echo $debugMode && !$published ? '' : ' hidden'; ?>>
+            <?php echo Text::_('COM_BREEZINGFORMSNG_FORM_NOT_PUBLISHED'); ?>
+        </span>
         <span class="fw-semibold" data-bfng-help title="<?php echo Text::_('COM_BREEZINGFORMSNG_PUBLISH_TIP'); ?>">
             <?php echo Text::_('COM_BREEZINGFORMSNG_PUBLISHED'); ?>
         </span>

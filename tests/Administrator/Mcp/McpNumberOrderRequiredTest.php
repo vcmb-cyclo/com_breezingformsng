@@ -194,6 +194,31 @@ final class McpNumberOrderRequiredTest extends TestCase
         self::assertSame('ff_valuenotempty', $saved['validationFunctionName']);
     }
 
+    public function testARequiredCheckboxMustBeTickedAndAsksForTheServerCheck(): void
+    {
+        $this->db->result = '48';
+        $saved = [];
+        $this->quickmode->method('save')->willReturnCallback(function (int $id, array $tree) use (&$saved): int {
+            $saved = $tree;
+
+            return 1;
+        });
+
+        $this->writer->create(['name' => 'a', 'title' => 'A', 'fields' => [[
+            'type' => 'checkbox', 'name' => 'rgpd', 'label' => 'I agree', 'required' => true,
+        ]]], McpTestDoubles::user(['core.create']));
+
+        $properties = $saved['children'][0]['children'][0]['properties'];
+        self::assertTrue($properties['required']);
+        self::assertTrue($properties[RequiredAnswerValidator::MARKER]);
+        self::assertSame('ff_checked', $properties['validationFunctionName']);
+        self::assertSame(1, $properties['validationCondition']);
+        $validator = new RequiredAnswerValidator();
+        // An unticked checkbox posts nothing; a ticked one posts its value.
+        self::assertSame('rgpd', $validator->firstUnanswered($saved, static fn (): array => [])['name'] ?? null);
+        self::assertNull($validator->firstUnanswered($saved, static fn (): array => ['1']));
+    }
+
     public function testARequiredNumberAsksForTheServerCheckAndTakesZeroAsAnAnswer(): void
     {
         $this->db->result = '48';

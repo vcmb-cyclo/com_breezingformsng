@@ -1,5 +1,31 @@
 var __bfToggleOpts = Joomla.getOptions('com_breezingformsng.admin-toggle-published') || {};
 
+// Warns on the site preview button that an unpublished form is not shown on the site.
+function bfSyncSitePreviewHint(published) {
+	const button = document.querySelector('joomla-toolbar-button[task="preview_site"] button');
+
+	if (!button) {
+		return;
+	}
+
+	if (published) {
+		button.removeAttribute('title');
+	} else {
+		button.title = Joomla.Text._('COM_BREEZINGFORMSNG_SITE_PREVIEW_UNPUBLISHED');
+	}
+}
+
+// In debug mode, a notice beside the published icon says that the form is not published.
+function bfSyncNotPublishedNotice() {
+	const notice = document.getElementById('bfFormNotPublishedNotice');
+	const published = document.getElementById('bfFormPublishedToggle');
+	const debug = document.getElementById('bfFormDebugToggle');
+
+	if (notice && published && debug) {
+		notice.hidden = !debug.classList.contains('active') || published.classList.contains('active');
+	}
+}
+
 function bfSetToggleIcon(link, state, stateType) {
 	var span = link.querySelector('span');
 
@@ -21,6 +47,12 @@ function bfSetToggleIcon(link, state, stateType) {
 	link.title = stateType === 'debug'
 		? Joomla.Text._(state ? 'COM_BREEZINGFORMSNG_DEBUG_MODE_ENABLED' : 'COM_BREEZINGFORMSNG_DEBUG_MODE_DISABLED')
 		: Joomla.Text._(state ? 'JPUBLISHED' : 'JUNPUBLISHED');
+
+	if (stateType === 'published') {
+		bfSyncSitePreviewHint(Boolean(state));
+	}
+
+	bfSyncNotPublishedNotice();
 
 	if (link.hasAttribute('aria-pressed')) {
 		link.setAttribute('aria-pressed', state ? 'true' : 'false');
@@ -112,3 +144,7 @@ document.addEventListener('click', function (event) {
 		link
 	);
 });
+
+if (__bfToggleOpts.published !== undefined) {
+	bfSyncSitePreviewHint(Number(__bfToggleOpts.published) === 1);
+}

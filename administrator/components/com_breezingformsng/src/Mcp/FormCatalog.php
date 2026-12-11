@@ -222,7 +222,7 @@ final class FormCatalog
     /**
      * Adds an allowlist of non-code QuickMode settings and safe page intros.
      * @param list<array<string, mixed>> $elements
-     * @return list<array{page: int, intro_text: ?string, intro_is_rich: bool}>
+     * @return list<array{page: int, intro_text: ?string, intro_is_rich: bool, sections: list<array{title: string, description: string}>}>
      */
     private function appendQuickModeSettings(array &$elements, mixed $templateCode): array
     {
@@ -239,6 +239,7 @@ final class FormCatalog
         }
 
         $byId = [];
+        $sectionOf = [];
         $quickModePages = [];
         foreach ($tree['children'] as $pageIndex => $page) {
             if (!is_array($page) || !is_array($page['children'] ?? null)) {
@@ -248,12 +249,35 @@ final class FormCatalog
             $rawPageIntro = $pageProperties['pageIntro'] ?? null;
             $pageIntro = is_string($rawPageIntro) ? trim($rawPageIntro) : '';
             $introHasMarkup = strpbrk($pageIntro, '<>{}') !== false;
+            $sections = [];
+            $nodes = [];
+            foreach ($page['children'] as $node) {
+                if (is_array($node) && ($node['properties']['type'] ?? '') === 'section') {
+                    $sectionProperties = is_array($node['properties']) ? $node['properties'] : [];
+                    $title = self::text(is_string($sectionProperties['title'] ?? null) ? $sectionProperties['title'] : '');
+                    $sections[] = [
+                        'title' => $title,
+                        'description' => self::text(
+                            is_string($sectionProperties['description'] ?? null) ? $sectionProperties['description'] : ''
+                        ),
+                    ];
+                    foreach (is_array($node['children'] ?? null) ? $node['children'] : [] as $child) {
+                        if (is_array($child)) {
+                            $child['sectionTitle'] = $title;
+                            $nodes[] = $child;
+                        }
+                    }
+                    continue;
+                }
+                $nodes[] = $node;
+            }
             $quickModePages[] = [
                 'page' => (int) $pageIndex + 1,
                 'intro_text' => $introHasMarkup ? null : self::text($pageIntro),
                 'intro_is_rich' => $introHasMarkup,
+                'sections' => $sections,
             ];
-            foreach ($page['children'] as $node) {
+            foreach ($nodes as $node) {
                 if (!is_array($node)) {
                     continue;
                 }
@@ -265,6 +289,9 @@ final class FormCatalog
                 $dbId = is_numeric($dbIdValue) ? (int) $dbIdValue : 0;
                 if ($dbId > 0) {
                     $byId[$dbId] = $properties;
+                    if (isset($node['sectionTitle'])) {
+                        $sectionOf[$dbId] = $node['sectionTitle'];
+                    }
                 }
             }
         }
@@ -275,11 +302,15 @@ final class FormCatalog
                 continue;
             }
             $type = is_string($properties['bfType'] ?? null) ? $properties['bfType'] : '';
+            $elementId = self::intValue($element['id'] ?? null);
             $element['quickmode_settings'] = [
                 'placeholder' => self::text(is_string($properties['placeholder'] ?? null) ? $properties['placeholder'] : ''),
                 'help_hint' => self::text(is_string($properties['hint'] ?? null) ? $properties['hint'] : ''),
                 'read_only' => !empty($properties['readonly']),
             ];
+            if (isset($sectionOf[$elementId])) {
+                $element['quickmode_settings']['section'] = $sectionOf[$elementId];
+            }
             if ($type === 'bfNumberInput') {
                 foreach (['initial_value' => 'value', 'minimum' => 'min', 'maximum' => 'max', 'step' => 'step'] as $setting => $property) {
                     $element['quickmode_settings'][$setting] = self::text($properties[$property] ?? '');
@@ -292,7 +323,7 @@ final class FormCatalog
                 );
                 $element['quickmode_settings']['maximum_length'] = is_numeric($length) ? (int) $length : 0;
             }
-            if (in_array($type, ['bfTextfield', 'bfTextarea', 'bfNumberInput', 'bfSelect', 'bfRadioGroup'], true)) {
+            if (in_array($type, ['bfTextfield', 'bfTextarea', 'bfNumberInput', 'bfSelect', 'bfRadioGroup', 'bfCheckbox'], true)) {
                 $validationName = is_string($properties['validationFunctionName'] ?? null)
                     ? $properties['validationFunctionName'] : '';
                 $validationCode = is_string($properties['validationCode'] ?? null)
@@ -301,7 +332,7 @@ final class FormCatalog
                     ? (int) $properties['validationId'] : 0;
                 $validationCondition = is_numeric($properties['validationCondition'] ?? null)
                     ? (int) $properties['validationCondition'] : 0;
-                $standardRequired = $validationName === 'ff_valuenotempty'
+                $standardRequired = $validationName === \Vcmb\Component\BreezingformsNG\Site\Service\Submission\RequiredAnswerValidator::requiredCheck($type)
                     && $validationCondition === 1 && $validationCode === '';
                 $hasOtherValidation = $validationId !== 0 || $validationCode !== '' || $validationName !== '';
                 $element['quickmode_settings']['required'] = $standardRequired ? true : ($hasOtherValidation ? null : false);
