@@ -27,7 +27,7 @@ async function save(page) {
     await ready(page);
 }
 
-test('the section menu adds the chosen element type to that section, by mouse and by keyboard', async ({ page }) => {
+test('the page and section menus add the chosen element type to that page or section, by mouse and by keyboard', async ({ page }) => {
     await page.route('**/plg_system_guidedtours/**', (route) => route.abort());
     await page.goto('administrator/index.php');
     await loginAsAdmin(page);
@@ -52,11 +52,16 @@ test('the section menu adds the chosen element type to that section, by mouse an
     }
     const [first, second] = await nodeIds(page, 'section');
 
-    // Only a section offers it, next to the entries it already had.
+    // A page offers it too, next to the entries it already had: the element joins the page itself.
     await anchor(page, pageId).click({ button: 'right' });
     await expect(page.locator('.vakata-context i.icon-trash')).toBeVisible();
-    await expect(entry(page)).toHaveCount(0);
-    await page.keyboard.press('Escape');
+    await expect(entry(page)).toBeVisible();
+    await entry(page).click();
+    await expect(panel(page)).toBeVisible();
+    await panel(page).locator('#bfElementTypeOption-bfElementTypeEmail').click();
+    await expect.poll(() => childTypes(page, pageId)).toContain('bfTextfield');
+    expect(await childTypes(page, first)).toEqual([]);
+    expect(await childTypes(page, second)).toEqual([]);
 
     await anchor(page, first).click({ button: 'right' });
     for (const icon of ['icon-pencil-alt', 'icon-plus', 'icon-copy', 'icon-trash']) {

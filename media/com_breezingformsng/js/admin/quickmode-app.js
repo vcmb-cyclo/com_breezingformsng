@@ -464,7 +464,7 @@ import { createQuickmodeClipboard } from 'com_breezingformsng.quickmode-clipboar
                                 }
                             };
 
-                            if (itemType === 'section') {
+                            if (itemType === 'section' || itemType === 'page') {
                                 menuItems.addElement = {
                                     label: Joomla.Text._('COM_BREEZINGFORMSNG_QM_TREE_ADD_ELEMENT'),
                                     icon: 'icon-plus',
@@ -648,7 +648,7 @@ import { createQuickmodeClipboard } from 'com_breezingformsng.quickmode-clipboar
                     root: 'bfFormTitle', page: 'bfPageTitle', section: 'bfSectionTitle', element: 'bfElementLabel'
                 };
 
-                // Shows the element types next to the section and adds the chosen one to it.
+                // Shows the element types next to the section or page and adds the chosen one to it.
                 function addElementFromMenu(sectionId) {
                     var instance = JQuery('#bfElementExplorer').jstree(true);
 
