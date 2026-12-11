@@ -16,6 +16,7 @@
     var badge = document.getElementById(options.badgeId || 'bfEditDirtyBadge')
         || document.getElementById('bf-edit-script-dirty-badge')
         || document.getElementById('bf-edit-piece-dirty-badge');
+    var saveTask = options.saveTask || Joomla.getOptions('com_breezingformsng.admin-form')?.saveTask;
     var restoring = false;
     var timer = null;
     var history = [];
@@ -87,6 +88,39 @@
         }).length;
     }
 
+    function syncSaveChangeCount(count) {
+        var toolbarButton = saveTask
+            ? document.querySelector('joomla-toolbar-button[task="' + saveTask + '"]')
+            : null;
+
+        // A toolbar provider may expose its apply task only after the history
+        // script has initialized. There is only one stay-on-screen save button
+        // on these edit screens, so the suffix is a safe late-bound fallback.
+        toolbarButton = toolbarButton || document.querySelector('joomla-toolbar-button[task$=".apply"]');
+
+        if (!toolbarButton) {
+            return;
+        }
+
+        toolbarButton.dataset.bfSaveCount = 'true';
+        var countBadge = toolbarButton.querySelector('#bfSaveChangeCount');
+
+        if (!countBadge) {
+            countBadge = document.createElement('span');
+            countBadge.id = 'bfSaveChangeCount';
+            countBadge.className = 'bfng-save-change-count';
+            countBadge.setAttribute('aria-live', 'polite');
+            toolbarButton.append(countBadge);
+        }
+
+        countBadge.hidden = count < 1;
+
+        if (count > 0) {
+            countBadge.textContent = String(count);
+            countBadge.setAttribute('aria-label', badge?.textContent || String(count));
+        }
+    }
+
     function fieldWrapper(field) {
         return field.closest('.control-group, .form-group, .bfng-field, .mb-3') || field.parentElement;
     }
@@ -119,6 +153,7 @@
                 badge.textContent = label;
             }
         }
+        syncSaveChangeCount(count);
     }
 
     function capture() {
@@ -202,6 +237,11 @@
     history.push(JSON.parse(JSON.stringify(state())));
     index = 0;
     sync();
+    if (window.customElements?.whenDefined) {
+        window.customElements.whenDefined('joomla-toolbar-button').then(sync);
+    } else {
+        window.setTimeout(sync, 0);
+    }
 
     form.addEventListener('input', function () {
         sync();

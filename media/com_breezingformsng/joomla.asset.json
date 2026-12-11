@@ -337,10 +337,19 @@
     },
 
     {
+      "name": "com_breezingformsng.code-copy",
+      "type": "script",
+      "uri": "media/com_breezingformsng/js/admin/code-copy.js",
+      "dependencies": ["core", "editor-api"],
+      "attributes": {"type": "module"},
+      "version": "auto"
+    },
+
+    {
       "name": "com_breezingformsng.admin-form-dirty",
       "type": "script",
       "uri": "com_breezingformsng/js/admin/admin-form-dirty.js",
-      "dependencies": ["com_breezingformsng.admin-form"],
+      "dependencies": ["com_breezingformsng.admin-form", "com_breezingformsng.admin-confirm-discard"],
       "version": "auto"
     },
 
@@ -349,6 +358,14 @@
       "type": "script",
       "uri": "media/com_breezingformsng/js/admin/admin-edit-history.js",
       "dependencies": ["core"],
+      "version": "auto"
+    },
+
+    {
+      "name": "com_breezingformsng.admin-confirm-discard",
+      "type": "script",
+      "uri": "media/com_breezingformsng/js/admin/admin-confirm-discard.js",
+      "dependencies": ["core", "joomla.dialog"],
       "version": "auto"
     },
 

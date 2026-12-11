@@ -373,10 +373,20 @@ document.addEventListener('DOMContentLoaded', function () {
     window.addEventListener('bfqm:selected', sync);
     window.addEventListener('load', sync);
     window.addEventListener('bfqm:saved', function () { saved = true; });
-    window.addEventListener('beforeunload', function (event) {
+    function hasUnsavedChanges() {
         sync();
-        if (!saved && (userEdited || initialState !== null && !badge.hidden
-            || initialStructure !== null && treeStructure() !== initialStructure)) {
+        return !saved && (userEdited || initialState !== null && !badge.hidden
+            || initialStructure !== null && treeStructure() !== initialStructure);
+    }
+
+    // Read by the Close button of quickmode-app.js, which asks the shared confirmation.
+    window.bfngQuickModeUnsaved = {
+        isDirty: hasUnsavedChanges,
+        discard: function () { saved = true; }
+    };
+
+    window.addEventListener('beforeunload', function (event) {
+        if (hasUnsavedChanges()) {
             event.preventDefault();
             event.returnValue = '';
         }

@@ -815,6 +815,11 @@ float:left;
                         $this->renderHiddenField($mdata);
                         break;
 
+                    case 'bfSeparator':
+                        QuickModeSeparatorBuilder::registerStyle($this->p->app);
+                        echo QuickModeSeparatorBuilder::build($mdata, $this->language_tag);
+                        break;
+
                     case 'bfSummarize':
                         $this->renderSummarizeField($mdata);
                         break;

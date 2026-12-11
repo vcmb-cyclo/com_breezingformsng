@@ -496,6 +496,22 @@ final class BootstrapRendererCharacterizationTest extends TestCase
         $this->assertMatchesSnapshot('bootstrap_bfNumberInput.html', $html);
     }
 
+    public function testSeparatorElement(): void
+    {
+        $renderer = $this->makeRenderer();
+
+        $html = $this->render($renderer, $this->elementNode('bfSeparator', [
+            'dbId' => 71,
+            'hideLabel' => true,
+            'text' => 'Identity',
+        ]));
+
+        self::assertStringContainsString('class="bfSeparator" role="separator" aria-label="Identity"', $html);
+        self::assertStringContainsString('id="bfElemWrap71"', $html);
+        self::assertStringNotContainsString('<label', $html);
+        self::assertStringNotContainsString('ff_nm_', $html);
+    }
+
     public function testSummarizeElement(): void
     {
         $renderer = $this->makeRenderer();

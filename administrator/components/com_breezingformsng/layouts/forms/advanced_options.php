@@ -22,6 +22,7 @@
  * $tabEntryCounts, $initScripts, $submittedScripts, $pieceBefore,
  * $pieceAfter, $pieceBeginSubmit, $pieceEndSubmit and $tabId in scope.
  */
+/** @var callable(string): string $copyCodeButton */
 
 defined('_JEXEC') or die;
 
@@ -424,7 +425,10 @@ $paneErrors = ['php-pieces' => $missingPieces !== []];
             </div>
           </div>
           <div class="col-sm-9">
-            <div class="form-text mb-2"><?= Text::_('COM_BREEZINGFORMSNG_FORMS_MB_EMAIL_SOURCE_HINT'); ?></div>
+            <div class="d-flex gap-2 mb-2">
+              <div class="form-text mt-0"><?= Text::_('COM_BREEZINGFORMSNG_FORMS_MB_EMAIL_SOURCE_HINT'); ?></div>
+              <?= $copyCodeButton('jf_email_custom_template'); ?>
+            </div>
             <?= $mailEditor->display('email_custom_template', htmlspecialchars((string) ($formOptions->email_custom_template ?? ''), ENT_QUOTES, 'UTF-8'), '100%', '400px', 60, 20, false, 'jf_email_custom_template'); ?>
           </div>
         </div>
@@ -535,7 +539,10 @@ $paneErrors = ['php-pieces' => $missingPieces !== []];
             </div>
           </div>
           <div class="col-sm-9">
-            <div class="form-text mb-2"><?= Text::_('COM_BREEZINGFORMSNG_FORMS_MB_EMAIL_SOURCE_HINT'); ?></div>
+            <div class="d-flex gap-2 mb-2">
+              <div class="form-text mt-0"><?= Text::_('COM_BREEZINGFORMSNG_FORMS_MB_EMAIL_SOURCE_HINT'); ?></div>
+              <?= $copyCodeButton('jf_mb_email_custom_template'); ?>
+            </div>
             <?= $mailEditor->display('mb_email_custom_template', htmlspecialchars((string) ($formOptions->mb_email_custom_template ?? ''), ENT_QUOTES, 'UTF-8'), '100%', '400px', 60, 20, false, 'jf_mb_email_custom_template'); ?>
           </div>
         </div>
@@ -568,6 +575,7 @@ $paneErrors = ['php-pieces' => $missingPieces !== []];
             <?= FormsAdvancedOptionsHtml::bfSel($initialScripts, 'script1id', (int) ($formOptions->script1id ?? 0)); ?>
           </div>
           <div id="s1code" data-bf-search-code="<?= htmlspecialchars($formOptions->script1code ?? '', ENT_QUOTES, 'UTF-8'); ?>" style="display:<?= (int) ($formOptions->script1cond ?? 0) === 2 ? '' : 'none'; ?>">
+            <div class="d-flex"><?= $copyCodeButton('jf_script1code'); ?></div>
             <?= $formEditor->display('script1code', htmlspecialchars($formOptions->script1code ?? ''), '100%', '200px', 60, 10, false, 'jf_script1code', null, null, ['syntax' => 'javascript']); ?>
           </div>
         </div>
@@ -593,6 +601,7 @@ $paneErrors = ['php-pieces' => $missingPieces !== []];
             <?= FormsAdvancedOptionsHtml::bfSel($submittedScriptsList, 'script2id', (int) ($formOptions->script2id ?? 0)); ?>
           </div>
           <div id="s2code" data-bf-search-code="<?= htmlspecialchars($formOptions->script2code ?? '', ENT_QUOTES, 'UTF-8'); ?>" style="display:<?= (int) ($formOptions->script2cond ?? 0) === 2 ? '' : 'none'; ?>">
+            <div class="d-flex"><?= $copyCodeButton('jf_script2code'); ?></div>
             <?= $formEditor->display('script2code', htmlspecialchars($formOptions->script2code ?? ''), '100%', '200px', 60, 10, false, 'jf_script2code', null, null, ['syntax' => 'javascript']); ?>
           </div>
         </div>
@@ -639,6 +648,7 @@ $paneErrors = ['php-pieces' => $missingPieces !== []];
             <?= FormsAdvancedOptionsHtml::bfSel($pieces, $idName, (int) ($formOptions->$idName ?? 0), isset($missingPieces[$pieceIndex]) ? 'aria-invalid="true"' : ''); ?>
           </div>
           <div id="<?= $pfx; ?>code" data-bf-search-code="<?= htmlspecialchars($formOptions->$codeName ?? '', ENT_QUOTES, 'UTF-8'); ?>" style="display:<?= (int) ($formOptions->$condName ?? 0) === 2 ? '' : 'none'; ?>">
+            <div class="d-flex"><?= $copyCodeButton('jf_' . $codeName); ?></div>
             <?= $formEditor->display($codeName, htmlspecialchars($formOptions->$codeName ?? ''), '100%', '200px', 60, 10, false, 'jf_' . $codeName, null, null, ['syntax' => 'php']); ?>
           </div>
         </div>

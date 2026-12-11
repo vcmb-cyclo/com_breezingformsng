@@ -298,10 +298,29 @@ final class FormsAdvancedOptionsHtml
     }
 
     /**
+     * Button copying the content of the editor it stands above; it belongs in
+     * the block of that editor, so that both are shown and hidden together.
+     */
+    public static function copyCodeButton(string $editorId): string
+    {
+        $escape = static fn (string $key): string => htmlspecialchars(Text::_($key), ENT_QUOTES, 'UTF-8');
+
+        return '<button type="button" class="btn btn-sm border-0 text-body-secondary ms-auto"'
+            . ' data-bf-copy-code="' . htmlspecialchars($editorId, ENT_QUOTES, 'UTF-8') . '"'
+            . ' data-copied="' . $escape('COM_BREEZINGFORMSNG_CODE_COPIED') . '"'
+            . ' data-failed="' . $escape('COM_BREEZINGFORMSNG_CODE_COPY_FAILED') . '"'
+            . ' title="' . $escape('COM_BREEZINGFORMSNG_CODE_COPY') . '"'
+            . ' aria-label="' . $escape('COM_BREEZINGFORMSNG_CODE_COPY') . '">'
+            . '<span class="fa-regular fa-clone" aria-hidden="true"></span>'
+            . '</button>';
+    }
+
+    /**
      * @param array<string, mixed> $vars
      */
     public static function render(array $vars): void
     {
+        $vars['copyCodeButton'] = static fn (string $editorId): string => self::copyCodeButton($editorId);
         extract($vars, EXTR_SKIP);
 
         require JPATH_ADMINISTRATOR . '/components/com_breezingformsng/layouts/forms/advanced_options.php';

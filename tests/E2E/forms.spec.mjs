@@ -224,6 +224,9 @@ test.describe('forms', () => {
         await page.locator('#mbetype1').check();
         await setEditor('jf_mb_email_custom_template', MAIL_HTML('User'));
 
+        await expect(page.locator('joomla-toolbar-button[task="forms.save"] #bfSaveChangeCount'))
+            .toHaveText(/[1-9]/);
+
         await Promise.all([page.waitForNavigation(), page.evaluate(() => window.Joomla.submitbutton('forms.save'))]);
 
         const row = formRow(formId);

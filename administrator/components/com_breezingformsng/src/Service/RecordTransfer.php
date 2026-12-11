@@ -57,6 +57,7 @@ final class RecordTransfer
         'Calendar' => 'icon_calendar.png',
         'PayPal' => 'icon_paypal.png',
         'Summarize' => 'icon_summarize.png',
+        'Separator' => 'icon_separator.png',
         'Stripe' => 'icon_stripe.png',
     ];
 

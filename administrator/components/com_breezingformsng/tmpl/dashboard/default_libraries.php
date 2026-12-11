@@ -25,12 +25,19 @@ use Joomla\CMS\Language\Text;
 /** @var Closure(string): string $formatLibraryDate */
 
 /*
- * The Libraries frame. Required by the About template (default.php), whose library lists and cell
+ * The Libraries tile and the lists it unfolds. Required by the About template (default.php), whose library lists and cell
  * helpers it uses: the Dashboard shows it in its Information section, the About screen below its header.
  */
 ?>
-<section class="bf-libraries" id="bf-libraries" aria-labelledby="bf-libraries-title">
-    <h3 class="h6" id="bf-libraries-title"><?php echo htmlspecialchars(Text::_('COM_BREEZINGFORMSNG_TOOLS_LIBRARIES_TITLE'), ENT_QUOTES, 'UTF-8'); ?></h3>
+<div class="bf-libraries" id="bf-libraries">
+    <button type="button" class="bf-tile w-100 text-start collapsed" id="bf-libraries-toggle"
+        data-bs-toggle="collapse" data-bs-target="#bf-libraries-collapse"
+        aria-expanded="false" aria-controls="bf-libraries-collapse">
+        <span class="bf-tile__icon fa-solid fa-book" aria-hidden="true"></span>
+        <span class="bf-tile__title" id="bf-libraries-title"><?php echo htmlspecialchars(Text::_('COM_BREEZINGFORMSNG_TOOLS_LIBRARIES_TITLE'), ENT_QUOTES, 'UTF-8'); ?></span>
+        <span class="bf-tile__desc"><?php echo htmlspecialchars(Text::plural('COM_BREEZINGFORMSNG_N_PHP_LIBRARIES', count($phpLibraries)) . ' · ' . Text::plural('COM_BREEZINGFORMSNG_N_JS_LIBRARIES', count($javascriptLibraries)), ENT_QUOTES, 'UTF-8'); ?></span>
+    </button>
+    <div id="bf-libraries-collapse" class="collapse">
 
     <div class="card mt-3">
         <div class="card-body p-0">
@@ -135,4 +142,5 @@ use Joomla\CMS\Language\Text;
             </div>
         </div>
             </div>
-</section>
+    </div>
+</div>

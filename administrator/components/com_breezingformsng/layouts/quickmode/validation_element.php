@@ -9,6 +9,7 @@
 defined('_JEXEC') or die;
 
 /** @var string $active_language_code */
+/** @var callable(string): string $copyCodeButton */
 use Joomla\CMS\Language\Text;
 ?>
                                     <div class="bfValidation" id="bfElementValidationPanel" style="display:none">
@@ -97,10 +98,13 @@ use Joomla\CMS\Language\Text;
                                                 <div id="bfValidationScriptCustom" style="display:none">
                                                     <hr />
                                                     <div class="bfPropertyWrap bfng-field">
-                                                        <div class="btn btn-secondary"
-                                                            title="<?php echo bf_tooltipText(Text::_('COM_BREEZINGFORMSNG_QM_VALIDATION_CODEFRAMEWORK')); ?>"
-                                                            style="cursor: pointer;" onclick="createValidationCode()">
-                                                            <?php echo Text::_('COM_BREEZINGFORMSNG_CREATE_CODE_FRAMEWORK') ?>
+                                                        <div class="d-flex align-items-center">
+                                                            <div class="btn btn-secondary"
+                                                                title="<?php echo bf_tooltipText(Text::_('COM_BREEZINGFORMSNG_QM_VALIDATION_CODEFRAMEWORK')); ?>"
+                                                                style="cursor: pointer;" onclick="createValidationCode()">
+                                                                <?php echo Text::_('COM_BREEZINGFORMSNG_CREATE_CODE_FRAMEWORK') ?>
+                                                            </div>
+                                                            <?php echo $copyCodeButton('bfValidationCode'); ?>
                                                         </div>
 
                                                         <?php

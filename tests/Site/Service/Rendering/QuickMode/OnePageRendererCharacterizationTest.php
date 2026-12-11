@@ -460,6 +460,20 @@ final class OnePageRendererCharacterizationTest extends TestCase
         ];
     }
 
+    public function testSeparatorElement(): void
+    {
+        $html = $this->renderElement('bfSeparator', [
+            'dbId' => 71,
+            'hideLabel' => true,
+            'text' => 'Identity',
+        ]);
+
+        self::assertStringContainsString('class="bfSeparator" role="separator" aria-label="Identity"', $html);
+        self::assertStringContainsString('id="bfElemWrap71"', $html);
+        self::assertStringNotContainsString('<label', $html);
+        self::assertStringNotContainsString('ff_nm_', $html);
+    }
+
     public function testSummarizeElement(): void
     {
         $html = $this->renderElement('bfSummarize', [

@@ -49,7 +49,7 @@ Joomla.submitbutton = function (task) {
 	var isDiscardTask = (__bfOpts.cancelTask && task === __bfOpts.cancelTask)
 		|| (Array.isArray(__bfOpts.discardTasks) && __bfOpts.discardTasks.indexOf(task) !== -1);
 	if (isDiscardTask && bfDirtyIsChanged(form)) {
-		bfDirtyDialog('confirm', 'COM_BREEZINGFORMSNG_CONFIRM_DISCARD_CHANGES').then(function (confirmed) {
+		window.bfngConfirmDiscard().then(function (confirmed) {
 			if (confirmed) {
 				__bfDirtySubmitbutton(task);
 			}
