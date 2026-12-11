@@ -40,7 +40,8 @@ final class ManageFormFieldsTool implements DestructiveMcpTool
             . 'Pages can be added, have plain-text intro text updated or empty pages removed; new fields can target existing or new pages, and existing fields can move between pages. Updates can change safe field names, text/textarea type, labels, placeholders, help hints, dimensions, default values, maximum lengths, read-only and required state, checkbox values, select multiplicity or choice options. Renaming requires no submissions, scripts, validations, templates or integrations that could refer to the field. '
             . 'Fields of a page, or pages, can be reordered with a complete order and the expected_version of the form, also when it has submissions; a reorder that would break a visibility rule is refused. '
             . 'Existing custom scripts and settings are preserved; the required option uses only the standard non-empty validation. Fields cannot be removed after submissions exist. '
-            . 'It can also replace the supported visibility rules between fields. Forms with other field types or nested field structures are not changed. Choice options cannot be changed after submissions exist.';
+            . 'Fields can be grouped in titled sections inside a page: give a new field a section title, move a field with the section setting, rename or describe a section with update_sections; fields of a section must stay together when reordering, and a section left without field is removed. '
+            . 'It can also replace the supported visibility rules between fields. Forms with other field types or other nested structures than sections are not changed. Choice options cannot be changed after submissions exist.';
     }
 
     #[\Override]
@@ -70,6 +71,8 @@ final class ManageFormFieldsTool implements DestructiveMcpTool
                 'required' => ['type' => 'boolean', 'description' => 'Make a text, textarea, number, select, radio or checkbox field required; a required checkbox must be ticked. A required radio field needs at least two choices.'],
                 'required_message' => ['type' => 'string', 'maxLength' => 255, 'description' => 'Optional plain-text required message.'],
                 'page' => ['type' => 'integer', 'minimum' => 1, 'description' => 'Existing or newly added QuickMode page number, starting at 1; defaults to the first page.'],
+                'section' => ['type' => 'string', 'maxLength' => 255, 'description' => 'Optional title of a section (a titled visual separation inside the page) that holds this field. Consecutive fields with the same title share one section.'],
+                'section_description' => ['type' => 'string', 'maxLength' => 1000, 'description' => 'Optional plain-text description of the section, used when the section is created; needs section.'],
                 'options' => self::choiceOptionsSchema(),
             ],
             'required' => ['type', 'name', 'label'],
@@ -100,6 +103,7 @@ final class ManageFormFieldsTool implements DestructiveMcpTool
                 'required' => ['type' => 'boolean', 'description' => 'Whether a text, textarea, number, select, radio or checkbox field is required; a required checkbox must be ticked. A required radio field needs at least two choices.'],
                 'required_message' => ['type' => 'string', 'maxLength' => 255, 'description' => 'New plain-text required message.'],
                 'page' => ['type' => 'integer', 'minimum' => 1, 'description' => 'Move the field to an existing or newly added QuickMode page number, starting at 1.'],
+                'section' => ['type' => 'string', 'maxLength' => 255, 'description' => 'Move the field into the section of that title on its page (created at the end of the page if missing); an empty string takes it out of its section.'],
                 'options' => self::choiceOptionsSchema(false),
             ],
             'required' => ['name'],
@@ -127,6 +131,23 @@ final class ManageFormFieldsTool implements DestructiveMcpTool
                     ],
                 ],
                 'remove_pages' => ['type' => 'array', 'maxItems' => 10, 'default' => [], 'items' => ['type' => 'integer', 'minimum' => 1], 'description' => 'Existing empty page numbers to remove; submissions prevent page removal.'],
+                'update_sections' => [
+                    'type' => 'array',
+                    'maxItems' => 30,
+                    'default' => [],
+                    'description' => 'Rename a section or change its plain-text description. A section left without field is removed.',
+                    'items' => [
+                        'type' => 'object',
+                        'properties' => [
+                            'page' => ['type' => 'integer', 'minimum' => 1, 'description' => 'Page number, starting at 1.'],
+                            'title' => ['type' => 'string', 'minLength' => 1, 'maxLength' => 255, 'description' => 'Current title of the section.'],
+                            'new_title' => ['type' => 'string', 'minLength' => 1, 'maxLength' => 255, 'description' => 'New title.'],
+                            'description' => ['type' => 'string', 'maxLength' => 1000, 'description' => 'New plain-text description; an empty string clears it.'],
+                        ],
+                        'required' => ['page', 'title'],
+                        'additionalProperties' => false,
+                    ],
+                ],
                 'add' => ['type' => 'array', 'maxItems' => 30, 'default' => [], 'items' => $newField, 'description' => 'Fields to add.'],
                 'update' => ['type' => 'array', 'maxItems' => 30, 'default' => [], 'items' => $updateField, 'description' => 'Existing fields to update.'],
                 'remove' => ['type' => 'array', 'maxItems' => 30, 'default' => [], 'items' => ['type' => 'string', 'minLength' => 1, 'maxLength' => 100], 'description' => 'Existing field names to remove.'],

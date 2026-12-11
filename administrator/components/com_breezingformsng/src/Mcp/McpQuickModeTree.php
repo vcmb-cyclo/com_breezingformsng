@@ -21,7 +21,10 @@ use Vcmb\Component\BreezingformsNG\Site\Service\Submission\RequiredAnswerValidat
  * @phpstan-type QuickModeElement array{
  *     attributes: array{class?: string, id: string, mdata?: string},
  *     properties: array<string, mixed>,
- *     children: list<never>
+ *     children: list<never>,
+ *     section?: string,
+ *     sectionTitle?: string,
+ *     sectionDescription?: string
  * }
  * @phpstan-type QuickModePage array{
  *     attributes: array{class?: string, id: string, mdata?: string},
@@ -44,15 +47,27 @@ final class McpQuickModeTree
     }
 
     /**
-     * @param list<array{type: string, name: string, label: string, placeholder: string, hint: string, size: string, width: string, height: string, default_value: string, max_length: int, min: string, max: string, step: string, readonly: bool, widget: string, options: list<array{label: string, value: string, selected: bool}>, multiple: bool, checked: bool, value: string, required: bool, required_message: string, page: int}> $fields
+     * @param list<array{type: string, name: string, label: string, placeholder: string, hint: string, size: string, width: string, height: string, default_value: string, max_length: int, min: string, max: string, step: string, readonly: bool, widget: string, options: list<array{label: string, value: string, selected: bool}>, multiple: bool, checked: bool, value: string, required: bool, required_message: string, page: int, section: string, section_description: string}> $fields
      * @return array<string, mixed>
      */
     public function create(string $name, string $title, string $description, array $fields, string $pageIntro): array
     {
-        $children = [];
+        $nodes = [];
+        $sections = [];
         foreach ($fields as $index => $field) {
-            $children[] = $this->element($field, $index + 1);
+            $node = $this->element($field, $index + 1);
+            if ($field['section'] !== '') {
+                // Consecutive fields with the same title share one section.
+                $previous = $index > 0 ? $fields[$index - 1]['section'] : '';
+                if (mb_strtolower($previous) !== mb_strtolower($field['section'])) {
+                    $id = 'bfQuickModeSection' . (count($sections) + 1);
+                    $sections[$id] = $this->section($id, $field['section'], $field['section_description']);
+                }
+                $node['section'] = array_key_last($sections);
+            }
+            $nodes[] = $node;
         }
+        $children = $this->nest($nodes, $sections);
 
         return [
             // The editor chooses the properties panel from the class: a node without it shows an empty panel.
@@ -94,7 +109,7 @@ final class McpQuickModeTree
     }
 
     /**
-     * @param array{type: string, name: string, label: string, placeholder: string, hint: string, size: string, width: string, height: string, default_value: string, max_length: int, min: string, max: string, step: string, readonly: bool, widget: string, options: list<array{label: string, value: string, selected: bool}>, multiple: bool, checked: bool, value: string, required: bool, required_message: string, page: int} $field
+     * @param array{type: string, name: string, label: string, placeholder: string, hint: string, size: string, width: string, height: string, default_value: string, max_length: int, min: string, max: string, step: string, readonly: bool, widget: string, options: list<array{label: string, value: string, selected: bool}>, multiple: bool, checked: bool, value: string, required: bool, required_message: string, page: int, section: string, section_description: string} $field
      * @return array<string, mixed>
      */
     public function element(array $field, int $order): array
@@ -192,6 +207,158 @@ final class McpQuickModeTree
     }
 
     /**
+     * A section of a page, without its fields: the node of the section button of the editor, but of the
+     * "fieldset" type, the one that shows its title (the "normal" type only shows the description).
+     *
+     * @return array<string, mixed>
+     */
+    public function section(string $id, string $title, string $description): array
+    {
+        return [
+            'attributes' => [
+                'class' => 'bfQuickModeSectionClass',
+                'id' => $id,
+                'mdata' => '{"deletable":true,"type":"section"}',
+            ],
+            'state' => 'open',
+            'data' => ['title' => $title],
+            'properties' => [
+                'bfType' => 'section',
+                'type' => 'section',
+                'displayType' => 'breaks',
+                'title' => $title,
+                'name' => $id,
+                'description' => $description,
+                'off' => false,
+            ],
+            'children' => [],
+        ];
+    }
+
+    /**
+     * Puts the fields of a page that name a section (their "section" key, the id of a section of $sections)
+     * inside it. The fields of a section must follow one another.
+     *
+     * @param list<array<string, mixed>> $nodes
+     * @param array<string, array<string, mixed>> $sections
+     * @return list<array<string, mixed>>
+     * @throws ToolException
+     */
+    public function nest(array $nodes, array $sections): array
+    {
+        $children = [];
+        $closed = [];
+        $open = null;
+        foreach ($nodes as $node) {
+            $id = $node['section'] ?? null;
+            unset($node['section']);
+            if (!is_string($id) || !isset($sections[$id])) {
+                if ($open !== null) {
+                    $closed[$open] = true;
+                }
+                $open = null;
+                $children[] = $node;
+                continue;
+            }
+            if ($open !== $id) {
+                if (isset($closed[$id])) {
+                    throw new ToolException(sprintf(
+                        'The fields of the section "%s" must stay together: another field is between them.',
+                        (string) ($sections[$id]['properties']['title'] ?? $id)
+                    ));
+                }
+                if ($open !== null) {
+                    $closed[$open] = true;
+                }
+                $open = $id;
+                $children[] = $sections[$id];
+            }
+            $last = array_key_last($children);
+            $children[$last]['children'][] = $node;
+        }
+
+        return $children;
+    }
+
+    /**
+     * Adds a field to the children of a flat page. A field with a "sectionTitle" joins the section of that title on
+     * the page, right after its last field, or starts a new section at the end of the page.
+     *
+     * @param list<array<string, mixed>> $children
+     * @param array<string, mixed> $node
+     * @param array<string, array<string, mixed>> $sections
+     */
+    public function place(array &$children, array $node, array &$sections): void
+    {
+        $title = $node['sectionTitle'] ?? null;
+        $description = $node['sectionDescription'] ?? '';
+        unset($node['sectionTitle'], $node['sectionDescription']);
+        if (!is_string($title)) {
+            $children[] = $node;
+
+            return;
+        }
+
+        $id = null;
+        $last = null;
+        foreach ($children as $index => $child) {
+            $childSection = $child['section'] ?? null;
+            if (
+                is_string($childSection) && isset($sections[$childSection])
+                && ($id === null || $childSection === $id)
+                && mb_strtolower((string) $sections[$childSection]['properties']['title']) === mb_strtolower($title)
+            ) {
+                $id = $childSection;
+                $last = $index;
+            }
+        }
+        if ($id === null) {
+            $highest = 0;
+            foreach (array_keys($sections) as $existing) {
+                if (preg_match('/^bfQuickModeSection([0-9]+)$/D', (string) $existing, $matches) === 1) {
+                    $highest = max($highest, (int) $matches[1]);
+                }
+            }
+            $id = 'bfQuickModeSection' . ($highest + 1);
+            $sections[$id] = $this->section($id, $title, is_string($description) ? $description : '');
+        }
+        $node['section'] = $id;
+        array_splice($children, $last === null ? count($children) : $last + 1, 0, [$node]);
+    }
+
+    /**
+     * The tree with the fields of each section back on their page, each marked with its section id,
+     * and the sections themselves. A section left without field is dropped.
+     *
+     * @param QuickModeTree $tree
+     * @return array{0: QuickModeTree, 1: array<string, array<string, mixed>>}
+     */
+    public function flatten(array $tree): array
+    {
+        $sections = [];
+        foreach ($tree['children'] as $pageIndex => $page) {
+            $flat = [];
+            foreach ($page['children'] as $node) {
+                if (($node['properties']['type'] ?? null) !== 'section') {
+                    $flat[] = $node;
+                    continue;
+                }
+                $id = (string) $node['attributes']['id'];
+                $children = $node['children'];
+                $node['children'] = [];
+                $sections[$id] = $node;
+                foreach ($children as $child) {
+                    $child['section'] = $id;
+                    $flat[] = $child;
+                }
+            }
+            $tree['children'][$pageIndex]['children'] = $flat;
+        }
+
+        return [$tree, $sections];
+    }
+
+    /**
      * @return QuickModeTree
      * @throws ToolException
      */
@@ -241,7 +408,7 @@ final class McpQuickModeTree
             }
             $pageIds[$pageId] = true;
 
-            foreach ($page['children'] as $node) {
+            foreach ($this->pageElements($page['children'], $quickmodeIds) as $node) {
                 if (!is_array($node)) {
                     throw new ToolException('This form contains a malformed field that cannot be safely preserved.');
                 }
@@ -307,6 +474,46 @@ final class McpQuickModeTree
     }
 
     /**
+     * The fields of a page, those inside its sections included, once its sections are checked: a section holds
+     * only fields, has a text title and an id of its own.
+     *
+     * @param array<mixed> $children
+     * @param array<string, true> $ids Ids met so far.
+     * @return list<mixed>
+     * @throws ToolException
+     */
+    private function pageElements(array $children, array &$ids): array
+    {
+        $elements = [];
+        foreach ($children as $node) {
+            if (!is_array($node) || ($node['properties']['type'] ?? null) !== 'section') {
+                $elements[] = $node;
+                continue;
+            }
+            $id = $node['attributes']['id'] ?? null;
+            $properties = $node['properties'];
+            if (
+                !is_array($node['attributes'] ?? null) || !is_string($id) || isset($ids[$id])
+                || !in_array($properties['bfType'] ?? null, ['normal', 'section'], true)
+                || !is_string($properties['title'] ?? null) || mb_strlen($properties['title']) > 255
+                || !is_string($properties['description'] ?? '') || !is_array($node['children'] ?? null)
+                || !array_is_list($node['children'])
+            ) {
+                throw new ToolException('This form has a section that the MCP field editor cannot safely preserve.');
+            }
+            foreach ($node['children'] as $child) {
+                if (is_array($child) && ($child['properties']['type'] ?? null) === 'section') {
+                    throw new ToolException('This form has sections inside sections, which the MCP field editor cannot safely preserve.');
+                }
+            }
+            $ids[$id] = true;
+            array_push($elements, ...$node['children']);
+        }
+
+        return $elements;
+    }
+
+    /**
      * @param array<string, mixed> $tree
      * @phpstan-assert QuickModeTree $tree
      * @throws ToolException
@@ -335,7 +542,15 @@ final class McpQuickModeTree
                 throw new ToolException('This form has a malformed page that the MCP field editor cannot safely preserve.');
             }
 
+            $nodes = [];
             foreach ($page['children'] as $node) {
+                if (is_array($node) && ($node['properties']['type'] ?? null) === 'section' && is_array($node['children'] ?? null)) {
+                    array_push($nodes, ...$node['children']);
+                    continue;
+                }
+                $nodes[] = $node;
+            }
+            foreach ($nodes as $node) {
                 if (
                     !is_array($node)
                     || !is_array($node['attributes'] ?? null)

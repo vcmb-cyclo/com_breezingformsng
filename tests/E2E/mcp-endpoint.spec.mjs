@@ -258,7 +258,7 @@ test.describe('MCP endpoint', () => {
         expect(saved.structuredContent).toEqual(expect.objectContaining({
             id: formId, editor: 'quickmode', published: true, pages: 2,
             settings: expect.objectContaining({ notification_address_set: true, width: 90, widthmode: 1 }),
-            quickmode_pages: expect.arrayContaining([{ page: 2, intro_text: 'Describe your request in detail.', intro_is_rich: false }]),
+            quickmode_pages: expect.arrayContaining([{ page: 2, intro_text: 'Describe your request in detail.', intro_is_rich: false, sections: [] }]),
             visibility_rules: [{
                 target: 'message', source: 'topic', operator: 'equals', value: 'support', visible: true,
             }],

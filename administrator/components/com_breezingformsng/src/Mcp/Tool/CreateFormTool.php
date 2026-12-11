@@ -36,7 +36,7 @@ final class CreateFormTool implements McpTool
     #[\Override]
     public function description(): string
     {
-        return 'Creates an unpublished BreezingForms NG form with an optional plain-text first-page introduction and up to 30 text, textarea, number, select, radio, checkbox-group or checkbox fields. Text fields can use safe email, URL, phone, date/time, country or address widgets. '
+        return 'Creates an unpublished BreezingForms NG form with an optional plain-text first-page introduction and up to 30 text, textarea, number, select, radio, checkbox-group or checkbox fields, optionally grouped in titled sections (give consecutive fields the same section title; a section is a framed group with its title as legend). Text fields can use safe email, URL, phone, date/time, country or address widgets. '
             . 'Text, textarea, number, select and radio fields can use the standard non-empty validation; custom scripts, other validations, integrations, file uploads, payments and notification destinations are not configured.';
     }
 
@@ -78,6 +78,8 @@ final class CreateFormTool implements McpTool
                             'value' => ['type' => 'string', 'maxLength' => 255, 'description' => 'Submitted value for a checkbox field; defaults to "1".'],
                             'required' => ['type' => 'boolean', 'description' => 'Make a text, textarea, number, select, radio or checkbox field required; a required checkbox must be ticked. A required radio field needs at least two choices.'],
                             'required_message' => ['type' => 'string', 'maxLength' => 255, 'description' => 'Optional plain-text message shown when a required field is empty.'],
+                            'section' => ['type' => 'string', 'maxLength' => 255, 'description' => 'Optional title of a section (a titled visual separation inside the page) that holds this field. Consecutive fields with the same title share one section.'],
+                            'section_description' => ['type' => 'string', 'maxLength' => 1000, 'description' => 'Optional plain-text description of the section, used when the section is created; needs section.'],
                             'options' => [
                                 'type' => 'array',
                                 'maxItems' => 30,

@@ -29,7 +29,10 @@ use Vcmb\Component\BreezingformsNG\Site\Service\Widget\WidgetOptions;
  * @phpstan-type QuickModeElement array{
  *     attributes: array{class?: string, id: string, mdata?: string},
  *     properties: array<string, mixed>,
- *     children: list<never>
+ *     children: list<never>,
+ *     section?: string,
+ *     sectionTitle?: string,
+ *     sectionDescription?: string
  * }
  * @phpstan-type QuickModePage array{
  *     attributes: array{class?: string, id: string, mdata?: string},
@@ -272,7 +275,7 @@ final class McpFormWriter
 
     /**
      * @param array<string, mixed> $arguments
-     * @return array{id: int, added: list<string>, updated: list<string>, removed: list<string>, pages_added: int, pages_updated: list<int>, pages_removed: list<int>, visibility_rules_updated: bool, visibility_rule_count: int, pages_reordered: bool, field_pages_reordered: list<int>, field_count: int, version: ?int, versioned: bool, contentbuilder_synced: bool, warnings?: list<string>}
+     * @return array{id: int, added: list<string>, updated: list<string>, removed: list<string>, pages_added: int, pages_updated: list<int>, pages_removed: list<int>, sections_updated: list<string>, visibility_rules_updated: bool, visibility_rule_count: int, pages_reordered: bool, field_pages_reordered: list<int>, field_count: int, version: ?int, versioned: bool, contentbuilder_synced: bool, warnings?: list<string>}
      * @throws ToolException
      */
     public function manageFields(array $arguments, User $user): array
@@ -338,6 +341,9 @@ final class McpFormWriter
 
         $tree = $this->managedTree($id);
         $originalTree = $tree;
+        // The fields are handled on their page, whatever their section; the sections are put back when saving.
+        [$tree, $sectionNodes] = $this->tree->flatten($tree);
+        $flatTree = $tree;
         $current = [];
         $currentPages = [];
         $currentNodeIds = [];
@@ -385,6 +391,20 @@ final class McpFormWriter
                 throw new ToolException(sprintf('Page %d does not exist on this form.', $field['page']));
             }
         }
+        $sectionUpdates = $arguments['update_sections'] ?? [];
+        if (!is_array($sectionUpdates) || !array_is_list($sectionUpdates) || count($sectionUpdates) > 30) {
+            throw new ToolException('Section updates must be a list of at most 30 items.');
+        }
+        foreach ($sectionUpdates as $sectionUpdate) {
+            if (
+                !is_array($sectionUpdate) || !is_int($sectionUpdate['page'] ?? null)
+                || $sectionUpdate['page'] < 1 || $sectionUpdate['page'] > $targetPageCount
+                || !is_string($sectionUpdate['title'] ?? null)
+                || !array_key_exists('new_title', $sectionUpdate) && !array_key_exists('description', $sectionUpdate)
+            ) {
+                throw new ToolException('Each section update must give the page and the current title of the section, and a new title or a description.');
+            }
+        }
         $updates = $arguments['update'] ?? [];
         $removals = $arguments['remove'] ?? [];
         if (
@@ -395,7 +415,7 @@ final class McpFormWriter
         }
         if (
             $add === [] && $updates === [] && $removals === [] && $pagesToAdd === 0
-            && $pagesToRemove === [] && $pageIntroByNumber === []
+            && $pagesToRemove === [] && $pageIntroByNumber === [] && $sectionUpdates === []
             && !$visibilityRulesProvided && !$reorder
         ) {
             throw new ToolException('Give at least one field or page change to make.');
@@ -482,6 +502,9 @@ final class McpFormWriter
                 && array_intersect_key($change, ['type' => 1, 'size' => 1, 'max_length' => 1]) !== []
             ) {
                 throw new ToolException('A field that uses a widget (phone, date and time, country or address) cannot change type, size or maximum length through MCP; edit it in the QuickMode editor.');
+            }
+            if (array_key_exists('section', $change)) {
+                $change['section'] = $this->input->normalizeSectionTitle($change['section']);
             }
             if (
                 array_key_exists('page', $change)
@@ -758,7 +781,13 @@ final class McpFormWriter
                         $this->applyRequiredConfiguration($node['properties'], $change['requiredConfig']);
                     }
                     $targetPage = $change['page'] ?? $currentPages[$key];
-                    if ($targetPage !== $pageIndex + 1) {
+                    $sectionChange = array_key_exists('section', $change);
+                    if ($targetPage !== $pageIndex + 1 || $sectionChange) {
+                        // A field that changes page or section leaves its section; it joins another one by title.
+                        unset($node['section']);
+                        if ($sectionChange && $change['section'] !== '') {
+                            $node['sectionTitle'] = $change['section'];
+                        }
                         $movedFields[$targetPage - 1][] = $node;
                         $updated[] = $this->stringValue($node['properties']['bfName'] ?? null);
                         continue;
@@ -804,14 +833,21 @@ final class McpFormWriter
 
         foreach ($resultPages as $pageKey => &$page) {
             $pageIndex = (int) $pageKey;
+            $pageNodes = $page['children'] ?? [];
             foreach ($movedFields[$pageIndex] ?? [] as $node) {
-                $page['children'][] = $node;
+                $this->tree->place($pageNodes, $node, $sectionNodes);
             }
             foreach ($add as $field) {
                 if ($field['page'] === $pageIndex + 1) {
-                    $page['children'][] = $this->elementNode($field, count($page['children'] ?? []) + 1);
+                    $node = $this->elementNode($field, count($pageNodes) + 1);
+                    if ($field['section'] !== '') {
+                        $node['sectionTitle'] = $field['section'];
+                        $node['sectionDescription'] = $field['section_description'];
+                    }
+                    $this->tree->place($pageNodes, $node, $sectionNodes);
                 }
             }
+            $page['children'] = $pageNodes;
             if (!isset($page['children']) || !is_array($page['children'])) {
                 throw new ToolException('This form has a malformed page that cannot be safely saved.');
             }
@@ -825,6 +861,36 @@ final class McpFormWriter
             unset($node);
         }
         unset($page);
+
+        $sectionsUpdated = [];
+        foreach ($sectionUpdates as $sectionUpdate) {
+            $sectionId = null;
+            foreach ($resultPages[$sectionUpdate['page'] - 1]['children'] as $node) {
+                $nodeSection = $node['section'] ?? null;
+                if (
+                    is_string($nodeSection) && isset($sectionNodes[$nodeSection])
+                    && mb_strtolower((string) $sectionNodes[$nodeSection]['properties']['title']) === mb_strtolower(trim($sectionUpdate['title']))
+                ) {
+                    $sectionId = $nodeSection;
+                    break;
+                }
+            }
+            if ($sectionId === null) {
+                throw new ToolException(sprintf('Page %d has no section titled "%s".', $sectionUpdate['page'], $sectionUpdate['title']));
+            }
+            if (array_key_exists('new_title', $sectionUpdate)) {
+                $newTitle = $this->input->normalizeSectionTitle($sectionUpdate['new_title']);
+                if ($newTitle === '') {
+                    throw new ToolException('A section needs a title.');
+                }
+                $sectionNodes[$sectionId]['properties']['title'] = $newTitle;
+                $sectionNodes[$sectionId]['data']['title'] = $newTitle;
+            }
+            if (array_key_exists('description', $sectionUpdate)) {
+                $sectionNodes[$sectionId]['properties']['description'] = $this->input->normalizeSectionDescription($sectionUpdate['description']);
+            }
+            $sectionsUpdated[] = (string) $sectionNodes[$sectionId]['properties']['title'];
+        }
 
         $pagesRemoved = [];
         foreach ($resultPages as $pageKey => $page) {
@@ -870,7 +936,7 @@ final class McpFormWriter
             /** @var list<QuickModePage> $resultPages Nothing was added or removed: a reorder comes alone. */
             $before = $resultPages;
             if ($reorderPages) {
-                $this->assertPagesCanBeReordered($form, $originalTree, $arguments['page_order']);
+                $this->assertPagesCanBeReordered($form, $flatTree, $arguments['page_order']);
                 $resultPages = McpReorder::pages($resultPages, $arguments['page_order']);
             } else {
                 $resultPages = McpReorder::fields($resultPages, $arguments['field_order']);
@@ -885,6 +951,9 @@ final class McpFormWriter
         $tree['properties']['description'] = (string) $form->description;
         $tree['properties']['mailNotification'] = (int) ($form->emailntf ?? 0) > 0;
         $tree['properties']['mailRecipient'] = (string) ($form->emailadr ?? '');
+        foreach ($resultPages as $pageKey => $page) {
+            $resultPages[$pageKey]['children'] = $this->tree->nest($page['children'], $sectionNodes);
+        }
         $tree['children'] = $resultPages;
 
         if ((int) ($form->checked_out ?? 0) > 0 || !$this->forms->checkout($id)) {
@@ -946,6 +1015,7 @@ final class McpFormWriter
             'pages_added' => $pagesToAdd,
             'pages_updated' => $pagesUpdated,
             'pages_removed' => $pagesRemoved,
+            'sections_updated' => $sectionsUpdated,
             'visibility_rules_updated' => $visibilityRulesProvided,
             'visibility_rule_count' => $visibilityRulesProvided ? count($visibilityRules) : 0,
             'pages_reordered' => $reorderPages,
@@ -1040,13 +1110,13 @@ final class McpFormWriter
         }
     }
 
-    /** @return list<array{type: string, name: string, label: string, placeholder: string, hint: string, size: string, width: string, height: string, default_value: string, max_length: int, min: string, max: string, step: string, readonly: bool, widget: string, options: list<array{label: string, value: string, selected: bool}>, multiple: bool, checked: bool, value: string, required: bool, required_message: string, page: int}> */
+    /** @return list<array{type: string, name: string, label: string, placeholder: string, hint: string, size: string, width: string, height: string, default_value: string, max_length: int, min: string, max: string, step: string, readonly: bool, widget: string, options: list<array{label: string, value: string, selected: bool}>, multiple: bool, checked: bool, value: string, required: bool, required_message: string, page: int, section: string, section_description: string}> */
     private function normalizeFields(mixed $fields): array
     {
         return $this->input->normalizeFields($fields);
     }
 
-    /** @param list<array{type: string, name: string, label: string, placeholder: string, hint: string, size: string, width: string, height: string, default_value: string, max_length: int, min: string, max: string, step: string, readonly: bool, widget: string, options: list<array{label: string, value: string, selected: bool}>, multiple: bool, checked: bool, value: string, required: bool, required_message: string, page: int}> $fields
+    /** @param list<array{type: string, name: string, label: string, placeholder: string, hint: string, size: string, width: string, height: string, default_value: string, max_length: int, min: string, max: string, step: string, readonly: bool, widget: string, options: list<array{label: string, value: string, selected: bool}>, multiple: bool, checked: bool, value: string, required: bool, required_message: string, page: int, section: string, section_description: string}> $fields
      *  @return array<string, mixed>
      */
     private function quickmodeTree(string $name, string $title, string $description, array $fields, string $pageIntro): array
@@ -1054,7 +1124,7 @@ final class McpFormWriter
         return $this->tree->create($name, $title, $description, $fields, $pageIntro);
     }
 
-    /** @param array{type: string, name: string, label: string, placeholder: string, hint: string, size: string, width: string, height: string, default_value: string, max_length: int, min: string, max: string, step: string, readonly: bool, widget: string, options: list<array{label: string, value: string, selected: bool}>, multiple: bool, checked: bool, value: string, required: bool, required_message: string, page: int} $field
+    /** @param array{type: string, name: string, label: string, placeholder: string, hint: string, size: string, width: string, height: string, default_value: string, max_length: int, min: string, max: string, step: string, readonly: bool, widget: string, options: list<array{label: string, value: string, selected: bool}>, multiple: bool, checked: bool, value: string, required: bool, required_message: string, page: int, section: string, section_description: string} $field
      *  @return array<string, mixed>
      */
     private function elementNode(array $field, int $order): array

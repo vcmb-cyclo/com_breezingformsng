@@ -58,7 +58,7 @@ final class McpFormInputNormalizer
     }
 
     /**
-     * @return list<array{type: string, name: string, label: string, placeholder: string, hint: string, size: string, width: string, height: string, default_value: string, max_length: int, min: string, max: string, step: string, readonly: bool, widget: string, options: list<array{label: string, value: string, selected: bool}>, multiple: bool, checked: bool, value: string, required: bool, required_message: string, page: int}>
+     * @return list<array{type: string, name: string, label: string, placeholder: string, hint: string, size: string, width: string, height: string, default_value: string, max_length: int, min: string, max: string, step: string, readonly: bool, widget: string, options: list<array{label: string, value: string, selected: bool}>, multiple: bool, checked: bool, value: string, required: bool, required_message: string, page: int, section: string, section_description: string}>
      * @throws ToolException
      */
     public function normalizeFields(mixed $fields): array
@@ -203,6 +203,12 @@ final class McpFormInputNormalizer
                 throw new ToolException('A field page must be a positive page number.');
             }
 
+            $section = $this->normalizeSectionTitle($field['section'] ?? '');
+            $sectionDescription = $this->normalizeSectionDescription($field['section_description'] ?? '');
+            if ($section === '' && $sectionDescription !== '') {
+                throw new ToolException('A section description needs the section title in the same field.');
+            }
+
             $key = strtolower($name);
             if (isset($names[$key])) {
                 throw new ToolException('Field names must be unique within the form.');
@@ -231,6 +237,8 @@ final class McpFormInputNormalizer
                 'required' => $required,
                 'required_message' => $requiredMessage,
                 'page' => $page,
+                'section' => $section,
+                'section_description' => $sectionDescription,
             ];
         }
 
@@ -250,6 +258,31 @@ final class McpFormInputNormalizer
         }
 
         return $widget;
+    }
+
+    /** The title of a section of a page; an empty string means the field is not in a section. */
+    public function normalizeSectionTitle(mixed $title): string
+    {
+        if (!is_string($title) || mb_strlen(trim($title)) > 255 || preg_match('/[\x00-\x1F\x7F]/u', $title) === 1) {
+            throw new ToolException('A section title must be single-line plain text of at most 255 characters.');
+        }
+        $title = trim($title);
+        $this->assertPlainText($title);
+
+        return $title;
+    }
+
+    public function normalizeSectionDescription(mixed $description): string
+    {
+        if (!is_string($description) || mb_strlen($description) > 1000) {
+            throw new ToolException('A section description must be plain text of at most 1000 characters.');
+        }
+        $description = trim($description);
+        if (strpbrk($description, '<>{}') !== false) {
+            throw new ToolException('A section description cannot contain markup or module/plugin syntax.');
+        }
+
+        return $description;
     }
 
     public function normalizePageIntro(mixed $intro): string
