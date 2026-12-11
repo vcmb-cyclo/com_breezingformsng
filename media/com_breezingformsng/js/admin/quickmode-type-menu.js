@@ -5,7 +5,8 @@
  * dispatches "bfng:type-sync" after setting its value from a script.
  *
  * A select marked data-bfng-type-panel opens a panel instead of a list: a search (names and
- * data-keywords of the options), the last choices and one column for each family.
+ * data-keywords of the options), the last choices and one column for each family. "bfng:type-pick"
+ * opens that panel next to detail.anchor and hands the choice to detail.choose instead of the select.
  */
 (function () {
 	'use strict';
@@ -64,6 +65,7 @@ function enhancePanel(select) {
 	var items = [];
 	var active = -1;
 	var currentUserValueKey = '';
+	var pick = null;
 	var storageKey = select.dataset.storageKey || 'bfng-type-recent';
 
 	button.type = 'button';
@@ -165,7 +167,7 @@ function enhancePanel(select) {
 				item.setAttribute('aria-describedby', subheading.id);
 			}
 			item.setAttribute('role', 'option');
-			item.setAttribute('aria-selected', option.value === select.value || matchesCurrentUserValue ? 'true' : 'false');
+			item.setAttribute('aria-selected', (!pick && option.value === select.value) || matchesCurrentUserValue ? 'true' : 'false');
 			item.textContent = option.textContent.trim();
 			item.dataset.value = option.value;
 			if (matchesCurrentUserValue) {
@@ -288,7 +290,7 @@ function enhancePanel(select) {
 				&& isEnabled(item);
 		});
 
-		if (current >= 0 && search.value === '') {
+		if (!pick && current >= 0 && search.value === '') {
 			return current;
 		}
 
@@ -336,9 +338,14 @@ function enhancePanel(select) {
 		}
 	}
 
+	// What the panel hangs from, and what gets the focus back.
+	function anchor() {
+		return pick ? pick.anchor : button;
+	}
+
 	// Fixed to the viewport, wider than the button, never outside the window.
 	function place() {
-		var rect = button.getBoundingClientRect();
+		var rect = anchor().getBoundingClientRect();
 		var width = Math.min(760, window.innerWidth - 16);
 		var below = window.innerHeight - rect.bottom;
 		var above = below < 320 && rect.top > below;
@@ -361,7 +368,7 @@ function enhancePanel(select) {
 		render();
 		panel.hidden = false;
 		place();
-		button.setAttribute('aria-expanded', 'true');
+		button.setAttribute('aria-expanded', pick ? 'false' : 'true');
 		search.focus();
 		setActive(firstActive());
 	}
@@ -376,8 +383,13 @@ function enhancePanel(select) {
 		var value = item.dataset.value;
 
 		close();
-		button.focus();
+		anchor().focus();
 		remember(value);
+
+		if (pick) {
+			pick.choose(value);
+			return;
+		}
 
 		if (value === select.value) {
 			return;
@@ -390,6 +402,7 @@ function enhancePanel(select) {
 
 	button.addEventListener('click', function () {
 		if (panel.hidden) {
+			pick = null;
 			open();
 		} else {
 			close();
@@ -399,6 +412,7 @@ function enhancePanel(select) {
 	button.addEventListener('keydown', function (event) {
 		if (panel.hidden && (event.key === 'ArrowDown' || event.key === 'ArrowUp')) {
 			event.preventDefault();
+			pick = null;
 			open();
 		}
 	});
@@ -414,12 +428,12 @@ function enhancePanel(select) {
 		if (key === 'Tab') {
 			// Back to the button first, so that Tab goes on from there.
 			close();
-			button.focus();
+			anchor().focus();
 		} else if (key === 'Escape') {
 			event.preventDefault();
 			event.stopPropagation();
 			close();
-			button.focus();
+			anchor().focus();
 		} else if (key === 'ArrowDown' || key === 'ArrowUp') {
 			event.preventDefault();
 			move(key === 'ArrowDown' ? 1 : -1);
@@ -471,6 +485,11 @@ function enhancePanel(select) {
 
 	select.addEventListener('bfng:type-sync', function () {
 		showChoice(select, wrapper, buttonText);
+	});
+
+	select.addEventListener('bfng:type-pick', function (event) {
+		pick = event.detail;
+		open();
 	});
 
 	panel.appendChild(search);
