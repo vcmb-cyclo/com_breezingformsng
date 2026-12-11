@@ -242,6 +242,7 @@ class HtmlView extends BaseHtmlView
         Text::script('COM_BREEZINGFORMSNG_AJAX_STATE_ERROR');
         Text::script('COM_BREEZINGFORMSNG_QM_SOFORT_REMOVED');
         Text::script('COM_BREEZINGFORMSNG_QM_SOFORT_ONLY_UNPUBLISHED');
+        Text::script('COM_BREEZINGFORMSNG_QM_TREE_ADD_ELEMENT');
         Text::script('COM_BREEZINGFORMSNG_QM_TREE_COPY');
         Text::script('COM_BREEZINGFORMSNG_QM_TREE_RENAME');
         Text::script('COM_BREEZINGFORMSNG_QM_TREE_PASTE');

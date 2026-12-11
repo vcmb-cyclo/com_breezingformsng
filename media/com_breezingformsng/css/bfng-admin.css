@@ -273,6 +273,25 @@ joomla-toolbar-button[task="save"] { position: relative; overflow: visible; }
 .bfng-save-change-count[hidden] { display: none; }
 [data-bs-theme="dark"] .bfng-save-change-count { background: #dba449; color: #131720; }
 
+/* The right-click menu of the form tree: jsTree only ships a light one. */
+[data-bs-theme="dark"] .vakata-context {
+  background: var(--body-bg, #1c1f2a);
+  border-color: var(--border-color, #495057);
+  box-shadow: 0 4px 12px rgb(0 0 0 / 50%);
+}
+[data-bs-theme="dark"] .vakata-context li > a {
+  color: var(--body-color, #dee2e6);
+  text-shadow: none;
+}
+[data-bs-theme="dark"] .vakata-context li > a .vakata-contextmenu-sep {
+  background: var(--border-color, #495057);
+  border-color: transparent;
+}
+[data-bs-theme="dark"] .vakata-context li > a:hover,
+[data-bs-theme="dark"] .vakata-context .vakata-context-hover > a {
+  background-color: rgb(255 255 255 / 10%);
+}
+
 /* .bfng-tree: cosmetic layer only, over jTree's own tree_component.css.
    jTree owns collapse/expand via .tree li.open/.closed toggling display
    on the nested <ul> - none of that is touched here, only color/spacing
