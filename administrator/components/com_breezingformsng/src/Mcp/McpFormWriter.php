@@ -10,6 +10,7 @@ namespace Vcmb\Component\BreezingformsNG\Administrator\Mcp;
 
 \defined('_JEXEC') or die;
 
+use Joomla\CMS\Language\Text;
 use Joomla\CMS\User\User;
 use Joomla\Database\DatabaseInterface;
 use Joomla\Database\ParameterType;
@@ -26,17 +27,17 @@ use Vcmb\Component\BreezingformsNG\Site\Service\Widget\WidgetOptions;
  * Creates forms and applies bounded, permission-checked updates through MCP.
  *
  * @phpstan-type QuickModeElement array{
- *     attributes: array{id: string},
+ *     attributes: array{class?: string, id: string, mdata?: string},
  *     properties: array<string, mixed>,
  *     children: list<never>
  * }
  * @phpstan-type QuickModePage array{
- *     attributes: array{id: string},
+ *     attributes: array{class?: string, id: string, mdata?: string},
  *     properties: array<string, mixed>,
  *     children: list<QuickModeElement>
  * }
  * @phpstan-type QuickModeTree array{
- *     attributes: array{id: string},
+ *     attributes: array{class?: string, id: string, mdata?: string},
  *     properties: array<string, mixed>,
  *     children: list<QuickModePage>
  * }
@@ -666,6 +667,9 @@ final class McpFormWriter
                             $node['properties'][$property] = $change[$property];
                         }
                     }
+                    if (array_key_exists('label', $change)) {
+                        $node['data']['title'] = $change['label'];
+                    }
                     if (array_key_exists('hint', $change)) {
                         $node['properties']['hint'] = $change['hint'];
                     }
@@ -735,7 +739,13 @@ final class McpFormWriter
         }
         for ($pageIndex = 0; $pageIndex < $pagesToAdd; $pageIndex++) {
             $resultPages[] = [
-                'attributes' => ['id' => 'bfQuickModePage' . ($highestPageId + $pageIndex + 1)],
+                'attributes' => [
+                    'class' => 'bfQuickModePageClass',
+                    'id' => 'bfQuickModePage' . ($highestPageId + $pageIndex + 1),
+                    'mdata' => '{"deletable":true,"type":"page"}',
+                ],
+                'state' => 'open',
+                'data' => ['title' => Text::_('COM_BREEZINGFORMSNG_PAGE') . ' ' . ($highestPageId + $pageIndex + 1)],
                 'properties' => [
                     'type' => 'page',
                     'pageNumber' => $highestPageId + $pageIndex + 1,
@@ -832,6 +842,7 @@ final class McpFormWriter
         }
         $tree['properties']['name'] = (string) $form->name;
         $tree['properties']['title'] = (string) $form->title;
+        $tree['data']['title'] = (string) $form->title;
         $tree['properties']['description'] = (string) $form->description;
         $tree['properties']['mailNotification'] = (int) ($form->emailntf ?? 0) > 0;
         $tree['properties']['mailRecipient'] = (string) ($form->emailadr ?? '');

@@ -36,7 +36,8 @@ final class ProcessorRuntimeContextInitializer
         int $formId,
         int $page,
         string $sitePath,
-        string $siteUrl
+        string $siteUrl,
+        bool $preview = false
     ): ProcessorRuntimeContext {
         $requestMetadata = $this->requestMetadataResolver->resolve(
             $application->getInput()->server->getString('REMOTE_ADDR', ''),
@@ -47,7 +48,7 @@ final class ProcessorRuntimeContextInitializer
         $displayContext = $this->displayContextResolver->resolve(
             $formId,
             (int) $formrow->runmode,
-            (bool) $formrow->published,
+            (bool) $formrow->published || $preview,
             $siteUrl
         );
         $formPaths = $this->formPathResolver->resolve(

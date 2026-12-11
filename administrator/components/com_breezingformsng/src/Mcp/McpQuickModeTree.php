@@ -19,17 +19,17 @@ use Vcmb\Component\BreezingformsNG\Site\Service\Submission\RequiredAnswerValidat
  * Builds and validates the bounded QuickMode tree handled by MCP writes.
  *
  * @phpstan-type QuickModeElement array{
- *     attributes: array{id: string},
+ *     attributes: array{class?: string, id: string, mdata?: string},
  *     properties: array<string, mixed>,
  *     children: list<never>
  * }
  * @phpstan-type QuickModePage array{
- *     attributes: array{id: string},
+ *     attributes: array{class?: string, id: string, mdata?: string},
  *     properties: array<string, mixed>,
  *     children: list<QuickModeElement>
  * }
  * @phpstan-type QuickModeTree array{
- *     attributes: array{id: string},
+ *     attributes: array{class?: string, id: string, mdata?: string},
  *     properties: array<string, mixed>,
  *     children: list<QuickModePage>
  * }
@@ -55,7 +55,10 @@ final class McpQuickModeTree
         }
 
         return [
-            'attributes' => ['id' => 'bfQuickModeForm'],
+            // The editor chooses the properties panel from the class: a node without it shows an empty panel.
+            'attributes' => ['class' => 'bfQuickModeRootClass', 'id' => 'bfQuickModeRoot', 'mdata' => '{"type":"root"}'],
+            'state' => 'open',
+            'data' => ['title' => $title],
             'properties' => [
                 'type' => 'root',
                 'name' => $name,
@@ -77,7 +80,13 @@ final class McpQuickModeTree
                 'useDefaultErrors' => true,
             ],
             'children' => [[
-                'attributes' => ['id' => 'bfQuickModePage1'],
+                'attributes' => [
+                    'class' => 'bfQuickModePageClass',
+                    'id' => 'bfQuickModePage1',
+                    'mdata' => '{"deletable":true,"type":"page"}',
+                ],
+                'state' => 'open',
+                'data' => ['title' => trim(Text::_('COM_BREEZINGFORMSNG_PAGE')) . ' 1'],
                 'properties' => ['type' => 'page', 'pageNumber' => 1, 'pageIntro' => $pageIntro],
                 'children' => $children,
             ]],
@@ -170,7 +179,12 @@ final class McpQuickModeTree
         }
 
         return [
-            'attributes' => ['id' => 'bfQuickModeElement' . $order . '_' . strtolower($field['name'])],
+            'attributes' => [
+                'class' => 'bfQuickModeElementClass',
+                'id' => 'bfQuickModeElement' . $order . '_' . strtolower($field['name']),
+                'mdata' => '{"deletable":true,"type":"element"}',
+            ],
+            'data' => ['title' => $field['label']],
             'properties' => $properties,
             'children' => [],
         ];
@@ -194,7 +208,7 @@ final class McpQuickModeTree
         $tree = json_decode($template, true);
         if (
             !is_array($tree) || !is_array($tree['attributes'] ?? null)
-            || ($tree['attributes']['id'] ?? null) !== 'bfQuickModeForm'
+            || ($tree['attributes']['id'] ?? null) !== 'bfQuickModeRoot'
             || !is_array($tree['properties'] ?? null) || !is_array($tree['children'] ?? null) || $tree['children'] === []
             || ($tree['properties']['type'] ?? null) !== 'root'
             || !is_array($tree['children'])

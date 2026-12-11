@@ -547,13 +547,7 @@ import { createQuickmodeClipboard } from 'com_breezingformsng.quickmode-clipboar
                             // treeModel.find(). The node currently being selected below
                             // keeps the same id either way, so this doesn't disturb it.
                             if (appScope.selectedTreeElement.attributes.id !== previousId) {
-                                if (originalPropertyFields.has(previousId)) {
-                                    originalPropertyFields.set(
-                                        appScope.selectedTreeElement.attributes.id,
-                                        originalPropertyFields.get(previousId)
-                                    );
-                                    originalPropertyFields.delete(previousId);
-                                }
+                                appScope.moveModifiedPropertyBaseline(previousId, appScope.selectedTreeElement.attributes.id);
                                 // Deferred: this whole block runs from inside jsTree's
                                 // own select_node.jstree handler, itself invoked while
                                 // jsTree is still executing its internal click handling.

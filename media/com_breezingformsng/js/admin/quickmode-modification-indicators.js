@@ -28,6 +28,14 @@ export function installQuickmodeModificationIndicators(appScope, history) {
         originalPropertyFields.set(selected.attributes.id, values);
     };
 
+    // A node renamed by an auto-commit keeps its baseline under the new id.
+    appScope.moveModifiedPropertyBaseline = function (fromId, toId) {
+        if (originalPropertyFields.has(fromId)) {
+            originalPropertyFields.set(toId, originalPropertyFields.get(fromId));
+            originalPropertyFields.delete(fromId);
+        }
+    };
+
     appScope.rememberModifiedPropertyField = function (target) {
         var selected = appScope.selectedTreeElement;
         var field = JQuery(target).closest('.bfng-field, #bfOptionsFieldsWrap .row.mb-3');

@@ -169,7 +169,7 @@ trait BuildsFormWriter
     private static function quickmodeTemplate(): string
     {
         return (string) json_encode([
-            'attributes' => ['id' => 'bfQuickModeForm'],
+            'attributes' => ['id' => 'bfQuickModeRoot'],
             'properties' => ['type' => 'root', 'submittedScriptCondidtion' => -1],
             'children' => [[
                 'attributes' => ['id' => 'bfQuickModePage1'],
