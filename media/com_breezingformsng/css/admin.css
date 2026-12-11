@@ -479,3 +479,13 @@ joomla-toolbar-button[data-bf-save-count="true"] { position: relative; overflow:
     margin-left: .35rem;
     vertical-align: middle;
 }
+
+/* Copy button at the far right of a script/piece source row, only for inline code. */
+.bfng-source-row .bfng-copy-code {
+    float: right;
+    margin-left: auto;
+}
+
+.bfng-source-row:not(:has(input[type="radio"][value="2"]:checked)) .bfng-copy-code {
+    display: none;
+}

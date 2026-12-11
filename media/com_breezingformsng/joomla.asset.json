@@ -337,6 +337,15 @@
     },
 
     {
+      "name": "com_breezingformsng.code-copy",
+      "type": "script",
+      "uri": "media/com_breezingformsng/js/admin/code-copy.js",
+      "dependencies": ["core", "editor-api"],
+      "attributes": {"type": "module"},
+      "version": "auto"
+    },
+
+    {
       "name": "com_breezingformsng.admin-form-dirty",
       "type": "script",
       "uri": "com_breezingformsng/js/admin/admin-form-dirty.js",

@@ -66,5 +66,6 @@ $bfDocument = $app->getDocument() ?? throw new \RuntimeException('The document i
 $bfDocument->getWebAssetManager()->useScript('com_breezingformsng.admin-form');
 $bfDocument->getWebAssetManager()->useScript('com_breezingformsng.admin-edit-history');
 $bfDocument->getWebAssetManager()->useScript('com_breezingformsng.form-mail-template');
+$bfDocument->getWebAssetManager()->useScript('com_breezingformsng.code-copy');
 $bfDocument->addScriptOptions('com_breezingformsng.admin-form', ['cancelTask' => 'forms.cancel']);
 ?>

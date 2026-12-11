@@ -1033,7 +1033,7 @@ use Joomla\CMS\Language\Text;
                                             <legend>
                                                 <?php echo Text::_('COM_BREEZINGFORMSNG_ADVANCED_ELEMENT_INITSCRIPT'); ?>
                                             </legend>
-                                            <div class="bfPropertyWrap bfng-field">
+                                            <div class="bfPropertyWrap bfng-field bfng-source-row">
                                                 <span
                                                     title="<?php echo bf_tooltipText(Text::_('COM_BREEZINGFORMSNG_QM_INITSCRIPT')); ?>">
                                                     <?php echo Text::_('COM_BREEZINGFORMSNG_TYPE') ?>
@@ -1058,6 +1058,7 @@ use Joomla\CMS\Language\Text;
                                                     type="radio" name="initType" id="bfInitTypeCustom" class="bfInitType"
                                                     value="2" />
                                                 <?php echo Text::_('COM_BREEZINGFORMSNG_CUSTOM') ?>
+                                                <?php echo \Vcmb\Component\BreezingformsNG\Administrator\Helper\FormsAdvancedOptionsHtml::copyCodeButton('bfInitCode'); ?>
                                             </div>
                                             <div id="bfInitScriptFlags" style="display:none">
                                                 <hr />
@@ -1105,7 +1106,7 @@ use Joomla\CMS\Language\Text;
                                             <legend>
                                                 <?php echo Text::_('COM_BREEZINGFORMSNG_ADVANCED_ELEMENT_ACTIONSCRIPT'); ?>
                                             </legend>
-                                            <div class="bfPropertyWrap bfng-field">
+                                            <div class="bfPropertyWrap bfng-field bfng-source-row">
                                                 <span
                                                     title="<?php echo bf_tooltipText(Text::_('COM_BREEZINGFORMSNG_QM_ACTIONSCRIPT')); ?>">
                                                     <?php echo Text::_('COM_BREEZINGFORMSNG_TYPE') ?>
@@ -1132,6 +1133,7 @@ use Joomla\CMS\Language\Text;
                                                     type="radio" name="actionType" id="bfActionTypeCustom" class="bfActionType"
                                                     value="2" />
                                                 <?php echo Text::_('COM_BREEZINGFORMSNG_CUSTOM') ?>
+                                                <?php echo \Vcmb\Component\BreezingformsNG\Administrator\Helper\FormsAdvancedOptionsHtml::copyCodeButton('bfActionCode'); ?>
                                             </div>
                                             <div id="bfActionScriptFlags" style="display:none">
                                                 <hr />

@@ -28,7 +28,7 @@ use Joomla\CMS\Language\Text;
                                             </span>
 
                                             <div>
-                                                <div class="bfPropertyWrap bfng-field">
+                                                <div class="bfPropertyWrap bfng-field bfng-source-row">
                                                     <label class="bfPropertyLabel bfng-field__label"
                                                         title="<?php echo bf_tooltipText(Text::_('COM_BREEZINGFORMSNG_QM_VALIDATION_TYPE')); ?>"
                                                         for="bfElementValidation">
@@ -53,6 +53,7 @@ use Joomla\CMS\Language\Text;
                                                         type="radio" name="validationType" id="bfValidationTypeCustom"
                                                         class="bfValidationType" value="2" />
                                                     <?php echo Text::_('COM_BREEZINGFORMSNG_CUSTOM') ?>
+                                                    <?php echo \Vcmb\Component\BreezingformsNG\Administrator\Helper\FormsAdvancedOptionsHtml::copyCodeButton('bfValidationCode'); ?>
                                                 </div>
 
                                                 <div id="bfValidationScriptFlags" style="display:none">
