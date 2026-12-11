@@ -521,8 +521,6 @@ import { createQuickmodeClipboard } from 'com_breezingformsng.quickmode-clipboar
                         window.dispatchEvent(new CustomEvent('bfqm:leaving'));
 
                         if (appScope.selectedTreeElement && appScope.selectedTreeElement !== node) {
-                            var previousId = appScope.selectedTreeElement.attributes.id;
-
                             switch (appScope.getNodeClass(appScope.selectedTreeElement)) {
                                 case 'bfQuickModeRootClass':
                                     appScope.saveFormProperties();
@@ -538,48 +536,21 @@ import { createQuickmodeClipboard } from 'com_breezingformsng.quickmode-clipboar
                                     break;
                             }
 
-                            // saveSelectedElementProperties() can rename the node
-                            // (item.attributes.id) as a side effect of this auto-commit.
-                            // The tree model's index already accounts for the new id
-                            // (rebuildIndex() runs there), but jsTree's own DOM/model
-                            // still shows the node under its old id until refreshed -
-                            // clicking it again would otherwise fail to resolve via
-                            // treeModel.find(). The node currently being selected below
-                            // keeps the same id either way, so this doesn't disturb it.
-                            if (appScope.selectedTreeElement.attributes.id !== previousId) {
-                                if (originalPropertyFields.has(previousId)) {
-                                    originalPropertyFields.set(
-                                        appScope.selectedTreeElement.attributes.id,
-                                        originalPropertyFields.get(previousId)
-                                    );
-                                    originalPropertyFields.delete(previousId);
-                                }
-                                // Deferred: this whole block runs from inside jsTree's
-                                // own select_node.jstree handler, itself invoked while
-                                // jsTree is still executing its internal click handling.
-                                // refresh() replaces the tree's entire DOM (this.element
-                                // .html(...)) - doing that synchronously, still on jsTree's
-                                // own call stack, risks it operating on elements ripped out
-                                // from under it a moment later. Let that unwind first.
-                                setTimeout(function () {
-                                    appScope.refreshTree();
-                                }, 0);
-                            } else {
-                                // Saving a label changes the canonical tree model, but
-                                // jsTree keeps its already-rendered text until explicitly
-                                // updated. A full refresh is only needed when the node id
-                                // changes above; set_text preserves the current selection.
-                                var instance = JQuery('#bfElementExplorer').jstree(true);
+                            // Saving a label changes the canonical tree model, but
+                            // jsTree keeps its already-rendered text until explicitly
+                            // updated; set_text preserves the current selection. The
+                            // id may have changed: renameTreeNode() already followed.
+                            var instance = JQuery('#bfElementExplorer').jstree(true);
+                            var savedId = appScope.selectedTreeElement.attributes.id;
 
-                                if (instance && instance.get_node(previousId)) {
-                                    instance.set_text(
-                                        previousId,
-                                        treeView.nodeLabel(
-                                            appScope.selectedTreeElement,
-                                            appScope.treeModel.getNodeType(appScope.selectedTreeElement) || 'default'
-                                        )
-                                    );
-                                }
+                            if (instance && instance.get_node(savedId)) {
+                                instance.set_text(
+                                    savedId,
+                                    treeView.nodeLabel(
+                                        appScope.selectedTreeElement,
+                                        appScope.treeModel.getNodeType(appScope.selectedTreeElement) || 'default'
+                                    )
+                                );
                             }
                         }
 
