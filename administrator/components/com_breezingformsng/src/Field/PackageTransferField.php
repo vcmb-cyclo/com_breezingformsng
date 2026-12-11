@@ -19,7 +19,7 @@ final class PackageTransferField extends FormField
 
     protected function getInput(): string
     {
-        $url = Route::_('index.php?option=com_breezingformsng&view=packages');
+        $url = Route::_('index.php?option=com_breezingformsng&view=packages', false);
         $label = Text::_('COM_BREEZINGFORMSNG_IMPORT_EXPORT');
 
         return '<a class="btn btn-primary" href="' . htmlspecialchars($url, ENT_QUOTES, 'UTF-8') . '">'
