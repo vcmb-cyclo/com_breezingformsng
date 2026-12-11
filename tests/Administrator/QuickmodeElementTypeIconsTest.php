@@ -23,7 +23,7 @@ final class QuickmodeElementTypeIconsTest extends TestCase
 
     /** @var array<string, array{string, list<string>}> family key => [kind, types in menu order] */
     private const FAMILIES = [
-        'INPUT' => ['input', ['Text', 'Textarea', 'Hidden', 'NumberInput', 'DateTime', 'Email', 'Phone', 'File', 'Address', 'Country', 'Url', 'Calendar', 'CalendarResponsive']],
+        'INPUT' => ['input', ['Text', 'Password', 'Textarea', 'Hidden', 'NumberInput', 'DateTime', 'Email', 'Phone', 'File', 'Address', 'Country', 'Url', 'Calendar', 'CalendarResponsive']],
         'CHOICE' => ['struct', ['RadioGroup', 'Select', 'Checkbox', 'CheckboxGroup', 'Consent', 'Slider']],
         'SECURITY_PAYMENT' => ['logic', ['Captcha', 'Robot', 'ReCaptcha', 'Stripe', 'PayPal', 'Signature']],
         'ACTION_VIEW' => ['static', ['SubmitButton', 'Summarize', 'Separator']],
@@ -67,14 +67,14 @@ final class QuickmodeElementTypeIconsTest extends TestCase
             }
         }
 
-        self::assertCount(28, array_unique($icons));
+        self::assertCount(29, array_unique($icons));
 
         // One color per type, in the light theme and in the dark one.
         $tokens = (string) file_get_contents(__DIR__ . '/../../media/com_breezingformsng/css/bfng-tokens.css');
         preg_match_all('/--bfng-type-\w+: (#[0-9a-f]{6});/', $tokens, $colors);
-        self::assertCount(56, $colors[1]);
-        self::assertCount(28, array_unique(array_slice($colors[1], 0, 28)));
-        self::assertCount(28, array_unique(array_slice($colors[1], 28)));
+        self::assertCount(58, $colors[1]);
+        self::assertCount(29, array_unique(array_slice($colors[1], 0, 29)));
+        self::assertCount(29, array_unique(array_slice($colors[1], 29)));
     }
 
     public function testFamilyLabelsAreTranslated(): void
