@@ -424,7 +424,10 @@ $paneErrors = ['php-pieces' => $missingPieces !== []];
             </div>
           </div>
           <div class="col-sm-9">
-            <div class="form-text mb-2"><?= Text::_('COM_BREEZINGFORMSNG_FORMS_MB_EMAIL_SOURCE_HINT'); ?></div>
+            <div class="d-flex gap-2 mb-2">
+              <div class="form-text mt-0"><?= Text::_('COM_BREEZINGFORMSNG_FORMS_MB_EMAIL_SOURCE_HINT'); ?></div>
+              <?= FormsAdvancedOptionsHtml::copyCodeButton('jf_email_custom_template'); ?>
+            </div>
             <?= $mailEditor->display('email_custom_template', htmlspecialchars((string) ($formOptions->email_custom_template ?? ''), ENT_QUOTES, 'UTF-8'), '100%', '400px', 60, 20, false, 'jf_email_custom_template'); ?>
           </div>
         </div>
@@ -535,7 +538,10 @@ $paneErrors = ['php-pieces' => $missingPieces !== []];
             </div>
           </div>
           <div class="col-sm-9">
-            <div class="form-text mb-2"><?= Text::_('COM_BREEZINGFORMSNG_FORMS_MB_EMAIL_SOURCE_HINT'); ?></div>
+            <div class="d-flex gap-2 mb-2">
+              <div class="form-text mt-0"><?= Text::_('COM_BREEZINGFORMSNG_FORMS_MB_EMAIL_SOURCE_HINT'); ?></div>
+              <?= FormsAdvancedOptionsHtml::copyCodeButton('jf_mb_email_custom_template'); ?>
+            </div>
             <?= $mailEditor->display('mb_email_custom_template', htmlspecialchars((string) ($formOptions->mb_email_custom_template ?? ''), ENT_QUOTES, 'UTF-8'), '100%', '400px', 60, 20, false, 'jf_mb_email_custom_template'); ?>
           </div>
         </div>
@@ -554,7 +560,7 @@ $paneErrors = ['php-pieces' => $missingPieces !== []];
         <div class="card-body">
           <div class="row mb-2">
             <label class="col-sm-3 col-form-label"<?= $labelTip('COM_BREEZINGFORMSNG_FORMS_SCRIPT_INIT_TIP'); ?>><?= Text::_('COM_BREEZINGFORMSNG_FORMS_SCRIPT_SOURCE'); ?></label>
-            <div class="col-sm-9 d-flex gap-3 bfng-source-row">
+            <div class="col-sm-9 d-flex gap-3">
               <?php foreach ([0 => 'JNONE', 1 => 'COM_BREEZINGFORMSNG_FORMS_LIBRARY', 2 => 'COM_BREEZINGFORMSNG_FORMS_INLINE'] as $v => $k): ?>
                 <div class="form-check">
                   <input class="form-check-input" type="radio" name="script1cond" id="s1c<?= $v; ?>" value="<?= $v; ?>"
@@ -562,13 +568,13 @@ $paneErrors = ['php-pieces' => $missingPieces !== []];
                   <label class="form-check-label" for="s1c<?= $v; ?>"><?= Text::_($k); ?></label>
                 </div>
               <?php endforeach; ?>
-              <?= FormsAdvancedOptionsHtml::copyCodeButton('jf_script1code'); ?>
             </div>
           </div>
           <div id="s1lib" style="display:<?= (int) ($formOptions->script1cond ?? 0) === 1 ? '' : 'none'; ?>">
             <?= FormsAdvancedOptionsHtml::bfSel($initialScripts, 'script1id', (int) ($formOptions->script1id ?? 0)); ?>
           </div>
           <div id="s1code" data-bf-search-code="<?= htmlspecialchars($formOptions->script1code ?? '', ENT_QUOTES, 'UTF-8'); ?>" style="display:<?= (int) ($formOptions->script1cond ?? 0) === 2 ? '' : 'none'; ?>">
+            <div class="d-flex"><?= FormsAdvancedOptionsHtml::copyCodeButton('jf_script1code'); ?></div>
             <?= $formEditor->display('script1code', htmlspecialchars($formOptions->script1code ?? ''), '100%', '200px', 60, 10, false, 'jf_script1code', null, null, ['syntax' => 'javascript']); ?>
           </div>
         </div>
@@ -580,7 +586,7 @@ $paneErrors = ['php-pieces' => $missingPieces !== []];
         <div class="card-body">
           <div class="row mb-2">
             <label class="col-sm-3 col-form-label"<?= $labelTip('COM_BREEZINGFORMSNG_FORMS_SCRIPT_SUBMITTED_TIP'); ?>><?= Text::_('COM_BREEZINGFORMSNG_FORMS_SCRIPT_SOURCE'); ?></label>
-            <div class="col-sm-9 d-flex gap-3 bfng-source-row">
+            <div class="col-sm-9 d-flex gap-3">
               <?php foreach ([0 => 'JNONE', 1 => 'COM_BREEZINGFORMSNG_FORMS_LIBRARY', 2 => 'COM_BREEZINGFORMSNG_FORMS_INLINE'] as $v => $k): ?>
                 <div class="form-check">
                   <input class="form-check-input" type="radio" name="script2cond" id="s2c<?= $v; ?>" value="<?= $v; ?>"
@@ -588,13 +594,13 @@ $paneErrors = ['php-pieces' => $missingPieces !== []];
                   <label class="form-check-label" for="s2c<?= $v; ?>"><?= Text::_($k); ?></label>
                 </div>
               <?php endforeach; ?>
-              <?= FormsAdvancedOptionsHtml::copyCodeButton('jf_script2code'); ?>
             </div>
           </div>
           <div id="s2lib" style="display:<?= (int) ($formOptions->script2cond ?? 0) === 1 ? '' : 'none'; ?>">
             <?= FormsAdvancedOptionsHtml::bfSel($submittedScriptsList, 'script2id', (int) ($formOptions->script2id ?? 0)); ?>
           </div>
           <div id="s2code" data-bf-search-code="<?= htmlspecialchars($formOptions->script2code ?? '', ENT_QUOTES, 'UTF-8'); ?>" style="display:<?= (int) ($formOptions->script2cond ?? 0) === 2 ? '' : 'none'; ?>">
+            <div class="d-flex"><?= FormsAdvancedOptionsHtml::copyCodeButton('jf_script2code'); ?></div>
             <?= $formEditor->display('script2code', htmlspecialchars($formOptions->script2code ?? ''), '100%', '200px', 60, 10, false, 'jf_script2code', null, null, ['syntax' => 'javascript']); ?>
           </div>
         </div>
@@ -618,7 +624,7 @@ $paneErrors = ['php-pieces' => $missingPieces !== []];
         <div class="card-body">
           <div class="row mb-2">
             <label class="col-sm-3 col-form-label"<?= $labelTip($label . '_TIP'); ?>><?= Text::_('COM_BREEZINGFORMSNG_FORMS_SCRIPT_SOURCE'); ?></label>
-            <div class="col-sm-9 d-flex gap-3 bfng-source-row">
+            <div class="col-sm-9 d-flex gap-3">
               <?php foreach ([0 => 'JNONE', 1 => 'COM_BREEZINGFORMSNG_FORMS_LIBRARY', 2 => 'COM_BREEZINGFORMSNG_FORMS_INLINE'] as $v => $k): ?>
                 <div class="form-check">
                   <input class="form-check-input" type="radio" name="<?= $condName; ?>" id="<?= $pfx; ?>c<?= $v; ?>"
@@ -627,7 +633,6 @@ $paneErrors = ['php-pieces' => $missingPieces !== []];
                   <label class="form-check-label" for="<?= $pfx; ?>c<?= $v; ?>"><?= Text::_($k); ?></label>
                 </div>
               <?php endforeach; ?>
-              <?= FormsAdvancedOptionsHtml::copyCodeButton('jf_' . $codeName); ?>
             </div>
           </div>
           <div id="<?= $pfx; ?>lib" style="display:<?= (int) ($formOptions->$condName ?? 0) === 1 ? '' : 'none'; ?>">
@@ -642,6 +647,7 @@ $paneErrors = ['php-pieces' => $missingPieces !== []];
             <?= FormsAdvancedOptionsHtml::bfSel($pieces, $idName, (int) ($formOptions->$idName ?? 0), isset($missingPieces[$pieceIndex]) ? 'aria-invalid="true"' : ''); ?>
           </div>
           <div id="<?= $pfx; ?>code" data-bf-search-code="<?= htmlspecialchars($formOptions->$codeName ?? '', ENT_QUOTES, 'UTF-8'); ?>" style="display:<?= (int) ($formOptions->$condName ?? 0) === 2 ? '' : 'none'; ?>">
+            <div class="d-flex"><?= FormsAdvancedOptionsHtml::copyCodeButton('jf_' . $codeName); ?></div>
             <?= $formEditor->display($codeName, htmlspecialchars($formOptions->$codeName ?? ''), '100%', '200px', 60, 10, false, 'jf_' . $codeName, null, null, ['syntax' => 'php']); ?>
           </div>
         </div>

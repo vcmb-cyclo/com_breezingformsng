@@ -298,14 +298,14 @@ final class FormsAdvancedOptionsHtml
     }
 
     /**
-     * Button copying the inline code of a script or piece; admin.css shows it
-     * only while the "inline code" source of its row is selected.
+     * Button copying the content of the editor it stands above; it belongs in
+     * the block of that editor, so that both are shown and hidden together.
      */
     public static function copyCodeButton(string $editorId): string
     {
         $escape = static fn (string $key): string => htmlspecialchars(Text::_($key), ENT_QUOTES, 'UTF-8');
 
-        return '<button type="button" class="btn btn-sm border-0 text-body-secondary bfng-copy-code"'
+        return '<button type="button" class="btn btn-sm border-0 text-body-secondary ms-auto"'
             . ' data-bf-copy-code="' . htmlspecialchars($editorId, ENT_QUOTES, 'UTF-8') . '"'
             . ' data-copied="' . $escape('COM_BREEZINGFORMSNG_CODE_COPIED') . '"'
             . ' data-failed="' . $escape('COM_BREEZINGFORMSNG_CODE_COPY_FAILED') . '"'

@@ -1033,7 +1033,7 @@ use Joomla\CMS\Language\Text;
                                             <legend>
                                                 <?php echo Text::_('COM_BREEZINGFORMSNG_ADVANCED_ELEMENT_INITSCRIPT'); ?>
                                             </legend>
-                                            <div class="bfPropertyWrap bfng-field bfng-source-row">
+                                            <div class="bfPropertyWrap bfng-field">
                                                 <span
                                                     title="<?php echo bf_tooltipText(Text::_('COM_BREEZINGFORMSNG_QM_INITSCRIPT')); ?>">
                                                     <?php echo Text::_('COM_BREEZINGFORMSNG_TYPE') ?>
@@ -1058,7 +1058,6 @@ use Joomla\CMS\Language\Text;
                                                     type="radio" name="initType" id="bfInitTypeCustom" class="bfInitType"
                                                     value="2" />
                                                 <?php echo Text::_('COM_BREEZINGFORMSNG_CUSTOM') ?>
-                                                <?php echo \Vcmb\Component\BreezingformsNG\Administrator\Helper\FormsAdvancedOptionsHtml::copyCodeButton('bfInitCode'); ?>
                                             </div>
                                             <div id="bfInitScriptFlags" style="display:none">
                                                 <hr />
@@ -1089,10 +1088,13 @@ use Joomla\CMS\Language\Text;
                                             <div id="bfInitScriptCustom" style="display:none">
                                                 <hr />
                                                 <div class="bfPropertyWrap bfng-field">
-                                                    <div class="btn btn-secondary"
-                                                        title="<?php echo bf_tooltipText(Text::_('COM_BREEZINGFORMSNG_QM_INITSCRIPT_CODEFRAMEWORK')); ?>"
-                                                        style="cursor: pointer;" onclick="createInitCode()">
-                                                        <?php echo Text::_('COM_BREEZINGFORMSNG_CREATE_CODE_FRAMEWORK') ?>
+                                                    <div class="d-flex align-items-center">
+                                                        <div class="btn btn-secondary"
+                                                            title="<?php echo bf_tooltipText(Text::_('COM_BREEZINGFORMSNG_QM_INITSCRIPT_CODEFRAMEWORK')); ?>"
+                                                            style="cursor: pointer;" onclick="createInitCode()">
+                                                            <?php echo Text::_('COM_BREEZINGFORMSNG_CREATE_CODE_FRAMEWORK') ?>
+                                                        </div>
+                                                        <?php echo \Vcmb\Component\BreezingformsNG\Administrator\Helper\FormsAdvancedOptionsHtml::copyCodeButton('bfInitCode'); ?>
                                                     </div>
 
                                                     <?php
@@ -1106,7 +1108,7 @@ use Joomla\CMS\Language\Text;
                                             <legend>
                                                 <?php echo Text::_('COM_BREEZINGFORMSNG_ADVANCED_ELEMENT_ACTIONSCRIPT'); ?>
                                             </legend>
-                                            <div class="bfPropertyWrap bfng-field bfng-source-row">
+                                            <div class="bfPropertyWrap bfng-field">
                                                 <span
                                                     title="<?php echo bf_tooltipText(Text::_('COM_BREEZINGFORMSNG_QM_ACTIONSCRIPT')); ?>">
                                                     <?php echo Text::_('COM_BREEZINGFORMSNG_TYPE') ?>
@@ -1133,7 +1135,6 @@ use Joomla\CMS\Language\Text;
                                                     type="radio" name="actionType" id="bfActionTypeCustom" class="bfActionType"
                                                     value="2" />
                                                 <?php echo Text::_('COM_BREEZINGFORMSNG_CUSTOM') ?>
-                                                <?php echo \Vcmb\Component\BreezingformsNG\Administrator\Helper\FormsAdvancedOptionsHtml::copyCodeButton('bfActionCode'); ?>
                                             </div>
                                             <div id="bfActionScriptFlags" style="display:none">
                                                 <hr />
@@ -1180,10 +1181,13 @@ use Joomla\CMS\Language\Text;
                                             <div id="bfActionScriptCustom" style="display:none">
                                                 <hr />
                                                 <div class="bfPropertyWrap bfng-field">
-                                                    <div class="btn btn-secondary"
-                                                        title="<?php echo bf_tooltipText(Text::_('COM_BREEZINGFORMSNG_QM_ACTIONSCRIPT_CODEFRAMEWORK')); ?>"
-                                                        style="cursor: pointer;" onclick="createActionCode()">
-                                                        <?php echo Text::_('COM_BREEZINGFORMSNG_CREATE_CODE_FRAMEWORK') ?>
+                                                    <div class="d-flex align-items-center">
+                                                        <div class="btn btn-secondary"
+                                                            title="<?php echo bf_tooltipText(Text::_('COM_BREEZINGFORMSNG_QM_ACTIONSCRIPT_CODEFRAMEWORK')); ?>"
+                                                            style="cursor: pointer;" onclick="createActionCode()">
+                                                            <?php echo Text::_('COM_BREEZINGFORMSNG_CREATE_CODE_FRAMEWORK') ?>
+                                                        </div>
+                                                        <?php echo \Vcmb\Component\BreezingformsNG\Administrator\Helper\FormsAdvancedOptionsHtml::copyCodeButton('bfActionCode'); ?>
                                                     </div>
                                                     <?php
                                                     echo \Vcmb\Component\BreezingformsNG\Administrator\Helper\QuickmodeHtml::renderCodeMirror('bfActionCode');

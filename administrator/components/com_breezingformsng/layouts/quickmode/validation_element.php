@@ -28,7 +28,7 @@ use Joomla\CMS\Language\Text;
                                             </span>
 
                                             <div>
-                                                <div class="bfPropertyWrap bfng-field bfng-source-row">
+                                                <div class="bfPropertyWrap bfng-field">
                                                     <label class="bfPropertyLabel bfng-field__label"
                                                         title="<?php echo bf_tooltipText(Text::_('COM_BREEZINGFORMSNG_QM_VALIDATION_TYPE')); ?>"
                                                         for="bfElementValidation">
@@ -53,7 +53,6 @@ use Joomla\CMS\Language\Text;
                                                         type="radio" name="validationType" id="bfValidationTypeCustom"
                                                         class="bfValidationType" value="2" />
                                                     <?php echo Text::_('COM_BREEZINGFORMSNG_CUSTOM') ?>
-                                                    <?php echo \Vcmb\Component\BreezingformsNG\Administrator\Helper\FormsAdvancedOptionsHtml::copyCodeButton('bfValidationCode'); ?>
                                                 </div>
 
                                                 <div id="bfValidationScriptFlags" style="display:none">
@@ -98,10 +97,13 @@ use Joomla\CMS\Language\Text;
                                                 <div id="bfValidationScriptCustom" style="display:none">
                                                     <hr />
                                                     <div class="bfPropertyWrap bfng-field">
-                                                        <div class="btn btn-secondary"
-                                                            title="<?php echo bf_tooltipText(Text::_('COM_BREEZINGFORMSNG_QM_VALIDATION_CODEFRAMEWORK')); ?>"
-                                                            style="cursor: pointer;" onclick="createValidationCode()">
-                                                            <?php echo Text::_('COM_BREEZINGFORMSNG_CREATE_CODE_FRAMEWORK') ?>
+                                                        <div class="d-flex align-items-center">
+                                                            <div class="btn btn-secondary"
+                                                                title="<?php echo bf_tooltipText(Text::_('COM_BREEZINGFORMSNG_QM_VALIDATION_CODEFRAMEWORK')); ?>"
+                                                                style="cursor: pointer;" onclick="createValidationCode()">
+                                                                <?php echo Text::_('COM_BREEZINGFORMSNG_CREATE_CODE_FRAMEWORK') ?>
+                                                            </div>
+                                                            <?php echo \Vcmb\Component\BreezingformsNG\Administrator\Helper\FormsAdvancedOptionsHtml::copyCodeButton('bfValidationCode'); ?>
                                                         </div>
 
                                                         <?php

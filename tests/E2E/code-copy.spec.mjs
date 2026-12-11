@@ -13,11 +13,11 @@ const setCode = (page, id, code) => page.evaluate(async ([editorId, value]) => {
     JoomlaEditor.get(editorId).setValue(value);
 }, [id, code]);
 
-// The button sits against the right edge of its source row.
-const rightGap = (button) => button.evaluate((node) => node.closest('.bfng-source-row').getBoundingClientRect().right
+// The button sits above its editor, against the right edge of the line.
+const rightGap = (button) => button.evaluate((node) => node.parentElement.getBoundingClientRect().right
     - node.getBoundingClientRect().right);
 
-async function copyFromRow(page, { editorId, inline, none, code, shot }) {
+async function copyFromRow(page, { editorId, inline, none, code, copied = code, shot }) {
     const button = page.locator(`[data-bf-copy-code="${editorId}"]`);
 
     await page.locator(none).check();
@@ -25,7 +25,7 @@ async function copyFromRow(page, { editorId, inline, none, code, shot }) {
     await page.locator(inline).check();
     await expect(button).toBeVisible();
     expect(await rightGap(button)).toBeLessThan(24);
-    const row = button.locator('xpath=ancestor::*[contains(@class, "bfng-source-row")]');
+    const row = button.locator('xpath=..');
     await expect(button).toHaveCSS('border-top-width', '0px');
 
     if (shot) {
@@ -34,7 +34,7 @@ async function copyFromRow(page, { editorId, inline, none, code, shot }) {
 
     await setCode(page, editorId, code);
     await button.click();
-    await expect.poll(() => clipboard(page)).toBe(code);
+    await expect.poll(() => clipboard(page)).toBe(copied);
     await expect(button.locator('.icon-check')).toHaveCount(1);
 }
 
@@ -64,6 +64,19 @@ test('the inline code of scripts and pieces is copied to the clipboard', async (
         await copyFromRow(page, {
             editorId: `jf_script${index}code`, inline: `#s${index}c2`, none: `#s${index}c0`,
             code: `// script ${index}\nalert(${index});`, shot: shot(`script${index}`),
+        });
+    }
+
+    // The two e-mail bodies of the form options.
+    await page.locator('#tab-email').click();
+
+    for (const { tab, toggle, editorId } of [
+        { tab: '#tab-email-admin', toggle: 'etype', editorId: 'jf_email_custom_template' },
+        { tab: '#tab-email-user', toggle: 'mbetype', editorId: 'jf_mb_email_custom_template' },
+    ]) {
+        await page.locator(tab).click();
+        await copyFromRow(page, {
+            editorId, inline: `#${toggle}1`, none: `#${toggle}0`, code: `Mail ${toggle}`, copied: `<p>Mail ${toggle}</p>`, shot: shot(toggle),
         });
     }
 
