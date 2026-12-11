@@ -928,7 +928,7 @@ var toggleFieldsArray = ' . $this->toggleFields . ';
 
                     case 'bfSeparator':
                         QuickModeSeparatorBuilder::registerStyle($this->p->app);
-                        echo QuickModeSeparatorBuilder::build($mdata, (string) $this->language_tag);
+                        echo QuickModeSeparatorBuilder::build($mdata, $this->language_tag);
                         break;
 
                     case 'bfSummarize':
