@@ -113,6 +113,7 @@ final class FormDebugBarTest extends TestCase
     {
         return [
             'plain text' => [['bfType' => 'bfTextfield'], 'Text'],
+            'password' => [['bfType' => 'bfTextfield', 'password' => true], 'Password'],
             'text preset' => [['bfType' => 'bfTextfield', 'widget' => 'phone'], 'Phone'],
             'consent' => [['bfType' => 'bfCheckbox', 'widget' => 'consent'], 'Consent'],
             'slider' => [['bfType' => 'bfNumberInput', 'range' => true], 'Slider'],
@@ -136,7 +137,7 @@ final class FormDebugBarTest extends TestCase
         );
         preg_match_all("/'bfElementType(\\w+)' => Text::_\\('(COM_BREEZINGFORMSNG_\\w+)'\\)/", $layout, $types);
 
-        self::assertCount(27, $types[1]);
+        self::assertCount(28, $types[1]);
 
         foreach ($types[1] as $index => $type) {
             self::assertSame($types[2][$index], FormDebugContext::typeLabelKey($type), $type);
