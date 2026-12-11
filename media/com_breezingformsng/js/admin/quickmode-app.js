@@ -924,6 +924,7 @@ import { createQuickmodeClipboard } from 'com_breezingformsng.quickmode-clipboar
 
                     switch (selected) {
                         case 'bfElementTypeText':
+                        case 'bfElementTypePassword':
                         case 'bfElementTypeEmail':
                         case 'bfElementTypeUrl':
                         case 'bfElementTypeRobot':
@@ -933,6 +934,8 @@ import { createQuickmodeClipboard } from 'com_breezingformsng.quickmode-clipboar
                         case 'bfElementTypeAddress':
                             obj = appScope.createTextfield(id);
                             appScope.treeModel.applyWidgetPreset(obj.properties, appScope.treeModel.getWidgetFromOption(selected));
+                            // Password is a Text with its "Password" option on.
+                            obj.properties.password = selected === 'bfElementTypePassword';
                             if (selected === 'bfElementTypeRobot') {
                                 // Nothing to keep in the submissions.
                                 obj.properties.logging = false;
@@ -1041,10 +1044,12 @@ import { createQuickmodeClipboard } from 'com_breezingformsng.quickmode-clipboar
                             ? appScope.findDataObjectItem(appScope.selectedTreeElement.attributes.id)
                             : null;
 
-                        if ((selected === 'bfElementTypeText' || appScope.treeModel.getWidgetFromOption(selected) !== '')
+                        if ((selected === 'bfElementTypeText' || selected === 'bfElementTypePassword'
+                            || appScope.treeModel.getWidgetFromOption(selected) !== '')
                             && currentNode && currentNode.properties && currentNode.properties.bfType === 'bfTextfield') {
                             // Text and its presets are one element: keep it and its properties.
                             appScope.treeModel.applyWidgetPreset(currentNode.properties, appScope.treeModel.getWidgetFromOption(selected));
+                            currentNode.properties.password = selected === 'bfElementTypePassword';
                             appScope.refreshTree(function () {
                                 appScope.selectTreeBranch(currentNode.attributes.id);
                             });

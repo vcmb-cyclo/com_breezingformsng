@@ -64,7 +64,8 @@ $userValuePicker = static function (string $target) use ($userValueOptions): voi
                                                 <select id="bfElementType" data-bfng-type-panel
                                                     data-search-label="<?php echo htmlspecialchars(Text::_('COM_BREEZINGFORMSNG_QM_TYPE_SEARCH'), ENT_QUOTES, 'UTF-8'); ?>"
                                                     data-recent-label="<?php echo htmlspecialchars(Text::_('COM_BREEZINGFORMSNG_QM_TYPE_RECENT'), ENT_QUOTES, 'UTF-8'); ?>"
-                                                    data-empty-label="<?php echo htmlspecialchars(Text::_('COM_BREEZINGFORMSNG_QM_TYPE_NONE'), ENT_QUOTES, 'UTF-8'); ?>">
+                                                    data-empty-label="<?php echo htmlspecialchars(Text::_('COM_BREEZINGFORMSNG_QM_TYPE_NONE'), ENT_QUOTES, 'UTF-8'); ?>"
+                                                    data-close-label="<?php echo htmlspecialchars(Text::_('COM_BREEZINGFORMSNG_QM_TYPE_CLOSE'), ENT_QUOTES, 'UTF-8'); ?>">
                                                     <option value="" disabled selected>
                                                         <?php echo Text::_('COM_BREEZINGFORMSNG_CHOOSE_ONE'); ?>
                                                     </option>
@@ -72,6 +73,7 @@ $userValuePicker = static function (string $target) use ($userValueOptions): voi
                                                     $elementTypeFamilies = array(
                                                         'COM_BREEZINGFORMSNG_ELEMENT_FAMILY_INPUT' => array(
                                                             'bfElementTypeText' => Text::_('COM_BREEZINGFORMSNG_TEXTFIELD'),
+                                                            'bfElementTypePassword' => Text::_('COM_BREEZINGFORMSNG_ELEMENT_PASSWORD'),
                                                             'bfElementTypeTextarea' => Text::_('COM_BREEZINGFORMSNG_TEXTAREA'),
                                                             'bfElementTypeHidden' => Text::_('COM_BREEZINGFORMSNG_HIDDEN'),
                                                             'bfElementTypeNumberInput' => Text::_('COM_BREEZINGFORMSNG_NUMBER_INPUT'),

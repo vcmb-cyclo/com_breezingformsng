@@ -34,6 +34,7 @@ final class FormDebugContext
     /** Name of each type of the editor, as translation keys of the administrator. */
     private const TYPE_LABELS = [
         'Text' => 'TEXTFIELD',
+        'Password' => 'ELEMENT_PASSWORD',
         'Textarea' => 'TEXTAREA',
         'Hidden' => 'HIDDEN',
         'NumberInput' => 'NUMBER_INPUT',
@@ -86,7 +87,7 @@ final class FormDebugContext
         $widget = self::text($properties['widget'] ?? null);
 
         return match (true) {
-            $type === 'bfTextfield' => self::WIDGET_TYPES[$widget] ?? 'Text',
+            $type === 'bfTextfield' => self::WIDGET_TYPES[$widget] ?? (empty($properties['password']) ? 'Text' : 'Password'),
             $type === 'bfCheckbox' && $widget === 'consent' => 'Consent',
             $type === 'bfNumberInput' && !empty($properties['range']) => 'Slider',
             default => substr($type, 2),
