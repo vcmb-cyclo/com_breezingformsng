@@ -23,6 +23,7 @@ use Joomla\CMS\Language\LanguageHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Session\Session;
 use Vcmb\Component\BreezingformsNG\Administrator\Service\FormVersioning;
+use Vcmb\Component\BreezingformsNG\Site\Service\Rendering\Debug\DebugPreviewTicket;
 
 require_once JPATH_SITE . '/administrator/components/com_breezingformsng/libraries/crosstec/functions/helpers.php';
 
@@ -140,6 +141,23 @@ final class QuickmodeHtml
     }
 
     /**
+     * The site preview is a page of the site, where the administrator is not signed in: a signed ticket lets it
+     * show the debug bar, when the debug mode of the form is on (it can be turned on in the editor, without reloading).
+     */
+    private static function debugPreviewTicket(int $formId): string
+    {
+        $app = Factory::getApplication();
+        $user = $app->getIdentity();
+
+        if ($user === null || !$user->authorise('core.admin')) {
+            return '';
+        }
+
+        return '&' . DebugPreviewTicket::PARAM . '='
+            . DebugPreviewTicket::issue($formId, (int) $user->id, (string) $app->get('secret'), time());
+    }
+
+    /**
      * @param array<string, mixed> $advancedOptions Backing data for the
      *     "Options" tab (fragment-3): form, editor, tabEntryCounts,
      *     initScripts, submittedScripts, pieceBefore, pieceAfter,
@@ -246,7 +264,8 @@ final class QuickmodeHtml
         echo Bootstrap::renderModal(
             'bfPreviewModal2',
             array(
-                'url' => Uri::root() . "index.php?format=html&option=com_breezingformsng&ff_form=" . $formId . "&ff_page=1",
+                'url' => Uri::root() . "index.php?format=html&option=com_breezingformsng&ff_form=" . $formId . "&ff_page=1"
+                    . self::debugPreviewTicket($formId),
                 'width' => '92vw',
                 'height' => '80vh'
             )
