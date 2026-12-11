@@ -2,6 +2,34 @@
 
 Historical GitHub prerelease notes: [6.1.0 RCs](docs/release-archive/6.1.0-RC.md) and [6.1.1 RCs](docs/release-archive/6.1.1-RC.md). The Git tags remain available for code comparisons.
 
+## 6.1.2-RC5
+
+### Added
+
+- Add a Separator element to the form editor.
+- Add an element from the right-click menu of a page or a section.
+- Add a Password shortcut to the element type list.
+- Add sections to a page through MCP.
+- Copy the embedded code to the clipboard.
+
+### Changed
+
+- Show the function name before its description in the editor.
+- Show compact dashboard cards, an Information section and the libraries in a collapsible box.
+- Show the number of changes on Save and ask once to confirm unsaved changes.
+- Hide the Package column by default in lists.
+- Show a cross to close the element type list and the debug bar.
+- Share the edit history controls and show the record ID before them.
+- Make the change markers and the context menu readable in dark mode.
+- Preview unpublished forms and show an Unpublished form badge in debug mode.
+- Show the debug bar in the site preview.
+
+### Fixed
+
+- Update the form tree when an element is renamed.
+- Open the user profile from the edit task and escape user links once.
+- Keep the required checkbox and the theme of forms created through MCP.
+
 ## 6.1.2-RC4
 
 ### Changed
