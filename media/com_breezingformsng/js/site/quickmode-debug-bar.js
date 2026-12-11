@@ -607,8 +607,25 @@
         allowEdits(bar, fields, pending);
     };
 
+    // Hides the bar and the tags of the fields until the page is loaded again; the debug mode stays on.
+    const closeBar = (event) => {
+        const bar = event.target.closest('[data-bfng-debug-close]')?.closest('.bfng-debug');
+        if (!bar) {
+            return;
+        }
+
+        const formWrapper = bar.nextElementSibling;
+        if (formWrapper?.matches('.bfFormDiv')) {
+            for (const holder of formWrapper.querySelectorAll('.bfng-debug-field')) {
+                holder.remove();
+            }
+        }
+        bar.hidden = true;
+    };
+
     const start = () => {
         enableTableSorting();
+        document.addEventListener('click', closeBar);
 
         for (const bar of document.querySelectorAll('.bfng-debug')) {
             bar.addEventListener('change', changeOption);

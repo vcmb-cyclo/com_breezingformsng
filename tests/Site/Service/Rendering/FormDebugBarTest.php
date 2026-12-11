@@ -223,6 +223,15 @@ final class FormDebugBarTest extends TestCase
         );
     }
 
+    public function testABarCanBeClosedUntilThePageIsLoadedAgain(): void
+    {
+        self::assertStringContainsString(
+            '<button type="button" class="bfng-debug__close" data-bfng-debug-close'
+            . ' title="COM_BREEZINGFORMSNG_DEBUG_BAR_CLOSE" aria-label="COM_BREEZINGFORMSNG_DEBUG_BAR_CLOSE">',
+            $this->build([])
+        );
+    }
+
     public function testFieldNamesAreShownUnlessTheAddressHidesThem(): void
     {
         self::assertTrue(FormDebugContext::showFieldNames(''));
