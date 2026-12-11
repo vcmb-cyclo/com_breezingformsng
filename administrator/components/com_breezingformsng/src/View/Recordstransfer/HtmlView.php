@@ -287,7 +287,7 @@ class HtmlView extends BaseHtmlView
      */
     private function formLink(int $formId, string $title, string $id): string
     {
-        $url = Route::_('index.php?option=com_breezingformsng&task=quickmode.display&form=' . $formId);
+        $url = Route::_('index.php?option=com_breezingformsng&task=quickmode.display&form=' . $formId, false);
 
         return '<a id="' . $id . '" href="' . $this->escape($url) . '" target="_blank" rel="noopener noreferrer">'
             . $this->escape($title)
