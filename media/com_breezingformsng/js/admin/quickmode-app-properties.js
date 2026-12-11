@@ -1111,6 +1111,7 @@ import { JoomlaEditor } from 'editor-api';
             });
             mdata.borderColor = separatorInput('borderColor').val();
             mdata.text = separatorInput('text').val();
+            mdata.cssClass = separatorInput('cssClass').val();
             mdata['text_translation'+BFQMConfig.lang] = separatorInput('textTrans').val();
 
             // static properties
@@ -1129,6 +1130,7 @@ import { JoomlaEditor } from 'editor-api';
                 /^#[0-9a-f]{6}$/i.test(mdata.borderColor || '') ? mdata.borderColor : '#808080'
             );
             separatorInput('text').val(mdata.text);
+            separatorInput('cssClass').val(mdata.cssClass);
             separatorInput('textTrans').val(typeof mdata['text_translation'+BFQMConfig.lang] != "undefined" ? mdata['text_translation'+BFQMConfig.lang] : "");
 
             // static properties
@@ -1840,6 +1842,7 @@ JQuery(document).on('change', 'input[name="bfStripeReturnMode"]', function () {
                         JQuery('#bfElementTypeFileAdvanced').css('display', 'none');
                         JQuery('#bfElementTypeHiddenAdvanced').css('display', 'none');
                         JQuery('#bfElementTypeSummarizeAdvanced').css('display', 'none');
+                        JQuery('#bfElementTypeSeparatorAdvanced').css('display', 'none');
                         JQuery('#bfElementTypeNumberInputAdvanced').css('display', 'none');
                         JQuery('#bfElementValidationRequiredSet').css('display', 'none');
 

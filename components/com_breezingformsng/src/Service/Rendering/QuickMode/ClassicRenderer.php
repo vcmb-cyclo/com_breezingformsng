@@ -816,6 +816,7 @@ float:left;
                         break;
 
                     case 'bfSeparator':
+                        QuickModeSeparatorBuilder::registerStyle($this->p->app);
                         echo QuickModeSeparatorBuilder::build($mdata, (string) $this->language_tag);
                         break;
 

@@ -24,8 +24,12 @@ final class QuickModeSeparatorBuilderTest extends TestCase
     {
         $html = QuickModeSeparatorBuilder::build([], 'zz-ZZ');
 
-        self::assertStringContainsString('margin:16px min(0px,25%) 16px min(0px,25%);', $html);
-        self::assertSame(1, substr_count($html, 'border-top:1px solid currentColor;'));
+        self::assertStringContainsString(
+            '--bfng-sep-width:1px;--bfng-sep-top:16px;--bfng-sep-right:0px;--bfng-sep-bottom:16px;--bfng-sep-left:0px;',
+            $html
+        );
+        self::assertStringContainsString('class="bfSeparator" role="separator"', $html);
+        self::assertSame(1, substr_count($html, 'class="bfSeparatorLine"'));
         self::assertStringNotContainsString('bfSeparatorText', $html);
         self::assertStringNotContainsString('aria-label', $html);
         self::assertDoesNotMatchRegularExpression('/<(input|select|textarea|button)\b/', $html);
@@ -43,8 +47,12 @@ final class QuickModeSeparatorBuilderTest extends TestCase
             'text' => 'A & <b>"B"</b>',
         ], 'zz-ZZ');
 
-        self::assertStringContainsString('margin:4px min(20px,25%) 8px min(12px,25%);', $html);
-        self::assertSame(2, substr_count($html, 'border-top:3px solid #336699;'));
+        self::assertStringContainsString(
+            '--bfng-sep-width:3px;--bfng-sep-color:#336699;--bfng-sep-top:4px;--bfng-sep-right:20px;'
+            . '--bfng-sep-bottom:8px;--bfng-sep-left:12px;',
+            $html
+        );
+        self::assertSame(2, substr_count($html, 'class="bfSeparatorLine"'));
         self::assertStringContainsString('>A &amp; &lt;b&gt;&quot;B&quot;&lt;/b&gt;</span>', $html);
         self::assertStringContainsString('aria-label="A &amp; &lt;b&gt;&quot;B&quot;&lt;/b&gt;"', $html);
     }
@@ -75,7 +83,7 @@ final class QuickModeSeparatorBuilderTest extends TestCase
     public function testWidthStaysWithinItsBounds(mixed $width, string $expected): void
     {
         self::assertStringContainsString(
-            'border-top:' . $expected . ' solid',
+            '--bfng-sep-width:' . $expected . ';',
             QuickModeSeparatorBuilder::build(['borderWidth' => $width], 'zz-ZZ')
         );
     }
@@ -83,10 +91,20 @@ final class QuickModeSeparatorBuilderTest extends TestCase
     public function testOnlyAHexadecimalColourReachesTheStyle(): void
     {
         foreach (['red;position:fixed', '#12345', 'url(x)', ['#336699']] as $color) {
-            self::assertStringContainsString(
-                'solid currentColor;',
+            self::assertStringNotContainsString(
+                '--bfng-sep-color',
                 QuickModeSeparatorBuilder::build(['borderColor' => $color], 'zz-ZZ')
             );
         }
+    }
+
+    public function testOnlyUsableClassNamesAreAdded(): void
+    {
+        $html = QuickModeSeparatorBuilder::build(
+            ['cssClass' => "  my-line  wide_2\tx\"onclick=alert(1) 9px <b> -ok "],
+            'zz-ZZ'
+        );
+
+        self::assertStringContainsString('class="bfSeparator my-line wide_2 -ok" role="separator"', $html);
     }
 }

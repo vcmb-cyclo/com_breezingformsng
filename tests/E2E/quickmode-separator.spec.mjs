@@ -28,7 +28,7 @@ async function selectNode(page, type, index = -1) {
 
 // The name is typed last: once a field is renamed, typing elsewhere in its panel raises
 // an error in the editor, whatever its type.
-async function addElement(page, type, label, name, settings = {}) {
+async function addElement(page, type, label, name, settings = {}, cssClass = '') {
     await selectNode(page, 'section');
     await page.locator('#bfNewElementButton').click();
     await selectNode(page, 'element');
@@ -37,6 +37,12 @@ async function addElement(page, type, label, name, settings = {}) {
     await page.fill('#bfElementLabel', label);
     for (const [field, value] of Object.entries(settings)) {
         await page.fill(field, value);
+    }
+    if (cssClass) {
+        await expect(page.locator('#bfElementTypeSeparatorCssClass')).toBeHidden();
+        await page.locator('#fragment-2-tab').click();
+        await page.fill('#bfElementTypeSeparatorCssClass', cssClass);
+        await page.locator('#fragment-1-tab').click();
     }
     await page.fill('#bfElementName', name);
 }
@@ -76,7 +82,7 @@ for (const rendering of ['classic', 'bootstrap', 'onepage']) {
         await addElement(page, 'Text', 'First name', 'firstname');
         // The plain line keeps every default.
         await addElement(page, 'Separator', 'Plain line', 'plainline');
-        await addElement(page, 'Separator', 'Titled line', 'titledline', SETTINGS);
+        await addElement(page, 'Separator', 'Titled line', 'titledline', SETTINGS, 'my-line');
         await expect(page.locator('#bfElementValidationRequiredSet')).toBeHidden();
         await addElement(page, 'Text', 'City', 'city');
 
@@ -102,6 +108,13 @@ for (const rendering of ['classic', 'bootstrap', 'onepage']) {
         await expect(page.locator('#bfElementLabel')).toHaveValue('Titled line');
         await expect(page.locator('#bfElementName')).toHaveValue('titledline');
         await page.screenshot({ path: `test-results/separator-editor-${rendering}.png`, fullPage: true });
+        await page.locator('#fragment-2-tab').click();
+        await expect(page.locator('#bfElementTypeSeparatorCssClass')).toBeVisible();
+        await expect(page.locator('#bfElementTypeSeparatorCssClass')).toHaveValue('my-line');
+        // The tab fades in.
+        await expect(page.locator('.tab-pane.active:has(#bfElementAdvanced)')).toHaveCSS('opacity', '1');
+        await page.screenshot({ path: `test-results/separator-advanced-${rendering}.png`, fullPage: true });
+        await page.locator('#fragment-1-tab').click();
         expect(errors).toEqual([]);
 
         const guest = await browser.newContext({ viewport: { width: 1280, height: 720 } });
@@ -125,7 +138,23 @@ for (const rendering of ['classic', 'bootstrap', 'onepage']) {
             // The whole row, not only the column of the fields.
             expect(await lines.nth(0).evaluate((line) => line.getBoundingClientRect().width
                 / line.parentElement.getBoundingClientRect().width)).toBeGreaterThan(0.95);
+            await expect(lines.nth(1)).toHaveClass('bfSeparator my-line');
+            await expect(lines.nth(1)).toHaveCSS('margin-top', '24px');
+            await expect(lines.nth(1)).toHaveCSS('margin-bottom', '12px');
             await visitor.screenshot({ path: `test-results/separator-light-${rendering}.png`, fullPage: true });
+
+            // A class of the form builder wins over the settings, without !important.
+            const custom = await visitor.addStyleTag({ content: `
+                .my-line { margin-top: 40px; }
+                .my-line .bfSeparatorLine { border-top-style: dashed; border-top-color: rgb(200, 0, 0); }
+            ` });
+            await expect(lines.nth(1)).toHaveCSS('margin-top', '40px');
+            await expect(lines.nth(1)).toHaveCSS('margin-bottom', '12px');
+            const titled = lines.nth(1).locator('.bfSeparatorLine').first();
+            await expect(titled).toHaveCSS('border-top-style', 'dashed');
+            await expect(titled).toHaveCSS('border-top-color', 'rgb(200, 0, 0)');
+            await expect(titled).toHaveCSS('border-top-width', '3px');
+            await custom.evaluate((style) => style.remove());
 
             // The test site template has no dark mode: its colours are turned dark here. A line
             // without a colour of its own has to follow the text.

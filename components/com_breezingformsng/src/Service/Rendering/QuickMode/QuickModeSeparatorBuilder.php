@@ -14,52 +14,64 @@ declare(strict_types=1);
 
 namespace Vcmb\Component\BreezingformsNG\Site\Service\Rendering\QuickMode;
 
+use Joomla\CMS\Application\CMSApplication;
+use Joomla\CMS\Uri\Uri;
+use Vcmb\Component\BreezingformsNG\Site\Service\Runtime\RuntimeAssetLoader;
+
 /**
  * The markup of a "separator" element: a horizontal line, with or without a centred text.
  *
- * It holds no form control, so nothing of it is ever submitted. The styles are inline
- * because every QuickMode theme renders it the same way, and an empty colour keeps the
- * text colour of the theme, which stays readable on a dark background.
+ * It holds no form control, so nothing of it is ever submitted. The settings are written
+ * as custom properties read by bfng-separator.css, whose weak rules let a class of the form
+ * builder win. An empty colour keeps the text colour of the theme, which stays readable on
+ * a dark background.
  */
 final class QuickModeSeparatorBuilder
 {
     private const MAX_WIDTH = 20;
     private const MAX_MARGIN = 200;
 
+    public static function registerStyle(CMSApplication $application): void
+    {
+        RuntimeAssetLoader::style($application, Uri::root(true) . '/media/com_breezingformsng/css/bfng-separator.css');
+    }
+
     /** @param array<string, mixed> $mdata */
     public static function build(array $mdata, string $languageTag): string
     {
-        $width = self::pixels($mdata['borderWidth'] ?? null, 1, self::MAX_WIDTH);
         $color = \is_string($mdata['borderColor'] ?? null) ? trim($mdata['borderColor']) : '';
-        $color = preg_match('/^#[0-9a-f]{6}$/i', $color) === 1 ? $color : 'currentColor';
+        $color = preg_match('/^#[0-9a-f]{6}$/i', $color) === 1 ? $color : '';
 
         $text = self::text($mdata['text_translation' . $languageTag] ?? null);
         $text = $text !== '' ? $text : self::text($mdata['text'] ?? null);
         $escaped = htmlspecialchars($text, ENT_QUOTES, 'UTF-8');
 
-        // A side margin never takes more than a quarter of the column, so a phone keeps a line.
-        // The whole row, also where a theme keeps a column for the labels (grid or floats).
+        // The whole row, also where a theme keeps a column for the labels (grid or floats):
+        // inline, so that no theme rule can narrow it.
         $style = 'display:flex;align-items:center;flex:1 1 100%;grid-column:1/-1;clear:both;min-width:0;'
-            . 'margin:' . self::pixels($mdata['marginTop'] ?? null, 16, self::MAX_MARGIN) . 'px '
-            . 'min(' . self::pixels($mdata['marginRight'] ?? null, 0, self::MAX_MARGIN) . 'px,25%) '
-            . self::pixels($mdata['marginBottom'] ?? null, 16, self::MAX_MARGIN) . 'px '
-            . 'min(' . self::pixels($mdata['marginLeft'] ?? null, 0, self::MAX_MARGIN) . 'px,25%);';
+            . '--bfng-sep-width:' . self::pixels($mdata['borderWidth'] ?? null, 1, self::MAX_WIDTH) . 'px;'
+            . ($color !== '' ? '--bfng-sep-color:' . $color . ';' : '')
+            . '--bfng-sep-top:' . self::pixels($mdata['marginTop'] ?? null, 16, self::MAX_MARGIN) . 'px;'
+            . '--bfng-sep-right:' . self::pixels($mdata['marginRight'] ?? null, 0, self::MAX_MARGIN) . 'px;'
+            . '--bfng-sep-bottom:' . self::pixels($mdata['marginBottom'] ?? null, 16, self::MAX_MARGIN) . 'px;'
+            . '--bfng-sep-left:' . self::pixels($mdata['marginLeft'] ?? null, 0, self::MAX_MARGIN) . 'px;';
 
-        $line = '<span class="bfSeparatorLine" aria-hidden="true" style="flex:1 1 0;min-width:1em;'
-            . 'border-top:' . $width . 'px solid ' . $color . ';"></span>';
+        $line = '<span class="bfSeparatorLine" aria-hidden="true"></span>';
+        $content = $text !== '' ? $line . '<span class="bfSeparatorText">' . $escaped . '</span>' . $line : $line;
 
-        $content = $line;
-
-        if ($text !== '') {
-            $content = $line
-                . '<span class="bfSeparatorText" style="flex:0 1 auto;min-width:0;padding:0 .75em;'
-                . 'text-align:center;overflow-wrap:anywhere;">' . $escaped . '</span>'
-                . $line;
-        }
-
-        return '<div class="bfSeparator" role="separator"'
-            . ($text !== '' ? ' aria-label="' . $escaped . '"' : '')
+        return '<div class="' . implode(' ', ['bfSeparator', ...self::classNames($mdata['cssClass'] ?? null)]) . '"'
+            . ' role="separator"' . ($text !== '' ? ' aria-label="' . $escaped . '"' : '')
             . ' style="' . $style . '">' . $content . '</div>' . "\n";
+    }
+
+    /**
+     * The usable class names of the form builder: anything else is dropped.
+     *
+     * @return list<string>
+     */
+    private static function classNames(mixed $value): array
+    {
+        return array_values(preg_grep('/^-?[A-Za-z_][A-Za-z0-9_-]*$/D', preg_split('/\s+/', self::text($value)) ?: []) ?: []);
     }
 
     private static function pixels(mixed $value, int $default, int $maximum): int

@@ -1026,6 +1026,7 @@ var BFQMElements = (function () {
 				marginLeft: 0,
 				marginRight: 0,
 				text: '',
+				cssClass: '',
 
 				validationCondition: 0,
 				validationId: 0,

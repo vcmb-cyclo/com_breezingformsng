@@ -418,7 +418,9 @@ The type list has one **Anti-robot** entry. Its **Method** option chooses the **
 
 **Use.** Draw a horizontal line between two groups of fields, with an optional text in its middle.
 
-**Options.** Label and Name (shown in the editor only), Border width (0 to 20 px, default 1; 0 draws no line), Border color (empty follows the theme), Top and Bottom margin (default 16 px), Left and Right margin (default 0 px; each never exceeds a quarter of the column), Text (translatable).
+**Options.** Label and Name (shown in the editor only), Border width (0 to 20 px, default 1; 0 draws no line), Border color (empty follows the theme), Top and Bottom margin (default 16 px), Left and Right margin (default 0 px; each never exceeds a quarter of the column), Text (translatable). On the Advanced tab: CSS class.
+
+**Styling.** The element carries the class `bfSeparator`, its line `bfSeparatorLine` and its text `bfSeparatorText`. A rule on your own class wins over the settings of the panel, for example `.my-line .bfSeparatorLine { border-top-style: dashed; }`.
 
 **Stored.** Nothing: it appears in no submission, e-mail or export.
 

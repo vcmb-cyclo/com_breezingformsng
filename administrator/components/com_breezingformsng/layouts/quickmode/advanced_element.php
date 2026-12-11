@@ -114,6 +114,19 @@ use Joomla\CMS\Language\Text;
                                                 </div>
                                             </div>
                                             <!-- NUMBER INPUT END -->
+                                            <!-- SEPARATOR BEGIN -->
+                                            <div class="bfElementTypeClass" id="bfElementTypeSeparatorAdvanced"
+                                                style="display:none">
+                                                <div class="bfPropertyWrap bfng-field">
+                                                    <label class="bfPropertyLabel bfng-field__label"
+                                                        title="<?php echo bf_tooltipText(Text::_('COM_BREEZINGFORMSNG_SEPARATOR_CSS_CLASS_DESC')); ?>"
+                                                        for="bfElementTypeSeparatorCssClass">
+                                                        <?php echo Text::_('COM_BREEZINGFORMSNG_SEPARATOR_CSS_CLASS'); ?>
+                                                    </label>
+                                                    <input type="text" value="" id="bfElementTypeSeparatorCssClass" />
+                                                </div>
+                                            </div>
+                                            <!-- SEPARATOR END -->
                                             <!--  SUMMARIZE BEGIN -->
                                             <div class="bfElementTypeClass" id="bfElementTypeSummarizeAdvanced"
                                                 style="display:none">
