@@ -23,6 +23,7 @@ use Joomla\CMS\Language\Text;
 use Joomla\CMS\Router\Route;
 use Joomla\CMS\Session\Session;
 use Vcmb\Component\BreezingformsNG\Administrator\Helper\HelpButton;
+use Vcmb\Component\BreezingformsNG\Administrator\Helper\UnsavedChanges;
 use Vcmb\Component\BreezingformsNG\Administrator\Model\ScriptModel;
 use Vcmb\Component\BreezingformsNG\Administrator\Service\AreaAccess;
 use Vcmb\Component\BreezingformsNG\Administrator\Service\FormVersioning;
@@ -154,7 +155,6 @@ class HtmlView extends BaseHtmlView
 
         if ($this->canEdit) {
             $toolbar->apply('script.apply');
-            $toolbar->save('script.save');
         }
 
         if ($saved) {
@@ -173,6 +173,7 @@ class HtmlView extends BaseHtmlView
         }
 
         $wa = $document->getWebAssetManager();
+        $wa->useStyle('com_breezingformsng.admin-style');
         $wa->useScript('keepalive');
         if ($this->canEditState) {
             $wa->registerAndUseScript(
@@ -193,9 +194,11 @@ class HtmlView extends BaseHtmlView
             'media/com_breezingformsng/js/admin/scripts-edit.js',
             ['version' => 'auto'],
             [],
-            ['core']
+            ['core', 'com_breezingformsng.admin-confirm-discard']
         );
+        UnsavedChanges::useConfirmation($document);
         $wa->useScript('com_breezingformsng.admin-edit-history');
+        $document->addScriptOptions('com_breezingformsng.admin-edit-history', ['saveTask' => 'script.apply']);
         $document->addScriptOptions('com_breezingformsng.scripts-edit', [
             'initialState' => ($this->canEditState ? [] : ['published' => (string) (int) ($item->published ?? 1)]) + [
                 'title' => (string) $item->title,

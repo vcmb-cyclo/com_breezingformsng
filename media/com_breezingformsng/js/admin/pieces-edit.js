@@ -1,4 +1,5 @@
 var __bfOpts = Joomla.getOptions('com_breezingformsng.pieces-edit') || {};
+var __bfEditSubmitting = false;
 
 function checkIdentifier(value)
 						{
@@ -21,6 +22,15 @@ function checkIdentifier(value)
 					Joomla.renderMessages({ warning: [Joomla.Text._('COM_BREEZINGFORMSNG_TEST_SAVE_PIECE_BEFORE_CONTINUE')] });
 					return;
 				}
+				if (action == 'cancel' && isEditDirty()) {
+					window.bfngConfirmDiscard().then(function (confirmed) {
+						if (confirmed) {
+							__bfEditSubmitting = true;
+							Joomla.submitform('piece.cancel', form);
+						}
+					});
+					return;
+				}
 				if (action == 'apply' || action == 'save') {
 					error += checkIdentifier(getFieldValue('name'), 'name');
 					if (getFieldValue('title') == '') error += Joomla.Text._('COM_BREEZINGFORMSNG_PIECES_ENTTITLE') + "\n";
@@ -30,6 +40,7 @@ function checkIdentifier(value)
 					Joomla.renderMessages({ error: error.split("\n").filter(Boolean) });
 					return;
 				}
+				__bfEditSubmitting = true;
 				Joomla.submitform('piece.' + action, form);
 			} // submitbutton
 			Joomla.submitbutton = submitbutton;
@@ -316,5 +327,12 @@ function checkIdentifier(value)
 						syncEditTestToolbarButton();
 						syncEditPrevNextToolbarButtons();
 					}, 500);
+				}
+			});
+
+			window.addEventListener('beforeunload', function (event) {
+				if (!__bfEditSubmitting && isEditDirty()) {
+					event.preventDefault();
+					event.returnValue = '';
 				}
 			});

@@ -26,6 +26,7 @@ use Joomla\CMS\Pagination\Pagination;
 use Joomla\CMS\Session\Session;
 use Joomla\CMS\Toolbar\Button\DropdownButton;
 use Vcmb\Component\BreezingformsNG\Administrator\Helper\HelpButton;
+use Vcmb\Component\BreezingformsNG\Administrator\Helper\UnsavedChanges;
 use Vcmb\Component\BreezingformsNG\Administrator\Model\RecordModel;
 use Vcmb\Component\BreezingformsNG\Administrator\Model\RecordsModel;
 use Vcmb\Component\BreezingformsNG\Administrator\Service\RecordState;
@@ -134,7 +135,6 @@ class HtmlView extends BaseHtmlView
         $user = $this->getCurrentUser();
 
         $toolbar->apply('record.apply');
-        $toolbar->save('record.save');
 
         $exportDropdown = $toolbar->dropdownButton('export-options');
 
@@ -206,9 +206,11 @@ class HtmlView extends BaseHtmlView
             'media/com_breezingformsng/js/admin/admin-form-dirty.js',
             ['version' => 'auto'],
             ['defer' => true],
-            ['com_breezingformsng.admin-form', 'joomla.dialog']
+            ['com_breezingformsng.admin-form', 'com_breezingformsng.admin-confirm-discard']
         );
+        UnsavedChanges::useConfirmation($document);
         $wa->useScript('com_breezingformsng.admin-edit-history');
+        $document->addScriptOptions('com_breezingformsng.admin-edit-history', ['saveTask' => 'record.apply']);
         Text::script('COM_BREEZINGFORMSNG_QM_UNSAVED_CHANGES_ONE');
         Text::script('COM_BREEZINGFORMSNG_QM_UNSAVED_CHANGES_COUNT');
         $document->addScriptOptions('com_breezingformsng.record-flags', ['csrfToken' => Session::getFormToken()]);
@@ -227,7 +229,6 @@ class HtmlView extends BaseHtmlView
         Text::script('JOK');
         Text::script('INFO');
         Text::script('COM_BREEZINGFORMSNG_TEST_NO_CHANGES');
-        Text::script('COM_BREEZINGFORMSNG_CONFIRM_DISCARD_CHANGES');
         Text::script('COM_BREEZINGFORMSNG_EXPORT_SAVE_FIRST');
     }
 

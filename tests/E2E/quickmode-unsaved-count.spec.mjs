@@ -98,10 +98,16 @@ test('the badge counts the unsaved fields of the script editor', async ({ page }
     await page.goto('administrator/index.php?option=com_breezingformsng&view=scripts');
     await page.locator('joomla-toolbar-button[task="script.add"] button').click();
     const badge = page.locator('#bf-edit-script-dirty-badge');
+    const saveCount = page.locator('joomla-toolbar-button[task="script.apply"] #bfSaveChangeCount');
+    // The counter takes its reference when it starts: type only once it is there.
+    await expect(saveCount).toBeAttached();
     await page.locator('#jform_title').fill('Count');
     await expect(badge).toHaveText('1 Unsaved change');
+    await expect(saveCount).toHaveText('1');
     await page.locator('#jform_name').fill('bfCount');
     await expect(badge).toHaveText('2 Unsaved changes');
+    await expect(saveCount).toHaveText('2');
     await page.locator('#jform_title').fill('');
     await expect(badge).toHaveText('1 Unsaved change');
+    await expect(saveCount).toHaveText('1');
 });

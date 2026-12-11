@@ -176,6 +176,7 @@ final class QuickmodeHtml
         $optionsPieceBeginSubmit = $advancedOptions['pieceBeginSubmit'] ?? [];
         $optionsPieceEndSubmit = $advancedOptions['pieceEndSubmit'] ?? [];
         $userValueOptions = $advancedOptions['userValueOptions'] ?? [];
+        $copyCodeButton = static fn (string $editorId): string => FormsAdvancedOptionsHtml::copyCodeButton($editorId);
 
         /** @var CMSApplication $app */
         $app = Factory::getApplication();
@@ -211,6 +212,7 @@ final class QuickmodeHtml
         $wa->useScript('com_breezingformsng.quickmode-options-toggle');
         $wa->useScript('com_breezingformsng.jquery-restore');
         $wa->useScript('com_breezingformsng.quickmode-form-dirty');
+        UnsavedChanges::useConfirmation($document);
         Text::script('COM_BREEZINGFORMSNG_QM_UNSAVED_CHANGES');
         Text::script('COM_BREEZINGFORMSNG_QM_UNSAVED_CHANGES_COUNT');
         Text::script('COM_BREEZINGFORMSNG_QM_UNSAVED_CHANGES_ONE');
