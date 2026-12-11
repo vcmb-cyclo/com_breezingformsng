@@ -29,6 +29,7 @@ final class HelpButtonTest extends TestCase
         'menus' => ['src/View/Menus/HtmlView.php'],
         'menu' => ['src/View/Menu/HtmlView.php'],
         'packages' => ['src/View/Packages/HtmlView.php'],
+        'dashboard' => ['src/View/Dashboard/HtmlView.php'],
         'recordsimport' => ['src/View/Recordsimport/HtmlView.php'],
         'recordstransfer' => ['src/View/Recordstransfer/HtmlView.php'],
         'script' => ['src/View/Script/HtmlView.php'],
@@ -102,6 +103,11 @@ final class HelpButtonTest extends TestCase
 
         foreach (array_keys(self::SCREENS) as $section) {
             $parts = ['TITLE', 'INTRO', 'POINT_1', 'POINT_2', 'POINT_3', 'POINT_4', 'POINT_5'];
+
+            // The package screens have three points: the rest is in the help of the Dashboard.
+            if ($section === 'packages') {
+                $parts = array_slice($parts, 0, -2);
+            }
 
             if ($section === 'editor') {
                 $parts[] = 'POINT_6';

@@ -42,7 +42,7 @@ final class PackagesController extends BaseController
         $input = $app->getInput();
 
         if ($input->getCmd('layout', '') === '') {
-            $app->redirect(Route::_('index.php?option=com_breezingformsng&view=dashboard', false));
+            $this->setRedirect(Route::_('index.php?option=com_breezingformsng&view=dashboard', false));
 
             return $this;
         }

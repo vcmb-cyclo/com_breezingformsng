@@ -48,6 +48,8 @@ test('the Dashboard combines About before the former Tools content', async ({ br
         const packagesBox = await page.locator('#bf-tools-packages').boundingBox();
         expect((await information.boundingBox()).y).toBeGreaterThan(packagesBox.y + packagesBox.height - 1);
 
+        await expect(page.locator('#bf-about-php-libraries-toggle')).toBeHidden();
+        await page.locator('#bf-libraries-toggle').click();
         await expect(page.locator('#bf-about-php-libraries-toggle')).toBeVisible();
         await expect(page.locator('#bf-about-js-libraries-toggle')).toBeVisible();
         await expect(page.locator('#bf-about-php-libraries-collapse')).toBeHidden();

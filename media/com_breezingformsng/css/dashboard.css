@@ -49,7 +49,7 @@
     opacity: 1;
 }
 .bf-about-top > .bf-about-intro {
-    flex: 0 1 24rem; /* wide enough for the name of the product, which stands on one line */
+    flex: 0 1 31rem; /* wide enough for the logo and, beside it, the name of the product */
     min-width: 0; /* a phone is narrower than that */
 }
 .bf-about-top > .bf-about-version-accordion.card {
@@ -66,19 +66,55 @@
     gap: 1rem;
     position: relative;
 }
-/* The name of the product stands at the top, partly behind the logo, and the links under it. */
+/* The name of the product stands at the top, beside the logo, and the links under it. */
 .bf-about-intro > .bf-about-intro-media {
     z-index: 1;
 }
 .bf-about-intro-content > p {
-    left: 6.5rem;
+    left: 9.75rem;
     position: absolute !important;
-    top: 0;
+    top: -.75rem;
     white-space: nowrap;
     z-index: 0;
 }
 .bf-about-intro-content > .bf-about-intro-links {
-    margin-top: 2rem;
+    flex-wrap: nowrap;
+    margin-top: 3.25rem;
+    white-space: nowrap;
+}
+/* The name is drawn as a logo. Its white outline keeps the navy readable on a dark background. */
+.bf-about-wordmark {
+    display: block;
+    height: auto;
+    max-width: 100%;
+    overflow: visible;
+    width: 18rem;
+}
+.bf-about-wordmark-text,
+.bf-about-wordmark-wave,
+.bf-about-wordmark-heart {
+    paint-order: stroke;
+    stroke: #fff;
+    stroke-linejoin: round;
+}
+.bf-about-wordmark-text {
+    fill: #0b2f6e;
+    font-family: Montserrat, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    font-size: 40px;
+    font-style: italic;
+    font-weight: 900;
+    stroke-width: 7px;
+}
+.bf-about-wordmark-accent {
+    fill: #f57c14;
+}
+.bf-about-wordmark-wave {
+    fill: #0b2f6e;
+    stroke-width: 3px;
+}
+.bf-about-wordmark-heart {
+    fill: #f57c14;
+    stroke-width: 3px;
 }
 .bf-about-intro-media {
     position: relative;
@@ -187,7 +223,11 @@
         position: static !important;
         white-space: normal;
     }
+    .bf-about-intro-content {
+        flex-basis: 100%;
+    }
     .bf-about-intro-content > .bf-about-intro-links {
+        flex-wrap: wrap;
         margin-top: .35rem;
     }
 }
@@ -618,12 +658,6 @@ details.bf-audit-section-block[open] > :not(summary) + :not(summary) {
 .bf-about-version-title .bf-collapse-toggle { cursor: pointer; }
 .bf-about-version-title .bf-collapse-icon { transition: transform .15s ease-in-out; display: inline-block; }
 .bf-about-version-title .bf-collapse-toggle:not(.collapsed) .bf-collapse-icon { transform: rotate(180deg); }
-/* The Libraries frame, with its two accordions. */
-.bf-libraries {
-    border: 1px solid var(--border-color, var(--bs-border-color, #aab4c0));
-    border-radius: var(--border-radius, .25rem);
-    padding: 1rem;
-}
 .bf-about-libraries-title {
     --bf-version-head-bg: var(--bs-primary-bg-subtle, #d4e1f1);
     padding: .75rem 1rem;

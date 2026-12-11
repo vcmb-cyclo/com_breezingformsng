@@ -52,6 +52,7 @@ $elementIcons = [
     'Stripe' => 'bfElementTypeStripe',
     'Regular Button' => 'bfElementTypeSubmitButton',
     'Summarize' => 'bfElementTypeSummarize',
+    'Separator' => 'bfElementTypeSeparator',
 ];
 $iconClassOf = static fn(string $type): string => isset($elementIcons[$type])
     ? ' class="bfng-type-icon--' . $elementIcons[$type] . '"'

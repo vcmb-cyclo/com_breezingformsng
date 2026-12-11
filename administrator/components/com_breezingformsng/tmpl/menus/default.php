@@ -33,7 +33,7 @@ $canManageCheckin = $user->authorise('core.manage', 'com_checkin');
         <?= Text::_('JGLOBAL_NO_MATCHING_RESULTS'); ?>
       </div>
     <?php else: ?>
-      <table class="table table-striped table-hover" id="menuList">
+      <table class="table table-striped table-hover" id="menuList" data-name="bfng-menus">
         <caption class="visually-hidden"><?= Text::_('COM_BREEZINGFORMSNG_MANAGEMENUS'); ?></caption>
         <thead>
           <tr>
@@ -42,7 +42,7 @@ $canManageCheckin = $user->authorise('core.manage', 'com_checkin');
             <th scope="col"><?= Text::_('COM_BREEZINGFORMSNG_MENUS_TITLE'); ?></th>
             <th scope="col"><?= Text::_('COM_BREEZINGFORMSNG_MENUS_NAME'); ?></th>
             <th scope="col"><?= Text::_('COM_BREEZINGFORMSNG_MENUS_PARENT'); ?></th>
-            <th scope="col"><?= Text::_('COM_BREEZINGFORMSNG_MENUS_PACKAGE'); ?></th>
+            <th scope="col" class="d-none"><?= Text::_('COM_BREEZINGFORMSNG_MENUS_PACKAGE'); ?></th>
             <th scope="col" class="w-10 text-center"><?= Text::_('JORDER'); ?></th>
           </tr>
         </thead>
@@ -66,7 +66,7 @@ $canManageCheckin = $user->authorise('core.manage', 'com_checkin');
               </th>
               <td><?= $this->escape((string) $row->name); ?></td>
               <td><?= (int) $row->parent > 0 ? $this->escape((string) $row->parent_title) : '—'; ?></td>
-              <td><?= $this->escape((string) $row->package); ?></td>
+              <td class="d-none"><?= $this->escape((string) $row->package); ?></td>
               <td class="text-center">
                 <?php if ($this->canEditState): ?>
                   <button type="button" class="btn btn-sm btn-link p-0"

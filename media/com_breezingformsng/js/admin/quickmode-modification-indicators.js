@@ -28,11 +28,10 @@ export function installQuickmodeModificationIndicators(appScope, history) {
         originalPropertyFields.set(selected.attributes.id, values);
     };
 
-    // A node renamed by an auto-commit keeps its baseline under the new id.
-    appScope.moveModifiedPropertyBaseline = function (fromId, toId) {
-        if (originalPropertyFields.has(fromId)) {
-            originalPropertyFields.set(toId, originalPropertyFields.get(fromId));
-            originalPropertyFields.delete(fromId);
+    appScope.renamePropertyBaseline = function (formerId, id) {
+        if (originalPropertyFields.has(formerId)) {
+            originalPropertyFields.set(id, originalPropertyFields.get(formerId));
+            originalPropertyFields.delete(formerId);
         }
     };
 

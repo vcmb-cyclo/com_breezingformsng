@@ -23,12 +23,24 @@ test('hides the Package and audit columns by default', () => {
 	assert.equal(storage.data[KEY], '4,9,10,12');
 });
 
-test('hides the audit columns of the other lists by default', () => {
+test('hides the Package and audit columns of the other lists by default', () => {
 	const storage = memoryStorage();
 	run(storage);
-	assert.equal(storage.data['joomla-tablecolumns-bfng-scripts'], '8,9,11');
-	assert.equal(storage.data['joomla-tablecolumns-bfng-pieces'], '8,9,11');
+	assert.equal(storage.data['joomla-tablecolumns-bfng-scripts'], '5,8,9,11');
+	assert.equal(storage.data['joomla-tablecolumns-bfng-pieces'], '5,8,9,11');
 	assert.equal(storage.data['joomla-tablecolumns-bfng-integrator'], '7,8,10');
+	assert.equal(storage.data['joomla-tablecolumns-bfng-menus'], '5');
+});
+
+test('hides Package once for a scripts choice stored while it was shown', () => {
+	const key = 'joomla-tablecolumns-bfng-scripts';
+	const storage = memoryStorage({ [key]: '8,9,11' });
+	run(storage);
+	assert.equal(storage.data[key], '8,9,11,5');
+	// Shown again by the user: it stays shown.
+	storage.data[key] = '8,9,11';
+	run(storage);
+	assert.equal(storage.data[key], '8,9,11');
 });
 
 test('hides the new audit columns once for a choice stored before them', () => {

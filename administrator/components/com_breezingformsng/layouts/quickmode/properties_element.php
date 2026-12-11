@@ -105,6 +105,7 @@ $userValuePicker = static function (string $target) use ($userValueOptions): voi
                                                         'COM_BREEZINGFORMSNG_ELEMENT_FAMILY_ACTION_VIEW' => array(
                                                             'bfElementTypeSubmitButton' => Text::_('COM_BREEZINGFORMSNG_SUBMIT_BUTTON'),
                                                             'bfElementTypeSummarize' => Text::_('COM_BREEZINGFORMSNG_SUMMARIZE'),
+                                                            'bfElementTypeSeparator' => Text::_('COM_BREEZINGFORMSNG_ELEMENT_SEPARATOR'),
                                                         ),
                                                     );
 
@@ -304,6 +305,82 @@ $userValuePicker = static function (string $target) use ($userValueOptions): voi
                                                 </div>
                                             </div>
                                             <!-- HIDDEN END -->
+                                            <!-- SEPARATOR BEGIN -->
+                                            <div class="bfElementTypeClass" id="bfElementTypeSeparator" style="display:none">
+                                                <legend><?php echo Text::_('COM_BREEZINGFORMSNG_ELEMENT_SEPARATOR'); ?></legend>
+                                                <div class="bfPropertyWrap bfng-field">
+                                                    <label class="bfPropertyLabel bfng-field__label"
+                                                        title="<?php echo bf_tooltipText(Text::_('COM_BREEZINGFORMSNG_SEPARATOR_BORDER_WIDTH_DESC')); ?>"
+                                                        for="bfElementTypeSeparatorBorderWidth">
+                                                        <?php echo Text::_('COM_BREEZINGFORMSNG_SEPARATOR_BORDER_WIDTH'); ?>
+                                                    </label>
+                                                    <input type="number" min="0" max="20" step="1" placeholder="1" value="" id="bfElementTypeSeparatorBorderWidth" />
+                                                </div>
+                                                <div class="bfPropertyWrap bfng-field">
+                                                    <label class="bfPropertyLabel bfng-field__label"
+                                                        title="<?php echo bf_tooltipText(Text::_('COM_BREEZINGFORMSNG_SEPARATOR_BORDER_COLOR_DESC')); ?>"
+                                                        for="bfElementTypeSeparatorBorderColor">
+                                                        <?php echo Text::_('COM_BREEZINGFORMSNG_SEPARATOR_BORDER_COLOR'); ?>
+                                                    </label>
+                                                    <span class="bfng-separator-color">
+                                                        <input type="text" value="" maxlength="7" id="bfElementTypeSeparatorBorderColor" />
+                                                        <input type="color" id="bfElementTypeSeparatorBorderColorPicker"
+                                                            aria-label="<?php echo htmlspecialchars(Text::_('COM_BREEZINGFORMSNG_SEPARATOR_BORDER_COLOR_PICK'), ENT_QUOTES, 'UTF-8'); ?>" />
+                                                    </span>
+                                                </div>
+                                                <div class="bfPropertyWrap bfng-field">
+                                                    <label class="bfPropertyLabel bfng-field__label"
+                                                        title="<?php echo bf_tooltipText(Text::_('COM_BREEZINGFORMSNG_SEPARATOR_MARGIN_TOP_DESC')); ?>"
+                                                        for="bfElementTypeSeparatorMarginTop">
+                                                        <?php echo Text::_('COM_BREEZINGFORMSNG_SEPARATOR_MARGIN_TOP'); ?>
+                                                    </label>
+                                                    <input type="number" min="0" max="200" step="1" placeholder="16" value="" id="bfElementTypeSeparatorMarginTop" />
+                                                </div>
+                                                <div class="bfPropertyWrap bfng-field">
+                                                    <label class="bfPropertyLabel bfng-field__label"
+                                                        title="<?php echo bf_tooltipText(Text::_('COM_BREEZINGFORMSNG_SEPARATOR_MARGIN_BOTTOM_DESC')); ?>"
+                                                        for="bfElementTypeSeparatorMarginBottom">
+                                                        <?php echo Text::_('COM_BREEZINGFORMSNG_SEPARATOR_MARGIN_BOTTOM'); ?>
+                                                    </label>
+                                                    <input type="number" min="0" max="200" step="1" placeholder="16" value="" id="bfElementTypeSeparatorMarginBottom" />
+                                                </div>
+                                                <div class="bfPropertyWrap bfng-field">
+                                                    <label class="bfPropertyLabel bfng-field__label"
+                                                        title="<?php echo bf_tooltipText(Text::_('COM_BREEZINGFORMSNG_SEPARATOR_MARGIN_LEFT_DESC')); ?>"
+                                                        for="bfElementTypeSeparatorMarginLeft">
+                                                        <?php echo Text::_('COM_BREEZINGFORMSNG_SEPARATOR_MARGIN_LEFT'); ?>
+                                                    </label>
+                                                    <input type="number" min="0" max="200" step="1" placeholder="0" value="" id="bfElementTypeSeparatorMarginLeft" />
+                                                </div>
+                                                <div class="bfPropertyWrap bfng-field">
+                                                    <label class="bfPropertyLabel bfng-field__label"
+                                                        title="<?php echo bf_tooltipText(Text::_('COM_BREEZINGFORMSNG_SEPARATOR_MARGIN_RIGHT_DESC')); ?>"
+                                                        for="bfElementTypeSeparatorMarginRight">
+                                                        <?php echo Text::_('COM_BREEZINGFORMSNG_SEPARATOR_MARGIN_RIGHT'); ?>
+                                                    </label>
+                                                    <input type="number" min="0" max="200" step="1" placeholder="0" value="" id="bfElementTypeSeparatorMarginRight" />
+                                                </div>
+                                                <div class="bfPropertyWrap bfng-field">
+                                                    <label class="bfPropertyLabel bfng-field__label"
+                                                        title="<?php echo bf_tooltipText(Text::_('COM_BREEZINGFORMSNG_SEPARATOR_TEXT_DESC')); ?>"
+                                                        for="bfElementTypeSeparatorText">
+                                                        <?php echo Text::_('COM_BREEZINGFORMSNG_SEPARATOR_TEXT'); ?>
+                                                    </label>
+                                                    <input type="text" value="" id="bfElementTypeSeparatorText" />
+                                                </div>
+                                                <div class="bfPropertyWrap bfTrans bfng-field">
+                                                    <label class="bfPropertyLabel bfng-field__label"
+                                                        title="<?php echo bf_tooltipText(Text::_('COM_BREEZINGFORMSNG_SEPARATOR_TEXT_DESC')); ?>"
+                                                        for="bfElementTypeSeparatorTextTrans">
+                                                        <?php echo Text::_('COM_BREEZINGFORMSNG_SEPARATOR_TEXT'); ?>
+                                                        <br /><em>(
+                                                            <?php echo $active_language_code ?>)
+                                                        </em>
+                                                    </label>
+                                                    <input type="text" value="" id="bfElementTypeSeparatorTextTrans" />
+                                                </div>
+                                            </div>
+                                            <!-- SEPARATOR END -->
                                             <!-- SUMMARIZE BEGIN -->
                                             <div class="bfElementTypeClass" id="bfElementTypeSummarize" style="display:none">
                                                 <div class="bfPropertyWrap bfng-field">

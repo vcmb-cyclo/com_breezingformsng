@@ -464,6 +464,16 @@ import { createQuickmodeClipboard } from 'com_breezingformsng.quickmode-clipboar
                                 }
                             };
 
+                            if (itemType === 'section') {
+                                menuItems.addElement = {
+                                    label: Joomla.Text._('COM_BREEZINGFORMSNG_QM_TREE_ADD_ELEMENT'),
+                                    icon: 'icon-plus',
+                                    action: function () {
+                                        addElementFromMenu(node.id);
+                                    }
+                                };
+                            }
+
                             if (itemType === 'section' || itemType === 'element') {
                                 menuItems.copy = {
                                     label: Joomla.Text._('COM_BREEZINGFORMSNG_QM_TREE_COPY'),
@@ -521,8 +531,6 @@ import { createQuickmodeClipboard } from 'com_breezingformsng.quickmode-clipboar
                         window.dispatchEvent(new CustomEvent('bfqm:leaving'));
 
                         if (appScope.selectedTreeElement && appScope.selectedTreeElement !== node) {
-                            var previousId = appScope.selectedTreeElement.attributes.id;
-
                             switch (appScope.getNodeClass(appScope.selectedTreeElement)) {
                                 case 'bfQuickModeRootClass':
                                     appScope.saveFormProperties();
@@ -538,42 +546,21 @@ import { createQuickmodeClipboard } from 'com_breezingformsng.quickmode-clipboar
                                     break;
                             }
 
-                            // saveSelectedElementProperties() can rename the node
-                            // (item.attributes.id) as a side effect of this auto-commit.
-                            // The tree model's index already accounts for the new id
-                            // (rebuildIndex() runs there), but jsTree's own DOM/model
-                            // still shows the node under its old id until refreshed -
-                            // clicking it again would otherwise fail to resolve via
-                            // treeModel.find(). The node currently being selected below
-                            // keeps the same id either way, so this doesn't disturb it.
-                            if (appScope.selectedTreeElement.attributes.id !== previousId) {
-                                appScope.moveModifiedPropertyBaseline(previousId, appScope.selectedTreeElement.attributes.id);
-                                // Deferred: this whole block runs from inside jsTree's
-                                // own select_node.jstree handler, itself invoked while
-                                // jsTree is still executing its internal click handling.
-                                // refresh() replaces the tree's entire DOM (this.element
-                                // .html(...)) - doing that synchronously, still on jsTree's
-                                // own call stack, risks it operating on elements ripped out
-                                // from under it a moment later. Let that unwind first.
-                                setTimeout(function () {
-                                    appScope.refreshTree();
-                                }, 0);
-                            } else {
-                                // Saving a label changes the canonical tree model, but
-                                // jsTree keeps its already-rendered text until explicitly
-                                // updated. A full refresh is only needed when the node id
-                                // changes above; set_text preserves the current selection.
-                                var instance = JQuery('#bfElementExplorer').jstree(true);
+                            // Saving a label changes the canonical tree model, but
+                            // jsTree keeps its already-rendered text until explicitly
+                            // updated; set_text preserves the current selection. The
+                            // id may have changed: renameTreeNode() already followed.
+                            var instance = JQuery('#bfElementExplorer').jstree(true);
+                            var savedId = appScope.selectedTreeElement.attributes.id;
 
-                                if (instance && instance.get_node(previousId)) {
-                                    instance.set_text(
-                                        previousId,
-                                        treeView.nodeLabel(
-                                            appScope.selectedTreeElement,
-                                            appScope.treeModel.getNodeType(appScope.selectedTreeElement) || 'default'
-                                        )
-                                    );
-                                }
+                            if (instance && instance.get_node(savedId)) {
+                                instance.set_text(
+                                    savedId,
+                                    treeView.nodeLabel(
+                                        appScope.selectedTreeElement,
+                                        appScope.treeModel.getNodeType(appScope.selectedTreeElement) || 'default'
+                                    )
+                                );
                             }
                         }
 
@@ -660,6 +647,35 @@ import { createQuickmodeClipboard } from 'com_breezingformsng.quickmode-clipboar
                 var treeTitleFields = {
                     root: 'bfFormTitle', page: 'bfPageTitle', section: 'bfSectionTitle', element: 'bfElementLabel'
                 };
+
+                // Shows the element types next to the section and adds the chosen one to it.
+                function addElementFromMenu(sectionId) {
+                    var instance = JQuery('#bfElementExplorer').jstree(true);
+
+                    if (!appScope.selectedTreeElement || appScope.selectedTreeElement.attributes.id !== sectionId) {
+                        instance.deselect_all(true);
+                        instance.select_node(sectionId);
+                    }
+
+                    // After the menu has closed and given the focus back to the tree.
+                    setTimeout(function () {
+                        document.getElementById('bfElementType').dispatchEvent(new CustomEvent('bfng:type-pick', {
+                            detail: {
+                                anchor: instance.get_node(sectionId, true).children('.jstree-anchor')[0],
+                                choose: function (selected) {
+                                    var id = 'bfQuickMode' + (Math.floor(Math.random() * 10000000));
+                                    var obj = buildElement(selected, id);
+
+                                    if (obj) {
+                                        appScope.createTreeItem(obj, function () {
+                                            appScope.selectTreeBranch(id);
+                                        });
+                                    }
+                                }
+                            }
+                        }));
+                    }, 50);
+                }
 
                 // Opens the node and puts the cursor in its name, ready to be replaced.
                 function renameFromMenu(id) {
@@ -902,128 +918,141 @@ import { createQuickmodeClipboard } from 'com_breezingformsng.quickmode-clipboar
                     }
                 );
 
+                // A new element of one #bfElementType option, for the type list and the tree menu.
+                function buildElement(selected, id) {
+                    var obj = null;
+
+                    switch (selected) {
+                        case 'bfElementTypeText':
+                        case 'bfElementTypeEmail':
+                        case 'bfElementTypeUrl':
+                        case 'bfElementTypeRobot':
+                        case 'bfElementTypePhone':
+                        case 'bfElementTypeDateTime':
+                        case 'bfElementTypeCountry':
+                        case 'bfElementTypeAddress':
+                            obj = appScope.createTextfield(id);
+                            appScope.treeModel.applyWidgetPreset(obj.properties, appScope.treeModel.getWidgetFromOption(selected));
+                            if (selected === 'bfElementTypeRobot') {
+                                // Nothing to keep in the submissions.
+                                obj.properties.logging = false;
+                                obj.properties.label = BFQMConfig.labels.COM_BREEZINGFORMSNG_ELEMENT_ROBOT || obj.properties.label;
+                                obj.data.title = obj.properties.label;
+                            }
+                            break;
+                        case 'bfElementTypeRadioGroup':
+                            obj = appScope.createRadioGroup(id);
+                            break;
+                        case 'bfElementTypeCheckboxGroup':
+                            obj = appScope.createCheckboxGroup(id);
+                            break;
+                        case 'bfElementTypeCheckbox':
+                            obj = appScope.createCheckbox(id);
+                            break;
+                        case 'bfElementTypeConsent': {
+                            // A required, unchecked box with the library check of a checked box.
+                            obj = appScope.createCheckbox(id);
+                            var checks = (appScope.elementScripts.validation || []).filter(function (script) {
+                                return script.name === 'ff_checked';
+                            });
+                            // Copies of it come with other packages: the standard one first.
+                            var check = checks.find(function (script) {
+                                return script.package === 'FF';
+                            }) || checks[0];
+                            Object.assign(obj.properties, {
+                                widget: 'consent',
+                                consentUrl: '',
+                                value: 'yes',
+                                required: true,
+                                label: BFQMConfig.labels.COM_BREEZINGFORMSNG_ELEMENT_CONSENT || obj.properties.label,
+                                consentText: BFQMConfig.labels.COM_BREEZINGFORMSNG_CONSENT_DEFAULT_LABEL || ''
+                            });
+                            // The tree shows the short label.
+                            obj.data.title = obj.properties.label;
+                            if (check) {
+                                Object.assign(obj.properties, {
+                                    validationCondition: 1,
+                                    validationId: check.id,
+                                    validationFunctionName: check.name,
+                                    validationMessage: BFQMConfig.labels.COM_BREEZINGFORMSNG_CONSENT_DEFAULT_ERROR || ''
+                                });
+                            }
+                            break;
+                        }
+                        case 'bfElementTypeSelect':
+                            obj = appScope.createSelect(id);
+                            break;
+                        case 'bfElementTypeTextarea':
+                            obj = appScope.createTextarea(id);
+                            break;
+                        case 'bfElementTypeFile':
+                            obj = appScope.createFile(id);
+                            break;
+                        case 'bfElementTypeSubmitButton':
+                            obj = appScope.createSubmitButton(id);
+                            break;
+                        case 'bfElementTypeNumberInput':
+                            obj = appScope.createNumberInput(id);
+                            break;
+                        case 'bfElementTypeSlider':
+                            obj = appScope.createNumberInput(id);
+                            obj.properties.range = true;
+                            break;
+                        case 'bfElementTypeHidden':
+                            obj = appScope.createHidden(id);
+                            break;
+                        case 'bfElementTypeSeparator':
+                            obj = appScope.createSeparator(id);
+                            break;
+                        case 'bfElementTypeSummarize':
+                            obj = appScope.createSummarize(id);
+                            break;
+                        case 'bfElementTypeCaptcha':
+                            obj = appScope.createCaptcha(id);
+                            break;
+                        case 'bfElementTypeReCaptcha':
+                            obj = appScope.createReCaptcha(id);
+                            break;
+                        case 'bfElementTypeCalendar':
+                            obj = appScope.createCalendar(id);
+                            break;
+                        case 'bfElementTypeCalendarResponsive':
+                            obj = appScope.createCalendarResponsive(id);
+                            break;
+                        case 'bfElementTypeStripe':
+                            obj = appScope.createStripe(id);
+                            break;
+                        case 'bfElementTypeSignature':
+                            obj = appScope.createSignature(id);
+                            break;
+                        case 'bfElementTypePayPal':
+                            obj = appScope.createPayPal(id);
+                            break;
+                    }
+
+                    return obj;
+                }
+
                 JQuery('#bfElementType').change(
                     function () {
-                        var obj = null;
                         var id = "bfQuickMode" + (Math.floor(Math.random() * 10000000));
                         var selected = JQuery('#bfElementType').val();
-                        switch (selected) {
-                            case 'bfElementTypeText':
-                            case 'bfElementTypeEmail':
-                            case 'bfElementTypeUrl':
-                            case 'bfElementTypeRobot':
-                            case 'bfElementTypePhone':
-                            case 'bfElementTypeDateTime':
-                            case 'bfElementTypeCountry':
-                            case 'bfElementTypeAddress':
-                                var currentNode = appScope.selectedTreeElement
-                                    ? appScope.findDataObjectItem(appScope.selectedTreeElement.attributes.id)
-                                    : null;
+                        var currentNode = appScope.selectedTreeElement
+                            ? appScope.findDataObjectItem(appScope.selectedTreeElement.attributes.id)
+                            : null;
 
-                                if (currentNode && currentNode.properties && currentNode.properties.bfType === 'bfTextfield') {
-                                    // Text and its presets are one element: keep it and its properties.
-                                    appScope.treeModel.applyWidgetPreset(currentNode.properties, appScope.treeModel.getWidgetFromOption(selected));
-                                    appScope.refreshTree(function () {
-                                        appScope.selectTreeBranch(currentNode.attributes.id);
-                                    });
-                                    break;
-                                }
-
-                                obj = appScope.createTextfield(id);
-                                appScope.treeModel.applyWidgetPreset(obj.properties, appScope.treeModel.getWidgetFromOption(selected));
-                                if (selected === 'bfElementTypeRobot') {
-                                    // Nothing to keep in the submissions.
-                                    obj.properties.logging = false;
-                                    obj.properties.label = BFQMConfig.labels.COM_BREEZINGFORMSNG_ELEMENT_ROBOT || obj.properties.label;
-                                    obj.data.title = obj.properties.label;
-                                }
-                                break;
-                            case 'bfElementTypeRadioGroup':
-                                obj = appScope.createRadioGroup(id);
-                                break;
-                            case 'bfElementTypeCheckboxGroup':
-                                obj = appScope.createCheckboxGroup(id);
-                                break;
-                            case 'bfElementTypeCheckbox':
-                                obj = appScope.createCheckbox(id);
-                                break;
-                            case 'bfElementTypeConsent': {
-                                // A required, unchecked box with the library check of a checked box.
-                                obj = appScope.createCheckbox(id);
-                                var checks = (appScope.elementScripts.validation || []).filter(function (script) {
-                                    return script.name === 'ff_checked';
-                                });
-                                // Copies of it come with other packages: the standard one first.
-                                var check = checks.find(function (script) {
-                                    return script.package === 'FF';
-                                }) || checks[0];
-                                Object.assign(obj.properties, {
-                                    widget: 'consent',
-                                    consentUrl: '',
-                                    value: 'yes',
-                                    required: true,
-                                    label: BFQMConfig.labels.COM_BREEZINGFORMSNG_ELEMENT_CONSENT || obj.properties.label,
-                                    consentText: BFQMConfig.labels.COM_BREEZINGFORMSNG_CONSENT_DEFAULT_LABEL || ''
-                                });
-                                // The tree shows the short label.
-                                obj.data.title = obj.properties.label;
-                                if (check) {
-                                    Object.assign(obj.properties, {
-                                        validationCondition: 1,
-                                        validationId: check.id,
-                                        validationFunctionName: check.name,
-                                        validationMessage: BFQMConfig.labels.COM_BREEZINGFORMSNG_CONSENT_DEFAULT_ERROR || ''
-                                    });
-                                }
-                                break;
-                            }
-                            case 'bfElementTypeSelect':
-                                obj = appScope.createSelect(id);
-                                break;
-                            case 'bfElementTypeTextarea':
-                                obj = appScope.createTextarea(id);
-                                break;
-                            case 'bfElementTypeFile':
-                                obj = appScope.createFile(id);
-                                break;
-                            case 'bfElementTypeSubmitButton':
-                                obj = appScope.createSubmitButton(id);
-                                break;
-                            case 'bfElementTypeNumberInput':
-                                obj = appScope.createNumberInput(id);
-                                break;
-                            case 'bfElementTypeSlider':
-                                obj = appScope.createNumberInput(id);
-                                obj.properties.range = true;
-                                break;
-                            case 'bfElementTypeHidden':
-                                obj = appScope.createHidden(id);
-                                break;
-                            case 'bfElementTypeSummarize':
-                                obj = appScope.createSummarize(id);
-                                break;
-                            case 'bfElementTypeCaptcha':
-                                obj = appScope.createCaptcha(id);
-                                break;
-                            case 'bfElementTypeReCaptcha':
-                                obj = appScope.createReCaptcha(id);
-                                break;
-                            case 'bfElementTypeCalendar':
-                                obj = appScope.createCalendar(id);
-                                break;
-                            case 'bfElementTypeCalendarResponsive':
-                                obj = appScope.createCalendarResponsive(id);
-                                break;
-                            case 'bfElementTypeStripe':
-                                obj = appScope.createStripe(id);
-                                break;
-                            case 'bfElementTypeSignature':
-                                obj = appScope.createSignature(id);
-                                break;
-                            case 'bfElementTypePayPal':
-                                obj = appScope.createPayPal(id);
-                                break;
+                        if ((selected === 'bfElementTypeText' || appScope.treeModel.getWidgetFromOption(selected) !== '')
+                            && currentNode && currentNode.properties && currentNode.properties.bfType === 'bfTextfield') {
+                            // Text and its presets are one element: keep it and its properties.
+                            appScope.treeModel.applyWidgetPreset(currentNode.properties, appScope.treeModel.getWidgetFromOption(selected));
+                            appScope.refreshTree(function () {
+                                appScope.selectTreeBranch(currentNode.attributes.id);
+                            });
+                            return;
                         }
+
+                        var obj = buildElement(selected, id);
+
                         if (obj) {
                             var former = appScope.findDataObjectItem(appScope.selectedTreeElement.attributes.id);
                             var formerOption = former ? appScope.treeModel.getElementTypeOption(former) : null;

@@ -136,7 +136,7 @@ final class FormDebugBarTest extends TestCase
         );
         preg_match_all("/'bfElementType(\\w+)' => Text::_\\('(COM_BREEZINGFORMSNG_\\w+)'\\)/", $layout, $types);
 
-        self::assertCount(26, $types[1]);
+        self::assertCount(27, $types[1]);
 
         foreach ($types[1] as $index => $type) {
             self::assertSame($types[2][$index], FormDebugContext::typeLabelKey($type), $type);

@@ -21,8 +21,6 @@ use Joomla\Database\DatabaseInterface;
 use Joomla\CMS\Language\Text;
 use Vcmb\Component\BreezingformsNG\Administrator\Service\DatabaseRepairService;
 
-$librariesPlacedByCaller = true;
-
 
 if (!function_exists('bf_about_read_json_file')) {
     /**
@@ -621,7 +619,17 @@ HTMLHelper::_('bootstrap.collapse');
             </div>
             <div class="bf-about-intro-content">
                 <p class="mb-0">
-                    <?php echo $aboutDescription; ?>
+                    <svg class="bf-about-wordmark" viewBox="0 10 340 80" role="img" focusable="false"
+                        aria-label="<?php echo htmlspecialchars(trim(strip_tags($aboutDescription)), ENT_QUOTES, 'UTF-8'); ?>">
+                        <text class="bf-about-wordmark-text" x="12" y="48" textLength="312" lengthAdjust="spacingAndGlyphs">Breezing<tspan class="bf-about-wordmark-accent">Forms</tspan>-NG</text>
+                        <g class="bf-about-wordmark-wave">
+                            <path d="M14 76C55 62 120 59 173 66C122 66 65 68 14 76Z"/>
+                            <path d="M76 80C108 71 144 70 174 74C142 74 108 76 76 80Z"/>
+                            <path d="M326 62C297 76 255 77 219 68C255 70 292 68 326 62Z"/>
+                            <path d="M296 78C272 84 244 82 218 76C245 77 270 77 296 78Z"/>
+                        </g>
+                        <path class="bf-about-wordmark-heart" d="M196 82C190 77 183 72 183 66C183 59 192 57 196 63C200 57 209 59 209 66C209 72 202 77 196 82Z"/>
+                    </svg>
                 </p>
                 <div class="bf-about-intro-links">
                     <a class="bf-about-intro-link bf-about-intro-link--vcmb" href="<?php echo htmlspecialchars($vcmbUrl, ENT_QUOTES, 'UTF-8'); ?>" target="_blank" rel="noopener noreferrer"><?php echo Text::_('COM_BREEZINGFORMSNG_VCMB_LINK'); ?></a>
@@ -685,12 +693,6 @@ HTMLHelper::_('bootstrap.collapse');
     </div>
     </div>
 
-    <?php
-    // The Dashboard places the libraries in its Information section instead.
-    if (empty($librariesPlacedByCaller)) {
-        require __DIR__ . '/default_libraries.php';
-    }
-    ?>
 
     <input type="hidden" name="option" value="com_breezingformsng" />
     <input type="hidden" name="task" id="bf-about-task" value="dashboard.display" />

@@ -70,7 +70,9 @@ final class ToolsPageTemplateTest extends TestCase
         $dashboard = (string) file_get_contents(
             __DIR__ . '/../../administrator/components/com_breezingformsng/tmpl/dashboard/default.php'
         );
-        self::assertStringContainsString('$librariesPlacedByCaller = true;', $dashboard);
+        // Shown once, in the Information section: the header of the page does not include them.
+        self::assertStringContainsString("require __DIR__ . '/tools.php';", $dashboard);
+        self::assertStringNotContainsString('default_libraries.php', $dashboard);
     }
 
     public function testPackageActionsAndOptionsLinkAreKept(): void
