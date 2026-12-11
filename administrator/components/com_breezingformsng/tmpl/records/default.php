@@ -109,7 +109,7 @@ $deletedFormMark = static fn (\stdClass $rec): string => $rec->form_id === null
               <td><?= $this->escape((string) $rec->ip); ?></td>
                 <?php $recordUserName = $this->escape((string) ($rec->user_full_name ?: $rec->username)); ?>
                 <td><?= (int) $rec->user_id > 0
-                    ? '<a href="' . $this->escape(Route::_('index.php?option=com_users&view=user&layout=edit&id=' . (int) $rec->user_id, false)) . '">' . $recordUserName . '</a>'
+                    ? '<a href="' . $this->escape(Route::_('index.php?option=com_users&task=user.edit&id=' . (int) $rec->user_id, false)) . '">' . $recordUserName . '</a>'
                     : $recordUserName; ?></td>
               <td class="d-none text-center">
                 <?php if ($canEditState): ?>

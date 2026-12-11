@@ -24,14 +24,14 @@ $createdDate = !empty($this->item->created) ? HTMLHelper::date($this->item->crea
 $createdBy = htmlspecialchars($this->auditCreatedBy, ENT_QUOTES, 'UTF-8');
 $createdUserId = $this->auditUserIds[(string) ($this->item->created_by ?? '')] ?? 0;
 if ($createdUserId > 0) {
-    $createdBy = '<a href="' . Route::_('index.php?option=com_users&view=user&layout=edit&id=' . $createdUserId) . '">' . $createdBy . '</a>';
+    $createdBy = '<a href="' . Route::_('index.php?option=com_users&task=user.edit&id=' . $createdUserId) . '">' . $createdBy . '</a>';
 }
 $createdAudit = $createdBy !== '' ? Text::sprintf('COM_BREEZINGFORMSNG_AUDIT_DATE_BY', $createdDate, $createdBy) : $createdDate;
 $modifiedDate = !empty($this->item->modified) ? HTMLHelper::date($this->item->modified, 'Y-m-d H:i', true) : '-';
 $modifiedBy = htmlspecialchars($this->auditModifiedBy, ENT_QUOTES, 'UTF-8');
 $modifiedUserId = $this->auditUserIds[(string) ($this->item->modified_by ?? '')] ?? 0;
 if ($modifiedUserId > 0) {
-    $modifiedBy = '<a href="' . Route::_('index.php?option=com_users&view=user&layout=edit&id=' . $modifiedUserId) . '">' . $modifiedBy . '</a>';
+    $modifiedBy = '<a href="' . Route::_('index.php?option=com_users&task=user.edit&id=' . $modifiedUserId) . '">' . $modifiedBy . '</a>';
 }
 $modifiedAudit = $modifiedBy !== ''
     ? Text::sprintf('COM_BREEZINGFORMSNG_AUDIT_DATE_BY', $modifiedDate, $modifiedBy)
