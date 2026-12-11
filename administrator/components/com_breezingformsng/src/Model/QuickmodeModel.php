@@ -610,6 +610,10 @@ class QuickmodeModel extends BaseDatabaseModel
                         $element['options']['readonly'] = false;
                         $element['data1']              = $mdata['value'];
                         break;
+                    case 'bfSeparator':
+                        // Display only: no submission engine type reads it, nothing is stored.
+                        $element['bfType'] = 'Separator';
+                        break;
                     case 'bfHidden':
                         $element['bfType'] = 'Hidden Input';
                         $element['data1']  = $mdata['value'];

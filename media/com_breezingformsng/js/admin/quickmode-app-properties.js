@@ -1089,6 +1089,56 @@ import { JoomlaEditor } from 'editor-api';
             JQuery('#bfElementAdvancedLabelPosition').val(mdata.labelPosition);
         };
 
+        // SEPARATOR
+        var separatorNumbers = ['borderWidth', 'marginTop', 'marginBottom', 'marginLeft', 'marginRight'];
+        var separatorInput = function (key) {
+            return JQuery('#bfElementTypeSeparator' + key.charAt(0).toUpperCase() + key.slice(1));
+        };
+
+        // The picker cannot be empty: the text field holds the choice, empty meaning the theme colour.
+        JQuery('#bfElementTypeSeparatorBorderColorPicker').on('input change', function () {
+            JQuery('#bfElementTypeSeparatorBorderColor').val(this.value).trigger('change');
+        });
+        JQuery('#bfElementTypeSeparatorBorderColor').on('input', function () {
+            if (/^#[0-9a-f]{6}$/i.test(this.value)) {
+                JQuery('#bfElementTypeSeparatorBorderColorPicker').val(this.value);
+            }
+        });
+
+        appScope.saveSeparatorProperties = function (mdata, item) {
+            separatorNumbers.forEach(function (key) {
+                mdata[key] = separatorInput(key).val();
+            });
+            mdata.borderColor = separatorInput('borderColor').val();
+            mdata.text = separatorInput('text').val();
+            mdata.cssClass = separatorInput('cssClass').val();
+            mdata['text_translation'+BFQMConfig.lang] = separatorInput('textTrans').val();
+
+            // static properties
+            mdata.bfName = JQuery('#bfElementName').val();
+            mdata.label = JQuery('#bfElementLabel').val();
+            mdata['label_translation'+BFQMConfig.lang] = JQuery('#bfElementLabelTrans').val();
+            item.properties = mdata;
+        };
+
+        appScope.populateSeparatorProperties = function (mdata) {
+            separatorNumbers.forEach(function (key) {
+                separatorInput(key).val(mdata[key]);
+            });
+            separatorInput('borderColor').val(mdata.borderColor);
+            separatorInput('borderColorPicker').val(
+                /^#[0-9a-f]{6}$/i.test(mdata.borderColor || '') ? mdata.borderColor : '#808080'
+            );
+            separatorInput('text').val(mdata.text);
+            separatorInput('cssClass').val(mdata.cssClass);
+            separatorInput('textTrans').val(typeof mdata['text_translation'+BFQMConfig.lang] != "undefined" ? mdata['text_translation'+BFQMConfig.lang] : "");
+
+            // static properties
+            JQuery('#bfElementName').val(mdata.bfName);
+            JQuery('#bfElementLabel').val(mdata.label);
+            JQuery('#bfElementLabelTrans').val(typeof mdata['label_translation'+BFQMConfig.lang] != "undefined" ? mdata['label_translation'+BFQMConfig.lang] : "");
+        };
+
         // SUMMARIZE
         appScope.saveSummarizeProperties = function (mdata, item) {
             // dynamic properties
@@ -1505,6 +1555,9 @@ JQuery(document).on('change', 'input[name="bfStripeReturnMode"]', function () {
                     if (item) {
 
                         switch (mdata.bfType) {
+                            case 'bfSeparator':
+                                appScope.saveSeparatorProperties(mdata, item);
+                                break;
                             case 'bfSummarize':
                                 appScope.saveSummarizeProperties(mdata, item);
                                 break;
@@ -1769,6 +1822,7 @@ JQuery(document).on('change', 'input[name="bfStripeReturnMode"]', function () {
                         JQuery('#bfElementTypeFile').css('display', 'none');
                         JQuery('#bfElementTypeHidden').css('display', 'none');
                         JQuery('#bfElementTypeSummarize').css('display', 'none');
+                        JQuery('#bfElementTypeSeparator').css('display', 'none');
                         JQuery('#bfElementTypeNumberInput').css('display', 'none');
 
                         JQuery('#bfElementTypeTextAdvanced').css('display', 'none');
@@ -1788,6 +1842,7 @@ JQuery(document).on('change', 'input[name="bfStripeReturnMode"]', function () {
                         JQuery('#bfElementTypeFileAdvanced').css('display', 'none');
                         JQuery('#bfElementTypeHiddenAdvanced').css('display', 'none');
                         JQuery('#bfElementTypeSummarizeAdvanced').css('display', 'none');
+                        JQuery('#bfElementTypeSeparatorAdvanced').css('display', 'none');
                         JQuery('#bfElementTypeNumberInputAdvanced').css('display', 'none');
                         JQuery('#bfElementValidationRequiredSet').css('display', 'none');
 
@@ -1802,6 +1857,13 @@ JQuery(document).on('change', 'input[name="bfStripeReturnMode"]', function () {
                                 appScope.populateElementValidationScript();
                                 appScope.populateElementInitScript();
                                 appScope.populateElementActionScript();
+                                break;
+                            case 'bfSeparator':
+                                // A line of the page: nothing to validate, script or send.
+                                JQuery('#bfElementType').val('bfElementTypeSeparator');
+                                JQuery('#bfAdvancedLeaf').css('display', 'none');
+                                JQuery('#bfHideInMailback').css('display', 'none');
+                                appScope.populateSeparatorProperties(mdata);
                                 break;
                             case 'bfSummarize':
                                 JQuery('#bfHideInMailback').css('display', 'none');
@@ -1924,7 +1986,7 @@ JQuery(document).on('change', 'input[name="bfStripeReturnMode"]', function () {
                             JQuery('#' + mappedElementType).css('display', '');
                             JQuery('#' + mappedElementType + "Advanced").css('display', '');
                             // The puzzle has nothing to require: the server checks it.
-                            if (mdata.bfType != 'bfHidden' && mdata.widget !== 'robot') {
+                            if (mdata.bfType != 'bfHidden' && mdata.bfType != 'bfSeparator' && mdata.widget !== 'robot') {
                                 JQuery('#bfElementValidationRequiredSet').css('display', '');
                             }
                         }

@@ -1,0 +1,26 @@
+/*
+ * The "separator" element of a form. The values come from its settings, as custom properties.
+ * `:where()` keeps these rules weaker than any class: a class of the form builder wins
+ * without !important.
+ */
+div:where(.bfSeparator) {
+  margin:
+    var(--bfng-sep-top)
+    min(var(--bfng-sep-right), 25%)
+    var(--bfng-sep-bottom)
+    min(var(--bfng-sep-left), 25%);
+}
+
+span:where(.bfSeparatorLine) {
+  flex: 1 1 0;
+  min-width: 1em;
+  border-top: var(--bfng-sep-width) solid var(--bfng-sep-color, currentcolor);
+}
+
+span:where(.bfSeparatorText) {
+  flex: 0 1 auto;
+  min-width: 0;
+  padding: 0 0.75em;
+  text-align: center;
+  overflow-wrap: anywhere;
+}

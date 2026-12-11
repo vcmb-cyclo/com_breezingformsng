@@ -871,6 +871,11 @@ class BootstrapRenderer
                         $this->renderHiddenField($mdata);
                         break;
 
+                    case 'bfSeparator':
+                        QuickModeSeparatorBuilder::registerStyle($this->p->app);
+                        echo QuickModeSeparatorBuilder::build($mdata, $this->language_tag);
+                        break;
+
                     case 'bfSummarize':
                         $this->renderBootstrapStyleSummarizeField($mdata, $label);
                         break;

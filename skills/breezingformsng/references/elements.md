@@ -18,6 +18,7 @@ The type stored in the form (`bfType`) is shown next to the editor label.
 | Hidden input | `bfHidden` | Hidden value. |
 | Submit Button | `bfSubmitButton` | Submits the form. |
 | Summarize | `bfSummarize` | Shows a value computed from other fields (JS). |
+| Separator | `bfSeparator` | Horizontal line with an optional text; display only, stores nothing. |
 | Captcha | `bfCaptcha` | Built-in image captcha. |
 | ReCaptcha | `bfReCaptcha` | Google reCAPTCHA, classic or invisible; verified server-side. |
 | Signature | `bfSignature` | Drawn signature pad. |

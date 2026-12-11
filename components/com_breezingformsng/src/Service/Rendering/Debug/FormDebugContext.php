@@ -59,6 +59,7 @@ final class FormDebugContext
         'Signature' => 'SIGNATURE',
         'SubmitButton' => 'SUBMIT_BUTTON',
         'Summarize' => 'SUMMARIZE',
+        'Separator' => 'ELEMENT_SEPARATOR',
     ];
 
     /** Text field presets: widget => type of the editor. */
