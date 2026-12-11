@@ -28,6 +28,13 @@ export function installQuickmodeModificationIndicators(appScope, history) {
         originalPropertyFields.set(selected.attributes.id, values);
     };
 
+    appScope.renamePropertyBaseline = function (formerId, id) {
+        if (originalPropertyFields.has(formerId)) {
+            originalPropertyFields.set(id, originalPropertyFields.get(formerId));
+            originalPropertyFields.delete(formerId);
+        }
+    };
+
     appScope.rememberModifiedPropertyField = function (target) {
         var selected = appScope.selectedTreeElement;
         var field = JQuery(target).closest('.bfng-field, #bfOptionsFieldsWrap .row.mb-3');

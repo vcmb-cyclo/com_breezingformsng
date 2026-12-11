@@ -1659,10 +1659,13 @@ JQuery(document).on('change', 'input[name="bfStripeReturnMode"]', function () {
                         // would return null for the new id until that index is rebuilt.
                         // A name another node already bears is not taken as the id:
                         // the index would throw, and the save could not say why.
-                        var holder = appScope.treeModel.find(JQuery('#bfElementName').val());
+                        // Nor is an emptied one: the tree cannot hold a node without id.
+                        var name = JQuery('#bfElementName').val();
+                        var holder = appScope.treeModel.find(name);
+                        var formerId = item.attributes.id;
 
-                        if (!holder || holder === item) {
-                            item.attributes.id = JQuery('#bfElementName').val();
+                        if (name !== '' && (!holder || holder === item)) {
+                            item.attributes.id = name;
                         }
                         // item.data.title is what the tree actually displays
                         // (toJsTreeNode()'s text field) - previously only synced by
@@ -1671,6 +1674,10 @@ JQuery(document).on('change', 'input[name="bfStripeReturnMode"]', function () {
                         // from one edit ago instead of the one just saved.
                         item.data.title = JQuery('<div/>').text(mdata.label).html();
                         appScope.treeModel.rebuildIndex();
+
+                        if (item.attributes.id !== formerId) {
+                            appScope.renameTreeNode(formerId, item.attributes.id);
+                        }
                     }
                 }
             }

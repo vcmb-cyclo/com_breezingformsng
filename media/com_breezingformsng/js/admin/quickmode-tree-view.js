@@ -88,6 +88,22 @@ export function createQuickmodeTreeView(appScope) {
         }(appScope.dataObject));
     });
 
+    // An element's name is its node id: jsTree must learn the new one at once,
+    // without a refresh, which would take the focus away from the panel.
+    appScope.renameTreeNode = function (formerId, id) {
+        var instance = JQuery('#bfElementExplorer').jstree(true);
+
+        appScope.renamePropertyBaseline(formerId, id);
+
+        if (!instance || !instance.set_id(formerId, id)) {
+            return;
+        }
+
+        // set_id() leaves the anchor under the former id.
+        instance.get_node(id).a_attr.id = id + '_anchor';
+        instance.get_node(id, true).children('.jstree-anchor').attr('id', id + '_anchor');
+    };
+
     appScope.refreshTree = function (onComplete) {
         appScope.history.capture();
         var instance = JQuery('#bfElementExplorer').jstree(true);
