@@ -96,7 +96,12 @@ final class StripeCallback
         $options = $this->stripeOptions($form === null ? null : $this->paymentFormLoader->decodeAreas($form));
         $provider = $this->paymentProviderRegistry?->forElementType('bfStripe');
 
-        if (!$provider instanceof PaymentWebhookProviderInterface || $options === null) {
+        if ($options === null) {
+            $this->respondToWebhook(400, 'Stripe form element is unavailable.');
+            return;
+        }
+
+        if (!$provider instanceof PaymentWebhookProviderInterface) {
             $this->respondToWebhook(503, 'Stripe provider is unavailable.');
             return;
         }
@@ -174,7 +179,11 @@ final class StripeCallback
             $elements = is_array($area) && is_array($area['elements'] ?? null) ? $area['elements'] : [];
 
             foreach ($elements as $element) {
-                if (is_array($element) && ($element['internalType'] ?? '') === 'bfStripe' && is_array($element['options'] ?? null)) {
+                if (
+                    is_array($element)
+                    && ($element['internalType'] ?? '') === 'bfStripe'
+                    && is_array($element['options'] ?? null)
+                ) {
                     return $element['options'];
                 }
             }
