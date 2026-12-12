@@ -34,6 +34,9 @@ final class LibraryReadOnlyViewTest extends TestCase
         $template = (string) file_get_contents(self::BASE . '/tmpl/' . $kind . '/view.php');
 
         self::assertStringContainsString('COM_BREEZINGFORMSNG_LIBRARY_VIEW_READONLY', $template);
+        self::assertStringContainsString('$auditUserIds = $this->auditUserIds;', $template);
+        self::assertStringContainsString('static function (string $stored, string $shown) use ($auditUserIds)', $template);
+        self::assertStringNotContainsString('$this->auditUserIds[$stored]', $template);
         self::assertStringNotContainsString('<form', $template);
         self::assertStringNotContainsString('<textarea', $template);
         self::assertStringNotContainsString('<input', $template);

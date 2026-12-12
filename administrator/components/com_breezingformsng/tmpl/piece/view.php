@@ -20,9 +20,10 @@ use Joomla\CMS\Router\Route;
 use Vcmb\Component\BreezingformsNG\Administrator\Model\PieceModel;
 
 $item = $this->item;
+$auditUserIds = $this->auditUserIds;
 $escape = static fn (mixed $value): string => htmlspecialchars((string) $value, ENT_QUOTES, 'UTF-8');
-$userLink = function (string $stored, string $shown): string {
-    $userId = $this->auditUserIds[$stored] ?? 0;
+$userLink = static function (string $stored, string $shown) use ($auditUserIds): string {
+    $userId = $auditUserIds[$stored] ?? 0;
     $name = htmlspecialchars($shown, ENT_QUOTES, 'UTF-8');
 
     if ($userId < 1) {
