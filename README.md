@@ -2,6 +2,10 @@
 
 [![Test and Build Package](https://github.com/vcmb-cyclo/com_breezingformsng/actions/workflows/build-package.yml/badge.svg)](https://github.com/vcmb-cyclo/com_breezingformsng/actions/workflows/build-package.yml)
 [![PHPStan level 8](https://img.shields.io/badge/PHPStan-level%208-brightgreen?logo=php)](phpstan.neon.dist)
+[![Latest release](https://img.shields.io/github/v/release/vcmb-cyclo/com_breezingformsng?include_prereleases&label=release)](https://github.com/vcmb-cyclo/com_breezingformsng/releases)
+[![Joomla 6](https://img.shields.io/badge/Joomla-6.x-1c3d5a?logo=joomla)](#requirements)
+[![PHP 8.4+](https://img.shields.io/badge/PHP-8.4%2B-777bb4?logo=php&logoColor=white)](#requirements)
+[![License: GPL v2 or later](https://img.shields.io/badge/license-GPL--2.0--or--later-blue)](LICENSE)
 
 **Form builder for Joomla 6.** BreezingForms NG ("new generation") is the community-maintained
 continuation of BreezingForms by Crosstec, rebuilt on the native Joomla 6 MVC for PHP 8.4+.
@@ -119,6 +123,8 @@ the [August 2005 Joomla forum discussion](https://forum.joomla.org/viewtopic.php
 - MySQL 8.0.13+ or MariaDB 10.4+
 
 ## Installation
+
+BreezingForms NG installs like any Joomla extension and needs no third-party service.
 
 1. Download the component zip of the latest release from the [Releases](https://github.com/vcmb-cyclo/com_breezingformsng/releases) page.
 2. Install it through **System → Install → Extensions**.
