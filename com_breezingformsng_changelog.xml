@@ -3,6 +3,16 @@
     <changelog>
         <element>com_breezingformsng</element>
         <type>component</type>
+        <version>6.1.2-RC6</version>
+        <fix>
+            <item>Restore conditional field and section visibility in custom scripts when a form has no declarative visibility rules.</item>
+            <item>Preserve jQuery aliases and other identifiers containing $ when compressing custom JavaScript.</item>
+            <item>Keep edited radio, checkbox and list choices after validation fails on the current page, without rerunning page-entry initializers.</item>
+        </fix>
+    </changelog>
+    <changelog>
+        <element>com_breezingformsng</element>
+        <type>component</type>
         <version>6.1.2-RC5</version>
         <addition>
             <item>Add a Separator element to the form editor.</item>

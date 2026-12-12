@@ -121,6 +121,11 @@ function bfSetFieldValue(name, condition) {
 
 function bfRegisterToggleFields() {
 
+  if (toggleFieldsArray.length === 0) {
+    bfTriggerRules();
+    return;
+  }
+
   var offset = 0;
   var last_offset = 0;
   var limit = 10;
