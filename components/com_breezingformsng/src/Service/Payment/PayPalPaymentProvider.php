@@ -13,12 +13,14 @@ namespace Vcmb\Component\BreezingformsNG\Site\Service\Payment;
 /** Compatibility descriptor for the existing PayPal Standard implementation. */
 final class PayPalPaymentProvider implements PaymentProviderInterface
 {
+    #[\Override]
     public function id(): string
     {
         return 'paypal';
     }
 
     /** @return list<string> */
+    #[\Override]
     public function elementTypes(): array
     {
         return ['PayPal', 'bfPayPal'];

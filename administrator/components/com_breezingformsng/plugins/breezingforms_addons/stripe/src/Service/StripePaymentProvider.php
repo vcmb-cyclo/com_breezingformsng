@@ -25,17 +25,20 @@ final class StripePaymentProvider implements
     PaymentReturnProviderInterface,
     PaymentWebhookProviderInterface
 {
+    #[\Override]
     public function id(): string
     {
         return 'stripe';
     }
 
     /** @return list<string> */
+    #[\Override]
     public function elementTypes(): array
     {
         return ['Stripe', 'bfStripe'];
     }
 
+    #[\Override]
     public function createCheckout(PaymentContext $context): PaymentResult
     {
         $secretKey = trim((string) ($context->options['secretKey'] ?? ''));
@@ -92,6 +95,7 @@ final class StripePaymentProvider implements
         }
     }
 
+    #[\Override]
     public function handleWebhook(PaymentWebhookContext $context): PaymentResult
     {
         $secret = trim((string) ($context->options['webhookSecret'] ?? ''));
@@ -159,6 +163,7 @@ final class StripePaymentProvider implements
         );
     }
 
+    #[\Override]
     public function confirmReturn(PaymentReturnContext $context): PaymentResult
     {
         if ($context->sessionId === '') {
