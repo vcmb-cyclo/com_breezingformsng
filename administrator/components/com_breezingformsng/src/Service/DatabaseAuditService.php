@@ -1177,7 +1177,7 @@ final class DatabaseAuditService
     /**
      * @param string                          $kind "script" or "piece"
      * @param array<int, array<string, mixed>> $rows Rows with id, name, package, published and code
-     * @return array<int, array<string, mixed>> One group per name held by several rows, with whether their code is identical
+     * @return array<int, array<string, mixed>> One group per name held by several rows, with the code identity
      */
     public static function groupDuplicateLibraryItems(string $kind, array $rows): array
     {
