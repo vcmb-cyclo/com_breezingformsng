@@ -501,8 +501,19 @@ if (($auditReport['generated_at'] ?? '') !== '') {
                                         <?php
                                         $libraryId = (int) ($entry['id'] ?? 0);
                                         $libraryUrl = Route::_('index.php?option=com_breezingformsng&task=' . (($group['kind'] ?? '') === 'piece' ? 'piece' : 'script') . '.edit&id=' . $libraryId, false);
+                                        $libraryPackage = (string) ($entry['package'] ?? '') !== ''
+                                            ? '<span class="text-muted"> ('
+                                                . htmlspecialchars((string) $entry['package'], ENT_QUOTES, 'UTF-8')
+                                                . ')</span>'
+                                            : '';
                                         ?>
-                                        <span class="text-nowrap me-1"><a href="<?php echo htmlspecialchars($libraryUrl, ENT_QUOTES, 'UTF-8'); ?>" target="_blank" rel="noopener">#<?php echo $libraryId; ?><span class="visually-hidden"> (<?php echo htmlspecialchars(Text::_('JBROWSERTARGET_NEW'), ENT_QUOTES, 'UTF-8'); ?>)</span></a><?php if ((string) ($entry['package'] ?? '') !== '') : ?><span class="text-muted"> (<?php echo htmlspecialchars((string) $entry['package'], ENT_QUOTES, 'UTF-8'); ?>)</span><?php endif; ?></span>
+                                        <span class="text-nowrap me-1">
+                                            <a href="<?php echo htmlspecialchars($libraryUrl, ENT_QUOTES, 'UTF-8'); ?>" target="_blank" rel="noopener">
+                                                #<?php echo $libraryId; ?>
+                                                <span class="visually-hidden"> (<?php echo htmlspecialchars(Text::_('JBROWSERTARGET_NEW'), ENT_QUOTES, 'UTF-8'); ?>)</span>
+                                            </a>
+                                            <?php echo $libraryPackage; ?>
+                                        </span>
                                     <?php endforeach; ?>
                                     <span class="badge <?php echo !empty($group['identical']) ? 'bg-success' : 'bg-warning text-dark'; ?>"><?php echo Text::_(!empty($group['identical']) ? 'COM_BREEZINGFORMSNG_ABOUT_AUDIT_DUPLICATE_LIBRARY_IDENTICAL' : 'COM_BREEZINGFORMSNG_ABOUT_AUDIT_DUPLICATE_LIBRARY_DIFFERENT'); ?></span>
                                 </li>

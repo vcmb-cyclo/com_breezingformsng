@@ -1195,7 +1195,7 @@ final class DatabaseAuditService
                 'name' => $name,
                 'package' => trim(self::stringValue($row['package'] ?? '')),
                 'published' => self::intValue($row['published'] ?? 0),
-                'code_hash' => md5(trim(self::stringValue($row['code'] ?? ''))),
+                'code_hash' => hash('sha256', trim(self::stringValue($row['code'] ?? ''))),
             ];
         }
 
