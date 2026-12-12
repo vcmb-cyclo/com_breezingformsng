@@ -354,7 +354,7 @@ final class SubmissionEngine
                                 ));
                                 UploadDirectoryProtection::ensure(
                                     $rowdata1,
-                                    $cbResult['data']['protect_upload_directory'] === true
+                                    self::booleanValue($cbResult['data']['protect_upload_directory'] ?? false)
                                 );
                             }
 
@@ -2031,7 +2031,7 @@ final class SubmissionEngine
                 }
             }
 
-            if (($cbData['force_login'] ?? false) === true) {
+            if (self::booleanValue($cbData['force_login'] ?? false)) {
                 $is15 = false;
 
                 $identity = $this->processor->app->getIdentity()

@@ -249,6 +249,10 @@ final class StripeCallback
         }
 
         if (!empty($options['downloadableFile'])) {
+            $form_id = $formId;
+            $record_id = $recordId;
+            // The download endpoint adds this prefix back when matching the stored payment.
+            $tx_token = substr($transaction, strlen('Stripe: '));
             $tries = self::integerValue($options['downloadTries'] ?? null, 0);
             require_once JPATH_SITE . '/components/com_breezingformsng/downloadtpl/stripe_download.php';
             return;
