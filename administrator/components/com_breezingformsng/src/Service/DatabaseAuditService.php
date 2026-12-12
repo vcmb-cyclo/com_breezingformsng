@@ -136,6 +136,7 @@ final class DatabaseAuditService
         $menuIssues = $this->findMenuIssues();
         $extensionIssues = $this->findExtensionIssues();
         $duplicateForms = $this->findDuplicateForms();
+        $duplicateLibraryItems = $this->findDuplicateLibraryItems();
         $debugForms = $this->findDebugModeForms($tableList);
         $trashedRecords = $this->findTrashedRecords($tableList);
         $trashedItems = $this->findTrashedItems();
@@ -148,7 +149,7 @@ final class DatabaseAuditService
             + count($duplicateIndexes) + $orphanRows + count($unexpectedTables)
             + count($staleLanguageFiles) + count($staleInstallerTempDirs)
             + count($menuIssues) + count($extensionIssues['duplicates']) + count($extensionIssues['legacy'])
-            + count($duplicateForms);
+            + count($duplicateForms) + count($duplicateLibraryItems);
 
         return [
             'generated_at' => (new Date())->toSql(),
@@ -172,6 +173,7 @@ final class DatabaseAuditService
             'extension_duplicates' => $extensionIssues['duplicates'],
             'extension_legacy' => $extensionIssues['legacy'],
             'duplicate_forms' => $duplicateForms,
+            'duplicate_library_items' => $duplicateLibraryItems,
             'errors' => array_values(array_unique($this->errors)),
             'summary' => [
                 'expected_tables' => count(self::EXPECTED_TABLES),
@@ -196,6 +198,7 @@ final class DatabaseAuditService
                 'extension_duplicates' => count($extensionIssues['duplicates']),
                 'extension_legacy' => count($extensionIssues['legacy']),
                 'duplicate_forms' => count($duplicateForms),
+                'duplicate_library_items' => count($duplicateLibraryItems),
                 'audit_errors' => count(array_unique($this->errors)),
                 'issues_total' => $issuesTotal,
             ],
@@ -1140,6 +1143,87 @@ final class DatabaseAuditService
         }
 
         return $duplicates;
+    }
+
+    /**
+     * Library scripts and pieces sharing a name, whatever their package. A package file keeps one
+     * item per name, so a form calling two of them cannot be exported until they are renamed.
+     *
+     * @return array<int, array<string, mixed>>
+     */
+    private function findDuplicateLibraryItems(): array
+    {
+        $groups = [];
+
+        foreach (['script' => '#__facileforms_scripts', 'piece' => '#__facileforms_pieces'] as $kind => $table) {
+            try {
+                $query = $this->db->createQuery()
+                    ->select($this->db->quoteName(['id', 'name', 'package', 'published', 'code']))
+                    ->from($this->db->quoteName($table))
+                    ->order($this->db->quoteName('id') . ' ASC');
+                $this->db->setQuery($query);
+                $rows = $this->loadAssocRows();
+            } catch (\Throwable $exception) {
+                $this->addError('Unable to inspect duplicate ' . $kind . 's: ' . $exception->getMessage());
+                continue;
+            }
+
+            $groups = array_merge($groups, self::groupDuplicateLibraryItems($kind, $rows));
+        }
+
+        return $groups;
+    }
+
+    /**
+     * @param string                          $kind "script" or "piece"
+     * @param array<int, array<string, mixed>> $rows Rows with id, name, package, published and code
+     * @return array<int, array<string, mixed>> One group per name held by several rows, with the code identity
+     */
+    public static function groupDuplicateLibraryItems(string $kind, array $rows): array
+    {
+        $byName = [];
+
+        foreach ($rows as $row) {
+            $name = trim(self::stringValue($row['name'] ?? ''));
+
+            if ($name === '') {
+                continue;
+            }
+
+            $byName[mb_strtolower($name)][] = [
+                'id' => self::intValue($row['id'] ?? 0),
+                'name' => $name,
+                'package' => trim(self::stringValue($row['package'] ?? '')),
+                'published' => self::intValue($row['published'] ?? 0),
+                'code_hash' => hash('sha256', trim(self::stringValue($row['code'] ?? ''))),
+            ];
+        }
+
+        $groups = [];
+
+        foreach ($byName as $entries) {
+            if (count($entries) < 2) {
+                continue;
+            }
+
+            $identical = count(array_unique(array_column($entries, 'code_hash'))) === 1;
+
+            $groups[] = [
+                'kind' => $kind,
+                'name' => $entries[0]['name'],
+                'identical' => $identical,
+                'items' => array_map(
+                    static fn (array $entry): array => [
+                        'id' => $entry['id'],
+                        'package' => $entry['package'],
+                        'published' => $entry['published'],
+                    ],
+                    $entries
+                ),
+            ];
+        }
+
+        return $groups;
     }
 
     /**

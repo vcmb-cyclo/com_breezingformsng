@@ -176,8 +176,8 @@ final class DashboardAuditPresentationTest extends TestCase
         self::assertIsString($controller);
         // The sections are accordions, open by default; their sub-sections (orphan checks) are closed.
         // The errors block alone stays a plain block.
-        self::assertSame(15, substr_count($template, '<details class="bf-audit-section-block mb-3" open'));
-        self::assertSame(15, substr_count($template, '<details class="bf-audit-section-block'));
+        self::assertSame(16, substr_count($template, '<details class="bf-audit-section-block mb-3" open'));
+        self::assertSame(16, substr_count($template, '<details class="bf-audit-section-block'));
         self::assertSame(1, substr_count($template, '<div class="bf-audit-section-block'));
         self::assertSame(substr_count($template, '<details'), substr_count($template, '</details>'));
         // The reassignment buttons are yellow, like the other repair buttons.
@@ -186,7 +186,7 @@ final class DashboardAuditPresentationTest extends TestCase
         self::assertStringContainsString("orphan_ids", $controller);
         // Both kinds of orphan values are selectable, and every section shows its count in its title.
         self::assertStringContainsString("'subrecords_without_record' => 'dashboard.deleteOrphanSubrecords'", $template);
-        self::assertSame(15, substr_count($template, '<span class="badge bg-secondary ms-1">'));
+        self::assertSame(16, substr_count($template, '<span class="badge bg-secondary ms-1">'));
         // The mixed collations list one sub-accordion per collation, with its tables.
         // The three collation sections are grouped in sub-accordions; the mixed ones count tables, not collations.
         self::assertSame(3, substr_count($template, '<details class="bf-audit-subsection mb-1">'));

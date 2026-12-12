@@ -106,6 +106,7 @@ foreach ($auditCollationIssues as $auditIssue) {
 $auditDuplicateIndexes = $auditEntryList($auditReport['duplicate_indexes'] ?? array());
 $auditMenuIssues = $auditEntryList($auditReport['menu_issues'] ?? array());
 $auditDuplicateForms = $auditEntryList($auditReport['duplicate_forms'] ?? array());
+$auditDuplicateLibraryItems = $auditEntryList($auditReport['duplicate_library_items'] ?? array());
 $auditExtensionDuplicates = $auditEntryList($auditReport['extension_duplicates'] ?? array());
 $auditHelp = static function (string $key): string {
     $text = htmlspecialchars(Text::_($key), ENT_QUOTES, 'UTF-8');
@@ -480,6 +481,41 @@ if (($auditReport['generated_at'] ?? '') !== '') {
                                              endif; ?>
                                         </span>
                                     <?php endforeach; ?>
+                                </li>
+                            <?php endforeach; ?>
+                        </ul>
+                    </details>
+                <?php endif; ?>
+
+                <?php if ($auditDuplicateLibraryItems !== array()) : ?>
+                    <details class="bf-audit-section-block mb-3" open>
+                        <summary><h4 class="h6 d-inline"><?php echo Text::_('COM_BREEZINGFORMSNG_ABOUT_AUDIT_DUPLICATE_LIBRARY_ITEMS'); ?><?php echo $auditHelp('COM_BREEZINGFORMSNG_ABOUT_AUDIT_DUPLICATE_LIBRARY_ITEMS_HELP'); ?></h4> <span class="badge bg-secondary ms-1"><?php echo (int) count($auditDuplicateLibraryItems); ?></span></summary>
+                        <p class="text-muted small mb-2"><?php echo Text::_('COM_BREEZINGFORMSNG_ABOUT_AUDIT_DUPLICATE_LIBRARY_ITEMS_DESC'); ?></p>
+                        <ul class="mb-0">
+                            <?php foreach ($auditDuplicateLibraryItems as $group) : ?>
+                                <li>
+                                    <span class="text-muted"><?php echo Text::_(($group['kind'] ?? '') === 'piece' ? 'COM_BREEZINGFORMSNG_ABOUT_AUDIT_DUPLICATE_LIBRARY_KIND_PIECE' : 'COM_BREEZINGFORMSNG_ABOUT_AUDIT_DUPLICATE_LIBRARY_KIND_SCRIPT'); ?></span>
+                                    <code><?php echo htmlspecialchars((string) ($group['name'] ?? ''), ENT_QUOTES, 'UTF-8'); ?></code>
+                                    &mdash;
+                                    <?php foreach ($auditEntryList($group['items'] ?? array()) as $entry) : ?>
+                                        <?php
+                                        $libraryId = (int) ($entry['id'] ?? 0);
+                                        $libraryUrl = Route::_('index.php?option=com_breezingformsng&task=' . (($group['kind'] ?? '') === 'piece' ? 'piece' : 'script') . '.edit&id=' . $libraryId, false);
+                                        $libraryPackage = (string) ($entry['package'] ?? '') !== ''
+                                            ? '<span class="text-muted"> ('
+                                                . htmlspecialchars((string) $entry['package'], ENT_QUOTES, 'UTF-8')
+                                                . ')</span>'
+                                            : '';
+                                        ?>
+                                        <span class="text-nowrap me-1">
+                                            <a href="<?php echo htmlspecialchars($libraryUrl, ENT_QUOTES, 'UTF-8'); ?>" target="_blank" rel="noopener">
+                                                #<?php echo $libraryId; ?>
+                                                <span class="visually-hidden"> (<?php echo htmlspecialchars(Text::_('JBROWSERTARGET_NEW'), ENT_QUOTES, 'UTF-8'); ?>)</span>
+                                            </a>
+                                            <?php echo $libraryPackage; ?>
+                                        </span>
+                                    <?php endforeach; ?>
+                                    <span class="badge <?php echo !empty($group['identical']) ? 'bg-success' : 'bg-warning text-dark'; ?>"><?php echo Text::_(!empty($group['identical']) ? 'COM_BREEZINGFORMSNG_ABOUT_AUDIT_DUPLICATE_LIBRARY_IDENTICAL' : 'COM_BREEZINGFORMSNG_ABOUT_AUDIT_DUPLICATE_LIBRARY_DIFFERENT'); ?></span>
                                 </li>
                             <?php endforeach; ?>
                         </ul>
