@@ -119,7 +119,13 @@ class HtmlView extends BaseHtmlView
             $this->getDocument()->getWebAssetManager()->useStyle('com_breezingformsng.admin-style');
         }
 
-        if ($this->getLayout() === 'test') {
+        if ($this->getLayout() === 'view') {
+            if ((int) $item->id < 1) {
+                throw new \Exception(Text::_('JLIB_APPLICATION_ERROR_NOT_EXIST'), 404);
+            }
+
+            $this->prepareView();
+        } elseif ($this->getLayout() === 'test') {
             if ((int) $item->id < 1) {
                 throw new \Exception(Text::_('JLIB_APPLICATION_ERROR_NOT_EXIST'), 404);
             }
@@ -216,6 +222,21 @@ class HtmlView extends BaseHtmlView
         foreach (self::EDIT_LABELS as $key) {
             Text::script($key);
         }
+    }
+
+    /**
+     * Reading of the code: nothing is checked out, nothing is run, and nothing can be changed.
+     */
+    private function prepareView(): void
+    {
+        /** @var HtmlDocument $document */
+        $document = $this->getDocument();
+        $toolbar = $document->getToolbar() ?? throw new \RuntimeException('The toolbar is not available.');
+        $toolbar->linkButton('edit', 'JACTION_EDIT')
+            ->url(Route::_('index.php?option=com_breezingformsng&task=script.edit&id=' . (int) $this->item->id))
+            ->icon('icon-edit');
+
+        HelpButton::add($toolbar, 'script');
     }
 
     private function prepareTest(CMSApplication $app): void
