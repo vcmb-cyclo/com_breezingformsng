@@ -402,10 +402,10 @@ final class SubmissionEngine
                             }
 
                             $rawUploadFiles = $this->processor->app->getInput()->files->get(
-                                    'ff_nm_' . $row->name,
-                                    null,
-                                    'array'
-                                );
+                                'ff_nm_' . $row->name,
+                                null,
+                                'array'
+                            );
                             $uploadfiles = UploadedFilesColumns::fromJoomla(
                                 is_array($rawUploadFiles) ? $rawUploadFiles : null
                             );
@@ -1906,10 +1906,10 @@ final class SubmissionEngine
                                     $business = self::stringValue($options['business'] ?? null);
                                     $paypal = 'https://www.paypal.com';
 
-                                    if (($options['testaccount'] ?? false) === true) {
-                                        $paypal = 'https://www.sandbox.paypal.com';
-                                        $business = self::stringValue($options['testBusiness'] ?? null);
-                                    }
+                                if (($options['testaccount'] ?? false) === true) {
+                                    $paypal = 'https://www.sandbox.paypal.com';
+                                    $business = self::stringValue($options['testBusiness'] ?? null);
+                                }
 
                                     $returnurl = htmlentities(
                                         Uri::root()
@@ -1922,9 +1922,9 @@ final class SubmissionEngine
                                     $cancelurl = self::stringValue($options['cancelURL'] ?? null);
 
                                     $html = '';
-                                    if (!$this->processor->inline) {
-                                        $html .= '<html><head><meta charset="UTF-8"></head><body>';
-                                    }
+                                if (!$this->processor->inline) {
+                                    $html .= '<html><head><meta charset="UTF-8"></head><body>';
+                                }
 
                                     HTMLHelper::_('bootstrap.modal');
 
@@ -1933,11 +1933,11 @@ final class SubmissionEngine
                                     $fixed = $payPal->fromOptions($options);
                                     // The server decides what is paid: a choice the form
                                     // offers, or the amount the element is set to.
-                                    if ($selection !== null) {
-                                        $options['itemname'] = $selection['itemname'];
-                                        $options['itemnumber'] = $selection['itemnumber'];
-                                        $options['shipping'] = $selection['shipping'] ?? self::stringValue($options['shipping'] ?? null, '0');
-                                    }
+                                if ($selection !== null) {
+                                    $options['itemname'] = $selection['itemname'];
+                                    $options['itemnumber'] = $selection['itemnumber'];
+                                    $options['shipping'] = $selection['shipping'] ?? self::stringValue($options['shipping'] ?? null, '0');
+                                }
                                     $options['amount'] = $selection['amount'] ?? $fixed['amount'];
                                     $options['tax'] = $selection['tax'] ?? $fixed['tax'];
                                     $options['currencyCode'] = $selection['currencyCode'] ?? $fixed['currencyCode'];
@@ -1966,26 +1966,26 @@ final class SubmissionEngine
                                     $html .= "<input type=\"hidden\" name=\"no_shipping\" value=\""
                                         . (self::integerValue($options['shipping'] ?? null) === 1 ? 0 : 1) . "\"/>";
                                     $html .= "<input type=\"hidden\" name=\"no_note\" value=\"1\"/>";
-                                    if ($options['useIpn']) {
-                                        $html .= "<input type=\"hidden\" name=\"notify_url\" value=\""
-                                            . htmlentities(
-                                                Uri::root()
-                                                . "index.php?option=com_breezingformsng"
-                                                . "&confirmPayPalIpn=true&raw=true&form_id="
-                                                . $this->processor->form . "&record_id=" . $this->processor->record_id
-                                            ) . "\"/>";
-                                        if (($options['testaccount'] ?? false) === true) {
-                                            $html .= "<input type=\"hidden\" name=\"test_ipn\" value=\"1\"/>";
-                                        }
-
-                                        $html .= "<input type=\"hidden\" name=\"return\" value=\""
-                                            . $returnurl . "\"/>";
-                                    } else {
-                                        $html .= "<input type=\"hidden\" name=\"notify_url\" value=\""
-                                            . $returnurl . "\"/>";
-                                        $html .= "<input type=\"hidden\" name=\"return\" value=\""
-                                            . $returnurl . "\"/>";
+                                if ($options['useIpn']) {
+                                    $html .= "<input type=\"hidden\" name=\"notify_url\" value=\""
+                                        . htmlentities(
+                                            Uri::root()
+                                            . "index.php?option=com_breezingformsng"
+                                            . "&confirmPayPalIpn=true&raw=true&form_id="
+                                            . $this->processor->form . "&record_id=" . $this->processor->record_id
+                                        ) . "\"/>";
+                                    if (($options['testaccount'] ?? false) === true) {
+                                        $html .= "<input type=\"hidden\" name=\"test_ipn\" value=\"1\"/>";
                                     }
+
+                                    $html .= "<input type=\"hidden\" name=\"return\" value=\""
+                                        . $returnurl . "\"/>";
+                                } else {
+                                    $html .= "<input type=\"hidden\" name=\"notify_url\" value=\""
+                                        . $returnurl . "\"/>";
+                                    $html .= "<input type=\"hidden\" name=\"return\" value=\""
+                                        . $returnurl . "\"/>";
+                                }
 
                                     $html .= "<input type=\"hidden\" name=\"cancel_return\" value=\""
                                         . $cancelurl . "\"/>";
@@ -1995,17 +1995,17 @@ final class SubmissionEngine
                                     $html .= "<input type=\"hidden\" name=\"currency_code\" value=\""
                                         . strtoupper(self::stringValue($options['currencyCode'] ?? null)) . "\"/>";
 
-                                    if (!$this->processor->inline) {
-                                        $html .= "</form></body></html>";
-                                    }
+                                if (!$this->processor->inline) {
+                                    $html .= "</form></body></html>";
+                                }
 
                                     $html .= '<script type="text/javascript"><!--' . nl()
                                         . 'document.ff_submitform.submit();' . nl() . '//--></script>';
                                     echo $html;
 
                                     break;
-                                }
                             }
+                        }
 
                         break;
 

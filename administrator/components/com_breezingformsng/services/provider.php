@@ -115,11 +115,11 @@ return new class implements ServiceProviderInterface
             static function (Container $container) use ($cmsApplication): PaymentDownloadService {
                 return new PaymentDownloadService(
                     $cmsApplication(),
-                    self::getService($container, DatabaseInterface::class),
-                    self::getService($container, PaymentFormLoader::class),
-                    self::getService($container, RedirectHelper::class),
-                    self::getService($container, PaymentDownloadPolicy::class),
-                    self::getService($container, PaymentDownloadFilePolicy::class),
+                    $container->get(DatabaseInterface::class),
+                    $container->get(PaymentFormLoader::class),
+                    $container->get(RedirectHelper::class),
+                    $container->get(PaymentDownloadPolicy::class),
+                    $container->get(PaymentDownloadFilePolicy::class),
                 );
             },
         );
@@ -174,10 +174,10 @@ return new class implements ServiceProviderInterface
             static function (Container $container) use ($cmsApplication): PayPalCallback {
                 return new PayPalCallback(
                     $cmsApplication(),
-                    self::getService($container, PaymentFormLoader::class),
-                    self::getService($container, PaymentRecordService::class),
-                    self::getService($container, RedirectHelper::class),
-                    self::getService($container, PaymentDownloadService::class),
+                    $container->get(PaymentFormLoader::class),
+                    $container->get(PaymentRecordService::class),
+                    $container->get(RedirectHelper::class),
+                    $container->get(PaymentDownloadService::class),
                     (new HttpFactory())->getHttp(),
                 );
             }
@@ -190,12 +190,12 @@ return new class implements ServiceProviderInterface
 
                 return new StripeCallback(
                     $cmsApplication(),
-                    self::getService($container, DatabaseInterface::class),
-                    self::getService($container, PaymentFormLoader::class),
-                    self::getService($container, PaymentRecordService::class),
-                    self::getService($container, RedirectHelper::class),
-                    self::getService($container, PaymentDownloadService::class),
-                    self::getService($container, PaymentProviderRegistry::class),
+                    $container->get(DatabaseInterface::class),
+                    $container->get(PaymentFormLoader::class),
+                    $container->get(PaymentRecordService::class),
+                    $container->get(RedirectHelper::class),
+                    $container->get(PaymentDownloadService::class),
+                    $container->get(PaymentProviderRegistry::class),
                 );
             }
         );
