@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<extension type="plugin" group="breezingforms_addons" method="upgrade">
+    <name>PLG_BREEZINGFORMS_ADDONS_STRIPE</name>
+    <author>XDA/GIL</author>
+    <creationDate>2026-12-12</creationDate>
+    <copyright>Copyright 2024-2026 by XDA+GIL</copyright>
+    <license>GNU General Public License version 2 or later; see LICENSE.txt</license>
+    <version>6.1.2-RC7</version>
+    <changelogurl>https://raw.githubusercontent.com/vcmb-cyclo/com_breezingformsng/main/com_breezingformsng_changelog.xml</changelogurl>
+    <description>PLG_BREEZINGFORMS_ADDONS_STRIPE_XML_DESCRIPTION</description>
+    <namespace path="src">Vcmb\Plugin\BreezingformsAddons\Stripe</namespace>
+    <files>
+        <folder plugin="stripe">services</folder>
+        <folder>src</folder>
+        <folder>language</folder>
+    </files>
+    <languages folder="language">
+        <language tag="de-DE">de-DE/plg_breezingforms_addons_stripe.sys.ini</language>
+        <language tag="en-GB">en-GB/plg_breezingforms_addons_stripe.sys.ini</language>
+        <language tag="es-ES">es-ES/plg_breezingforms_addons_stripe.sys.ini</language>
+        <language tag="fr-FR">fr-FR/plg_breezingforms_addons_stripe.sys.ini</language>
+        <language tag="hu-HU">hu-HU/plg_breezingforms_addons_stripe.sys.ini</language>
+        <language tag="it-IT">it-IT/plg_breezingforms_addons_stripe.sys.ini</language>
+        <language tag="nl-NL">nl-NL/plg_breezingforms_addons_stripe.sys.ini</language>
+        <language tag="tr-TR">tr-TR/plg_breezingforms_addons_stripe.sys.ini</language>
+    </languages>
+</extension>

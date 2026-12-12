@@ -14,18 +14,24 @@ declare(strict_types=1);
 
 namespace Vcmb\Component\BreezingformsNG\Site\Service\Rendering;
 
+use Vcmb\Component\BreezingformsNG\Site\Service\Payment\PaymentProviderRegistry;
+
 /**
  * Detects whether a form contains a supported payment provider field.
  */
 final class PaymentProviderDetector
 {
+    public function __construct(private readonly ?PaymentProviderRegistry $registry = null)
+    {
+    }
+
     /**
      * @param iterable<object> $rows
      */
     public function hasSupportedProvider(iterable $rows): bool
     {
         foreach ($rows as $row) {
-            if (in_array($row->type ?? null, ['PayPal', 'Stripe'], true)) {
+            if ($this->registry?->forElementType((string) ($row->type ?? '')) !== null) {
                 return true;
             }
         }

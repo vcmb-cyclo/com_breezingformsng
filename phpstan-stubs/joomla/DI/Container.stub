@@ -1,0 +1,15 @@
+<?php
+
+namespace Joomla\DI;
+
+class Container
+{
+    /**
+     * @template T of object
+     * @param class-string<T> $resourceName
+     * @return T
+     */
+    public function get($resourceName): object
+    {
+    }
+}

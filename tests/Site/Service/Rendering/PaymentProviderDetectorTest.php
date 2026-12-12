@@ -13,17 +13,38 @@
 namespace Vcmb\Component\BreezingformsNG\Tests\Site\Service\Rendering;
 
 use PHPUnit\Framework\TestCase;
+use Vcmb\Component\BreezingformsNG\Site\Service\Payment\PaymentProviderInterface;
+use Vcmb\Component\BreezingformsNG\Site\Service\Payment\PaymentProviderRegistry;
 use Vcmb\Component\BreezingformsNG\Site\Service\Rendering\PaymentProviderDetector;
 
 final class PaymentProviderDetectorTest extends TestCase
 {
     public function testDetectsEachSupportedProvider(): void
     {
-        $detector = new PaymentProviderDetector();
+        $registry = new PaymentProviderRegistry();
+        $registry->register(new class implements PaymentProviderInterface {
+            public function id(): string
+            {
+                return 'stripe';
+            }
 
-        foreach (['PayPal', 'Stripe'] as $type) {
+            public function elementTypes(): array
+            {
+                return ['bfStripe'];
+            }
+        });
+        $detector = new PaymentProviderDetector($registry);
+
+        foreach (['PayPal', 'bfStripe'] as $type) {
             self::assertTrue($detector->hasSupportedProvider([(object) ['type' => $type]]));
         }
+    }
+
+    public function testDisabledStripeProviderIsNotReportedAsSupported(): void
+    {
+        self::assertFalse((new PaymentProviderDetector(new PaymentProviderRegistry()))->hasSupportedProvider([
+            (object) ['type' => 'bfStripe'],
+        ]));
     }
 
     public function testIgnoresUnsupportedAndEmptyRows(): void

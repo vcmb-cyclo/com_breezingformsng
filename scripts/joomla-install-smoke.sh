@@ -388,6 +388,31 @@ if [[ "${dropbox_plugin_count}" -ne 1 ]]; then
     exit 1
 fi
 
+stripe_plugin_count="$(
+    docker exec -e MYSQL_PWD=joomla "${db_container}" mysql -N -ujoomla joomla \
+        -e "SELECT COUNT(*) FROM \`${table_prefix}extensions\` WHERE type = 'plugin' AND element = 'stripe' AND folder = 'breezingforms_addons' AND enabled = 1;"
+)"
+
+if [[ "${stripe_plugin_count}" -ne 1 ]]; then
+    echo "The BreezingForms NG Stripe plugin was not installed and enabled correctly." >&2
+    exit 1
+fi
+
+docker exec -e MYSQL_PWD=joomla "${db_container}" mysql -N -ujoomla joomla \
+    -e "UPDATE \`${table_prefix}extensions\` SET enabled = 0 WHERE type = 'plugin' AND element = 'stripe' AND folder = 'breezingforms_addons';"
+stripe_disabled_count="$(
+    docker exec -e MYSQL_PWD=joomla "${db_container}" mysql -N -ujoomla joomla \
+        -e "SELECT COUNT(*) FROM \`${table_prefix}extensions\` WHERE type = 'plugin' AND element = 'stripe' AND folder = 'breezingforms_addons' AND enabled = 0;"
+)"
+
+if [[ "${stripe_disabled_count}" -ne 1 ]]; then
+    echo "The BreezingForms NG Stripe plugin could not be disabled cleanly." >&2
+    exit 1
+fi
+
+docker exec -e MYSQL_PWD=joomla "${db_container}" mysql -N -ujoomla joomla \
+    -e "UPDATE \`${table_prefix}extensions\` SET enabled = 1 WHERE type = 'plugin' AND element = 'stripe' AND folder = 'breezingforms_addons';"
+
 action_log_extension_count="$(
     docker exec -e MYSQL_PWD=joomla "${db_container}" mysql -N -ujoomla joomla \
         -e "SELECT COUNT(*) FROM \`${table_prefix}action_logs_extensions\` WHERE extension = 'com_breezingformsng';"

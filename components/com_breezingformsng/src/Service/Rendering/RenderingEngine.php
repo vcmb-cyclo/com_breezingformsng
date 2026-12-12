@@ -49,6 +49,7 @@ use Vcmb\Component\BreezingformsNG\Site\Service\Integration\ContentBuilderInstal
 use Vcmb\Component\BreezingformsNG\Site\Service\Rendering\Debug\FormDebugBar;
 use Vcmb\Component\BreezingformsNG\Site\Service\Security\AntiSpam\AntiSpamPolicy;
 use Vcmb\Component\BreezingformsNG\Site\Service\Security\AntiSpam\SessionAntiSpamGuard;
+use Vcmb\Component\BreezingformsNG\Site\Service\Payment\PaymentProviderRegistry;
 
 /**
  * Page header, ContentBuilder path handling and form view rendering.
@@ -148,9 +149,9 @@ final class RenderingEngine
             ?? throw new \RuntimeException('The current user is not loaded.');
 
         return $this->tokenizedDirectoryResolver()->resolve(
-            (string) $path,
+            self::stringValue($path),
             $rows,
-            (string) $fieldName,
+            self::stringValue($fieldName),
             $this->processor->findtags ?? [],
             $this->processor->replacetags ?? [],
             [
@@ -158,14 +159,14 @@ final class RenderingEngine
                 'id' => $identity->get('id', 0),
                 'name' => $identity->get('name', 'Anonymous'),
             ],
-            (string) $this->processor->submitted,
-            (string) $this->processor->app->get('offset')
+            self::stringValue($this->processor->submitted),
+            self::stringValue($this->processor->app->get('offset'))
         );
     }
 
     public function makeSafeFolder(mixed $path): string
     {
-        return $this->tokenizedDirectoryResolver()->makeSafeFolder((string) $path);
+        return $this->tokenizedDirectoryResolver()->makeSafeFolder(self::stringValue($path));
     }
 
     private function tokenizedDirectoryResolver(): TokenizedDirectoryResolver
@@ -194,7 +195,7 @@ final class RenderingEngine
     {
         return $this->editableRecordHydrationScriptBuilderService ??= new EditableRecordHydrationScriptBuilder(
             $this->contentBuilderValueScriptBuilder(),
-            fn(string $value): string => (string) InputFilter::getInstance([], [], 1, 1)->clean($value, 'html')
+            fn(string $value): string => self::stringValue(InputFilter::getInstance([], [], 1, 1)->clean($value, 'html'))
         );
     }
 
@@ -211,7 +212,7 @@ final class RenderingEngine
     private function contentBuilderHydrationScriptBuilder(): ContentBuilderHydrationScriptBuilder
     {
         return $this->contentBuilderHydrationScriptBuilderService ??= new ContentBuilderHydrationScriptBuilder(
-            fn(string $value): string => (string) InputFilter::getInstance([], [], 1, 1)->clean($value, 'html'),
+            fn(string $value): string => self::stringValue(InputFilter::getInstance([], [], 1, 1)->clean($value, 'html')),
             fn(string $value, int $width, string $break, bool $cut): string =>
                 ContentbuilderngHelper::contentbuilderng_wordwrap($value, $width, $break, $cut)
         );
@@ -296,7 +297,13 @@ final class RenderingEngine
 
     private function paymentProviderDetector(): PaymentProviderDetector
     {
-        return $this->paymentProviderDetectorService ??= new PaymentProviderDetector();
+        if ($this->paymentProviderDetectorService === null) {
+            $registry = new PaymentProviderRegistry();
+            $registry->discover($this->processor->app);
+            $this->paymentProviderDetectorService = new PaymentProviderDetector($registry);
+        }
+
+        return $this->paymentProviderDetectorService;
     }
 
     private function captchaSupportBuilder(): CaptchaSupportBuilder
@@ -472,14 +479,18 @@ final class RenderingEngine
                 $cbData = $this->contentBuilderFormMetadataLoader()->loadForm($cbFormId);
                 if (is_array($cbData)) {
                     $cbFull = $this->contentBuilderPermissionChecker()->canViewFullArticle($permissionService, $cbFrontend);
-                    $cbForm = FormSourceFactory::getForm('com_breezingformsng', $cbData['reference_id']);
+                    $referenceId = $cbData['reference_id'] ?? null;
+                    if (!is_int($referenceId) && !is_string($referenceId)) {
+                        throw new \UnexpectedValueException('ContentBuilder returned an invalid form reference id.');
+                    }
+                    $cbForm = FormSourceFactory::getForm('com_breezingformsng', $referenceId);
                     $identity = $this->processor->app->getIdentity()
                         ?? throw new \RuntimeException('The current user is not loaded.');
                     $cbRecord = $this->contentBuilderRecordLoader()->load(
                         $cbData,
                         $input->getInt('cb_record_id', 0),
                         $cbFrontend,
-                        (int) $identity->get('id', 0),
+                        self::integerValue($identity->get('id', 0)),
                         $input->getBool('cbIsNew', false),
                         Text::_('COM_CONTENTBUILDERNG_RECORD_NOT_FOUND')
                     );
@@ -686,7 +697,10 @@ final class RenderingEngine
             $identity = $this->processor->app->getIdentity()
                 ?? throw new \RuntimeException('The current user is not loaded.');
             $userId = $identity->get('id', -1);
-            $editableRecord = $this->editableRecordLoader()->load((int) $this->processor->form, (int) $userId);
+            $editableRecord = $this->editableRecordLoader()->load(
+                self::integerValue($this->processor->form),
+                self::integerValue($userId)
+            );
             if ($editableRecord !== null) {
                 $this->processor->record_id = $editableRecord->id;
                 $recordEntries = $editableRecord->entries;
@@ -705,10 +719,10 @@ final class RenderingEngine
 
         if ($cbRecord !== null) {
             $cbNonEditableFields = $this->contentBuilderNonEditableFieldsResolver()->resolve(
-                (int) $cbResult['data']['id']
+                self::contentBuilderDataId($cbResult['data'] ?? null)
             );
             $scripts = $this->contentBuilderHydrationScriptBuilder()->buildEditable(
-                $cbRecord,
+                self::contentBuilderRecords($cbRecord),
                 $cbNonEditableFields,
                 trim((string) $this->processor->formrow->template_code_processed) === 'QuickMode',
                 (int) $this->processor->form,
@@ -724,7 +738,7 @@ final class RenderingEngine
             $cbNonEditableFields = array();
         if ($cbForm !== null) {
             $cbNonEditableFields = $this->contentBuilderNonEditableFieldsResolver()->resolve(
-                (int) $cbResult['data']['id']
+                self::contentBuilderDataId($cbResult['data'] ?? null)
             );
             if (count($cbNonEditableFields)) {
                 $document = $this->processor->app->getDocument()
@@ -820,7 +834,11 @@ final class RenderingEngine
         echo $this->formEnvelopeMarkupBuilder()->frontend(
             $this->hiddenFormFieldsBuilder()->context($context, indentc(1)),
             $this->hiddenFormFieldsBuilder()->submission((int) $this->processor->form, indentc(1), nl()),
-            $this->hiddenFormFieldsBuilder()->token(\Joomla\CMS\HTML\HTMLHelper::_('form.token'), indentc(1), nl()),
+            $this->hiddenFormFieldsBuilder()->token(
+                self::stringValue(\Joomla\CMS\HTML\HTMLHelper::_('form.token')),
+                indentc(1),
+                nl()
+            ),
             $this->hiddenFormFieldsBuilder()->optionalContext((int) $this->processor->target, (bool) $this->processor->inframe, (bool) $this->processor->border, (int) $this->processor->page, $this->processor->align ?? 1, $this->processor->top ?? 0, indentc(1), true, true, true, true, nl()),
             $this->hiddenFormFieldsBuilder()->additional($ff_otherparams, indentc(1), nl()),
             $technical,
@@ -861,7 +879,18 @@ final class RenderingEngine
     {
         $dataObject = json_decode(bf_b64dec($this->processor->formrow->template_code), true);
 
-        return $dataObject['properties'];
+        if (!is_array($dataObject) || !is_array($dataObject['properties'] ?? null)) {
+            return [];
+        }
+
+        $properties = [];
+        foreach ($dataObject['properties'] as $key => $value) {
+            if (is_string($key)) {
+                $properties[$key] = $value;
+            }
+        }
+
+        return $properties;
     }
 
     /**
@@ -1071,6 +1100,46 @@ final class RenderingEngine
             $linked,
             (int) $this->processor->form
         );
+    }
+
+    private static function stringValue(mixed $value): string
+    {
+        return is_string($value) ? $value : '';
+    }
+
+    private static function integerValue(mixed $value): int
+    {
+        if (is_int($value)) {
+            return $value;
+        }
+
+        return is_string($value) && is_numeric($value) ? (int) $value : 0;
+    }
+
+    private static function contentBuilderDataId(mixed $data): int
+    {
+        return is_array($data) ? self::integerValue($data['id'] ?? null) : 0;
+    }
+
+    /**
+     * @return list<\stdClass>
+     */
+    private static function contentBuilderRecords(mixed $records): array
+    {
+        if (!is_iterable($records)) {
+            throw new \UnexpectedValueException('ContentBuilder returned invalid record data.');
+        }
+
+        $result = [];
+        foreach ($records as $record) {
+            if (!$record instanceof \stdClass) {
+                throw new \UnexpectedValueException('ContentBuilder returned an invalid record.');
+            }
+
+            $result[] = $record;
+        }
+
+        return $result;
     }
 
     // view

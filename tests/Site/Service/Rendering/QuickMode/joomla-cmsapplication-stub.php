@@ -31,6 +31,10 @@ declare(strict_types=1);
  */
 
 namespace Joomla\CMS\Application {
+    require_once __DIR__ . '/joomla-dispatcher-stub.php';
+    require_once __DIR__ . '/joomla-pluginhelper-stub.php';
+    require_once __DIR__ . '/joomla-immutableevent-stub.php';
+
     if (!class_exists(CMSApplication::class, false)) {
         class CMSApplication
         {
@@ -43,6 +47,7 @@ namespace Joomla\CMS\Application {
             private ?FakeWebAssetManager $webAssetManager = null;
             private ?FakeInput $input = null;
             private ?FakeSession $session = null;
+            private ?FakeDispatcher $dispatcher = null;
 
             public function isClient(string $client): bool
             {
@@ -77,6 +82,11 @@ namespace Joomla\CMS\Application {
             public function getSession(): FakeSession
             {
                 return $this->session ??= new FakeSession();
+            }
+
+            public function getDispatcher(): FakeDispatcher
+            {
+                return $this->dispatcher ??= new FakeDispatcher();
             }
 
             public function setTitle(string $title): void
@@ -285,4 +295,5 @@ namespace Joomla\CMS\Application {
             }
         }
     }
+
 }

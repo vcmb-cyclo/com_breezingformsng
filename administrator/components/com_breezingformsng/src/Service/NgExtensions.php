@@ -26,7 +26,7 @@ final class NgExtensions
     private const PLUGINS = [
         'system' => ['bfcompat'],
         'content' => ['breezingformsng'],
-        'breezingforms_addons' => ['mailchimp', 'salesforce', 'dropbox'],
+        'breezingforms_addons' => ['mailchimp', 'salesforce', 'dropbox', 'stripe'],
         'privacy' => ['breezingformsng'],
         'webservices' => ['breezingformsng'],
     ];

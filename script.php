@@ -5084,7 +5084,7 @@ class com_breezingformsngInstallerScript implements InstallerScriptInterface
         $plugins['system'] = array();
         $plugins['system'][] = 'bfcompat';
         $plugins['content'] = ['breezingformsng'];
-        $plugins['breezingforms_addons'] = ['mailchimp', 'salesforce', 'dropbox'];
+        $plugins['breezingforms_addons'] = ['mailchimp', 'salesforce', 'dropbox', 'stripe'];
         $plugins['privacy'] = ['breezingformsng'];
         $plugins['webservices'] = ['breezingformsng'];
         return $plugins;

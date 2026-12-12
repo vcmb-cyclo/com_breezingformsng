@@ -36,6 +36,7 @@ use Vcmb\Component\BreezingformsNG\Site\Service\Upload\UploadRuntime;
 use Vcmb\Component\BreezingformsNG\Site\Table\FormTable;
 use Vcmb\Component\BreezingformsNG\Site\Service\Integration\ContentBuilderInstallation;
 use Vcmb\Component\BreezingformsNG\Site\Event\AfterSubmitEvent;
+use Vcmb\Component\BreezingformsNG\Site\Service\Payment\PaymentProviderRegistry;
 
 $ff_processor = null;
 
@@ -351,6 +352,7 @@ class HTML_facileFormsProcessor
     private ?NotificationEngine $notificationEngineService = null;
     private ?RenderingEngine $renderingEngineService = null;
     private ?SubmissionEngine $submissionEngineService = null;
+    private ?PaymentProviderRegistry $paymentProviderRegistryService = null;
     private MailerFactoryInterface $mailerFactory;
     private CacheControllerFactoryInterface $cacheControllerFactory;
 
@@ -436,8 +438,19 @@ class HTML_facileFormsProcessor
             new RecaptchaVerifier(),
             $this->scriptingEngine(),
             $this->exportEngine(),
-            $this->notificationEngine()
+            $this->notificationEngine(),
+            $this->paymentProviderRegistry()
         );
+    }
+
+    private function paymentProviderRegistry(): PaymentProviderRegistry
+    {
+        if ($this->paymentProviderRegistryService === null) {
+            $this->paymentProviderRegistryService = new PaymentProviderRegistry();
+            $this->paymentProviderRegistryService->discover($this->app);
+        }
+
+        return $this->paymentProviderRegistryService;
     }
 
     /**
@@ -568,7 +581,7 @@ class HTML_facileFormsProcessor
         $bcc = null,
         $alt_sender = ''
     ) {
-        return $this->exportEngine()->sendMail(
+        $this->exportEngine()->sendMail(
             $from,
             $fromname,
             $recipient,
@@ -580,6 +593,8 @@ class HTML_facileFormsProcessor
             $bcc,
             $alt_sender
         );
+
+        return null;
     }
 
     public function endsWith(string $haystack, string $needle): bool
@@ -700,7 +715,9 @@ class HTML_facileFormsProcessor
      */
     public function compileQueryCol(&$elem, &$coldef)
     {
-        return $this->scriptingEngine()->compileQueryCol($elem, $coldef);
+        $this->scriptingEngine()->compileQueryCol($elem, $coldef);
+
+        return null;
     }
 
     /**
@@ -724,7 +741,9 @@ class HTML_facileFormsProcessor
      */
     public function execQuery(&$elem, &$valrows, &$coldefs)
     {
-        return $this->scriptingEngine()->execQuery($elem, $valrows, $coldefs);
+        $this->scriptingEngine()->execQuery($elem, $valrows, $coldefs);
+
+        return null;
     }
 
     /**
@@ -742,7 +761,9 @@ class HTML_facileFormsProcessor
      */
     public function loadBuiltins(&$library)
     {
-        return $this->scriptingEngine()->loadBuiltins($library);
+        $this->scriptingEngine()->loadBuiltins($library);
+
+        return null;
     }
 
     /**
@@ -751,7 +772,9 @@ class HTML_facileFormsProcessor
      */
     public function loadScripts(&$library)
     {
-        return $this->scriptingEngine()->loadScripts($library);
+        $this->scriptingEngine()->loadScripts($library);
+
+        return null;
     }
 
     /**
@@ -776,7 +799,9 @@ class HTML_facileFormsProcessor
      */
     public function linkcode($func, &$library, &$linked, $code, $type = null, $id = null, $pane = null)
     {
-        return $this->scriptingEngine()->linkcode($func, $library, $linked, $code, $type, $id, $pane);
+        $result = $this->scriptingEngine()->linkcode($func, $library, $linked, $code, $type, $id, $pane);
+
+        return is_string($result) || $result === null ? $result : null;
     }
 
     /**
@@ -793,7 +818,7 @@ class HTML_facileFormsProcessor
      */
     public function addFunction($cond, $id, $name, $code, &$library, &$linked, $type, $rowid, $pane)
     {
-        return $this->scriptingEngine()->addFunction(
+        $this->scriptingEngine()->addFunction(
             $cond,
             $id,
             $name,
@@ -804,6 +829,8 @@ class HTML_facileFormsProcessor
             $rowid,
             $pane
         );
+
+        return null;
     }
 
     private function scriptingEngine(): ScriptingEngine
@@ -827,7 +854,7 @@ class HTML_facileFormsProcessor
      */
     public function trim(&$code)
     {
-        return $this->codeToolsRuntime()->trim($code);
+        return (bool) $this->codeToolsRuntime()->trim($code);
     }
 
     /**
@@ -1013,7 +1040,7 @@ class HTML_facileFormsProcessor
      */
     public function exifImageType($filename)
     {
-        return $this->uploadRuntime()->imageType((string) $filename);
+        return $this->uploadRuntime()->imageType(self::stringValue($filename));
     }
 
     /**
@@ -1027,11 +1054,11 @@ class HTML_facileFormsProcessor
     public function resizeFile($path, $width, $height, $bgcolor = '#ffffff', $type = '')
     {
         $this->uploadRuntime()->resizeFile(
-            (string) $path,
-            (int) $width,
-            (int) $height,
-            $bgcolor === null ? null : (string) $bgcolor,
-            (string) $type
+            self::stringValue($path),
+            self::integerValue($width),
+            self::integerValue($height),
+            $bgcolor === null ? null : self::stringValue($bgcolor),
+            self::stringValue($type)
         );
     }
 
@@ -1052,9 +1079,9 @@ class HTML_facileFormsProcessor
     ) {
         return $this->uploadRuntime()->resizeImage(
             $source_image,
-            (int) $destination_width,
-            (int) $destination_height,
-            (int) $type,
+            self::integerValue($destination_width),
+            self::integerValue($destination_height),
+            self::integerValue($type),
             (array) $bgcolor
         );
     }
@@ -1065,7 +1092,7 @@ class HTML_facileFormsProcessor
      */
     public function returnBytes($val)
     {
-        return $this->uploadRuntime()->parseByteSize((string) $val);
+        return $this->uploadRuntime()->parseByteSize(self::stringValue($val));
     }
 
     /**
@@ -1075,7 +1102,7 @@ class HTML_facileFormsProcessor
      */
     public function findQuickModeElement(array $dataObject, $needle)
     {
-        return $this->uploadRuntime()->findQuickModeElement($dataObject, (string) $needle);
+        return $this->uploadRuntime()->findQuickModeElement($dataObject, self::stringValue($needle));
     }
 
     /**
@@ -1185,6 +1212,28 @@ class HTML_facileFormsProcessor
         $this->traceMode = _FF_TRACEMODE_FIRST;
         $this->traceStack = array();
         $this->traceBuffer = null;
+    }
+
+    private static function stringValue(mixed $value): string
+    {
+        if (is_string($value)) {
+            return $value;
+        }
+
+        return is_int($value) || is_float($value) || is_bool($value) ? (string) $value : '';
+    }
+
+    private static function integerValue(mixed $value): int
+    {
+        if (is_int($value)) {
+            return $value;
+        }
+
+        if (is_float($value)) {
+            return (int) $value;
+        }
+
+        return is_string($value) && is_numeric($value) ? (int) $value : 0;
     }
 
     //  HTML_facileFormsProcessor

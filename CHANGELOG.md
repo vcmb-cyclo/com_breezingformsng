@@ -2,6 +2,22 @@
 
 Historical GitHub prerelease notes: [6.1.0 RCs](docs/release-archive/6.1.0-RC.md) and [6.1.1 RCs](docs/release-archive/6.1.1-RC.md). The Git tags remain available for code comparisons.
 
+## 6.1.2-RC7
+
+### Added
+
+- Add an installable Stripe add-on plugin for Checkout sessions, signed webhooks and return handling.
+- Share a common payment-provider contract between Stripe and PayPal.
+
+### Changed
+
+- Keep payment orchestration in the component while provider-specific SDK calls live in their add-ons.
+- Preserve the existing Stripe element types and callback routes while using the provider registry.
+
+### Security
+
+- Verify Stripe webhook signatures and bind confirmed payments to the expected form and record.
+
 ## 6.1.2-RC6
 
 ### Fixed
