@@ -899,6 +899,61 @@ class com_breezingformsngInstallerScript implements InstallerScriptInterface
         $this->announceImportedLibraryChanges($importer);
     }
 
+    /**
+     * The names of the standard library (FF) belong to it: a copy made by an earlier import of a package
+     * that carried its own is replaced by the library item, in the forms that use it. A copy whose code
+     * was edited stays, and is reported. Idempotent, and nothing changes without the backup on disk.
+     */
+    private function consolidateStandardLibraryCopies(): void
+    {
+        $servicePath = JPATH_ADMINISTRATOR . '/components/com_breezingformsng/src/Service/';
+
+        try {
+            /** @psalm-suppress MissingFile The installer resolves this path from JPATH_ADMINISTRATOR at runtime. */
+            require_once $servicePath . 'PackageTemplateCode.php';
+            /** @psalm-suppress MissingFile The installer resolves this path from JPATH_ADMINISTRATOR at runtime. */
+            require_once $servicePath . 'StandardLibraryCopyCleaner.php';
+
+            $backup = rtrim((string) Factory::getApplication()->get('log_path'), '/\\') . '/bfng-library-copies-' . gmdate('Ymd-His') . '.json';
+            $result = (new \Vcmb\Component\BreezingformsNG\Administrator\Service\StandardLibraryCopyCleaner())->run(self::getDatabase(), $backup);
+        } catch (\Throwable $e) {
+            // Nothing was changed: the copies stay, and the audit lists them.
+            $this->log('Copies of the standard library were not consolidated. ' . $e->getMessage(), Log::WARNING);
+
+            return;
+        }
+
+        $edited = $result['edited'];
+
+        if ($result['deleted'] > 0) {
+            $this->log('Copies of the standard library replaced by its items: ' . $result['deleted'] . '. Backup: ' . $result['backup']);
+            $this->announce(
+                $this->installerText(
+                    'COM_BREEZINGFORMSNG_INSTALL_STANDARD_LIBRARY_COPIES_MERGED',
+                    'Copies of standard scripts and pieces replaced by the standard library (%1$d). Backup: %2$s',
+                    $result['deleted'],
+                    basename($result['backup'])
+                ),
+                'warning',
+                Log::INFO
+            );
+        }
+
+        if ($edited !== []) {
+            $this->log('Copies of the standard library kept, their code differs: ' . implode(', ', $edited), Log::WARNING);
+            $this->announce(
+                $this->installerText(
+                    'COM_BREEZINGFORMSNG_INSTALL_STANDARD_LIBRARY_COPIES_EDITED',
+                    'Copies of standard scripts kept because their code differs from the standard library (%1$d): %2$s',
+                    count($edited),
+                    implode(', ', $edited)
+                ),
+                'warning',
+                Log::WARNING
+            );
+        }
+    }
+
     private function announceImportedLibraryChanges(object $importer): void
     {
         $parts = LibraryImportSummary::parts(
@@ -4825,6 +4880,8 @@ class com_breezingformsngInstallerScript implements InstallerScriptInterface
             $this->setVersionHistoryDefaults();
             $this->keepVersionOrigins();
             $this->importStandardLibrary();
+            // After the import: the library is the current one when the copies are pointed to it.
+            $this->consolidateStandardLibraryCopies();
             $this->copyComponentImageAssets();
             $this->removeRenamedBundleFolders();
             $this->installPlugins();
