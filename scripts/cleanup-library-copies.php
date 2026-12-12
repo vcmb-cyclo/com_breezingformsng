@@ -34,6 +34,7 @@ namespace Vcmb\BreezingformsNG\Maintenance;
 
 use Vcmb\Component\BreezingformsNG\Administrator\Service\PackageTemplateCode;
 use Vcmb\Component\BreezingformsNG\Administrator\Service\SampleFormService;
+use Vcmb\Component\BreezingformsNG\Administrator\Service\StandardLibraryCopyCleaner;
 
 const COPY_PACKAGES = ['QuickModeForms', 'Sample', 'BFNG Samples'];
 const SAMPLE_PACKAGE = 'Sample';
@@ -55,36 +56,7 @@ const REFERENCES = [
  */
 function planCopies(array $items, array $packages): array
 {
-    $code = static fn (array $item): string => trim(str_replace("\r\n", "\n", (string) $item['code']));
-    $library = [];
-    foreach ($items as $item) {
-        if ($item['package'] === 'FF' && (int) $item['published'] === 1) {
-            $library[mb_strtolower((string) $item['name'])][] = $item;
-        }
-    }
-    $plan = ['copies' => [], 'kept' => []];
-    foreach ($items as $item) {
-        if ($item['package'] === 'FF' || !in_array($item['package'], $packages, true)) {
-            continue;
-        }
-        $label = $item['package'] . '/' . $item['name'];
-        $originals = $library[mb_strtolower((string) $item['name'])] ?? [];
-        if ((int) $item['published'] !== 1) {
-            $plan['kept'][(int) $item['id']] = $label . ': not active';
-        } elseif ($originals === []) {
-            $plan['kept'][(int) $item['id']] = $label . ': no active FF item of this name';
-        } else {
-            foreach ($originals as $original) {
-                if ($code($original) === $code($item)) {
-                    $plan['copies'][(int) $item['id']] = (int) $original['id'];
-                    continue 2;
-                }
-            }
-            $plan['kept'][(int) $item['id']] = $label . ': code differs from FF';
-        }
-    }
-
-    return $plan;
+    return StandardLibraryCopyCleaner::planCopies($items, $packages);
 }
 
 /**
@@ -136,24 +108,7 @@ function planMoves(array $tables, array $deleted, array $sampleNames): array
  */
 function rowChanges(array $row, array $copies, array $columns): array
 {
-    $changes = [];
-    foreach ($columns as $kind => $names) {
-        foreach ($names as $column) {
-            $id = (int) ($row[$column] ?? 0);
-            if (isset($copies[$kind][$id])) {
-                $changes[$column] = ['old' => (string) $row[$column], 'new' => (string) $copies[$kind][$id]];
-            }
-        }
-    }
-    // The QuickMode structure repeats the script ids, and writes them back at each save.
-    if (isset($row['template_code']) && ($copies['script'] ?? []) !== []) {
-        $code = PackageTemplateCode::remapIds((string) $row['template_code'], [], $copies['script']);
-        if ($code !== (string) $row['template_code']) {
-            $changes['template_code'] = ['old' => (string) $row['template_code'], 'new' => $code];
-        }
-    }
-
-    return $changes;
+    return StandardLibraryCopyCleaner::rowChanges($row, $copies, $columns);
 }
 
 /** @return list<array<string, mixed>> */
@@ -382,6 +337,7 @@ if (!is_file($root . '/configuration.php')) {
 \defined('_JEXEC') || \define('_JEXEC', 1);
 require $root . '/administrator/components/com_breezingformsng/src/Service/PackageTemplateCode.php';
 require $root . '/administrator/components/com_breezingformsng/src/Service/SampleFormService.php';
+require $root . '/administrator/components/com_breezingformsng/src/Service/StandardLibraryCopyCleaner.php';
 require $root . '/configuration.php';
 $config = new \JConfig();
 mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
