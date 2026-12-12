@@ -31,6 +31,10 @@ declare(strict_types=1);
  */
 
 namespace Joomla\CMS\Application {
+    require_once __DIR__ . '/joomla-dispatcher-stub.php';
+    require_once __DIR__ . '/joomla-pluginhelper-stub.php';
+    require_once __DIR__ . '/joomla-immutableevent-stub.php';
+
     if (!class_exists(CMSApplication::class, false)) {
         class CMSApplication
         {
@@ -292,43 +296,4 @@ namespace Joomla\CMS\Application {
         }
     }
 
-    if (!class_exists(FakeDispatcher::class, false)) {
-        final class FakeDispatcher
-        {
-            public function dispatch(string $eventName, object $event): object
-            {
-                return $event;
-            }
-        }
-    }
-}
-
-namespace Joomla\CMS\Plugin {
-    if (!class_exists(PluginHelper::class, false)) {
-        final class PluginHelper
-        {
-            public static function importPlugin(string $group): void
-            {
-            }
-        }
-    }
-}
-
-namespace Joomla\CMS\Event {
-    if (!class_exists(AbstractImmutableEvent::class, false)) {
-        class AbstractImmutableEvent
-        {
-            /** @param array<string, mixed> $arguments */
-            public function __construct(
-                private readonly string $name,
-                private readonly array $arguments = []
-            ) {
-            }
-
-            public function getArgument(string $name, mixed $default = null): mixed
-            {
-                return $this->arguments[$name] ?? $default;
-            }
-        }
-    }
 }
