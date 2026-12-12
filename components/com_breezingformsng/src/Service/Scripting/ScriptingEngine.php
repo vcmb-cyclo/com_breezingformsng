@@ -524,7 +524,10 @@ final class ScriptingEngine
             "    if (name==undefined || name=='') {" . nl() .
             "        // set focus if name of first failing element was set" . nl() .
             "        if (ff_validationFocusName!='') {" . nl() .
-            "            ff_switchpage(ff_getPageByName(ff_validationFocusName), true);" . nl() .
+            "            var targetPage = ff_getPageByName(ff_validationFocusName);" . nl() .
+            "            if (targetPage != ff_currentpage) {" . nl() .
+            "                ff_switchpage(targetPage);" . nl() .
+            "            }" . nl() .
             "            if(ff_getElementByName(ff_validationFocusName).focus){" . nl() .
             "	            ff_getElementByName(ff_validationFocusName).focus();" . nl() .
             "			 }" . nl() .

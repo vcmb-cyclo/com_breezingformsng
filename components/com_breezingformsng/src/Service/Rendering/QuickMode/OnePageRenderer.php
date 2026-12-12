@@ -316,13 +316,11 @@ class OnePageRenderer
             RuntimeAssetLoader::script($this->p->app, Uri::root(true) . '/components/com_breezingformsng/libraries/js/sweetalert2.min.js');
         }
 
-        $toggleCode = '';
-        if ($this->toggleFields != '[]') {
-            RuntimeAssetLoader::script($this->p->app, Uri::root(true) . '/media/com_breezingformsng/js/site/quickmode-toggle-fields.js');
-            $toggleCode = '
+        // Custom field scripts can call bfToggleFields without declarative rules.
+        RuntimeAssetLoader::script($this->p->app, Uri::root(true) . '/media/com_breezingformsng/js/site/quickmode-toggle-fields.js');
+        $toggleCode = '
 var toggleFieldsArray = ' . $this->toggleFields . ';
 			';
-        }
 
         $has_last_page = 'false';
         if ($this->rootMdata['lastPageThankYou']) {

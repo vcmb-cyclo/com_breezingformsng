@@ -49,4 +49,14 @@ final class JavascriptCompressorTest extends TestCase
             (new JavascriptCompressor())->compress($javascript, 15, "\r\n")
         );
     }
+
+    public function testPreservesDollarIdentifierSeparatorsInCustomVisibilityScripts(): void
+    {
+        $javascript = 'const $ = jQuery; function choix(nom) { return $(nom).val(); }';
+
+        self::assertSame(
+            'const $=jQuery;function choix(nom){return $(nom).val();}' . "\n",
+            (new JavascriptCompressor())->compress($javascript, 80, "\n")
+        );
+    }
 }
