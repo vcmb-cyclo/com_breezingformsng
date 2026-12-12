@@ -84,8 +84,11 @@ class DisplayController extends BaseController
         if ($task === '' && isset(self::ITEM_VIEWS[$view])) {
             $itemId = $input->getInt('id', 0);
 
+            // Reading a library script or piece holds nothing, so it needs no edit id.
+            $readOnly = $input->getCmd('layout', '') === 'view' && in_array($view, ['script', 'piece'], true);
+
             // An item is opened through its edit task, which holds its id.
-            if (!$this->checkEditId('com_breezingformsng.edit.' . $view, $itemId)) {
+            if (!$readOnly && !$this->checkEditId('com_breezingformsng.edit.' . $view, $itemId)) {
                 $this->setMessage(Text::sprintf('JLIB_APPLICATION_ERROR_UNHELD_ID', $itemId), 'error');
                 $this->setRedirect(Route::_('index.php?option=com_breezingformsng&view=' . self::ITEM_VIEWS[$view], false));
 

@@ -61,10 +61,10 @@ final class HelpButtonTest extends TestCase
             }
         }
 
-        // The script and piece screens build two toolbars: edit and test.
+        // The script and piece screens build three toolbars: edit, test and the read-only view.
         foreach (['Script' => 'script', 'Piece' => 'piece'] as $view => $section) {
             self::assertSame(
-                2,
+                3,
                 substr_count($this->read('src/View/' . $view . '/HtmlView.php'), "HelpButton::add(\$toolbar, '" . $section . "')")
             );
         }
