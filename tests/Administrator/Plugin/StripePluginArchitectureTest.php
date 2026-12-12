@@ -43,6 +43,8 @@ final class StripePluginArchitectureTest extends TestCase
         self::assertStringContainsString('PaymentProviderRegistry', $extension);
         self::assertStringContainsString('PaymentCheckoutProviderInterface', $provider);
         self::assertStringContainsString('PaymentWebhookProviderInterface', $provider);
+        self::assertStringContainsString('$session->metadata[\'form_id\']', $provider);
+        self::assertStringContainsString('$context->formId', $provider);
     }
 
     public function testCorePaymentPathsDoNotLoadTheStripeSdkDirectly(): void

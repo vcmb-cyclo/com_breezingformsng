@@ -34,10 +34,6 @@ final class PaymentProviderDetector
             if ($this->registry?->forElementType((string) ($row->type ?? '')) !== null) {
                 return true;
             }
-
-            if (in_array($row->type ?? null, ['PayPal', 'Stripe'], true)) {
-                return true;
-            }
         }
 
         return false;

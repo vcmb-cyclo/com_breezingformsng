@@ -184,7 +184,14 @@ final class StripePaymentProvider implements
             return new PaymentResult(PaymentResult::FAILED);
         }
 
-        if ((string) $session->client_reference_id !== (string) $context->recordId) {
+        $metadataFormId = isset($session->metadata['form_id'])
+            ? (string) $session->metadata['form_id']
+            : '';
+
+        if (
+            $metadataFormId !== (string) $context->formId
+            || (string) $session->client_reference_id !== (string) $context->recordId
+        ) {
             return new PaymentResult(PaymentResult::FAILED);
         }
 

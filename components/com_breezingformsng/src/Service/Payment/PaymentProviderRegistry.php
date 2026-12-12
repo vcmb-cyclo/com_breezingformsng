@@ -71,15 +71,6 @@ final class PaymentProviderRegistry
             return;
         }
 
-        // The standalone unit suite has no Joomla plugin subsystem. Treat
-        // that environment as an empty registry; Joomla requests continue
-        // through the normal plugin discovery path below.
-        if (!class_exists(PluginHelper::class)) {
-            $this->discovered = true;
-
-            return;
-        }
-
         PluginHelper::importPlugin('breezingforms_addons');
         $application->getDispatcher()->dispatch(
             PaymentProvidersEvent::NAME,

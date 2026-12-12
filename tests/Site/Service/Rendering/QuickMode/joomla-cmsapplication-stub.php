@@ -43,6 +43,7 @@ namespace Joomla\CMS\Application {
             private ?FakeWebAssetManager $webAssetManager = null;
             private ?FakeInput $input = null;
             private ?FakeSession $session = null;
+            private ?FakeDispatcher $dispatcher = null;
 
             public function isClient(string $client): bool
             {
@@ -77,6 +78,11 @@ namespace Joomla\CMS\Application {
             public function getSession(): FakeSession
             {
                 return $this->session ??= new FakeSession();
+            }
+
+            public function getDispatcher(): FakeDispatcher
+            {
+                return $this->dispatcher ??= new FakeDispatcher();
             }
 
             public function setTitle(string $title): void
@@ -282,6 +288,46 @@ namespace Joomla\CMS\Application {
             public function clear(string $name): void
             {
                 unset($this->values[$name]);
+            }
+        }
+    }
+
+    if (!class_exists(FakeDispatcher::class, false)) {
+        final class FakeDispatcher
+        {
+            public function dispatch(string $eventName, object $event): object
+            {
+                return $event;
+            }
+        }
+    }
+}
+
+namespace Joomla\CMS\Plugin {
+    if (!class_exists(PluginHelper::class, false)) {
+        final class PluginHelper
+        {
+            public static function importPlugin(string $group): void
+            {
+            }
+        }
+    }
+}
+
+namespace Joomla\CMS\Event {
+    if (!class_exists(AbstractImmutableEvent::class, false)) {
+        class AbstractImmutableEvent
+        {
+            /** @param array<string, mixed> $arguments */
+            public function __construct(
+                private readonly string $name,
+                private readonly array $arguments = []
+            ) {
+            }
+
+            public function getArgument(string $name, mixed $default = null): mixed
+            {
+                return $this->arguments[$name] ?? $default;
             }
         }
     }
