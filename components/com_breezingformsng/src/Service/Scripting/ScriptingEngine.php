@@ -793,7 +793,7 @@ final class ScriptingEngine
         if ($this->processor->formrow->template_code_processed == '') {
 
             // ff_switchpage
-            $code = "function ff_switchpage(page)" . nl() .
+            $code = "function ff_switchpage(page, keepState)" . nl() .
                 "{;" . nl() .
                 "    if (page>=1 && page<=ff_lastpage && page!=ff_currentpage) {" . nl() .
                 "        vis = 'visible';" . nl();
@@ -816,7 +816,8 @@ final class ScriptingEngine
             $code .= "        ff_currentpage = page;" . nl();
             if ($this->processor->formrow->heightmode == 1)
                 $code .= "        ff_resizepage(" . $this->processor->formrow->heightmode . ", " . $this->processor->formrow->height . ");" . nl();
-            $code .= "        ff_initialize('pageentry');" . nl() .
+            // Returning to a failing field must not re-run the page initializers: they would overwrite the visitor's entries.
+            $code .= "        if (!keepState) ff_initialize('pageentry');" . nl() .
                 "    } // if" . nl() .
                 "} // ff_switchpage";
         } else {
@@ -826,12 +827,12 @@ final class ScriptingEngine
                 $visPages .= 'if(document.getElementById("bfPage' . $pageCnt . '"))document.getElementById("bfPage' . $pageCnt . '").style.display = "none";';
             }
 
-            $code = 'function ff_switchpage(page){
+            $code = 'function ff_switchpage(page, keepState){
 				' . $visPages . '
 				if(document.getElementById("bfPage"+page))document.getElementById("bfPage"+page).style.display = "";
 				ff_currentpage = page;
 				' . ($this->processor->formrow->heightmode == 1 ? "ff_resizepage(" . $this->processor->formrow->heightmode . ", " . $this->processor->formrow->height . ");" : "") . '
-				ff_initialize("pageentry");
+				if(!keepState)ff_initialize("pageentry");
 			}';
         }
 

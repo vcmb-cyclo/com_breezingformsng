@@ -326,7 +326,7 @@ document.addEventListener("click", function (event) {
     }
 
     if (page > 0 && page !== ff_currentpage && typeof ff_switchpage === "function") {
-        ff_switchpage(page);
+        ff_switchpage(page, true);
     }
 
     window.setTimeout(function () {
