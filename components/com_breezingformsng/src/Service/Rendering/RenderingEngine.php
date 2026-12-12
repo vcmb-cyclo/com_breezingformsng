@@ -49,6 +49,7 @@ use Vcmb\Component\BreezingformsNG\Site\Service\Integration\ContentBuilderInstal
 use Vcmb\Component\BreezingformsNG\Site\Service\Rendering\Debug\FormDebugBar;
 use Vcmb\Component\BreezingformsNG\Site\Service\Security\AntiSpam\AntiSpamPolicy;
 use Vcmb\Component\BreezingformsNG\Site\Service\Security\AntiSpam\SessionAntiSpamGuard;
+use Vcmb\Component\BreezingformsNG\Site\Service\Payment\PaymentProviderRegistry;
 
 /**
  * Page header, ContentBuilder path handling and form view rendering.
@@ -296,7 +297,13 @@ final class RenderingEngine
 
     private function paymentProviderDetector(): PaymentProviderDetector
     {
-        return $this->paymentProviderDetectorService ??= new PaymentProviderDetector();
+        if ($this->paymentProviderDetectorService === null) {
+            $registry = new PaymentProviderRegistry();
+            $registry->discover($this->processor->app);
+            $this->paymentProviderDetectorService = new PaymentProviderDetector($registry);
+        }
+
+        return $this->paymentProviderDetectorService;
     }
 
     private function captchaSupportBuilder(): CaptchaSupportBuilder

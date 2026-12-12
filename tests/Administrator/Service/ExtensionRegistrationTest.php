@@ -26,7 +26,7 @@ final class ExtensionRegistrationTest extends TestCase
         self::assertTrue(NgExtensions::owns('module', 'mod_breezingformsng'));
         self::assertTrue(NgExtensions::owns('plugin', 'breezingformsng', 'content'));
         self::assertTrue(NgExtensions::owns('plugin', 'bfcompat', 'system'));
-        foreach (['mailchimp', 'salesforce', 'dropbox'] as $addon) {
+        foreach (['mailchimp', 'salesforce', 'dropbox', 'stripe'] as $addon) {
             self::assertTrue(NgExtensions::owns('plugin', $addon, 'breezingforms_addons'));
         }
         self::assertTrue(NgExtensions::owns('plugin', 'breezingformsng', 'privacy'));

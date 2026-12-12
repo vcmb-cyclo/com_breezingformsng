@@ -59,6 +59,10 @@ use Vcmb\Component\BreezingformsNG\Site\Service\Security\HtmlSanitizer;
 use Vcmb\Component\BreezingformsNG\Site\Service\Security\RobotCheckStore;
 use Vcmb\Component\BreezingformsNG\Site\Service\Security\AntiSpam\AntiSpamPolicy;
 use Vcmb\Component\BreezingformsNG\Site\Service\Security\AntiSpam\SessionAntiSpamGuard;
+use Vcmb\Component\BreezingformsNG\Site\Service\Payment\PaymentContext;
+use Vcmb\Component\BreezingformsNG\Site\Service\Payment\PaymentCheckoutProviderInterface;
+use Vcmb\Component\BreezingformsNG\Site\Service\Payment\PaymentProviderRegistry;
+use Vcmb\Component\BreezingformsNG\Site\Service\Payment\PaymentResult;
 use Vcmb\Component\BreezingformsNG\Site\Service\Widget\ConsentProof;
 use Vcmb\Component\BreezingformsNG\Site\Service\Widget\WidgetValueValidator;
 use CB\Component\Contentbuilderng\Administrator\Helper\ContentbuilderngHelper;
@@ -86,6 +90,7 @@ final class SubmissionEngine
         private readonly ScriptingEngine $scriptingEngine,
         private readonly ExportEngine $exportEngine,
         private readonly NotificationEngine $notificationEngine,
+        private readonly PaymentProviderRegistry $paymentProviderRegistry,
     ) {
     }
 
@@ -1796,281 +1801,75 @@ final class SubmissionEngine
                                 }
 
                                 $options = $element['options'];
-
-                                    $rawPpselect = $this->processor->app->getInput()->get(
-                                        'ff_nm_bfPaymentSelect',
-                                        [],
-                                        'string'
-                                    );
-                                    $ppselect = is_array($rawPpselect) ? $rawPpselect : [];
-                                if (count($ppselect) != 0) {
+                                $rawPpselect = $this->processor->app->getInput()->get(
+                                    'ff_nm_bfPaymentSelect',
+                                    [],
+                                    'string'
+                                );
+                                $ppselect = is_array($rawPpselect) ? $rawPpselect : [];
+                                if ($ppselect !== []) {
                                     $ppselected = explode(
                                         '|',
                                         is_string($ppselect[0] ?? null) ? $ppselect[0] : ''
                                     );
-                                    if (count($ppselected) == 4) {
-                                        // XDA - BUG : useless with normal itemname
-                                        // Replace item name for Stripe button field with TEXT1 TEXT2 values
-                                        // from bfPaymentSelect text build as TEXT1|TEXT2|MNT1|MNT2
-                                        // $options['itemname'] = $ppselected[0] . ' ' . $ppselected[1];
-                                        $options['amount'] = floatval($ppselected[2]) + floatval($ppselected[3]);
+                                    if (count($ppselected) === 4) {
+                                        $options['amount'] = (float) $ppselected[2] + (float) $ppselected[3];
                                     }
                                 }
 
-                                    $options['amount'] = $this->stripeAmount()->comesFromField($options)
-                                        ? (int) $this->stripeFieldAmount($options)
-                                        : $this->stripeAmount()->fixedToMinorUnits(
-                                            $options['amount'],
-                                            $this->stripeAmount()->currency($options)
-                                        );
+                                $currency = $this->stripeAmount()->currency($options);
+                                $options['amount'] = $this->stripeAmount()->comesFromField($options)
+                                    ? (int) $this->stripeFieldAmount($options)
+                                    : $this->stripeAmount()->fixedToMinorUnits($options['amount'], $currency);
 
-                                    $this->processor->app->getSession()->set(
-                                        'bf_stripe_last_payment_amount' . $this->processor->record_id,
-                                        $options['amount']
-                                    );
+                                $this->processor->app->getSession()->set(
+                                    'bf_stripe_last_payment_amount' . $this->processor->record_id,
+                                    $options['amount']
+                                );
 
-                                    $html = '';
-
-                                if (!$this->processor->inline) {
-                                    /*$html .= '<html><head><style> .stripe_checkout_app { height: 580px !important; } </style>
-    <meta name="mobile-web-app-capable" content="yes">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <style type="text/css">
-    .thebutton {
-    -webkit-box-sizing: border-box;
-    -moz-box-sizing: border-box;
-    -ms-box-sizing: border-box;
-    -o-box-sizing: border-box;
-    box-sizing: border-box;
-    padding: 0;
-    margin: 0;
-    width: 120px;
-    height: 37px;
-    border: 0;
-    text-decoration: none;
-    background: #45b1e8;
-    cursor: pointer;
-    background-image: -webkit-linear-gradient(#45b1e8,#3097de);
-    background-image: -moz-linear-gradient(#45b1e8,#3097de);
-    background-image: -ms-linear-gradient(#45b1e8,#3097de);
-    background-image: -o-linear-gradient(#45b1e8,#3097de);
-    background-image: -webkit-linear-gradient(#45b1e8,#3097de);
-    background-image: -moz-linear-gradient(#45b1e8,#3097de);
-    background-image: -ms-linear-gradient(#45b1e8,#3097de);
-    background-image: -o-linear-gradient(#45b1e8,#3097de);
-    background-image: linear-gradient(#45b1e8,#3097de);
-    -webkit-border-radius: 4px;
-    -moz-border-radius: 4px;
-    -ms-border-radius: 4px;
-    -o-border-radius: 4px;
-    border-radius: 4px;
-    -webkit-font-smoothing: antialiased;
-    -webkit-touch-callout: none;
-    -webkit-user-select: none;
-    -moz-user-select: none;
-    -ms-user-select: none;
-    -o-user-select: none;
-    user-select: none;
-    cursor: pointer;
-    font-family: "Helvetica Neue","Helvetica",Arial,sans-serif;
-    font-weight: bold;
-    font-size: 17px;
-    color: #fff;
-    text-shadow: 0 -1px 0 rgba(46,86,153,0.3);
-    -webkit-box-shadow: 0 1px 0 rgba(46,86,153,0.15),0 0 4px rgba(86,149,219,0),inset 0 2px 0 rgba(41,102,20,0);
-    -moz-box-shadow: 0 1px 0 rgba(46,86,153,0.15),0 0 4px rgba(86,149,219,0),inset 0 2px 0 rgba(41,102,20,0);
-    -ms-box-shadow: 0 1px 0 rgba(46,86,153,0.15),0 0 4px rgba(86,149,219,0),inset 0 2px 0 rgba(41,102,20,0);
-    -o-box-shadow: 0 1px 0 rgba(46,86,153,0.15),0 0 4px rgba(86,149,219,0),inset 0 2px 0 rgba(41,102,20,0);
-    box-shadow: 0 1px 0 rgba(46,86,153,0.15),0 0 4px rgba(86,149,219,0),inset 0 2px 0 rgba(41,102,20,0);
-    -webkit-transition: box-shadow .15s linear;
-    -moz-transition: box-shadow .15s linear;
-    -ms-transition: box-shadow .15s linear;
-    -o-transition: box-shadow .15s linear;
-    transition: box-shadow .15s linear;
-    }
-    </style></head><body>';*/
-                                    \Vcmb\Component\BreezingformsNG\Administrator\Helper\VendorHelper::load();
-                                }
-                                    \Stripe\Stripe::setApiKey($options['secretKey']);
-                                    $stripeemail = strtolower(($this->processor->app->getInput()->get(
-                                        'ff_nm_' . $options['emailfield'],
+                                $emailField = (string) ($options['emailfield'] ?? '');
+                                $options['email'] = $emailField === ''
+                                    ? ''
+                                    : strtolower((string) ($this->processor->app->getInput()->get(
+                                        'ff_nm_' . $emailField,
                                         '',
                                         'string'
                                     )[0] ?? ''));
-                                    $returnurl = Uri::root()
-                                        . "index.php?option=com_breezingformsng&confirmStripe=true&form_id="
-                                        . $this->processor->form . "&record_id=" . $this->processor->record_id;
-                                if (isset($options['emailfield']) && $options['emailfield'] !== '') {
-                                    $stripeemail = strtolower(($this->processor->app->getInput()->get(
-                                        'ff_nm_' . $options['emailfield'],
-                                        '',
-                                        'string'
-                                    )[0] ?? ''));
-                                    $this->processor->app->getSession()->set('emailfield', $stripeemail);
-                                }
+                                $returnUrl = Uri::root()
+                                    . 'index.php?option=com_breezingformsng&confirmStripe=true&form_id='
+                                    . $this->processor->form . '&record_id=' . $this->processor->record_id;
+                                $options['successUrl'] = $returnUrl . '&session_id={CHECKOUT_SESSION_ID}';
+                                $options['cancelUrl'] = $options['successUrl'];
+                                $options['excludedPaymentMethods'] = (new StripePaymentMethods())->excluded($options);
+                                $provider = $this->paymentProviderRegistry->forElementType('bfStripe');
 
-                                    $productName = $options['itemname'];
-
-                                    // ---------------------------------------------------------------------------------
-    // XDA : in the Stripe Checkout session, 2 changes :
-    // 1 - To disable address collection we will either need to pass billing_address_collection
-    //     parameter with value auto or send API request without it.
-    //      billing_address_collection' => 'required' -> 'auto'
-    // ---------------------------------------------------------------------------------------------------------------
-
-                                if (trim((string) ($options['webhookSecret'] ?? '')) === '') {
-                                    Log::add(
-                                        'Form ' . (int) $this->processor->form
-                                        . ': its Stripe element has no webhook signing secret,'
-                                        . ' so a payment is recorded only if the customer comes back to the site.',
-                                        Log::WARNING,
-                                        'com_breezingformsng'
-                                    );
-                                }
-
-                                    $excludedPaymentMethods = (new StripePaymentMethods())->excluded($options);
-
-                                try {
-                                    $checkout_session = \Stripe\Checkout\Session::create(($excludedPaymentMethods !== []
-                                        ? ['excluded_payment_method_types' => $excludedPaymentMethods]
-                                        : []) + [
-                                        'customer_email' => $stripeemail,
-                                        'billing_address_collection' => 'auto',
-                                        /*
-                                        'line_items' => [[
-                                          'price' => 'price_1JYA3UDkYxK6vMJ2QF2S6fNh',
-                                          'quantity' => 1,
-                                          //'description' => var_dump($stripeemail);
-                                        ]],*/
-                                        'line_items' => [
-                                            [
-                                                'price_data' => [
-                                                    'currency' => strtolower($this->stripeAmount()->currency($options)),
-                                                    'product_data' => [
-                                                        'name' => "$productName",
-                                                    ],
-                                                    'unit_amount' => $options['amount'],
-                                                ],
-                                                'quantity' => 1,
-                                            ]
-                                        ],
-                                        'mode' => 'payment',
-                                        // Ties the session to its record for the return and the webhook.
-                                        'client_reference_id' => (string) $this->processor->record_id,
-                                        'metadata' => [
-                                            'form_id' => (string) $this->processor->form,
-                                            'record_id' => (string) $this->processor->record_id,
-                                        ],
-                                        'success_url' => $returnurl . "&session_id={CHECKOUT_SESSION_ID}",
-                                        'cancel_url' => $returnurl . "&session_id={CHECKOUT_SESSION_ID}",
-                                    ]);
-                                } catch (\Stripe\Exception\ApiErrorException $e) {
-                                    // Currency not accepted, amount too low, invalid key: show an
-                                    // error instead of a fatal.
-                                    Log::add(
-                                        'Stripe Checkout: ' . $e->getMessage(),
-                                        Log::ERROR,
-                                        'com_breezingformsng'
-                                    );
-                                    $tx_token = '';
+                                if (!$provider instanceof PaymentCheckoutProviderInterface) {
                                     $msg = Text::_('COM_BREEZINGFORMSNG_STRIPE_CHECKOUT_FAILED');
                                     require JPATH_SITE . '/components/com_breezingformsng/downloadtpl/error.php';
-
                                     break 3;
                                 }
 
-                                    $this->processor->app->redirect((string) $checkout_session->url, 303);
-
-                                    $current_tag = ($this->processor->app->getLanguage()
-                                        ?? throw new \RuntimeException('The language is not loaded.'))->getTag();
-                                    $exploded = explode('-', $current_tag);
-
-                                    $locale = 'auto';
-
-                                if (
-                                        in_array(
-                                            strtolower($exploded[0]),
-                                            array('zh', 'nl', 'en', 'fr', 'de', 'it', 'ja', 'es')
-                                        )
-                                ) {
-                                    $locale = strtolower($exploded[0]);
+                                $result = $provider->createCheckout(new PaymentContext(
+                                    (int) $this->processor->form,
+                                    (int) $this->processor->record_id,
+                                    (string) ($element['id'] ?? $element['name'] ?? 'stripe'),
+                                    (string) $options['amount'],
+                                    $currency,
+                                    $options,
+                                ));
+                                $checkoutUrl = (string) ($result->metadata['checkout_url'] ?? '');
+                                if ($result->status !== PaymentResult::CREATED || $checkoutUrl === '') {
+                                    $msg = Text::_('COM_BREEZINGFORMSNG_STRIPE_CHECKOUT_FAILED');
+                                    require JPATH_SITE . '/components/com_breezingformsng/downloadtpl/error.php';
+                                    break 3;
                                 }
 
-                                    $returnurl = Uri::root()
-                                        . "index.php?option=com_breezingformsng&confirmStripe=true&form_id="
-                                        . $this->processor->form . "&record_id=" . $this->processor->record_id;
-                                if (isset($options['emailfield']) && $options['emailfield'] !== '') {
-                                    $stripeemail = strtolower(($this->processor->app->getInput()->get(
-                                        'ff_nm_' . $options['emailfield'],
-                                        '',
-                                        'string'
-                                    )[0] ?? ''));
-                                    $this->processor->app->getSession()->set('emailfield', $stripeemail);
-                                }
-
-                                    $html .= '
-                        
-                        <script src="https://checkout.stripe.com/checkout.js"></script>
-        
-        <script>
-        var submitted_form = false;
-        
-        var handler = StripeCheckout.configure({
-            key: ' . json_encode($options['publishableKey']) . ',
-            image: ' . json_encode(Uri::root() . 'media/com_breezingformsng/images/site/icon_card.png') . ',
-            locale: ' . json_encode($locale) . ',
-            token: function(token) {
-            submitted_form = true;
-            location.href = ' . json_encode($returnurl) . '+"&token="+token.id
-            }
-                                                                });
-                            
-                            var options = {
-                                        name: ' . json_encode(isset($head['properties']['title_translation' . $current_tag]) ? $head['properties']['title_translation' . $current_tag] : $this->processor->formrow->title) . ',
-                                        description: ' . json_encode($options['itemname']) . ',
-                                        currency: ' . json_encode(strtolower($options['currencyCode'])) . ',
-                                        amount: ' . json_encode($options['amount']) . ',
-                                        email: ' . json_encode($stripeemail) . ',
-									    zipCode : true,
-									    billingAddress: true,
-									    closed: function () { 
-									        if( !submitted_form ){
-									        
-									            location.href = ' . json_encode(Uri::root()) . '; 
-                                                                                }
-                                                                            },
-                                                                            opened: function(){
-                                                                                document.querySelector(".thebutton").style.display = "none";
-                                                                            }
-                                                                  };
-                                                                
-								// Close Checkout on page navigation:
-								window.addEventListener(\'popstate\', function() {
-								  handler.close();
-								});
-								
-								window.onload = function(){
-								  handler.open(options);
-								};
-								</script>
-			                	
-			                	';
-
-                                if (!$this->processor->inline) {
-                                    $html .= "</form>"
-                                        . "<div style='margin-top: 25%; text-align: center; width: 100%;'>"
-                                        . "<button class='thebutton' onclick='handler.open(options);'>"
-                                        . "Click To Pay</button></body></div></html>";
-                                }
-
-                                    echo $html;
-                                    // Return and webhook use this same first Stripe element.
-                                        break 2;
+                                $this->processor->app->redirect($checkoutUrl, 303);
+                                break 3;
                             }
                         }
 
                         break;
-
                     case 'PayPal':
                         foreach ($areas as $area) {
                             foreach ($area['elements'] as $element) {

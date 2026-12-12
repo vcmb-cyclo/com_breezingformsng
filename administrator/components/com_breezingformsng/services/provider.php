@@ -51,13 +51,13 @@ use Vcmb\Component\BreezingformsNG\Site\Service\Callback\PaymentDownloadService;
 use Vcmb\Component\BreezingformsNG\Site\Service\Callback\PaymentFormLoader;
 use Vcmb\Component\BreezingformsNG\Site\Service\Callback\PaymentRecordService;
 use Vcmb\Component\BreezingformsNG\Site\Service\Callback\StripeCallback;
-use Vcmb\Component\BreezingformsNG\Site\Service\Callback\StripeCheckoutWebhook;
 use Vcmb\Component\BreezingformsNG\Site\Service\EngineDispatcher;
 use Vcmb\Component\BreezingformsNG\Site\Service\FormRenderer;
 use Vcmb\Component\BreezingformsNG\Site\Service\Runtime\RequestParameterParser;
 use Vcmb\Component\BreezingformsNG\Site\Service\Support\RedirectHelper;
 use Vcmb\Component\BreezingformsNG\Site\Service\Upload\FlashUploadSizeValidator;
 use Vcmb\Component\BreezingformsNG\Site\Service\Upload\UploadFileCleaner;
+use Vcmb\Component\BreezingformsNG\Site\Service\Payment\PaymentProviderRegistry;
 
 return new class implements ServiceProviderInterface
 {
@@ -92,17 +92,15 @@ return new class implements ServiceProviderInterface
         );
 
         $container->share(
-            StripeCheckoutWebhook::class,
-            static function (): StripeCheckoutWebhook {
-                return new StripeCheckoutWebhook();
-            },
-        );
-
-        $container->share(
             PaymentRecordService::class,
             static function (Container $container): PaymentRecordService {
                 return new PaymentRecordService($container->get(DatabaseInterface::class));
             },
+        );
+
+        $container->share(
+            PaymentProviderRegistry::class,
+            static fn(): PaymentProviderRegistry => new PaymentProviderRegistry(),
         );
 
         $container->share(
@@ -188,6 +186,8 @@ return new class implements ServiceProviderInterface
         $container->set(
             StripeCallback::class,
             static function (Container $container) use ($cmsApplication): StripeCallback {
+                $container->get(PaymentProviderRegistry::class)->discover($cmsApplication());
+
                 return new StripeCallback(
                     $cmsApplication(),
                     $container->get(DatabaseInterface::class),
@@ -195,7 +195,7 @@ return new class implements ServiceProviderInterface
                     $container->get(PaymentRecordService::class),
                     $container->get(RedirectHelper::class),
                     $container->get(PaymentDownloadService::class),
-                    $container->get(StripeCheckoutWebhook::class),
+                    $container->get(PaymentProviderRegistry::class),
                 );
             }
         );

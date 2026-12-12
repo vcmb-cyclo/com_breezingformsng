@@ -36,6 +36,7 @@ use Vcmb\Component\BreezingformsNG\Site\Service\Upload\UploadRuntime;
 use Vcmb\Component\BreezingformsNG\Site\Table\FormTable;
 use Vcmb\Component\BreezingformsNG\Site\Service\Integration\ContentBuilderInstallation;
 use Vcmb\Component\BreezingformsNG\Site\Event\AfterSubmitEvent;
+use Vcmb\Component\BreezingformsNG\Site\Service\Payment\PaymentProviderRegistry;
 
 $ff_processor = null;
 
@@ -351,6 +352,7 @@ class HTML_facileFormsProcessor
     private ?NotificationEngine $notificationEngineService = null;
     private ?RenderingEngine $renderingEngineService = null;
     private ?SubmissionEngine $submissionEngineService = null;
+    private ?PaymentProviderRegistry $paymentProviderRegistryService = null;
     private MailerFactoryInterface $mailerFactory;
     private CacheControllerFactoryInterface $cacheControllerFactory;
 
@@ -436,8 +438,19 @@ class HTML_facileFormsProcessor
             new RecaptchaVerifier(),
             $this->scriptingEngine(),
             $this->exportEngine(),
-            $this->notificationEngine()
+            $this->notificationEngine(),
+            $this->paymentProviderRegistry()
         );
+    }
+
+    private function paymentProviderRegistry(): PaymentProviderRegistry
+    {
+        if ($this->paymentProviderRegistryService === null) {
+            $this->paymentProviderRegistryService = new PaymentProviderRegistry();
+            $this->paymentProviderRegistryService->discover($this->app);
+        }
+
+        return $this->paymentProviderRegistryService;
     }
 
     /**

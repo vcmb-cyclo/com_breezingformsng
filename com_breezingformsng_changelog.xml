@@ -3,6 +3,22 @@
     <changelog>
         <element>com_breezingformsng</element>
         <type>component</type>
+        <version>6.1.2-RC7</version>
+        <addition>
+            <item>Add an installable Stripe add-on plugin for Checkout sessions, signed webhooks and return handling.</item>
+            <item>Share a common payment-provider contract between Stripe and PayPal.</item>
+        </addition>
+        <change>
+            <item>Keep payment orchestration in the component while provider-specific SDK calls live in their add-ons.</item>
+            <item>Preserve the existing Stripe element types and callback routes while using the provider registry.</item>
+        </change>
+        <security>
+            <item>Verify Stripe webhook signatures and bind confirmed payments to the expected form and record.</item>
+        </security>
+    </changelog>
+    <changelog>
+        <element>com_breezingformsng</element>
+        <type>component</type>
         <version>6.1.2-RC6</version>
         <fix>
             <item>Restore conditional field and section visibility in custom scripts when a form has no declarative visibility rules.</item>
