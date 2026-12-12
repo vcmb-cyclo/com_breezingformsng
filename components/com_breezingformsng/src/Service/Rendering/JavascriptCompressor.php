@@ -133,6 +133,7 @@ final class JavascriptCompressor
     private function isIdentifierCharacter(string $character): bool
     {
         return $character === '_'
+            || $character === '$'
             || ($character >= '0' && $character <= '9')
             || ($character >= 'a' && $character <= 'z')
             || ($character >= 'A' && $character <= 'Z');

@@ -1,0 +1,116 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
+import { runInNewContext } from 'node:vm';
+
+// Execute the actual PHP-generated builtins rather than a copy of the focus function.
+const php = String.raw`
+namespace Joomla\CMS\Uri {
+    final class Uri {
+        public static function root(bool $pathOnly): string { return ''; }
+    }
+}
+namespace {
+    define('_JEXEC', 1);
+    foreach (['_FF_STATUS_OK', '_FF_STATUS_UNPUBLISHED', '_FF_STATUS_SAVERECORD_FAILED',
+        '_FF_STATUS_SAVESUBRECORD_FAILED', '_FF_STATUS_UPLOAD_FAILED',
+        '_FF_STATUS_SENDMAIL_FAILED', '_FF_STATUS_ATTACHMENT_FAILED'] as $status) {
+        define($status, 0);
+    }
+    function nl(): string { return "\n"; }
+    class HTML_facileFormsProcessor extends \stdClass {}
+    require 'components/com_breezingformsng/src/Service/Scripting/RequestParameterJavascript.php';
+    require 'components/com_breezingformsng/src/Service/Scripting/ScriptingEngine.php';
+    $ff_request = [];
+    $processor = new HTML_facileFormsProcessor();
+    $processor->dying = false;
+    $processor->homepage = '';
+    $processor->page = 1;
+    $processor->images = '';
+    $processor->form_id = 'ff_form1';
+    $processor->form = 1;
+    $processor->inline = false;
+    $processor->inframe = false;
+    $processor->showgrid = false;
+    $processor->app = new class {
+        public function isClient(string $client): bool { return false; }
+    };
+    $processor->formrow = (object) [
+        'pages' => 2, 'script1cond' => 0,
+        'heightmode' => 0, 'template_code_processed' => 'QuickMode',
+    ];
+    $processor->rows = [
+        (object) ['id' => 1, 'name' => 'Email', 'type' => 'Text', 'page' => 1,
+            'script1cond' => 0, 'script3cond' => 0],
+        (object) ['id' => 2, 'name' => 'Choice', 'type' => 'Radio Group', 'page' => 1,
+            'script1cond' => 2, 'script1flag1' => 0, 'script1flag2' => 1, 'script3cond' => 0],
+    ];
+    $processor->rowcount = count($processor->rows);
+    $library = [];
+    (new \Vcmb\Component\BreezingformsNG\Site\Service\Scripting\ScriptingEngine($processor))
+        ->loadBuiltins($library);
+    $wanted = ['ff_validationFocus', 'ff_getPageByName', 'ff_getElementByName',
+        'ff_switchpage', 'ff_initialize', 'ff_elements', 'ff_currentpage', 'ff_validationFocusName'];
+    foreach ($library as [$name, $script]) {
+        if (in_array($name, $wanted, true)) {
+            echo $script . "\n";
+        }
+    }
+}
+`;
+const script = execFileSync('php', ['-r', php], { encoding: 'utf8' });
+
+function formContext(currentPage = 1) {
+    const state = { name: 'Edited name', choice: 'new choice', initializations: 0, focused: 0 };
+    const pages = { bfPage1: { style: {} }, bfPage2: { style: {} } };
+    const context = {
+        console,
+        document: {
+            ff_form1: {
+                ff_elem1: { focus() { state.focused++; } },
+                ff_elem2: {},
+            },
+            getElementById(id) { return pages[id] || null; },
+        },
+        // A page-entry script that restores a choice from a profile or stored record.
+        ff_Choice_init() {
+            state.initializations++;
+            state.choice = 'stored choice';
+        },
+    };
+    runInNewContext(script, context);
+    context.ff_currentpage = currentPage;
+    return { context, state, pages };
+}
+
+test('invalid input on the current page keeps edited choices and still focuses the error', () => {
+    const { context, state } = formContext();
+    context.ff_validationFocus('ff_nm_Email[]');
+    context.ff_validationFocus();
+    context.ff_validationFocus();
+    assert.equal(state.focused, 2);
+    assert.equal(state.initializations, 0);
+    assert.equal(state.choice, 'new choice');
+    assert.equal(state.name, 'Edited name');
+    assert.equal(context.ff_currentpage, 1);
+});
+
+test('an error on another page still changes page, runs its initializers and focuses the field', () => {
+    const { context, state, pages } = formContext(2);
+    context.ff_validationFocus('ff_nm_Email[]');
+    context.ff_validationFocus();
+    assert.equal(context.ff_currentpage, 1);
+    assert.equal(pages.bfPage1.style.display, '');
+    assert.equal(pages.bfPage2.style.display, 'none');
+    assert.equal(state.initializations, 1);
+    assert.equal(state.focused, 1);
+});
+
+test('no recorded validation error leaves the page and its values alone', () => {
+    const { context, state } = formContext(2);
+    context.ff_validationFocus();
+    assert.equal(context.ff_currentpage, 2);
+    assert.equal(state.initializations, 0);
+    assert.equal(state.focused, 0);
+    assert.equal(state.choice, 'new choice');
+});

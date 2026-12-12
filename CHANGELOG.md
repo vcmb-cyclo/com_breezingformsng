@@ -2,6 +2,14 @@
 
 Historical GitHub prerelease notes: [6.1.0 RCs](docs/release-archive/6.1.0-RC.md) and [6.1.1 RCs](docs/release-archive/6.1.1-RC.md). The Git tags remain available for code comparisons.
 
+## 6.1.2-RC6
+
+### Fixed
+
+- Restore conditional field and section visibility in custom scripts when a form has no declarative visibility rules.
+- Preserve jQuery aliases and other identifiers containing $ when compressing custom JavaScript.
+- Keep edited radio, checkbox and list choices after validation fails on the current page, without rerunning page-entry initializers.
+
 ## 6.1.2-RC5
 
 ### Added

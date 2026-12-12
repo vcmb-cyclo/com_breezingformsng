@@ -260,13 +260,11 @@ float:left;
         if ($this->useErrorAlerts) {
             RuntimeAssetLoader::script($this->p->app, Uri::root(true) . '/components/com_breezingformsng/libraries/js/sweetalert2.min.js');
         }
-        $toggleCode = '';
-        if ($this->toggleFields != '[]') {
-            RuntimeAssetLoader::script($this->p->app, Uri::root(true) . '/media/com_breezingformsng/js/site/quickmode-toggle-fields.js');
-            $toggleCode = '
+        // Custom field scripts can call bfToggleFields without declarative rules.
+        RuntimeAssetLoader::script($this->p->app, Uri::root(true) . '/media/com_breezingformsng/js/site/quickmode-toggle-fields.js');
+        $toggleCode = '
 			var toggleFieldsArray = ' . $this->toggleFields . ';
 		';
-        }
 
         RuntimeAssetLoader::script($this->p->app, Uri::root(true) . '/media/com_breezingformsng/js/site/quickmode-core-helpers.js');
         RuntimeAssetLoader::script($this->p->app, Uri::root(true) . '/media/com_breezingformsng/js/site/quickmode-deactivation.js');
