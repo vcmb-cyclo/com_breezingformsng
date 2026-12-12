@@ -94,7 +94,7 @@ return new class implements ServiceProviderInterface
         $container->share(
             PaymentRecordService::class,
             static function (Container $container): PaymentRecordService {
-                return new PaymentRecordService($container->get(DatabaseInterface::class));
+                return new PaymentRecordService(self::getService($container, DatabaseInterface::class));
             },
         );
 
@@ -106,7 +106,7 @@ return new class implements ServiceProviderInterface
         $container->share(
             PaymentFormLoader::class,
             static function (Container $container): PaymentFormLoader {
-                return new PaymentFormLoader($container->get(DatabaseInterface::class));
+                return new PaymentFormLoader(self::getService($container, DatabaseInterface::class));
             },
         );
 
@@ -115,11 +115,11 @@ return new class implements ServiceProviderInterface
             static function (Container $container) use ($cmsApplication): PaymentDownloadService {
                 return new PaymentDownloadService(
                     $cmsApplication(),
-                    $container->get(DatabaseInterface::class),
-                    $container->get(PaymentFormLoader::class),
-                    $container->get(RedirectHelper::class),
-                    $container->get(PaymentDownloadPolicy::class),
-                    $container->get(PaymentDownloadFilePolicy::class),
+                    self::getService($container, DatabaseInterface::class),
+                    self::getService($container, PaymentFormLoader::class),
+                    self::getService($container, RedirectHelper::class),
+                    self::getService($container, PaymentDownloadPolicy::class),
+                    self::getService($container, PaymentDownloadFilePolicy::class),
                 );
             },
         );
@@ -153,11 +153,11 @@ return new class implements ServiceProviderInterface
             static function (Container $container) use ($cmsApplication): FormRenderer {
                 return new FormRenderer(
                     $cmsApplication(),
-                    $container->get(DatabaseInterface::class),
-                    $container->get(MailerFactoryInterface::class),
-                    $container->get(CacheControllerFactoryInterface::class),
-                    $container->get(RequestParameterParser::class),
-                    $container->get(UploadFileCleaner::class),
+                    self::getService($container, DatabaseInterface::class),
+                    self::getService($container, MailerFactoryInterface::class),
+                    self::getService($container, CacheControllerFactoryInterface::class),
+                    self::getService($container, RequestParameterParser::class),
+                    self::getService($container, UploadFileCleaner::class),
                 );
             }
         );
@@ -174,10 +174,10 @@ return new class implements ServiceProviderInterface
             static function (Container $container) use ($cmsApplication): PayPalCallback {
                 return new PayPalCallback(
                     $cmsApplication(),
-                    $container->get(PaymentFormLoader::class),
-                    $container->get(PaymentRecordService::class),
-                    $container->get(RedirectHelper::class),
-                    $container->get(PaymentDownloadService::class),
+                    self::getService($container, PaymentFormLoader::class),
+                    self::getService($container, PaymentRecordService::class),
+                    self::getService($container, RedirectHelper::class),
+                    self::getService($container, PaymentDownloadService::class),
                     (new HttpFactory())->getHttp(),
                 );
             }
@@ -186,16 +186,16 @@ return new class implements ServiceProviderInterface
         $container->set(
             StripeCallback::class,
             static function (Container $container) use ($cmsApplication): StripeCallback {
-                $container->get(PaymentProviderRegistry::class)->discover($cmsApplication());
+                self::getService($container, PaymentProviderRegistry::class)->discover($cmsApplication());
 
                 return new StripeCallback(
                     $cmsApplication(),
-                    $container->get(DatabaseInterface::class),
-                    $container->get(PaymentFormLoader::class),
-                    $container->get(PaymentRecordService::class),
-                    $container->get(RedirectHelper::class),
-                    $container->get(PaymentDownloadService::class),
-                    $container->get(PaymentProviderRegistry::class),
+                    self::getService($container, DatabaseInterface::class),
+                    self::getService($container, PaymentFormLoader::class),
+                    self::getService($container, PaymentRecordService::class),
+                    self::getService($container, RedirectHelper::class),
+                    self::getService($container, PaymentDownloadService::class),
+                    self::getService($container, PaymentProviderRegistry::class),
                 );
             }
         );
@@ -205,8 +205,8 @@ return new class implements ServiceProviderInterface
             static function (Container $container) use ($cmsApplication): FlashUploadCallback {
                 return new FlashUploadCallback(
                     $cmsApplication(),
-                    $container->get(DatabaseInterface::class),
-                    $container->get(FlashUploadSizeValidator::class),
+                    self::getService($container, DatabaseInterface::class),
+                    self::getService($container, FlashUploadSizeValidator::class),
                 );
             }
         );
@@ -216,7 +216,7 @@ return new class implements ServiceProviderInterface
             static function (Container $container) use ($cmsApplication): OptCallback {
                 return new OptCallback(
                     $cmsApplication(),
-                    $container->get(DatabaseInterface::class),
+                    self::getService($container, DatabaseInterface::class),
                 );
             }
         );
@@ -227,22 +227,22 @@ return new class implements ServiceProviderInterface
                 return new EngineDispatcher(
                     Factory::getApplication()->getInput(),
                     static function () use ($container): FormRenderer {
-                        return $container->get(FormRenderer::class);
+                        return self::getService($container, FormRenderer::class);
                     },
                     static function () use ($container): CaptchaCallback {
-                        return $container->get(CaptchaCallback::class);
+                        return self::getService($container, CaptchaCallback::class);
                     },
                     static function () use ($container): PayPalCallback {
-                        return $container->get(PayPalCallback::class);
+                        return self::getService($container, PayPalCallback::class);
                     },
                     static function () use ($container): StripeCallback {
-                        return $container->get(StripeCallback::class);
+                        return self::getService($container, StripeCallback::class);
                     },
                     static function () use ($container): FlashUploadCallback {
-                        return $container->get(FlashUploadCallback::class);
+                        return self::getService($container, FlashUploadCallback::class);
                     },
                     static function () use ($container): OptCallback {
-                        return $container->get(OptCallback::class);
+                        return self::getService($container, OptCallback::class);
                     },
                 );
             }
@@ -252,14 +252,30 @@ return new class implements ServiceProviderInterface
             ComponentInterface::class,
             static function (Container $container): ComponentInterface {
                 $component = new BreezingFormsNGComponent(
-                    $container->get(ComponentDispatcherFactoryInterface::class)
+                    self::getService($container, ComponentDispatcherFactoryInterface::class)
                 );
 
-                $component->setMVCFactory($container->get(MVCFactoryInterface::class));
-                $component->setRouterFactory($container->get(RouterFactoryInterface::class));
+                $component->setMVCFactory(self::getService($container, MVCFactoryInterface::class));
+                $component->setRouterFactory(self::getService($container, RouterFactoryInterface::class));
 
                 return $component;
             }
         );
+    }
+
+    /**
+     * @template T of object
+     * @param class-string<T> $class
+     * @return T
+     */
+    private static function getService(Container $container, string $class): object
+    {
+        $service = $container->get($class);
+
+        if (!$service instanceof $class) {
+            throw new \UnexpectedValueException('The container returned an invalid service.');
+        }
+
+        return $service;
     }
 };

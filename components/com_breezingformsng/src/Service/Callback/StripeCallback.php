@@ -118,10 +118,10 @@ final class StripeCallback
             return;
         }
 
-        $recordId = (int) ($result->metadata['record_id'] ?? 0);
+        $recordId = self::integerValue($result->metadata['record_id'] ?? null, 0);
         $transaction = (string) ($result->transactionId ?? '');
-        $paymentDate = (string) ($result->metadata['payment_date'] ?? '');
-        $testAccount = (int) ($result->metadata['test_account'] ?? 1);
+        $paymentDate = self::stringValue($result->metadata['payment_date'] ?? null, '');
+        $testAccount = self::integerValue($result->metadata['test_account'] ?? null, 1);
 
         if ($recordId < 1 || $transaction === '' || $paymentDate === '') {
             $this->respondToWebhook(400, 'Stripe webhook result was incomplete.');
@@ -206,8 +206,8 @@ final class StripeCallback
         PaymentResult $result
     ): void {
         $transaction = (string) ($result->transactionId ?? '');
-        $paymentDate = (string) ($result->metadata['payment_date'] ?? '');
-        $testAccount = (int) ($result->metadata['test_account'] ?? 1);
+        $paymentDate = self::stringValue($result->metadata['payment_date'] ?? null, '');
+        $testAccount = self::integerValue($result->metadata['test_account'] ?? null, 1);
 
         if ($transaction === '' || $paymentDate === '') {
             $msg = Text::_('COM_BREEZINGFORMSNG_STRIPE_SESSION_UNVERIFIED');
@@ -240,25 +240,43 @@ final class StripeCallback
         }
 
         if (!empty($options['downloadableFile'])) {
-            $tries = (int) ($options['downloadTries'] ?? 0);
+            $tries = self::integerValue($options['downloadTries'] ?? null, 0);
             require_once JPATH_SITE . '/components/com_breezingformsng/downloadtpl/stripe_download.php';
             return;
         }
 
-        $returnMode = (string) ($options['thankYouPageMode'] ?? '');
+        $returnMode = self::stringValue($options['thankYouPageMode'] ?? null, '');
         if ($returnMode === 'bf') {
-            $page = max(1, (int) ($options['thankYouPageNumber'] ?? 2));
+            $page = max(1, self::integerValue($options['thankYouPageNumber'] ?? null, 2));
             $this->redirectHelper->to(
                 Uri::root() . 'index.php?option=com_breezingformsng&ff_form=' . $formId . '&ff_page=' . $page
             );
-        } elseif (($options['thankYouPage'] ?? '') !== '') {
-            $this->redirectHelper->to((string) $options['thankYouPage']);
+        } elseif (self::stringValue($options['thankYouPage'] ?? null, '') !== '') {
+            $this->redirectHelper->to(self::stringValue($options['thankYouPage'] ?? null, ''));
         } else {
             $this->redirectHelper->to(
                 Uri::root(),
                 Text::_('COM_BREEZINGFORMSNG_THANK_YOU_FOR_PAYING_WITH_STRIPE')
             );
         }
+    }
+
+    private static function integerValue(mixed $value, int $default): int
+    {
+        if (is_int($value)) {
+            return $value;
+        }
+
+        if (is_string($value) && is_numeric($value)) {
+            return (int) $value;
+        }
+
+        return $default;
+    }
+
+    private static function stringValue(mixed $value, string $default): string
+    {
+        return is_string($value) ? $value : $default;
     }
 
     public function download(): void

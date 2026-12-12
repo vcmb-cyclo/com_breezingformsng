@@ -139,8 +139,8 @@ final class SubmissionEngine
             $this->processor->findtags ?? [],
             $this->processor->replacetags ?? [],
             $this->processor->rows ?? [],
-            (string) $this->processor->submitted,
-            (string) $this->processor->app->get('offset'),
+            self::stringValue($this->processor->submitted),
+            self::stringValue($this->processor->app->get('offset')),
             [
                 'username' => $identity->get('username'),
                 'id' => $identity->get('id'),
@@ -149,10 +149,10 @@ final class SubmissionEngine
             (bool) $this->processor->app->getSession()->get('bfFileUploadOverride', true),
             $filemode,
             (bool) $useUrl,
-            (int) $resize_target_width,
-            (int) $resize_target_height,
-            (string) $resize_type,
-            $resize_bgcolor === null ? null : (string) $resize_bgcolor
+            self::integerValue($resize_target_width),
+            self::integerValue($resize_target_height),
+            self::stringValue($resize_type),
+            $resize_bgcolor === null ? null : self::stringValue($resize_bgcolor)
         );
 
         if ($result->error !== null) {
@@ -227,7 +227,7 @@ final class SubmissionEngine
             $tree,
             static fn (string $name): array => array_values(array_map(
                 static fn (mixed $value): string => is_scalar($value) ? (string) $value : '',
-                $input->post->get('ff_nm_' . $name, [], 'array')
+                is_array($raw = $input->post->get('ff_nm_' . $name, [], 'array')) ? $raw : []
             ))
         );
 
@@ -237,7 +237,7 @@ final class SubmissionEngine
 
         $message = '';
         $this->processor->getFieldTranslated('validationMessage', $missing['name'], $message);
-        $message = (string) $message !== '' ? (string) $message : $missing['message'];
+        $message = self::stringValue($message) !== '' ? self::stringValue($message) : $missing['message'];
 
         return trim($message) !== ''
             ? $message
@@ -254,7 +254,7 @@ final class SubmissionEngine
     private function consentValues(string $elementName, string $title, array $values): array
     {
         $options = (new WidgetValueValidator())->elementOptions(
-            (string) $this->processor->formrow->template_areas,
+            self::stringValue($this->processor->formrow->template_areas),
             $elementName,
             'consent'
         );
@@ -267,7 +267,9 @@ final class SubmissionEngine
         // Sites with several languages keep the text the visitor read.
         $this->processor->getFieldTranslated('consentText', $elementName, $text);
         // Without a text of its own, the box was accepted next to its label.
-        $accepted = (string) $text !== '' ? (string) $text : (string) ($options['text'] ?? '');
+        $accepted = self::stringValue($text) !== ''
+            ? self::stringValue($text)
+            : self::stringValue($options['text'] ?? null);
         $accepted = $accepted !== '' ? $accepted : $title;
         $now = new \DateTimeImmutable('now');
 
@@ -276,7 +278,7 @@ final class SubmissionEngine
                 $value,
                 Text::_('COM_BREEZINGFORMSNG_CONSENT_PROOF'),
                 $accepted,
-                (string) ($options['url'] ?? ''),
+                self::stringValue($options['url'] ?? null),
                 $now
             ),
             $values
@@ -298,7 +300,7 @@ final class SubmissionEngine
             $answer = $this->processor->app->getInput()->post->get('ff_nm_' . $name, [], 'array');
             $store = new RobotCheckStore($this->processor->app->getSession());
 
-            if (!$store->accept((string) (\is_array($answer) ? reset($answer) : ''))) {
+            if (!$store->accept(self::stringValue(\is_array($answer) ? reset($answer) : ''))) {
                 /** @psalm-suppress UndefinedConstant Defined by processor_facade.php at runtime. */
                 $this->processor->status = _FF_STATUS_CAPTCHA_FAILED;
                 exit;
@@ -343,8 +345,7 @@ final class SubmissionEngine
                             // CONTENTBUILDER
                             if (
                                 $cbResult !== null
-                                && isset($cbResult['data'])
-                                && $cbResult['data'] != null
+                                && is_array($cbResult['data'] ?? null)
                             ) {
                                 $rowdata1 = Path::clean(str_replace(
                                     $this->processor->findtags ?? [],
@@ -353,7 +354,7 @@ final class SubmissionEngine
                                 ));
                                 UploadDirectoryProtection::ensure(
                                     $rowdata1,
-                                    (bool) $cbResult['data']['protect_upload_directory']
+                                    $cbResult['data']['protect_upload_directory'] === true
                                 );
                             }
 
@@ -400,17 +401,21 @@ final class SubmissionEngine
                                 }
                             }
 
-                            $uploadfiles = UploadedFilesColumns::fromJoomla(
-                                $this->processor->app->getInput()->files->get(
+                            $rawUploadFiles = $this->processor->app->getInput()->files->get(
                                     'ff_nm_' . $row->name,
                                     null,
                                     'array'
-                                )
+                                );
+                            $uploadfiles = UploadedFilesColumns::fromJoomla(
+                                is_array($rawUploadFiles) ? $rawUploadFiles : null
                             );
 
                             // Every file of the field is checked, not only the first one.
                             $refusedFile = (new UploadExtensionPolicy())->firstRefused(
-                                array_values(array_map('strval', (array) ($uploadfiles['name'] ?? []))),
+                                array_values(array_map(
+                                    static fn (mixed $value): string => is_scalar($value) ? (string) $value : '',
+                                    is_array($uploadfiles['name'] ?? null) ? $uploadfiles['name'] : []
+                                )),
                                 (string) $row->data2
                             );
                             if ($refusedFile !== null) {
@@ -448,7 +453,7 @@ final class SubmissionEngine
                                         //}
 
                                         $pathInfo = $this->saveUpload(
-                                            $tmp_name[$i],
+                                            self::stringValue($tmp_name[$i]),
                                             bf_sanitizeFilename($name[$i]),
                                             $rowpath1,
                                             $row->flag1,
@@ -490,10 +495,11 @@ final class SubmissionEngine
                                 } // for
                             } // if
                             if ($this->processor->app->getInput()->getString('bfFlashUploadTicket', '') != '') {
-                                $tickets = $this->processor->app->getSession()->get(
+                                $rawTickets = $this->processor->app->getSession()->get(
                                     'bfFlashUploadTickets',
                                     array()
                                 );
+                                $tickets = is_array($rawTickets) ? $rawTickets : [];
                                 mt_srand();
                                 if (
                                     isset($tickets[$this->processor->app->getInput()->getString(
@@ -502,17 +508,17 @@ final class SubmissionEngine
                                     )])
                                 ) {
                                     $sourcePath = (new TemporaryUploadDirectory(
-                                        (string) $this->processor->app->get('tmp_path')
+                                        self::stringValue($this->processor->app->get('tmp_path'))
                                     ))->path();
                                     if (is_dir($sourcePath) && is_readable($sourcePath)) {
-                                        $timezone = (string) $this->processor->app->get('offset');
+                                        $timezone = self::stringValue($this->processor->app->get('offset'));
                                         $date_stamp = $this->uploadTimestampFormatter()->formatPattern(
-                                            (string) $this->processor->submitted,
+                                            self::stringValue($this->processor->submitted),
                                             $timezone,
                                             'Y_m_d_H_i_s'
                                         );
                                         $date_stamp2 = $this->uploadTimestampFormatter()->formatPattern(
-                                            (string) $this->processor->submitted,
+                                            self::stringValue($this->processor->submitted),
                                             $timezone,
                                             'Y_m_d'
                                         );
@@ -575,9 +581,8 @@ final class SubmissionEngine
                                                     $permissiveFilter = InputFilter::getInstance([], [], 1, 1);
                                                     $fname = \is_array($rawFname)
                                                     ? array_map(
-                                                        static fn ($value) => $permissiveFilter->clean(
-                                                            (string) $value,
-                                                            'html'
+                                                        static fn (mixed $value): string => self::stringValue(
+                                                            $permissiveFilter->clean(self::stringValue($value), 'html')
                                                         ),
                                                         $rawFname
                                                     )
@@ -586,13 +591,13 @@ final class SubmissionEngine
                                                     foreach ($fname as $_fname) {
                                                         $fm = str_replace(
                                                             '{filemask:' . strtolower($row2->name) . '}',
-                                                            File::makeSafe(trim($_fname)),
+                                                            File::makeSafe(self::stringValue(trim(self::stringValue($_fname)))),
                                                             $fm
                                                         );
                                                         // so it works the same like for folders
                                                         $fm = str_replace(
                                                             '{' . strtolower($row2->name) . ':value}',
-                                                            File::makeSafe(trim($_fname)),
+                                                            File::makeSafe(self::stringValue(trim(self::stringValue($_fname)))),
                                                             $fm
                                                         );
                                                     }
@@ -601,17 +606,17 @@ final class SubmissionEngine
                                                 $fm = str_replace('{filemask:_separator}', '_', $fm);
                                                 $fm = str_replace(
                                                     '{filemask:_username}',
-                                                    trim($identity->get('username')),
+                                                    trim(self::stringValue($identity->get('username'))),
                                                     $fm
                                                 );
                                                 $fm = str_replace(
                                                     '{filemask:_userid}',
-                                                    trim($identity->get('id')),
+                                                    trim(self::stringValue($identity->get('id'))),
                                                     $fm
                                                 );
                                                 $fm = str_replace(
                                                     '{filemask:_name}',
-                                                    trim($identity->get('name')),
+                                                    trim(self::stringValue($identity->get('name'))),
                                                     $fm
                                                 );
                                                 $fm = str_replace('{filemask:_datetime}', trim($date_stamp), $fm);
@@ -731,11 +736,11 @@ final class SubmissionEngine
 
                                             // resize if image
                                             // last param = crop or simple. Nothing for exact.
-                                            if (intval($resize_target_height) > 0 && intval($resize_target_width) > 0) {
+                                            if (self::integerValue($resize_target_height) > 0 && self::integerValue($resize_target_width) > 0) {
                                                 $this->uploadRuntime()->resizeFile(
                                                     $serverPath,
-                                                    intval($resize_target_width),
-                                                    intval($resize_target_height),
+                                                    self::integerValue($resize_target_width),
+                                                    self::integerValue($resize_target_height),
                                                     $resize_bgcolor,
                                                     $resize_type
                                                 );
@@ -929,7 +934,9 @@ final class SubmissionEngine
                                 $permissiveFilter = InputFilter::getInstance([], [], 1, 1);
                                 $values = \is_array($rawValues)
                                     ? array_map(
-                                        static fn ($value) => $permissiveFilter->clean((string) $value, 'html'),
+                                        static fn (mixed $value): string => self::stringValue(
+                                            $permissiveFilter->clean(self::stringValue($value), 'html')
+                                        ),
                                         $rawValues
                                     )
                                     : [''];
@@ -944,10 +951,11 @@ final class SubmissionEngine
                                     if (
                                         trim((string) $this->processor->formrow->template_code_processed) == 'QuickMode'
                                     ) {
-                                        $dataObject = json_decode(
+                                        $decodedData = json_decode(
                                             bf_b64dec($this->processor->formrow->template_code),
                                             true
                                         );
+                                        $dataObject = is_array($decodedData) ? $decodedData : [];
                                         $qmelement = $this->uploadRuntime()->findQuickModeElement(
                                             $dataObject,
                                             $row->name
@@ -955,8 +963,8 @@ final class SubmissionEngine
 
                                         if (
                                             $qmelement !== null
-                                            && isset($qmelement['properties']['is_html'])
-                                            && $qmelement['properties']['is_html']
+                                            && is_array($qmelement['properties'] ?? null)
+                                            && ($qmelement['properties']['is_html'] ?? false) === true
                                         ) {
                                             $rawValues = $this->processor->app->getInput()->post->get(
                                                 "ff_nm_" . $row->name,
@@ -966,9 +974,8 @@ final class SubmissionEngine
                                             $permissiveFilter = InputFilter::getInstance([], [], 1, 1);
                                             $values = \is_array($rawValues)
                                                 ? array_map(
-                                                    static fn ($value) => $permissiveFilter->clean(
-                                                        (string) $value,
-                                                        'html'
+                                                    static fn (mixed $value): string => self::stringValue(
+                                                        $permissiveFilter->clean(self::stringValue($value), 'html')
                                                     ),
                                                     $rawValues
                                                 )
@@ -986,7 +993,7 @@ final class SubmissionEngine
                                                   $values[$html_i] = $input->getHtml('cbCleanVar'); */
 
                                                 $values[$html_i] = $permissiveFilter->clean(
-                                                    (string) $values[$html_i],
+                                                    self::stringValue($values[$html_i]),
                                                     'html'
                                                 );
                                             }
@@ -997,7 +1004,14 @@ final class SubmissionEngine
                                 $sigValues = '';
 
                                 if ($row->type === 'Checkbox') {
-                                    $values = $this->consentValues((string) $row->name, (string) $row->title, $values);
+                                    $values = $this->consentValues(
+                                        self::stringValue($row->name),
+                                        self::stringValue($row->title),
+                                        array_map(
+                                            static fn (mixed $value): string => self::stringValue($value),
+                                            $values
+                                        )
+                                    );
                                 }
 
                                 foreach ($values as $value) {
@@ -1018,7 +1032,7 @@ final class SubmissionEngine
                                             $value = '';
                                         } else {
                                             $sig_file = JPATH_SITE . '/media/breezingforms/signatures/'
-                                                . $row->name . '-' . hash('sha256', $value) . '.png';
+                                                . $row->name . '-' . hash('sha256', self::stringValue($value)) . '.png';
                                             File::write($sig_file, $sig_decoded);
                                             $value = basename($sig_file);
 
@@ -1121,8 +1135,8 @@ final class SubmissionEngine
                                     $values = $sigValues;
                                     $sfvalues = $sigValues;
                                 } elseif ($row->type == 'Textarea') {
-                                    $values = implode(nl(), $values);
-                                    $sfvalues = implode(nl(), $sfvalues);
+                                    $values = implode(nl(), array_map(self::stringValue(...), $values));
+                                    $sfvalues = implode(nl(), array_map(self::stringValue(...), $sfvalues));
                                 } else {
                                     // CONTENTBUILDER
                                     $useNewValues = false;
@@ -1147,11 +1161,11 @@ final class SubmissionEngine
                                     }
 
                                     if ($useNewValues) {
-                                        $values = implode(', ', $newValues);
-                                        $sfvalues = implode(';', $sfnewValues);
+                                        $values = implode(', ', array_map(self::stringValue(...), $newValues));
+                                        $sfvalues = implode(';', array_map(self::stringValue(...), $sfnewValues));
                                     } else {
-                                        $values = implode(', ', $values);
-                                        $sfvalues = implode(';', $sfvalues);
+                                        $values = implode(', ', array_map(self::stringValue(...), $values));
+                                        $sfvalues = implode(';', array_map(self::stringValue(...), $sfvalues));
                                     }
                                 }
 
@@ -1350,7 +1364,7 @@ final class SubmissionEngine
             } elseif ($row->type == "ReCaptcha") {
                     $areas = json_decode((string) $this->processor->formrow->template_areas, true);
 
-                foreach ($areas as $area) {
+                foreach (is_array($areas) ? $areas : [] as $area) {
                     if (!is_array($area) || !is_array($area['elements'] ?? null)) {
                         continue;
                     }
@@ -1433,14 +1447,14 @@ final class SubmissionEngine
                     ->bind(':piece3id', $piece3id, ParameterType::INTEGER);
                 $this->processor->database->setQuery($query);
                 $rows = $this->processor->database->loadObjectList();
-                if (count($rows)) {
-                    echo $this->scriptingEngine->execPiece(
+                if (is_array($rows) && isset($rows[0]) && $rows[0] instanceof \stdClass) {
+                    echo self::stringValue($this->scriptingEngine->execPiece(
                         $rows[0]->code,
-                        Text::_('COM_BREEZINGFORMSNG_PROCESS_BSPIECE') . " " . $rows[0]->name,
+                        Text::_('COM_BREEZINGFORMSNG_PROCESS_BSPIECE') . " " . self::stringValue($rows[0]->name ?? null),
                         'p',
                         $this->processor->formrow->piece3id,
                         null
-                    );
+                    ));
                 } elseif ($this->processor->app->getConfig()->get('debug', false)) {
                     $this->processor->app->enqueueMessage(
                         Text::sprintf(
@@ -1453,13 +1467,13 @@ final class SubmissionEngine
                 }
                 break;
             case 2: // custom code
-                echo $this->scriptingEngine->execPiece(
-                    (string) $this->processor->formrow->piece3code,
+                echo self::stringValue($this->scriptingEngine->execPiece(
+                    self::stringValue($this->processor->formrow->piece3code),
                     Text::_('COM_BREEZINGFORMSNG_PROCESS_BSPIECEC'),
                     'f',
                     $this->processor->form,
                     3
-                );
+                ));
                 break;
             default:
                 break;
@@ -1587,7 +1601,8 @@ final class SubmissionEngine
                             )
                         ));
 
-                        $tickets = $this->processor->app->getSession()->get('bfFlashUploadTickets', array());
+                        $rawTickets = $this->processor->app->getSession()->get('bfFlashUploadTickets', array());
+                        $tickets = is_array($rawTickets) ? $rawTickets : [];
                         mt_srand();
                         if (
                             isset($tickets[$this->processor->app->getInput()->getString(
@@ -1660,9 +1675,9 @@ final class SubmissionEngine
                     $this->processor->database->setQuery($updateQuery);
                     $this->processor->database->execute();
 
-                    $opt_in_link = $domainAddress . '?option=com_breezingformsng&opt_in=true&id=' . $lastID
+                    $opt_in_link = $domainAddress . '?option=com_breezingformsng&opt_in=true&id=' . self::integerValue($lastID)
                         . '&' . 'token=' . bf_b64enc($token);
-                    $opt_out_link = $domainAddress . '?option=com_breezingformsng&opt_out=true&id=' . $lastID
+                    $opt_out_link = $domainAddress . '?option=com_breezingformsng&opt_out=true&id=' . self::integerValue($lastID)
                         . '&' . 'token=' . bf_b64enc($token);
 
                     $message = Text::_('COM_BREEZINGFORMSNG_FORMS_DOUBLE_OPT_EMAIL_TEXT');
@@ -1705,14 +1720,14 @@ final class SubmissionEngine
                     ->bind(':piece4id', $piece4id, ParameterType::INTEGER);
                 $this->processor->database->setQuery($query);
                 $rows = $this->processor->database->loadObjectList();
-                if (count($rows)) {
-                    echo $this->scriptingEngine->execPiece(
+                if (is_array($rows) && isset($rows[0]) && $rows[0] instanceof \stdClass) {
+                    echo self::stringValue($this->scriptingEngine->execPiece(
                         $rows[0]->code,
-                        Text::_('COM_BREEZINGFORMSNG_PROCESS_ESPIECE') . " " . $rows[0]->name,
+                        Text::_('COM_BREEZINGFORMSNG_PROCESS_ESPIECE') . " " . self::stringValue($rows[0]->name ?? null),
                         'p',
                         $this->processor->formrow->piece4id,
                         null
-                    );
+                    ));
                 } elseif ($this->processor->app->getConfig()->get('debug', false)) {
                     $this->processor->app->enqueueMessage(
                         Text::sprintf(
@@ -1725,13 +1740,13 @@ final class SubmissionEngine
                 }
                 break;
             case 2: // custom code
-                echo $this->scriptingEngine->execPiece(
-                    (string) $this->processor->formrow->piece4code,
+                echo self::stringValue($this->scriptingEngine->execPiece(
+                    self::stringValue($this->processor->formrow->piece4code),
                     Text::_('COM_BREEZINGFORMSNG_PROCESS_ESPIECEC'),
                     'f',
                     $this->processor->form,
                     3
-                );
+                ));
                 break;
             default:
                 break;
@@ -1827,14 +1842,15 @@ final class SubmissionEngine
                                     $options['amount']
                                 );
 
-                                $emailField = (string) ($options['emailfield'] ?? '');
+                                $emailField = self::stringValue($options['emailfield'] ?? null);
+                                $rawEmail = $emailField === '' ? [] : $this->processor->app->getInput()->get(
+                                    'ff_nm_' . $emailField,
+                                    '',
+                                    'string'
+                                );
                                 $options['email'] = $emailField === ''
                                     ? ''
-                                    : strtolower((string) ($this->processor->app->getInput()->get(
-                                        'ff_nm_' . $emailField,
-                                        '',
-                                        'string'
-                                    )[0] ?? ''));
+                                    : strtolower(self::stringValue(is_array($rawEmail) ? ($rawEmail[0] ?? null) : $rawEmail));
                                 $returnUrl = Uri::root()
                                     . 'index.php?option=com_breezingformsng&confirmStripe=true&form_id='
                                     . $this->processor->form . '&record_id=' . $this->processor->record_id;
@@ -1852,8 +1868,8 @@ final class SubmissionEngine
                                 $result = $provider->createCheckout(new PaymentContext(
                                     (int) $this->processor->form,
                                     (int) $this->processor->record_id,
-                                    (string) ($element['id'] ?? $element['name'] ?? 'stripe'),
-                                    (string) $options['amount'],
+                                    self::stringValue($element['id'] ?? $element['name'] ?? 'stripe'),
+                                    self::stringValue($options['amount']),
                                     $currency,
                                     $options,
                                 ));
@@ -1872,16 +1888,27 @@ final class SubmissionEngine
                         break;
                     case 'PayPal':
                         foreach ($areas as $area) {
+                            if (!is_array($area) || !is_array($area['elements'] ?? null)) {
+                                continue;
+                            }
+
                             foreach ($area['elements'] as $element) {
-                                if ($element['internalType'] == 'bfPayPal') {
+                                if (
+                                    !is_array($element)
+                                    || ($element['internalType'] ?? null) !== 'bfPayPal'
+                                    || !is_array($element['options'] ?? null)
+                                ) {
+                                    continue;
+                                }
+
                                     $options = $element['options'];
 
-                                    $business = $options['business'];
+                                    $business = self::stringValue($options['business'] ?? null);
                                     $paypal = 'https://www.paypal.com';
 
-                                    if ($options['testaccount']) {
+                                    if (($options['testaccount'] ?? false) === true) {
                                         $paypal = 'https://www.sandbox.paypal.com';
-                                        $business = $options['testBusiness'];
+                                        $business = self::stringValue($options['testBusiness'] ?? null);
                                     }
 
                                     $returnurl = htmlentities(
@@ -1892,7 +1919,7 @@ final class SubmissionEngine
                                     // $cancelurl = htmlentities(
                                     //     Uri::root() . "index.php?msg=" . Text::_('Transaction Cancelled')
                                     // );
-                                    $cancelurl = $options['cancelURL'];
+                                    $cancelurl = self::stringValue($options['cancelURL'] ?? null);
 
                                     $html = '';
                                     if (!$this->processor->inline) {
@@ -1909,17 +1936,17 @@ final class SubmissionEngine
                                     if ($selection !== null) {
                                         $options['itemname'] = $selection['itemname'];
                                         $options['itemnumber'] = $selection['itemnumber'];
-                                        $options['shipping'] = $selection['shipping'] ?? ($options['shipping'] ?? '0');
+                                        $options['shipping'] = $selection['shipping'] ?? self::stringValue($options['shipping'] ?? null, '0');
                                     }
                                     $options['amount'] = $selection['amount'] ?? $fixed['amount'];
                                     $options['tax'] = $selection['tax'] ?? $fixed['tax'];
                                     $options['currencyCode'] = $selection['currencyCode'] ?? $fixed['currencyCode'];
                                     $custom = $payPal->sign(
                                         (int) $this->processor->record_id,
-                                        $options['amount'],
-                                        $options['tax'],
-                                        $options['currencyCode'],
-                                        (string) $this->processor->app->get('secret')
+                                        self::stringValue($options['amount'] ?? null),
+                                        self::stringValue($options['tax'] ?? null),
+                                        self::stringValue($options['currencyCode'] ?? null),
+                                        self::stringValue($this->processor->app->get('secret'))
                                     );
 
                                     $html .= "<form name=\"ff_submitform\" action=\""
@@ -1927,16 +1954,17 @@ final class SubmissionEngine
                                     $html .= "<input type=\"hidden\" name=\"cmd\" value=\"_xclick\"/>";
                                     $html .= "<input type=\"hidden\" name=\"business\" value=\"" . $business . "\"/>";
                                     $html .= "<input type=\"hidden\" name=\"item_name\" value=\""
-                                        . htmlspecialchars((string) $options['itemname'], ENT_QUOTES, 'UTF-8') . "\"/>";
+                                        . htmlspecialchars(self::stringValue($options['itemname'] ?? null), ENT_QUOTES, 'UTF-8') . "\"/>";
                                     $html .= "<input type=\"hidden\" name=\"item_number\" value=\""
-                                        . htmlspecialchars((string) $options['itemnumber'], ENT_QUOTES, 'UTF-8') . "\"/>";
+                                        . htmlspecialchars(self::stringValue($options['itemnumber'] ?? null), ENT_QUOTES, 'UTF-8') . "\"/>";
                                     $html .= "<input type=\"hidden\" name=\"amount\" value=\""
-                                        . $options['amount'] . "\"/>";
-                                    $html .= "<input type=\"hidden\" name=\"tax\" value=\"" . $options['tax'] . "\"/>";
+                                        . self::stringValue($options['amount'] ?? null) . "\"/>";
+                                    $html .= "<input type=\"hidden\" name=\"tax\" value=\""
+                                        . self::stringValue($options['tax'] ?? null) . "\"/>";
                                     $html .= "<input type=\"hidden\" name=\"custom\" value=\""
                                         . htmlspecialchars($custom, ENT_QUOTES, 'UTF-8') . "\"/>";
                                     $html .= "<input type=\"hidden\" name=\"no_shipping\" value=\""
-                                        . ($options['shipping'] == 1 ? 0 : 1) . "\"/>";
+                                        . (self::integerValue($options['shipping'] ?? null) === 1 ? 0 : 1) . "\"/>";
                                     $html .= "<input type=\"hidden\" name=\"no_note\" value=\"1\"/>";
                                     if ($options['useIpn']) {
                                         $html .= "<input type=\"hidden\" name=\"notify_url\" value=\""
@@ -1946,7 +1974,7 @@ final class SubmissionEngine
                                                 . "&confirmPayPalIpn=true&raw=true&form_id="
                                                 . $this->processor->form . "&record_id=" . $this->processor->record_id
                                             ) . "\"/>";
-                                        if ($options['testaccount']) {
+                                        if (($options['testaccount'] ?? false) === true) {
                                             $html .= "<input type=\"hidden\" name=\"test_ipn\" value=\"1\"/>";
                                         }
 
@@ -1963,9 +1991,9 @@ final class SubmissionEngine
                                         . $cancelurl . "\"/>";
                                     $html .= "<input type=\"hidden\" name=\"rm\" value=\"2\"/>";
                                     $html .= "<input type=\"hidden\" name=\"lc\" value=\""
-                                        . $options['locale'] . "\"/>";
+                                        . self::stringValue($options['locale'] ?? null) . "\"/>";
                                     $html .= "<input type=\"hidden\" name=\"currency_code\" value=\""
-                                        . strtoupper($options['currencyCode']) . "\"/>";
+                                        . strtoupper(self::stringValue($options['currencyCode'] ?? null)) . "\"/>";
 
                                     if (!$this->processor->inline) {
                                         $html .= "</form></body></html>";
@@ -1978,7 +2006,6 @@ final class SubmissionEngine
                                     break;
                                 }
                             }
-                        }
 
                         break;
 
@@ -1989,13 +2016,12 @@ final class SubmissionEngine
         }
 
         // CONTENTBUILDER
+        $cbData = is_array($cbResult['data'] ?? null) ? $cbResult['data'] : null;
         if (
             $this->processor->app->getInput()->get('cb_controller', null, 'string') != 'edit'
             && $cbRecordId
-            && is_array($cbResult)
-            && isset($cbResult['data'])
-            && isset($cbResult['data']['id'])
-            && $cbResult['data']['id']
+            && is_array($cbData)
+            && self::integerValue($cbData['id'] ?? null) > 0
         ) {
             $return = $this->processor->app->getInput()->getString('return', '');
             if ($return) {
@@ -2005,7 +2031,7 @@ final class SubmissionEngine
                 }
             }
 
-            if ($cbResult['data']['force_login']) {
+            if (($cbData['force_login'] ?? false) === true) {
                 $is15 = false;
 
                 $identity = $this->processor->app->getIdentity()
@@ -2023,8 +2049,8 @@ final class SubmissionEngine
                         false
                     ));
                 }
-            } elseif (trim($cbResult['data']['force_url'])) {
-                $this->processor->app->redirect(trim($cbResult['data']['force_url']));
+            } elseif (trim(self::stringValue($cbData['force_url'] ?? null)) !== '') {
+                $this->processor->app->redirect(trim(self::stringValue($cbData['force_url'] ?? null)));
             }
 
             $this->processor->app->enqueueMessage(Text::_('COM_CONTENTBUILDERNG_SAVED'), 'success');
@@ -2032,10 +2058,10 @@ final class SubmissionEngine
                 'index.php?option=com_contentbuilderng&task=details.display&Itemid='
                     . $this->processor->app->getInput()->getInt('Itemid', 0)
                     . '&backtolist=' . $this->processor->app->getInput()->getInt('backtolist', 0)
-                    . '&id=' . $cbResult['data']['id']
-                    . '&record_id=' . $cbRecordId
+                    . '&id=' . self::integerValue($cbData['id'] ?? null)
+                    . '&record_id=' . self::integerValue($cbRecordId)
                     . '&limitstart=' . $this->processor->app->getInput()->getInt('limitstart', 0)
-                    . '&filter_order=' . $this->processor->app->getInput()->getCmd('filter_order', ''),
+                    . '&filter_order=' . self::stringValue($this->processor->app->getInput()->getCmd('filter_order', '')),
                 false
             ));
         }
@@ -2218,10 +2244,12 @@ final class SubmissionEngine
         return is_string($value) && $value !== '' && $value !== '0';
     }
 
-    /** @return mixed */
-    private function stripeFieldValue(string $field)
+    /** @return array<mixed> */
+    private function stripeFieldValue(string $field): array
     {
-        return $this->processor->app->getInput()->get('ff_nm_' . $field, [], 'array');
+        $value = $this->processor->app->getInput()->get('ff_nm_' . $field, [], 'array');
+
+        return is_array($value) ? $value : [];
     }
 
     /** @return list<array<string, mixed>> */
@@ -2261,7 +2289,7 @@ final class SubmissionEngine
                 ($element['name'] ?? '') === $field
                 && in_array($element['internalType'] ?? '', ['bfSelect', 'bfRadioGroup'], true)
             ) {
-                return $this->stripeAmount()->isListed($this->stripeFieldValue($field), (string) ($element['data2'] ?? ''));
+                return $this->stripeAmount()->isListed($this->stripeFieldValue($field), self::stringValue($element['data2'] ?? null));
             }
         }
 
@@ -2271,7 +2299,7 @@ final class SubmissionEngine
     /** @param array<mixed> $options */
     private function stripeFieldAmount(array $options): ?int
     {
-        $field = trim((string) ($options['amountField'] ?? ''));
+        $field = trim(self::stringValue($options['amountField'] ?? null));
 
         if ($field === '' || !$this->stripeValueIsOffered($field)) {
             return null;
@@ -2295,7 +2323,7 @@ final class SubmissionEngine
                 continue;
             }
 
-            $value = (string) reset($posted);
+            $value = self::stringValue(reset($posted));
 
             return $this->payPalChoiceIsOffered($field, $posted) ? $payPal->fromSelection($value) : null;
         }
@@ -2311,7 +2339,7 @@ final class SubmissionEngine
                 ($element['name'] ?? '') === $field
                 && in_array($element['internalType'] ?? '', ['bfSelect', 'bfRadioGroup'], true)
             ) {
-                return $this->stripeAmount()->isListed($posted, (string) ($element['data2'] ?? ''));
+                return $this->stripeAmount()->isListed($posted, self::stringValue($element['data2'] ?? null));
             }
         }
 
@@ -2331,7 +2359,8 @@ final class SubmissionEngine
             $posted = $this->stripeFieldValue($field);
 
             if ($posted !== []) {
-                return !$this->payPalChoiceIsOffered($field, $posted) || $payPal->fromSelection((string) reset($posted)) === null;
+                return !$this->payPalChoiceIsOffered($field, $posted)
+                    || $payPal->fromSelection(self::stringValue(reset($posted))) === null;
             }
         }
 
@@ -2380,7 +2409,29 @@ final class SubmissionEngine
      */
     public function removeDangerousHtml($value)
     {
-        return $this->htmlSanitizer()->sanitize((string) $value);
+        return $this->htmlSanitizer()->sanitize(self::stringValue($value));
+    }
+
+    private static function stringValue(mixed $value, string $default = ''): string
+    {
+        if (is_string($value)) {
+            return $value;
+        }
+
+        return is_int($value) || is_float($value) || is_bool($value) ? (string) $value : $default;
+    }
+
+    private static function integerValue(mixed $value): int
+    {
+        if (is_int($value)) {
+            return $value;
+        }
+
+        if (is_float($value)) {
+            return (int) $value;
+        }
+
+        return is_string($value) && is_numeric($value) ? (int) $value : 0;
     }
 
     private function uploadRuntime(): UploadRuntime
