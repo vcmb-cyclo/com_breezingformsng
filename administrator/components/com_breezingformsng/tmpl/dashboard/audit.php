@@ -500,7 +500,7 @@ if (($auditReport['generated_at'] ?? '') !== '') {
                                     <?php foreach ($auditEntryList($group['items'] ?? array()) as $entry) : ?>
                                         <?php
                                         $libraryId = (int) ($entry['id'] ?? 0);
-                                        $libraryUrl = Route::_('index.php?option=com_breezingformsng&task=' . (($group['kind'] ?? '') === 'piece' ? 'piece' : 'script') . '.edit&id=' . $libraryId, false);
+                                        $libraryUrl = Route::_('index.php?option=com_breezingformsng&view=' . (($group['kind'] ?? '') === 'piece' ? 'piece' : 'script') . '&layout=view&id=' . $libraryId, false);
                                         $libraryPackage = (string) ($entry['package'] ?? '') !== ''
                                             ? '<span class="text-muted"> ('
                                                 . htmlspecialchars((string) $entry['package'], ENT_QUOTES, 'UTF-8')
