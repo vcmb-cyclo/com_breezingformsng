@@ -429,7 +429,7 @@ final class QuickmodeHtml
                                     data-bs-toggle="tab" data-bs-target="#fragment-4" role="tab"
                                     aria-controls="fragment-4" aria-selected="false"
                                     onclick="JQuery('.bfFadingMessage').css('display', 'none')">
-                                    <?php echo Text::_('COM_BREEZINGFORMSNG_ELEMENT_VALIDATION') ?>
+                                    <?php echo Text::_('COM_BREEZINGFORMSNG_AVAILABILITY') ?>
                                 </button>
                             </li>
                             <li class="nav-item" role="presentation">

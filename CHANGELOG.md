@@ -4,6 +4,10 @@ Historical GitHub prerelease notes: [6.1.0 RCs](docs/release-archive/6.1.0-RC.md
 
 ## 6.1.2-RC8
 
+### Changed
+
+- Rename the form availability tab and clarify opening, closing and submission-limit labels while keeping field validation separate.
+
 ### Fixed
 
 - Remove internal element numbers from validation messages while keeping links to the affected fields.

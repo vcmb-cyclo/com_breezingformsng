@@ -323,6 +323,10 @@ import { createQuickmodeClipboard } from 'com_breezingformsng.quickmode-clipboar
                         return;
                     }
 
+                    tab.textContent = Joomla.Text._(property === 'bfFormValidation'
+                        ? 'COM_BREEZINGFORMSNG_AVAILABILITY'
+                        : 'COM_BREEZINGFORMSNG_ELEMENT_VALIDATION');
+
                     var visible = property === 'bfFormValidation'
                         || (property === 'bfElementValidationPanel'
                             && document.getElementById('bfValidationScript').style.display !== 'none');
