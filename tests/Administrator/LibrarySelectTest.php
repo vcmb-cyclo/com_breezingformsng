@@ -10,6 +10,8 @@ declare(strict_types=1);
 
 namespace Vcmb\Component\BreezingformsNG\Tests\Administrator;
 
+require_once __DIR__ . '/../Site/Service/Rendering/QuickMode/joomla-text-stub.php';
+
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Vcmb\Component\BreezingformsNG\Administrator\Helper\FormsAdvancedOptionsHtml;
@@ -66,6 +68,22 @@ final class LibrarySelectTest extends TestCase
         self::assertStringContainsString(
             'data-bf-description="Does &lt;b&gt;this&lt;/b&gt; &amp; &quot;that&quot;"',
             $html
+        );
+    }
+
+    public function testMissingPieceUsesItsStoredLibraryReference(): void
+    {
+        self::assertSame(
+            'FF::ff_InitLib',
+            FormsAdvancedOptionsHtml::missingPieceLabel(
+                (object) ['piece1code' => 'FF::ff_InitLib'],
+                1,
+                42
+            )
+        );
+        self::assertSame(
+            '42',
+            FormsAdvancedOptionsHtml::missingPieceLabel((object) [], 1, 42)
         );
     }
 

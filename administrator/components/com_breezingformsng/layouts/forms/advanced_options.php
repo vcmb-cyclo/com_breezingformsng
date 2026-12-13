@@ -641,7 +641,10 @@ $paneErrors = ['php-pieces' => $missingPieces !== []];
               <div class="alert alert-danger" role="alert">
                 <span class="icon-warning" aria-hidden="true"></span>
                 <?= $missingPieces[$pieceIndex] > 0
-                    ? Text::sprintf('COM_BREEZINGFORMSNG_FORMS_PIECE_NOT_FOUND', $missingPieces[$pieceIndex])
+                    ? Text::sprintf(
+                        'COM_BREEZINGFORMSNG_FORMS_PIECE_NOT_FOUND',
+                        FormsAdvancedOptionsHtml::missingPieceLabel($formOptions, $pieceIndex, $missingPieces[$pieceIndex])
+                    )
                     : Text::_('COM_BREEZINGFORMSNG_FORMS_PIECE_NOT_CHOSEN'); ?>
               </div>
             <?php endif; ?>

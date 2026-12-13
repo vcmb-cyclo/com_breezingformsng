@@ -127,6 +127,14 @@ final class FormsAdvancedOptionsHtml
         return $missing;
     }
 
+    /** Return the stored library reference so stale selections remain identifiable. */
+    public static function missingPieceLabel(\stdClass $form, int $index, int $pieceId): string
+    {
+        $reference = trim((string) ($form->{'piece' . $index . 'code'} ?? ''));
+
+        return $reference !== '' ? $reference : (string) $pieceId;
+    }
+
     /** Keep an existing template's format when the default email is selected. */
     public static function mailbackHtmlSelection(\stdClass $form): int
     {
