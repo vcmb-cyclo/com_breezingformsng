@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { runInNewContext } from 'node:vm';
 
 const source = readFileSync(new URL('../../media/com_breezingformsng/js/admin/quickmode-app.js', import.meta.url), 'utf8');
-const toggle = source.match(/this\.toggleValidation = (function \(property\) \{[\s\S]*?\n                \});/)[1];
+const toggle = source.match(/this\.toggleValidation = (function \(property\) \{[\s\S]*?\n {16}\});/)[1];
 
 test('the form shows Availability while field rules retain Validation', () => {
     const tab = {
