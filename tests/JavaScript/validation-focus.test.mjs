@@ -18,7 +18,9 @@ namespace {
         define($status, 0);
     }
     function nl(): string { return "\n"; }
-    class HTML_facileFormsProcessor extends \stdClass {}
+    class HTML_facileFormsProcessor extends \stdClass {
+        public function trim(string $value): bool { return trim($value) !== ''; }
+    }
     require 'components/com_breezingformsng/src/Service/Scripting/RequestParameterJavascript.php';
     require 'components/com_breezingformsng/src/Service/Scripting/ScriptingEngine.php';
     $ff_request = [];
@@ -41,16 +43,18 @@ namespace {
     ];
     $processor->rows = [
         (object) ['id' => 1, 'name' => 'Email', 'type' => 'Text', 'page' => 1,
-            'script1cond' => 0, 'script3cond' => 0],
+            'script1cond' => 0, 'script3cond' => 2, 'script3msg' => ''],
         (object) ['id' => 2, 'name' => 'Choice', 'type' => 'Radio Group', 'page' => 1,
-            'script1cond' => 2, 'script1flag1' => 0, 'script1flag2' => 1, 'script3cond' => 0],
+            'script1cond' => 2, 'script1flag1' => 0, 'script1flag2' => 1,
+            'script3cond' => 2, 'script3msg' => ''],
     ];
     $processor->rowcount = count($processor->rows);
     $library = [];
     (new \Vcmb\Component\BreezingformsNG\Site\Service\Scripting\ScriptingEngine($processor))
         ->loadBuiltins($library);
     $wanted = ['ff_validationFocus', 'ff_getPageByName', 'ff_getElementByName',
-        'ff_switchpage', 'ff_initialize', 'ff_elements', 'ff_currentpage', 'ff_validationFocusName'];
+        'ff_switchpage', 'ff_initialize', 'ff_elements', 'ff_currentpage', 'ff_validationFocusName',
+        'ff_validation'];
     foreach ($library as [$name, $script]) {
         if (in_array($name, $wanted, true)) {
             echo $script . "\n";
@@ -63,12 +67,16 @@ const script = execFileSync('php', ['-r', php], { encoding: 'utf8' });
 function formContext(currentPage = 1) {
     const state = { name: 'Edited name', choice: 'new choice', initializations: 0, focused: 0 };
     const pages = { bfPage1: { style: {} }, bfPage2: { style: {} } };
+    const email = { name: 'ff_nm_Email[]', focus() { state.focused++; } };
+    const choice = { name: 'ff_nm_Choice[]' };
     const context = {
         console,
         document: {
             ff_form1: {
-                ff_elem1: { focus() { state.focused++; } },
-                ff_elem2: {},
+                ff_elem1: email,
+                ff_elem2: choice,
+                'ff_nm_Email[]': email,
+                'ff_nm_Choice[]': choice,
             },
             getElementById(id) { return pages[id] || null; },
         },
@@ -112,5 +120,31 @@ test('no recorded validation error leaves the page and its values alone', () => 
     assert.equal(context.ff_currentpage, 2);
     assert.equal(state.initializations, 0);
     assert.equal(state.focused, 0);
+    assert.equal(state.choice, 'new choice');
+});
+
+test('validation summaries omit internal element IDs and retain message numbers, inline errors and focus', () => {
+    const { context, state } = formContext();
+    const emailMessage = '  Adresse e-mail invalide.\n';
+    const choiceMessage = '  18 ans minimum, 2 choix requis.\n';
+    context.inlineErrorElements = [['Previous', 'Old error']];
+    context.ff_Email_validation = (element) => {
+        context.ff_validationFocus(element.name);
+        return emailMessage;
+    };
+    context.ff_Choice_validation = (element) => {
+        context.ff_validationFocus(element.name);
+        return choiceMessage;
+    };
+
+    assert.equal(context.ff_validation(0), 'Adresse e-mail invalide.\n18 ans minimum, 2 choix requis.\n');
+    assert.deepEqual(JSON.parse(JSON.stringify(context.inlineErrorElements)), [
+        ['Email', emailMessage],
+        ['Choice', choiceMessage],
+    ]);
+    assert.equal(context.ff_validationFocusName, 'ff_nm_Email[]');
+    context.ff_validationFocus();
+    assert.equal(state.focused, 1);
+    assert.equal(state.initializations, 0);
     assert.equal(state.choice, 'new choice');
 });
