@@ -323,6 +323,10 @@ import { createQuickmodeClipboard } from 'com_breezingformsng.quickmode-clipboar
                         return;
                     }
 
+                    tab.textContent = Joomla.Text._(property === 'bfFormValidation'
+                        ? 'COM_BREEZINGFORMSNG_AVAILABILITY'
+                        : 'COM_BREEZINGFORMSNG_ELEMENT_VALIDATION');
+
                     var visible = property === 'bfFormValidation'
                         || (property === 'bfElementValidationPanel'
                             && document.getElementById('bfValidationScript').style.display !== 'none');
@@ -1153,16 +1157,6 @@ import { createQuickmodeClipboard } from 'com_breezingformsng.quickmode-clipboar
                             pageNameNumber++;
                         }
                         var pageTitle = BFQMConfig.labels['COM_BREEZINGFORMSNG_PAGE'].trim() + ' ' + pageNumber;
-
-                        // taking care of thank you page if a new page is added
-                        var item = appScope.findDataObjectItem('bfQuickModeRoot', appScope.dataObject);
-                        var pagesSize = JQuery('#bfQuickModeRoot').children("ul").children("li").length;
-                        if (item.properties.lastPageThankYou && pagesSize > 0) {
-                            item.properties.submittedScriptCondidtion = 2;
-                            item.properties.submittedScriptCode = 'function ff_' + item.properties.name + '_submitted(status, message){if(status==0){ff_switchpage(' + (pagesSize + 1) + ');}else{alert(message);}}';
-                        } else {
-                            item.properties.submittedScriptCondidtion = -1;
-                        }
 
                         var obj = {
                             attributes: {

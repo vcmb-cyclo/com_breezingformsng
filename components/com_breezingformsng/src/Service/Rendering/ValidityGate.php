@@ -16,6 +16,7 @@ use HTML_facileFormsProcessor;
 use Joomla\CMS\Language\Text;
 use Joomla\Database\DatabaseInterface;
 use Joomla\Database\ParameterType;
+use Vcmb\Component\BreezingformsNG\Site\Service\Rendering\QuickMode\QuickModeThankYouPage;
 
 /**
  * Applies the validity period to a form about to be displayed.
@@ -45,12 +46,12 @@ final class ValidityGate
 
         // The thank-you page follows a submission, even one that took the last place.
         // The request can claim it: that page alone is then shown, with nothing to send.
+        $thankYouPage = QuickModeThankYouPage::number($tree);
         if (
-            $visible !== []
-            && !empty($tree['properties']['lastPageThankYou'])
+            $thankYouPage !== null
             && $processor->app->getInput()->getInt('ff_form_submitted', 0) === 1
         ) {
-            $this->show($processor, $tree, [$visible[\count($visible) - 1]], true);
+            $this->show($processor, $tree, [$thankYouPage], true);
 
             return null;
         }
@@ -177,6 +178,7 @@ final class ValidityGate
      */
     private function show(HTML_facileFormsProcessor $processor, array $tree, array $pages, bool $closed = false): void
     {
+        $thankYouPage = QuickModeThankYouPage::number($tree);
         $kept = ValidityPages::keep($tree, $pages);
         $tree = $closed ? ValidityPages::withoutActions($kept['tree']) : $kept['tree'];
         $rows = ValidityPages::rows(array_values($processor->rows ?? []), $kept['numbers']);
@@ -190,7 +192,7 @@ final class ValidityGate
         // when that page is the only one shown.
         $processor->formrow->script2code = ValidityPages::thankYouScript(
             (string) $processor->formrow->script2code,
-            $count
+            $thankYouPage === null ? 1 : ($kept['numbers'][$thankYouPage] ?? 1)
         );
 
         $processor->rows = $rows;

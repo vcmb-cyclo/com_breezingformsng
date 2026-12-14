@@ -30,8 +30,10 @@ final class QuickModeAjaxSubmitScriptBuilder
         string $unconfirmedMessage,
         string $redirectUrl,
         string $newline,
+        ?int $thankYouPage = null,
     ): string {
         $form = 'JQuery("#' . $formElementId . '")';
+        $thankYou = $thankYouPage === null ? 'JQuery(".bfPage").last()' : 'JQuery("#bfPage' . $thankYouPage . '")';
         $leave = [
             'if(typeof crbc_cart_url != "undefined"){',
             '    location.href = crbc_cart_url;',
@@ -99,8 +101,8 @@ final class QuickModeAjaxSubmitScriptBuilder
             '        }',
             '        if(' . ($hasLastPage ? 'true' : 'false') . '){',
             '            bfSubmitSpinner.stop();',
-            '            var cloned = JQuery(".bfPage").last().clone();',
-            '            JQuery("#remodal-thankyou-msg").html(JQuery(".bfPage").last().clone().html());',
+            '            var cloned = ' . $thankYou . '.clone();',
+            '            JQuery("#remodal-thankyou-msg").html(cloned.html());',
             '            JQuery(cloned).remove();',
             '            ff_currentpage = JQuery(".bfPage").length + 1;',
             '            var inst = JQuery("[data-remodal-id=modal]").remodal();',

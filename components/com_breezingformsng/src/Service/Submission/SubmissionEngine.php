@@ -47,6 +47,7 @@ use Vcmb\Component\BreezingformsNG\Site\Service\Notification\NotificationEngine;
 use Vcmb\Component\BreezingformsNG\Site\Service\Runtime\SubmissionTimestampFormatter;
 use Vcmb\Component\BreezingformsNG\Site\Service\Scripting\ScriptingEngine;
 use Vcmb\Component\BreezingformsNG\Site\Service\Security\CaptchaCodeStore;
+use Vcmb\Component\BreezingformsNG\Site\Service\Rendering\QuickMode\QuickModeThankYouPage;
 use Vcmb\Component\BreezingformsNG\Site\Service\Upload\TemporaryUploadDirectory;
 use Vcmb\Component\BreezingformsNG\Site\Service\Upload\UploadedFilesColumns;
 use Vcmb\Component\BreezingformsNG\Site\Service\Upload\FlashUploadFileMatcher;
@@ -1351,9 +1352,12 @@ final class SubmissionEngine
         // The robot checks and the captcha come before anything is written: a robot that fails leaves no file.
         $this->checkRobotAnswers();
 
-            $elementRows = $this->processor->rows ?? [];
-        for ($i = 0; $i < $this->processor->rowcount; $i++) {
-            $row = $elementRows[$i];
+        $routingTree = json_decode((string) base64_decode((string) $this->processor->formrow->template_code), true);
+        $elementRows = QuickModeThankYouPage::inputRows(
+            is_array($routingTree) ? $routingTree : [],
+            array_values($this->processor->rows ?? [])
+        );
+        foreach ($elementRows as $row) {
             if ($row->type == "Captcha") {
                 $captchaCodes = new CaptchaCodeStore($this->processor->app->getSession());
                 if (!$captchaCodes->matches($this->processor->app->getInput()->getString('bfCaptchaEntry', ''), true)) {
@@ -1370,7 +1374,10 @@ final class SubmissionEngine
                     }
 
                     foreach ($area['elements'] as $element) {
-                        if (!is_array($element) || ($element['bfType'] ?? null) !== 'ReCaptcha') {
+                        if (
+                            !is_array($element) || ($element['bfType'] ?? null) !== 'ReCaptcha'
+                            || ($element['name'] ?? '') !== $row->name
+                        ) {
                             continue;
                         }
 

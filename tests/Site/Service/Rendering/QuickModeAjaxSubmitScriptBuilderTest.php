@@ -19,6 +19,24 @@ use Vcmb\Component\BreezingformsNG\Site\Service\Rendering\QuickMode\QuickModeAja
 
 final class QuickModeAjaxSubmitScriptBuilderTest extends TestCase
 {
+    public function testAnArbitraryThankYouPageSuppliesTheAjaxSuccessDialog(): void
+    {
+        $script = QuickModeAjaxSubmitScriptBuilder::build(
+            'ff_form7',
+            true,
+            '"Error"',
+            '"Success"',
+            '"Saved"',
+            '"Unconfirmed"',
+            '"/form"',
+            "\n",
+            2
+        );
+        self::assertStringContainsString('var cloned = JQuery("#bfPage2").clone();', $script);
+        self::assertStringContainsString('html(cloned.html())', $script);
+        self::assertStringNotContainsString('JQuery(".bfPage").last()', $script);
+    }
+
     public function testBuildsThankYouPageAjaxFlow(): void
     {
         $script = QuickModeAjaxSubmitScriptBuilder::build(

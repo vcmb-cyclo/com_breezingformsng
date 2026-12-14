@@ -385,6 +385,12 @@ float:left;
         return $this->quickModeSubmitActionBuilderService ??= new QuickModeSubmitActionBuilder();
     }
 
+    /** @return array<string, mixed> */
+    private function pageRoutingTree(): array
+    {
+        return ['properties' => $this->rootMdata, 'children' => $this->dataObject['children'] ?? []];
+    }
+
     public function __construct(HTML_facileFormsProcessor $p, ?string $theme = null)
     {
         $this->p = $p;
@@ -484,9 +490,9 @@ float:left;
                 $display = ' style="display:none;"';
                 if ($this->p->app->getInput()->getInt('ff_form_submitted', 0) == 0 && (int) $this->p->page == $parentPage['pageNumber']) {
                     $display = '';
-                } elseif ($this->p->app->getInput()->getInt('ff_form_submitted', 0) == 1 && $this->rootMdata['lastPageThankYou'] && $parentPage['pageNumber'] == count($this->quickModeRootChildren())) {
+                } elseif ($this->p->app->getInput()->getInt('ff_form_submitted', 0) == 1 && (int) $parentPage['pageNumber'] === QuickModeThankYouPage::number($this->pageRoutingTree())) {
                     $display = '';
-                } elseif ($this->p->app->getInput()->getInt('ff_form_submitted', 0) == 1 && false == $this->rootMdata['lastPageThankYou'] && $parentPage['pageNumber'] == 1) {
+                } elseif ($this->p->app->getInput()->getInt('ff_form_submitted', 0) == 1 && QuickModeThankYouPage::number($this->pageRoutingTree()) === null && $parentPage['pageNumber'] == QuickModeThankYouPage::firstInputPage($this->pageRoutingTree())) {
                     $display = '';
                 }
 
@@ -901,18 +907,14 @@ float:left;
                 echo '</div>' . "\n";
             }
         } elseif ($dataObject['properties']['type'] == 'page') {
-            $isLastPage = false;
-            if ($this->rootMdata['lastPageThankYou'] && $dataObject['properties']['pageNumber'] == count($this->quickModeRootChildren()) && count($this->quickModeRootChildren()) > 1) {
-                $isLastPage = true;
-            }
+            $pageTree = $this->pageRoutingTree();
+            $pageNumber = (int) $dataObject['properties']['pageNumber'];
+            $isThankYouPage = $pageNumber === QuickModeThankYouPage::number($pageTree);
+            $previousPage = QuickModeThankYouPage::previous($pageTree, $pageNumber);
+            $nextPage = QuickModeThankYouPage::next($pageTree, $pageNumber);
 
-            if (!$isLastPage) {
-                $last = 0;
-                if ($this->rootMdata['lastPageThankYou']) {
-                    $last = 1;
-                }
-
-                if ($this->rootMdata['pagingInclude'] && $dataObject['properties']['pageNumber'] > 1) {
+            if (!$isThankYouPage) {
+                if ($this->rootMdata['pagingInclude'] && $previousPage !== null) {
                     /* translatables */
                     $translatedPreviousLabel = $this->classicTranslation(
                         $this->rootMdata,
@@ -926,7 +928,7 @@ float:left;
                     echo '<button type="button" class="btn btn-primary bfPrevButton button' . $this->fadingClass . '" type="submit" onclick="' . $this->quickModePagingActionBuilder()->previous() . '" value="' . htmlentities(trim($previousLabel), ENT_QUOTES, 'UTF-8') . '"><span>' . htmlentities(trim($previousLabel), ENT_QUOTES, 'UTF-8') . '</span></button>' . "\n";
                 }
 
-                if ($this->rootMdata['pagingInclude'] && $dataObject['properties']['pageNumber'] < count($this->quickModeRootChildren()) - $last) {
+                if ($this->rootMdata['pagingInclude'] && $nextPage !== null) {
                     /* translatables */
                     $translatedNextLabel = $this->classicTranslation(
                         $this->rootMdata,
@@ -941,8 +943,7 @@ float:left;
                 }
 
                 $callSubmit = $this->quickModeSubmitActionBuilder()->build(false, $this->hasFlashUpload);
-                $pageNumber = $mdata['pageNumber'] ?? 0;
-                if ($this->rootMdata['submitInclude'] && $pageNumber + 1 > count($this->quickModeRootChildren()) - $last) {
+                if ($this->rootMdata['submitInclude'] && $nextPage === null) {
                     /* translatables */
                     $translatedSubmitLabel = $this->classicTranslation(
                         $this->rootMdata,
@@ -956,7 +957,7 @@ float:left;
                     echo '<button type="button" id="bfSubmitButton" class="btn btn-primary bfSubmitButton button' . $this->fadingClass . '" onclick="if(typeof bf_htmltextareainit != \'undefined\'){ bf_htmltextareainit() }if(document.getElementById(\'bfPaymentMethod\')){document.getElementById(\'bfPaymentMethod\').value=\'\';};' . $callSubmit . ';" value="' . htmlentities(trim($submitLabel), ENT_QUOTES, 'UTF-8') . '"><span>' . htmlentities(trim($submitLabel), ENT_QUOTES, 'UTF-8') . '</span></button>' . "\n";
                 }
 
-                if ($this->rootMdata['cancelInclude'] && $pageNumber + 1 > count($this->quickModeRootChildren()) - $last) {
+                if ($this->rootMdata['cancelInclude'] && $nextPage === null) {
                     /* translatables */
                     $translatedCancelLabel = $this->classicTranslation(
                         $this->rootMdata,
@@ -1690,20 +1691,6 @@ float:left;
         $this->assertQuickModeProcessNode($dataObject);
 
         return $dataObject['properties'];
-    }
-
-    /**
-     * @return list<mixed>
-     */
-    private function quickModeRootChildren(): array
-    {
-        $this->assertQuickModeTreeNode($this->dataObject);
-
-        if (!isset($this->dataObject['children']) || !is_array($this->dataObject['children'])) {
-            return [];
-        }
-
-        return $this->dataObject['children'];
     }
 
     /**

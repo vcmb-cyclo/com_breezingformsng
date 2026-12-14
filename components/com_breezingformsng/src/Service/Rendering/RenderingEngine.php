@@ -35,6 +35,7 @@ use Joomla\CMS\Plugin\PluginHelper;
 use Joomla\CMS\Log\Log;
 use Exception;
 use Closure;
+use Vcmb\Component\BreezingformsNG\Site\Service\Rendering\QuickMode\QuickModeThankYouPage;
 use Vcmb\Component\BreezingformsNG\Site\Table\QueryColumn;
 use HTML_facileFormsProcessor;
 use CB\Component\Contentbuilderng\Administrator\Helper\ContentbuilderngHelper;
@@ -537,6 +538,7 @@ final class RenderingEngine
             return;
         }
 
+        $this->prepareThankYouPage();
         $rootMdata = $this->loadQuickModeMetadata();
         set_error_handler('_ff_errorHandler');
         ob_start();
@@ -551,9 +553,14 @@ final class RenderingEngine
             return;
         }
 
+        $routingTree = json_decode((string) base64_decode((string) $this->processor->formrow->template_code), true);
+        $validationRows = QuickModeThankYouPage::inputRows(
+            is_array($routingTree) ? $routingTree : [],
+            array_values($this->processor->rows ?? [])
+        );
         [$fileExtensionsCheck, $cntFiles] = $this->fileExtensionsCheckBuilder()->build(
-            $this->processor->rows ?? [],
-            $this->processor->rowcount ?? 0,
+            $validationRows,
+            count($validationRows),
             json_encode(
                 Text::_('COM_BREEZINGFORMSNG_UPLOAD_EXTENSION_NOT_ALLOWED_DETAIL'),
                 JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_INVALID_UTF8_SUBSTITUTE
@@ -566,8 +573,8 @@ final class RenderingEngine
             Uri::root(true),
             $this->processor->app->isClient('administrator'),
             (int) $this->processor->form,
-            $this->processor->rows ?? [],
-            $this->processor->rowcount ?? 0,
+            $validationRows,
+            count($validationRows),
             Text::_('COM_BREEZINGFORMSNG_CAPTCHA_MISSING_WRONG')
         );
 
@@ -891,6 +898,27 @@ final class RenderingEngine
         }
 
         return $properties;
+    }
+
+    /** Resolve routing on this request only; never renumber or save the form. */
+    private function prepareThankYouPage(): void
+    {
+        $tree = json_decode((string) base64_decode((string) $this->processor->formrow->template_code), true);
+        if (!is_array($tree)) {
+            return;
+        }
+
+        $thankYouPage = QuickModeThankYouPage::number($tree);
+        $firstPage = QuickModeThankYouPage::firstInputPage($tree);
+        if ((int) $this->processor->page === $thankYouPage) {
+            $this->processor->page = $firstPage;
+        }
+
+        // Only the editor-generated callback is adjusted. Custom callbacks keep their routing.
+        $this->processor->formrow->script2code = ValidityPages::thankYouScript(
+            (string) ($this->processor->formrow->script2code ?? ''),
+            $thankYouPage ?? $firstPage
+        );
     }
 
     /**

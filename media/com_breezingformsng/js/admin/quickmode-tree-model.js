@@ -601,9 +601,12 @@ export class QuickmodeTreeModel {
         }
 
         if (root.properties.lastPageThankYou && pageCount > 1) {
+            const chosen = this.getChildren(root).find((page) => this.getNodeType(page) === 'page'
+                && page.properties?.thankYouPage === true);
+            const thankYouPage = chosen ? chosen.properties.pageNumber : pageCount;
             root.properties.submittedScriptCondidtion = 2;
             root.properties.submittedScriptCode = 'function ff_' + root.properties.name
-                + '_submitted(status, message){if(status==0){ff_switchpage(' + pageCount
+                + '_submitted(status, message){if(status==0){ff_switchpage(' + thankYouPage
                 + ');}else{alert(message);}}';
         } else {
             root.properties.submittedScriptCondidtion = -1;

@@ -49,7 +49,7 @@ final class ScriptingEngineArchitectureTest extends TestCase
         self::assertStringNotContainsString('$this->processor->compressJavascript(', $source);
     }
 
-    public function testValidationSummaryPrefixesEachFailureWithItsElementId(): void
+    public function testValidationSummaryContainsMessagesWithoutElementIds(): void
     {
         $source = file_get_contents(
             __DIR__ . '/../../../../components/com_breezingformsng/src/Service/Scripting/ScriptingEngine.php'
@@ -57,7 +57,7 @@ final class ScriptingEngineArchitectureTest extends TestCase
 
         self::assertIsString($source);
         self::assertStringContainsString(
-            "if (errorout != '') error += \" . (int) \$row->id . \" + ' - ' + errorout.trim() + \\\"\\\\n\\\";",
+            "if (errorout != '') error += errorout.trim() + \\\"\\\\n\\\";",
             $source
         );
     }

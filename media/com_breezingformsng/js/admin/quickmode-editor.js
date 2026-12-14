@@ -3,6 +3,8 @@ import { JoomlaEditor } from 'editor-api';
 var __bfOpts = Joomla.getOptions('com_breezingformsng.quickmode-editor') || {};
 var bfLangSuffix = __bfOpts.langSuffix || '';
 var bfEditorLoaded = false;
+var bfOriginalHtml = null;
+var bfInitialEditorHtml = null;
 var bfJceSource = '';
 var bfJceVisual = null;
 
@@ -80,6 +82,8 @@ function bfEditorSet(value) {
 			bfJceSource = value;
 			bfJceVisual = instance.getElement().classList.contains('wf-no-editor') ? null : instance.getContent();
 		}
+		bfOriginalHtml = value;
+		bfInitialEditorHtml = bfEditorGet();
 		bfEditorLoaded = true;
 		document.querySelectorAll('.bfng-html-editor input[type="submit"]').forEach(function (button) {
 			button.disabled = false;
@@ -138,21 +142,32 @@ function saveText() {
 	if (value === null) {
 		return false;
 	}
+	if (value === bfInitialEditorHtml) {
+		value = bfOriginalHtml;
+	}
 	var keyPageIntro = 'pageIntro' + bfLangSuffix;
 	var keyDescription = 'description' + bfLangSuffix;
 	var item = parent.BFQMApp.selectedTreeElement;
+	var htmlChanged = false;
 	if (item && item.properties.type == 'page') {
 		parent.BFQMApp.savePageProperties();
+		htmlChanged = String(item.properties[keyPageIntro] || '') !== value;
 		item.properties[keyPageIntro] = value;
 	} else if (item && item.properties.type == 'section') {
 		parent.BFQMApp.saveSectionProperties();
+		htmlChanged = String(item.properties[keyDescription] || '') !== value;
 		item.properties[keyDescription] = value;
+	}
+	if (htmlChanged) {
+		parent.BFQMApp.history.setPanelEdited(true);
+		parent.BFQMApp.history.capture();
 	}
 	if (item && item.properties.type == 'page' && typeof parent.BFQMApp.populatePageProperties == 'function') {
 		parent.BFQMApp.populatePageProperties();
 	} else if (item && item.properties.type == 'section' && typeof parent.BFQMApp.populateSectionProperties == 'function') {
 		parent.BFQMApp.populateSectionProperties();
 	}
+	parent.BFQMApp.refreshModificationIndicators();
 	return true;
 }
 

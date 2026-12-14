@@ -235,6 +235,12 @@ class OnePageRenderer
         return QuickModeEditorValueBuilder::build($editor);
     }
 
+    /** @return array<string, mixed> */
+    private function pageRoutingTree(): array
+    {
+        return ['properties' => $this->rootMdata, 'children' => $this->dataObject['children'] ?? []];
+    }
+
     public function __construct(HTML_facileFormsProcessor $p, ?string $theme = null)
     {
         $this->p = $p;
@@ -323,7 +329,7 @@ var toggleFieldsArray = ' . $this->toggleFields . ';
 			';
 
         $has_last_page = 'false';
-        if ($this->rootMdata['lastPageThankYou']) {
+        if (QuickModeThankYouPage::number($this->pageRoutingTree()) !== null) {
             $has_last_page = 'true';
 
             // loading remodal
@@ -368,7 +374,8 @@ var toggleFieldsArray = ' . $this->toggleFields . ';
                 (string) json_encode(Text::_('COM_BREEZINGFORMSNG_SUBMIT_SAVED_WITH_ERROR')),
                 (string) json_encode(Text::_('COM_BREEZINGFORMSNG_SUBMIT_UNCONFIRMED')),
                 (string) json_encode(Uri::getInstance()->toString()),
-                "\n"
+                "\n",
+                QuickModeThankYouPage::number($this->pageRoutingTree())
             ) . '
 
                         ' . (new QuickModeOnePageCallbackScriptBuilder())->restoreSubmitButton("\n") . '
@@ -538,12 +545,16 @@ var toggleFieldsArray = ' . $this->toggleFields . ';
                     $display = ' style="pointer-events:none;opacity:0.4"';
                 }
 
-                if ((int) $this->p->page >= $parentPage['pageNumber'] && !($this->rootMdata['lastPageThankYou'] && $parentPage['pageNumber'] == count($this->dataObject['children']))) {
-                    $display = ' style="pointer-events:auto;opacity:1.0"';
-                } elseif ((int) $this->p->page < $parentPage['pageNumber'] && !($this->rootMdata['lastPageThankYou'] && $parentPage['pageNumber'] == count($this->dataObject['children']))) {
-                    $display = ' style="pointer-events:none;opacity:0.4"';
-                } elseif ($this->rootMdata['lastPageThankYou'] && $parentPage['pageNumber'] == count($this->dataObject['children'])) {
+                $thankYouPage = QuickModeThankYouPage::number($this->pageRoutingTree());
+                $submitted = $this->p->app->getInput()->getInt('ff_form_submitted', 0) === 1;
+                if ($thankYouPage === (int) $parentPage['pageNumber']) {
+                    $display = $submitted ? '' : ' style="display:none;"';
+                } elseif ($submitted && $thankYouPage !== null) {
                     $display = ' style="display:none;"';
+                } elseif ((int) $this->p->page >= $parentPage['pageNumber']) {
+                    $display = ' style="pointer-events:auto;opacity:1.0"';
+                } else {
+                    $display = ' style="pointer-events:none;opacity:0.4"';
                 }
 
                 echo '<div id="bfPage' . $parentPage['pageNumber'] . '" class="bfPage bfQuickModeOnePage"' . $display . '>' . "\n"; // opening current page
@@ -843,8 +854,8 @@ var toggleFieldsArray = ' . $this->toggleFields . ';
                                 $this->language_tag,
                                 $this->bsClass('form-control') . ' ff_elem inputbox',
                                 $tabIndex . $onclick . $onblur . $onchange . $onfocus . $onselect . $readonly,
-                                ' '
-                                , true
+                                ' ',
+                                true
                             );
                         }
                         echo '</div>';
@@ -1062,24 +1073,20 @@ var toggleFieldsArray = ' . $this->toggleFields . ';
                 echo '</section>' . "\n";
             }
         } elseif (isset($dataObject['properties']) && $dataObject['properties']['type'] == 'page') {
-            $isLastPage = false;
-            if ($this->rootMdata['lastPageThankYou'] && $dataObject['properties']['pageNumber'] == count($this->dataObject['children']) && count($this->dataObject['children']) > 1) {
-                $isLastPage = true;
-            }
+            $pageTree = $this->pageRoutingTree();
+            $pageNumber = (int) $dataObject['properties']['pageNumber'];
+            $isThankYouPage = $pageNumber === QuickModeThankYouPage::number($pageTree);
+            $previousPage = QuickModeThankYouPage::previous($pageTree, $pageNumber);
+            $nextPage = QuickModeThankYouPage::next($pageTree, $pageNumber);
 
-            if (!$isLastPage) {
-                $last = 0;
-                if ($this->rootMdata['lastPageThankYou']) {
-                    $last = 1;
-                }
-
+            if (!$isThankYouPage) {
                 echo '<div class="bfClearfix ' . $this->bsClass('row') . '"></div>';
                 echo '<div class="' . $this->bsClass('form-actions') . '">';
                 echo '<div class="' . $this->bsClass('form-actions-buttons') . '">';
 
                 //
                 /*
-                  if($this->rootMdata['pagingInclude'] && $dataObject['properties']['pageNumber'] > 1){
+                  if($this->rootMdata['pagingInclude'] && $previousPage !== null){
 
                   if(isset($this->rootMdata['pagingPrevLabel_translation'.$this->language_tag]) && $this->rootMdata['pagingPrevLabel_translation'.$this->language_tag] != ''){
                   $this->rootMdata['pagingPrevLabel'] = $this->rootMdata['pagingPrevLabel_translation'.$this->language_tag];
@@ -1088,17 +1095,17 @@ var toggleFieldsArray = ' . $this->toggleFields . ';
                   echo '<button type="button" class="bfPrevButton ' . $this->bsClass('btn') . ' ' . $this->bsClass('btn-primary') . ' ' . $this->bsClass('float-start') . ' button' . $this->fadingClass . '" type="submit" onclick="bf_validate_prevpage(' . ($dataObject['properties']['pageNumber'] - 1) . ');populateSummarizers();if(typeof bfRefreshAll != \'undefined\'){bfRefreshAll();}" value="' . htmlentities(trim($this->rootMdata['pagingPrevLabel']), ENT_QUOTES, 'UTF-8') . '"><span>' . htmlentities(trim($this->rootMdata['pagingPrevLabel']), ENT_QUOTES, 'UTF-8') . '</span></button>' . "\n";
                   } */
 
-                if ($this->rootMdata['pagingInclude'] && $dataObject['properties']['pageNumber'] < count($this->dataObject['children']) - $last) {
+                if ($this->rootMdata['pagingInclude'] && $nextPage !== null) {
                     /* translatables */
                     if (isset($this->rootMdata['pagingNextLabel_translation' . $this->language_tag]) && $this->rootMdata['pagingNextLabel_translation' . $this->language_tag] != '') {
                         $this->rootMdata['pagingNextLabel'] = $this->rootMdata['pagingNextLabel_translation' . $this->language_tag];
                     }
                     /* translatables end */
-                    echo '<button type="button" class="bfNextButton ' . $this->bsClass('btn') . ' ' . $this->bsClass('btn-primary') . ' ' . $this->bsClass('float-end') . ' button' . $this->fadingClass . '" type="submit" onclick="' . $this->quickModePagingActionBuilder()->onePageNext((int) $dataObject['properties']['pageNumber'], (int) $dataObject['properties']['pageNumber'] + 1) . '" value="' . htmlentities(trim($this->rootMdata['pagingNextLabel']), ENT_QUOTES, 'UTF-8') . '"><span>' . htmlentities(trim($this->rootMdata['pagingNextLabel']), ENT_QUOTES, 'UTF-8') . '</span></button>' . "\n";
+                    echo '<button type="button" class="bfNextButton ' . $this->bsClass('btn') . ' ' . $this->bsClass('btn-primary') . ' ' . $this->bsClass('float-end') . ' button' . $this->fadingClass . '" type="submit" onclick="' . $this->quickModePagingActionBuilder()->onePageNext($pageNumber, $nextPage) . '" value="' . htmlentities(trim($this->rootMdata['pagingNextLabel']), ENT_QUOTES, 'UTF-8') . '"><span>' . htmlentities(trim($this->rootMdata['pagingNextLabel']), ENT_QUOTES, 'UTF-8') . '</span></button>' . "\n";
                 }
 
                 $callSubmit = $this->quickModeSubmitActionBuilder()->build(true, $this->hasFlashUpload);
-                if ($this->rootMdata['submitInclude'] && $dataObject['properties']['pageNumber'] + 1 > count($this->dataObject['children']) - $last) {
+                if ($this->rootMdata['submitInclude'] && $nextPage === null) {
                     /* translatables */
                     if (isset($this->rootMdata['submitLabel_translation' . $this->language_tag]) && $this->rootMdata['submitLabel_translation' . $this->language_tag] != '') {
                         $this->rootMdata['submitLabel'] = $this->rootMdata['submitLabel_translation' . $this->language_tag];
@@ -1107,7 +1114,7 @@ var toggleFieldsArray = ' . $this->toggleFields . ';
                     echo '<button type="button" id="bfSubmitButton" class="bfSubmitButton ' . $this->bsClass('btn') . ' ' . $this->bsClass('btn-primary') . ' ' . $this->bsClass('float-end') . ' button' . $this->fadingClass . '" onclick="this.disabled=true;if(typeof bf_htmltextareainit != \'undefined\'){ bf_htmltextareainit() }if(document.getElementById(\'bfPaymentMethod\')){document.getElementById(\'bfPaymentMethod\').value=\'\';};' . $callSubmit . ';" value="' . htmlentities(trim($this->rootMdata['submitLabel']), ENT_QUOTES, 'UTF-8') . '"><span>' . htmlentities(trim($this->rootMdata['submitLabel']), ENT_QUOTES, 'UTF-8') . '</span></button>' . "\n";
                 }
 
-                if ($this->rootMdata['cancelInclude'] && $dataObject['properties']['pageNumber'] + 1 > count($this->dataObject['children']) - $last) {
+                if ($this->rootMdata['cancelInclude'] && $nextPage === null) {
                     /* translatables */
                     if (isset($this->rootMdata['cancelLabel_translation' . $this->language_tag]) && $this->rootMdata['cancelLabel_translation' . $this->language_tag] != '') {
                         $this->rootMdata['cancelLabel'] = $this->rootMdata['cancelLabel_translation' . $this->language_tag];
@@ -1144,7 +1151,8 @@ var toggleFieldsArray = ' . $this->toggleFields . ';
             echo QuickModeProgressMarkupBuilder::build(
                 $this->bsClass('progress'),
                 $this->bsClass('bar'),
-                (bool) $this->rootMdata['lastPageThankYou']
+                QuickModeThankYouPage::number($this->pageRoutingTree()) !== null,
+                QuickModeThankYouPage::inputPages($this->pageRoutingTree())
             );
         }
 
@@ -1201,7 +1209,7 @@ var toggleFieldsArray = ' . $this->toggleFields . ';
         }
         echo '<noscript>' . Text::_('COM_BREEZINGFORMSNG_JAVASCRIPT_REQUIRED') . '</noscript>' . "\n";
         RuntimeAssetLoader::script($this->p->app, Uri::root(true) . '/media/com_breezingformsng/js/site/quickmode-onepage-switchpage.js');
-        if ($this->rootMdata['lastPageThankYou']) {
+        if (QuickModeThankYouPage::number($this->pageRoutingTree()) !== null) {
             echo '
                         <div class="remodal" data-remodal-id="modal">
                         <button data-remodal-action="close" class="remodal-close"></button>

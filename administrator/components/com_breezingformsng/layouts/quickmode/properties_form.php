@@ -77,7 +77,14 @@ $debugMode = (bool) ($debugMode ?? false);
                                                     for="bfFormLastPageThankYou">
                                                     <?php echo Text::_('COM_BREEZINGFORMSNG_LAST_PAGE_THANK_YOU'); ?>
                                                 </label>
-                                                <input type="checkbox" value="" id="bfFormLastPageThankYou" />
+                                                <div class="d-flex align-items-center gap-3 bfng-thank-you-controls">
+                                                    <input type="checkbox" value="" id="bfFormLastPageThankYou" />
+                                                    <select id="bfFormThankYouPage" class="form-select" disabled
+                                                        aria-label="<?php echo bf_tooltipText(Text::_('COM_BREEZINGFORMSNG_THANK_YOU_PAGE_SELECT')); ?>"
+                                                        data-default-label="<?php echo bf_tooltipText(Text::_('COM_BREEZINGFORMSNG_THANK_YOU_PAGE_LAST')); ?>">
+                                                        <option value=""><?php echo Text::_('COM_BREEZINGFORMSNG_THANK_YOU_PAGE_LAST'); ?></option>
+                                                    </select>
+                                                </div>
                                             </div>
                                             <div class="bfPropertyWrap bfng-field">
                                                 <label class="bfPropertyLabel bfng-field__label"

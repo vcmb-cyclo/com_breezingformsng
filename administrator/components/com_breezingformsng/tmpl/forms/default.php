@@ -26,7 +26,7 @@ $date = static function (mixed $value): string {
     $value = (string) ($value ?? '');
 
     return $value !== '' && $value !== '0000-00-00 00:00:00'
-        ? HTMLHelper::_('date', $value, Text::_('DATE_FORMAT_LC5'))
+        ? HTMLHelper::_('date', $value, 'Y-m-d')
         : '-';
 };
 $authorNames = $this->authorNames;
@@ -48,8 +48,8 @@ $author = function (mixed $value) use ($authorNames): string {
           <?= HTMLHelper::_('grid.checkall'); ?>
         </td>
         <th class="text-center"><?= HTMLHelper::_('searchtools.sort', 'JGRID_HEADING_ID', 'id', $listDirn, $listOrder); ?></th>
-        <th><?= HTMLHelper::_('searchtools.sort', 'COM_BREEZINGFORMSNG_FORMS_TITLE', 'title', $listDirn, $listOrder); ?></th>
-        <th><?= HTMLHelper::_('searchtools.sort', 'COM_BREEZINGFORMSNG_FORMS_NAME', 'name', $listDirn, $listOrder); ?></th>
+        <th class="bfng-form-title"><?= HTMLHelper::_('searchtools.sort', 'COM_BREEZINGFORMSNG_FORMS_TITLE', 'title', $listDirn, $listOrder); ?></th>
+        <th class="bfng-form-name"><?= HTMLHelper::_('searchtools.sort', 'COM_BREEZINGFORMSNG_FORMS_NAME', 'name', $listDirn, $listOrder); ?></th>
         <th class="d-none"><?= HTMLHelper::_('searchtools.sort', 'COM_BREEZINGFORMSNG_FORMS_PACKAGE', 'package', $listDirn, $listOrder); ?></th>
         <th class="text-center"><?= HTMLHelper::_('searchtools.sort', 'COM_BREEZINGFORMSNG_FORMS_PAGES', 'pages', $listDirn, $listOrder); ?></th>
         <th class="text-center w-10" title="<?= $this->escape(Text::_('COM_BREEZINGFORMSNG_FORMS_COLUMN_DEBUG_TIP')); ?>"><?= HTMLHelper::_('searchtools.sort', 'COM_BREEZINGFORMSNG_FORMS_COLUMN_DEBUG', 'debug_mode', $listDirn, $listOrder); ?></th>
@@ -70,7 +70,7 @@ $author = function (mixed $value) use ($authorNames): string {
           <tr>
             <td class="text-center"><?= HTMLHelper::_('grid.id', $i, $form->id); ?></td>
             <td class="text-center"><?= (int) $form->id; ?></td>
-            <td>
+            <td class="bfng-form-title">
               <?php if ((int) $form->checked_out > 0): ?>
                 <?= HTMLHelper::_('jgrid.checkedout', $i, (string) $form->editor, $form->checked_out_time, 'forms.', $canManageCheckin || (int) $form->checked_out === $userId); ?>
               <?php endif; ?>
@@ -79,7 +79,7 @@ $author = function (mixed $value) use ($authorNames): string {
                 <?= htmlspecialchars($form->title); ?>
               </a>
             </td>
-            <td><?= htmlspecialchars($form->name); ?></td>
+            <td class="bfng-form-name"><?= htmlspecialchars($form->name); ?></td>
             <td class="d-none"><?= htmlspecialchars((string) $form->package); ?></td>
             <td class="text-center"><?= (int) $form->pages; ?></td>
             <td class="text-center">

@@ -34,6 +34,7 @@ use Joomla\CMS\Environment\Browser;
 use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Plugin\PluginHelper;
 use Joomla\CMS\Log\Log;
+use Vcmb\Component\BreezingformsNG\Site\Service\Rendering\QuickMode\QuickModeThankYouPage;
 use CB\Component\Contentbuilderng\Administrator\Helper\ContentbuilderngHelper;
 use CB\Component\Contentbuilderng\Administrator\Helper\FormSourceFactory;
 use CB\Component\Contentbuilderng\Administrator\Service\ArticleService;
@@ -46,6 +47,7 @@ use CB\Component\Contentbuilderng\Administrator\Service\PermissionService;
 final class ScriptingEngine
 {
     private ?ScriptingRuntime $scriptingRuntimeService = null;
+    private ?int $thankYouPageNumber = null;
 
     public function __construct(private readonly HTML_facileFormsProcessor $processor)
     {
@@ -399,6 +401,15 @@ final class ScriptingEngine
         global $ff_config, $ff_request;
         if ($this->processor->dying)
             return;
+        $tree = json_decode((string) base64_decode((string) ($this->processor->formrow->template_code ?? '')), true);
+        $this->thankYouPageNumber = is_array($tree) ? QuickModeThankYouPage::number($tree) : null;
+        if ($this->thankYouPageNumber !== null && is_array($tree)) {
+            $pages = json_encode(QuickModeThankYouPage::inputPages($tree), JSON_THROW_ON_ERROR);
+            $library[] = ['bfInputPage', 'function bfInputPage(current, direction){'
+                . 'var pages=' . $pages . ';var index=pages.indexOf(Number(current));'
+                . 'return index<0?pages[0]:(pages[index+direction] || current);'
+                . '}'];
+        }
         $library[] = array('FF_STATUS_OK', 'var FF_STATUS_OK = ' . _FF_STATUS_OK . ';');
         $library[] = array('FF_STATUS_UNPUBLISHED', 'var FF_STATUS_UNPUBLISHED = ' . _FF_STATUS_UNPUBLISHED . ';');
         $library[] = array('FF_STATUS_SAVERECORD_FAILED', 'var FF_STATUS_SAVERECORD_FAILED = ' . _FF_STATUS_SAVERECORD_FAILED . ';');
@@ -551,6 +562,9 @@ final class ScriptingEngine
         for ($i = 0; $i < $this->processor->rowcount; $i++) {
             $row = $elementRows[$i];
             $funcname = '';
+            if ($this->thankYouPageNumber !== null && (int) $row->page === $this->thankYouPageNumber) {
+                continue;
+            }
             switch ($row->script3cond) {
                 case 1:
                     $funcname = $this->scriptingRuntime()
@@ -585,7 +599,7 @@ final class ScriptingEngine
                 }
                 $code .= " if( typeof bfDeactivateField == 'undefined' || !bfDeactivateField['ff_nm_" . $row->name . "[]'] ){ " . nl();
                 $code .= "        errorout = " . $funcname . "(document." . $this->processor->form_id . "['ff_nm_" . $row->name . "[]']," . $msg . ");" . nl();
-                $code .= "        if (errorout != '') error += " . (int) $row->id . " + ' - ' + errorout.trim() + \"\\n\";" . nl();
+                $code .= "        if (errorout != '') error += errorout.trim() + \"\\n\";" . nl();
                 $code .= "        if(typeof inlineErrorElements != 'undefined'){" . nl();
                 $code .= "             inlineErrorElements.push([\"" . $row->name . "\",errorout]);" . nl();
                 $code .= "        }" . nl();
@@ -891,6 +905,15 @@ final class ScriptingEngine
 
         if ($this->processor->dying)
             return;
+        // Adapt the installed standard navigation scripts at emission time. The stored
+        // library and explicit page numbers in custom scripts remain untouched.
+        if ($this->thankYouPageNumber !== null) {
+            if (in_array($func, ['ff_nextpage', 'ff_validate_nextpage'], true)) {
+                $code = preg_replace('/ff_currentpage\s*\+\s*1\b/', 'bfInputPage(ff_currentpage, 1)', $code) ?? $code;
+            } elseif (in_array($func, ['ff_previouspage', 'ff_validate_prevpage'], true)) {
+                $code = preg_replace('/ff_currentpage\s*-\s*1\b/', 'bfInputPage(ff_currentpage, -1)', $code) ?? $code;
+            }
+        }
         if ($func != '#scanonly') {
             // check if function allready linked
             if (in_array($func, $linked))

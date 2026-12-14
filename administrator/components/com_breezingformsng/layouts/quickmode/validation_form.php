@@ -76,7 +76,6 @@ use Joomla\CMS\Language\Text;
                                                     <div class="d-flex flex-wrap gap-2 align-items-center">
                                                         <input type="number" id="bfValidityMaxRecords" class="form-control w-auto"
                                                             min="1" step="1" inputmode="numeric">
-                                                        <span><?php echo Text::_('COM_BREEZINGFORMSNG_VALIDITY_RECORDS'); ?></span>
                                                     </div>
                                                 </div>
                                                 <div class="bfng-validity-response">

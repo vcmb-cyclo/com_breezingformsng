@@ -1153,6 +1153,30 @@ main .bfng-html-modal.modal-dialog {
 .bfng-stripe-methods label { flex: 0 0 auto; min-width: 8rem; margin: 0; }
 .bfng-stripe-methods small { color: var(--bfng-text-2); }
 
+/* Only the thank-you property uses a shared row for its label and controls. */
+#bfQuickModeWrapper #menutab .bfng-field:has(> .bfng-thank-you-controls) {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
+}
+#bfQuickModeWrapper #menutab .bfng-field:has(> .bfng-thank-you-controls) > label {
+    flex: 0 0 auto;
+    margin-bottom: 0;
+}
+#bfQuickModeWrapper #menutab .bfng-thank-you-controls {
+    flex: 1 1 0;
+    min-width: 0;
+}
+#bfQuickModeWrapper #menutab .bfng-thank-you-controls > input {
+    flex: 0 0 auto;
+}
+#bfQuickModeWrapper #menutab .bfng-thank-you-controls > select {
+    flex: 1 1 0;
+    min-width: 0;
+    width: 100%;
+    max-width: 100%;
+}
+
 /* Library lists: the tabs of the editor cut off what overflows them, so the open list takes its
    own room and pushes the content below. */
 .bf-library-select .choices__list--dropdown.is-active,
@@ -1260,3 +1284,20 @@ body:has(#bfQuickModeWrapper) section#content { padding-block: 0 !important; }
 #bfQuickModeWrapper #menutab .bfng-validity-row { grid-column: 1 / -1; }
 /* A help bubble never stands between the pointer and a neighbouring setting. */
 body:has(#bfQuickModeWrapper) > .tooltip { pointer-events: none; }
+
+/* Form properties retain their label/control columns on desktop. */
+@media (min-width: 768px) {
+  #bfQuickModeWrapper #menutab #bfFormProperties .bfng-field > .bfng-field__label {
+    display: inline-block;
+    width: 190px;
+    flex-basis: 190px;
+    margin-bottom: 0;
+    vertical-align: middle;
+  }
+  #bfQuickModeWrapper #menutab #bfFormProperties .bfng-field > :is(input[type="text"], textarea, select) {
+    width: min(32rem, calc(100% - 195px));
+    max-width: calc(100% - 195px);
+    min-width: 0;
+    vertical-align: middle;
+  }
+}

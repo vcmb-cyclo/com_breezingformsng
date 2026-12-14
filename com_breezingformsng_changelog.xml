@@ -3,6 +3,22 @@
     <changelog>
         <element>com_breezingformsng</element>
         <type>component</type>
+        <version>6.1.2-RC8</version>
+        <change>
+            <item>Rename the form availability tab and clarify opening, closing and submission-limit labels while keeping field validation separate.</item>
+            <item>Let administrators choose a thank-you page, with the final page remaining the default.</item>
+            <item>Show dates without times in the administrator form list and give the form title more room than its technical name.</item>
+            <item>Remove the repeated submissions unit beside the maximum submissions field.</item>
+        </change>
+        <fix>
+            <item>Remove internal element numbers from validation messages while keeping links to the affected fields.</item>
+            <item>Identify missing library pieces by their stored names in the form editor warnings.</item>
+            <item>Mark edited page and section HTML in the form editor until it matches the saved content again.</item>
+        </fix>
+    </changelog>
+    <changelog>
+        <element>com_breezingformsng</element>
+        <type>component</type>
         <version>6.1.2-RC7</version>
         <addition>
             <item>Add an installable Stripe add-on plugin for Checkout sessions, signed webhooks and return handling.</item>

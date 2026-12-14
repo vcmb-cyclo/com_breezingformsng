@@ -37,6 +37,54 @@
 
     const pagesOf = (tree) => (tree?.children || []).filter((node) => node.properties?.type === 'page');
 
+    const thankYouSelect = document.getElementById('bfFormThankYouPage');
+    const thankYouEnabled = document.getElementById('bfFormLastPageThankYou');
+    thankYouEnabled?.addEventListener('change', () => {
+        if (thankYouSelect) {
+            thankYouSelect.disabled = !thankYouEnabled.checked;
+        }
+    });
+
+    window.bfngThankYou = {
+        populate(tree, pageLabel = 'Page ') {
+            if (!thankYouSelect) {
+                return;
+            }
+
+            const pages = pagesOf(tree);
+            const last = pages.at(-1);
+            const chosen = pages.find((page) => page.properties.thankYouPage === true);
+            const label = (page) => String(page.properties.title ?? '').trim()
+                || pageLabel.trim() + ' ' + page.properties.pageNumber;
+            const defaultLabel = thankYouSelect.dataset.defaultLabel;
+            const defaultOption = new Option(defaultLabel + (last ? ' — ' + label(last) : ''), '');
+
+            thankYouSelect.replaceChildren(defaultOption);
+            pages.forEach((page) => {
+                const option = new Option(label(page), String(page.properties.pageNumber));
+                option.bfngPage = page;
+                option.selected = page === chosen;
+                thankYouSelect.add(option);
+            });
+            thankYouSelect.disabled = !thankYouEnabled.checked;
+        },
+
+        save(tree) {
+            if (!thankYouSelect) {
+                return;
+            }
+
+            const chosen = thankYouSelect.selectedOptions[0]?.bfngPage;
+            pagesOf(tree).forEach((page) => {
+                if (page === chosen) {
+                    page.properties.thankYouPage = true;
+                } else {
+                    delete page.properties.thankYouPage;
+                }
+            });
+        },
+    };
+
     window.bfngValidity = {
         populate(properties, tree, pageLabel = 'Page ') {
             Object.entries(FIELDS).forEach(([key, id]) => {

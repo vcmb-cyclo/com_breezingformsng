@@ -10,6 +10,8 @@ declare(strict_types=1);
 
 namespace Vcmb\Component\BreezingformsNG\Site\Service\Rendering;
 
+use Vcmb\Component\BreezingformsNG\Site\Service\Rendering\QuickMode\QuickModeThankYouPage;
+
 \defined('_JEXEC') or die;
 
 /**
@@ -30,6 +32,7 @@ final class ValidityPages
     {
         $children = [];
         $numbers = [];
+        $thankYouPage = QuickModeThankYouPage::number($tree);
 
         foreach (\is_array($tree['children'] ?? null) ? $tree['children'] : [] as $child) {
             $old = (int) ($child['properties']['pageNumber'] ?? 0);
@@ -41,11 +44,17 @@ final class ValidityPages
             $new = \count($children) + 1;
             $numbers[$old] = $new;
             $child['properties']['pageNumber'] = $new;
+            if ($thankYouPage !== null) {
+                $child['properties']['thankYouPage'] = $old === $thankYouPage;
+            }
             $child['attributes']['id'] = 'bfQuickModePage' . $new;
             $children[] = $child;
         }
 
         $tree['children'] = $children;
+        if ($thankYouPage !== null && !isset($numbers[$thankYouPage])) {
+            $tree['properties']['lastPageThankYou'] = false;
+        }
 
         return ['tree' => $tree, 'numbers' => $numbers];
     }
@@ -93,13 +102,14 @@ final class ValidityPages
     {
         $all = [];
         $visible = [];
+        $thankYouPage = QuickModeThankYouPage::number($tree);
 
         foreach (\is_array($tree['children'] ?? null) ? $tree['children'] : [] as $child) {
             $number = (int) ($child['properties']['pageNumber'] ?? 0);
             $conditions = $child['properties']['validityPages'] ?? [];
             $all[] = $number;
 
-            if (!\is_array($conditions) || array_filter($conditions, $period->sets(...)) === []) {
+            if ($number === $thankYouPage || !\is_array($conditions) || array_filter($conditions, $period->sets(...)) === []) {
                 $visible[] = $number;
             }
         }

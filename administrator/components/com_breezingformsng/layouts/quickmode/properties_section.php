@@ -95,7 +95,7 @@ use Joomla\CMS\Language\Text;
                                                 );
                                                 ?>
 
-                                                <a href="#bfPropertiesDescriptionModal" data-bs-toggle="modal">
+                                                <a data-bf-html-property="description" href="#bfPropertiesDescriptionModal" data-bs-toggle="modal">
                                                     <?php echo Text::_('COM_BREEZINGFORMSNG_EDIT_DESCRIPTION'); ?>
                                                 </a>
                                                 <iframe id="bfSectionDescriptionPreview" class="bfng-page-intro-preview" sandbox=""
@@ -126,7 +126,7 @@ use Joomla\CMS\Language\Text;
                                                 );
                                                 ?>
 
-                                                <a href="#bfPropertiesDescriptionModal2" data-bs-toggle="modal">
+                                                <a data-bf-html-property="description_translation<?php echo $active_language_code; ?>" href="#bfPropertiesDescriptionModal2" data-bs-toggle="modal">
                                                     <?php echo Text::_('COM_BREEZINGFORMSNG_EDIT_DESCRIPTION'); ?>
                                                 </a>
 
