@@ -26,6 +26,47 @@ final class FormDebugBarTest extends TestCase
 {
     #[RunInSeparateProcess]
     #[PreserveGlobalState(false)]
+    public function testTheBarCannotBorrowAnAdministratorIdentityFromThePreviewUrl(): void
+    {
+        $processor = new class {
+            public object $app;
+            public int $form = 133;
+            public object $formrow;
+        };
+        class_alias($processor::class, 'HTML_facileFormsProcessor');
+        $processor->formrow = (object) ['debug_mode' => 1];
+        $processor->app = new class {
+            public ?object $identity = null;
+
+            public function getIdentity(): ?object
+            {
+                return $this->identity;
+            }
+
+            public function isClient(string $client): bool
+            {
+                return $client === 'site';
+            }
+
+            public function getInput(): never
+            {
+                throw new \LogicException('The preview URL must not supply an administrator identity.');
+            }
+        };
+
+        self::assertNull(FormDebugBar::start($processor, []));
+
+        $processor->app->identity = new class {
+            public function authorise(string $action): bool
+            {
+                return false;
+            }
+        };
+        self::assertNull(FormDebugBar::start($processor, []));
+    }
+
+    #[RunInSeparateProcess]
+    #[PreserveGlobalState(false)]
     public function testSaveUrlRoutesTheActualPageLanguageWithoutHtmlEscaping(): void
     {
         class_alias(DebugBarRouteStub::class, 'Joomla\\CMS\\Router\\Route');
