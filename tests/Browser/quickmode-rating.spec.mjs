@@ -84,7 +84,7 @@ for (const [label, options] of [
     test(`keeps ${label} on one line beside a left label`, async ({ page }) => {
         await page.setViewportSize({ width: 720, height: 600 });
         await open(page, options);
-        await page.addStyleTag({ path: 'media/breezingforms/themes/vcmb_j5b/theme.css' });
+        await page.addStyleTag({ path: 'media/breezingforms/themes/vcmb_j5/theme.css' });
 
         const tops = await page.locator('.bfng-rating label').evaluateAll((labels) =>
             labels.map((node) => Math.round(node.getBoundingClientRect().top)));

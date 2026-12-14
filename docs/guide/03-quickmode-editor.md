@@ -177,12 +177,12 @@ On the form (top item), tab **Advanced**, group "Form Themes", use **Choose a th
 
 **BreezingForms engine** ("BreezingForms Themes"):
 
-- Pick a **Theme** from the list. The list reads the folders in `media/breezingforms/themes/`. In the package these are: aqua, breeze, default, glossy_blue, glossy_gray, qmtheme, vcmb_j5, vcmb_j5b, vcmb_j6.
+- Pick a **Theme** from the list. The list reads the folders in `media/breezingforms/themes/`. In the package these are: aqua, breeze, default, glossy_blue, glossy_gray, qmtheme, vcmb_j5, vcmb_j6.
 - This is the Classic renderer (the original BreezingForms look, independent of Bootstrap).
 
 **Bootstrap engine** ("Bootstrap Themes"):
 
-- Pick a **Theme**: "Default", "carte" (shipped with the component), plus any folder you place in `media/breezingforms/themes-bootstrap5/`.
+- Pick a **Theme**: "Default", "carte" (shipped with the component), `vcmb_j5b` (Bootstrap rendering with the VCMB J5 palette), plus any folder you place in `media/breezingforms/themes-bootstrap5/`.
 - **Enable one-page Layout**: Yes uses the **OnePage** renderer instead of the regular Bootstrap one. With it, the whole form is shown on one screen, and file uploads are forced to the HTML5 type.
 - **Labels Top**: all labels above their fields.
 - **Use page intro accentuation**: highlights the page intro.

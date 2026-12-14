@@ -5,7 +5,7 @@ const field = (name, control, hint = '') => `<section class="bfElemWrap bfLabelL
     <label><span class="editlinktip hasTooltip"><span class="bfTooltip">&nbsp;</span></span>${name}</label>${control}
     ${hint && `<small class="bfHint">${hint}</small>`}</section>`;
 const button = (name, label) => `<button type="button" class="btn btn-primary ${name} button"><span>${label}</span></button>`;
-const markup = `<div class="bfFormDiv" data-bf-theme="vcmb_j5b"><form class="bfQuickMode">
+const markup = `<div class="bfFormDiv" data-bf-theme="vcmb_j5"><form class="bfQuickMode">
     <span class="bfErrorMessage"><div class="bfError">Please enter your name.</div></span>
     <fieldset><legend>Details</legend>
         ${field('text', '<input id="text" type="text">', 'As on your identity card')}
@@ -24,7 +24,7 @@ const open = async (page, scheme = 'light') => {
         <style>.btn { padding: 6px 12px; } .btn-primary { background: #2a69b8; color: #fff; }</style></head>
         <body>${markup}</body></html>`);
     await page.addStyleTag({ path: 'components/com_breezingformsng/themes/quickmode/system.css' });
-    await page.addStyleTag({ path: 'media/breezingforms/themes/vcmb_j5b/theme.css' });
+    await page.addStyleTag({ path: 'media/breezingforms/themes/vcmb_j5/theme.css' });
 };
 
 const height = async (page, selector) => (await page.locator(selector).boundingBox()).height;

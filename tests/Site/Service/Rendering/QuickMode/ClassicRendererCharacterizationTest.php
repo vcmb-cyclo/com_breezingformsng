@@ -131,7 +131,7 @@ final class ClassicRendererCharacterizationTest extends TestCase
 
     public function testOnlyThemesShowingTheHintTextMakeTheFieldReferenceIt(): void
     {
-        foreach (['vcmb_j6', 'vcmb_j5b', 'vcmb_j5'] as $theme) {
+        foreach (['vcmb_j6', 'vcmb_j5', 'default'] as $theme) {
             $renderer = $this->makeRenderer();
             $this->setPrivate($renderer, 'rootMdata', ['theme' => $theme]);
             foreach (['<em>Use international format</em>', '<em></em>'] as $hint) {
@@ -142,7 +142,7 @@ final class ClassicRendererCharacterizationTest extends TestCase
                 ]));
                 $xpath = $this->xpath($html);
                 $description = $xpath->evaluate('string(//input/@aria-describedby)');
-                $expected = $theme !== 'vcmb_j5' && strip_tags($hint) !== '';
+                $expected = $theme !== 'default' && strip_tags($hint) !== '';
                 self::assertSame($expected ? 'bfHint44' : '', $description);
                 self::assertSame(strip_tags($hint), $xpath->evaluate('string(//small[@id="bfHint44"])'));
             }

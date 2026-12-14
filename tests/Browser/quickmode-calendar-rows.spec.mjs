@@ -8,7 +8,7 @@ const calendar = `<div class="field-calendar" style="float: left; width: 80%"><i
 const responsive = `<span class="bfElementGroupNoWrap"><input class="ff_elem bfCalendarInput" type="text" style="width: 65%">
     <button type="button" class="bfCalendar btn">...</button></span>`;
 
-for (const theme of ['vcmb_j5', 'vcmb_j5b', 'vcmb_j6', 'default']) {
+for (const theme of ['vcmb_j5', 'vcmb_j6', 'default']) {
     test(`keeps each calendar on its own row with ${theme}`, async ({ page }) => {
         await page.setViewportSize({ width: 1300, height: 600 });
         await page.setContent(`<!doctype html><html><head><meta charset="utf-8"></head><body><div class="bfFormDiv" data-bf-theme="${theme}">

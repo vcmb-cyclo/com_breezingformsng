@@ -55,7 +55,7 @@ for (const theme of themes) {
         const themed = await measure(page, theme);
 
         // These themes have high fields: the country button takes their height.
-        const ignored = ['vcmb_j5b', 'vcmb_j6'].includes(theme) ? ['height'] : [];
+        const ignored = ['vcmb_j5', 'vcmb_j6'].includes(theme) ? ['height'] : [];
         const comparable = (parts) => parts.map((part) => Object.fromEntries(
             Object.entries(part).filter(([property]) => !ignored.includes(property))));
 

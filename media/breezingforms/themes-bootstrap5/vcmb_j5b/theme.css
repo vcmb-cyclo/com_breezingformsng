@@ -1,0 +1,164 @@
+/* VCMB J5B: Bootstrap 5 theme with the VCMB J5 palette. */
+.bfQuickMode {
+    --vcmb-surface: light-dark(#eff5fa, #1f2d3d);
+    --vcmb-field: light-dark(#fff, #111a24);
+    --vcmb-ink: light-dark(#212529, #e4ecf5);
+    --vcmb-line: light-dark(#767676, #8799ab);
+    --vcmb-border: light-dark(#ccc, #3b4b5e);
+    --vcmb-primary: light-dark(#5b8cc5, #8ab8ee);
+    --vcmb-primary-ink: light-dark(#fff, #111a24);
+    --vcmb-danger: light-dark(#a01515, #ffb3bb);
+    --vcmb-danger-surface: light-dark(#ffeded, #3a1720);
+    --vcmb-muted: light-dark(#4f5b66, #b9c7d6);
+    color: var(--vcmb-ink);
+    color-scheme: light;
+}
+
+[data-bs-theme="dark"] .bfQuickMode { color-scheme: dark; }
+[data-bs-theme="light"] .bfQuickMode { color-scheme: light; }
+
+@media (prefers-color-scheme: dark) {
+    .bfQuickMode { color-scheme: dark; }
+}
+
+.bfQuickMode {
+    color: var(--vcmb-ink);
+}
+
+.bfQuickMode fieldset,
+.bfQuickMode .bf-form-inline,
+.bfQuickMode .bf-form-group,
+.bfQuickMode section.bfElemWrap {
+    width: 100%;
+}
+
+.bfQuickMode fieldset {
+    background: transparent;
+    border: 0;
+    margin: 0 0 1.5rem;
+    padding: 0;
+}
+
+.bfQuickMode fieldset > legend {
+    background: transparent;
+    border: 0;
+    color: var(--vcmb-ink);
+    font-size: 1.35rem;
+    font-weight: 400;
+    margin: 0 0 .75rem;
+    padding: 0;
+}
+
+.bfQuickMode .bf-form-inline,
+.bfQuickMode .bf-form-group {
+    display: block;
+}
+
+.bfQuickMode .bf-form-inline .bf-form-group {
+    display: grid !important;
+    column-gap: 1rem;
+    grid-template-columns: minmax(9rem, 30%) minmax(0, 1fr);
+    align-items: center;
+}
+
+.bfQuickMode .bf-form-inline .bf-form-group > .form-label {
+    grid-column: 1;
+    grid-row: 1;
+    margin-bottom: 0;
+    width: auto;
+}
+
+.bfQuickMode .bf-form-inline .bf-form-group > .form-control,
+.bfQuickMode .bf-form-inline .bf-form-group > .form-select,
+.bfQuickMode .bf-form-inline .bf-form-group > .form-control-color {
+    grid-column: 2;
+    grid-row: 1;
+    display: block !important;
+    min-width: 0;
+    width: 100%;
+}
+
+/* The debug name is inserted before the label. Keep the phone tag at the right
+   of its label instead of letting it become the first grid cell. */
+.bfQuickMode .bf-form-inline .bf-form-group:has(.iti) {
+    position: relative;
+}
+
+.bfQuickMode .bf-form-inline .bf-form-group:has(.iti) > .bfng-debug-field {
+    justify-self: end;
+    grid-column: 2;
+    grid-row: 1;
+    margin-inline-end: 0;
+    position: relative;
+    z-index: 1;
+}
+
+.bfQuickMode .bf-form-inline .bf-form-group:has(.iti) .iti {
+    grid-column: 2;
+    grid-row: 1;
+    margin-inline-start: 0;
+    width: 100%;
+}
+
+@media (max-width: 575.98px) {
+    .bfQuickMode .bf-form-inline .bf-form-group {
+        display: block !important;
+    }
+
+    .bfQuickMode .bf-form-inline .bf-form-group > .form-label {
+        display: block !important;
+        margin-bottom: .35rem;
+    }
+}
+
+.bfQuickMode section.bfElemWrap {
+    background: var(--vcmb-surface);
+    border: 0;
+    border-radius: .375rem;
+    margin-bottom: 1rem;
+    padding: .25rem;
+}
+
+.bfQuickMode .form-control,
+.bfQuickMode .form-select,
+.bfQuickMode .form-control-color {
+    background-color: var(--vcmb-field);
+    border-color: var(--vcmb-line);
+    color: var(--vcmb-ink);
+}
+
+.bfQuickMode .form-control:focus,
+.bfQuickMode .form-select:focus {
+    border-color: var(--vcmb-primary);
+    box-shadow: 0 0 0 .25rem color-mix(in srgb, var(--vcmb-primary) 25%, transparent);
+}
+
+.bfQuickMode .btn-primary {
+    --bs-btn-bg: var(--vcmb-primary);
+    --bs-btn-border-color: var(--vcmb-primary);
+    --bs-btn-color: var(--vcmb-primary-ink);
+    --bs-btn-hover-bg: color-mix(in srgb, var(--vcmb-primary) 85%, #000);
+    --bs-btn-hover-border-color: color-mix(in srgb, var(--vcmb-primary) 85%, #000);
+    --bs-btn-hover-color: var(--vcmb-primary-ink);
+    background-color: var(--vcmb-primary);
+    border-color: var(--vcmb-primary);
+    color: var(--vcmb-primary-ink);
+}
+
+.bfQuickMode .bfErrorMessage {
+    background: var(--vcmb-danger-surface);
+    border-left: .25rem solid var(--vcmb-danger);
+    color: var(--vcmb-danger);
+    padding: .75rem 1rem;
+}
+
+.bfQuickMode .bfHint,
+.bfQuickMode .form-text {
+    color: var(--vcmb-muted);
+}
+
+.bfQuickMode input:disabled,
+.bfQuickMode select:disabled,
+.bfQuickMode textarea:disabled {
+    background-color: var(--vcmb-surface);
+}

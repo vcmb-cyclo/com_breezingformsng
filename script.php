@@ -3603,6 +3603,7 @@ class com_breezingformsngInstallerScript implements InstallerScriptInterface
         $this->removeObsoleteSystemPlugin();
         $this->removeObsoleteComponentFiles();
         $this->removeObsoleteCaptchaLibrary();
+        $this->removeObsoleteVcmbJ5bTheme();
         $this->log(
             'Legacy BreezingForms component cleanup completed in safe mode; uninstall hooks intentionally skipped.'
         );
@@ -3642,6 +3643,29 @@ class com_breezingformsngInstallerScript implements InstallerScriptInterface
                 $e->getMessage(),
                 Log::ERROR
             );
+        }
+    }
+
+    private function removeObsoleteVcmbJ5bTheme(): void
+    {
+        $directory = JPATH_SITE . '/media/breezingforms/themes/vcmb_j5b';
+
+        if (!is_link($directory) && !Folder::exists($directory)) {
+            return;
+        }
+
+        try {
+            // Remove a deployment symlink itself, never its target.
+            $deleted = is_link($directory) ? File::delete($directory) : Folder::delete($directory);
+
+            if (!$deleted) {
+                $this->log(Text::sprintf('JLIB_FILESYSTEM_ERROR_FOLDER_DELETE', $directory), Log::ERROR);
+                return;
+            }
+
+            $this->log('Obsolete directory removed: ' . $directory);
+        } catch (FilesystemException | \UnexpectedValueException $e) {
+            $this->log($e->getMessage(), Log::ERROR);
         }
     }
 
