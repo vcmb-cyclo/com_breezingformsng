@@ -914,7 +914,6 @@ float:left;
             $nextPage = QuickModeThankYouPage::next($pageTree, $pageNumber);
 
             if (!$isThankYouPage) {
-
                 if ($this->rootMdata['pagingInclude'] && $previousPage !== null) {
                     /* translatables */
                     $translatedPreviousLabel = $this->classicTranslation(

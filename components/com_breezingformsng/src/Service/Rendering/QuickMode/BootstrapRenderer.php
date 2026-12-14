@@ -1016,7 +1016,6 @@ class BootstrapRenderer
             $nextPage = QuickModeThankYouPage::next($pageTree, $pageNumber);
 
             if (!$isThankYouPage) {
-
                 echo '<div class="bfClearfix ' . $this->bsClass('row') . '"></div>';
                 echo '<div class="' . $this->bsClass('form-actions') . '">';
                 echo '<div class="' . $this->bsClass('form-actions-buttons') . '">';

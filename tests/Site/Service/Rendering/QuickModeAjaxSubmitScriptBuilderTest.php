@@ -22,7 +22,15 @@ final class QuickModeAjaxSubmitScriptBuilderTest extends TestCase
     public function testAnArbitraryThankYouPageSuppliesTheAjaxSuccessDialog(): void
     {
         $script = QuickModeAjaxSubmitScriptBuilder::build(
-            'ff_form7', true, '"Error"', '"Success"', '"Saved"', '"Unconfirmed"', '"/form"', "\n", 2
+            'ff_form7',
+            true,
+            '"Error"',
+            '"Success"',
+            '"Saved"',
+            '"Unconfirmed"',
+            '"/form"',
+            "\n",
+            2
         );
         self::assertStringContainsString('var cloned = JQuery("#bfPage2").clone();', $script);
         self::assertStringContainsString('html(cloned.html())', $script);

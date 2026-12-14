@@ -854,8 +854,8 @@ var toggleFieldsArray = ' . $this->toggleFields . ';
                                 $this->language_tag,
                                 $this->bsClass('form-control') . ' ff_elem inputbox',
                                 $tabIndex . $onclick . $onblur . $onchange . $onfocus . $onselect . $readonly,
-                                ' '
-                                , true
+                                ' ',
+                                true
                             );
                         }
                         echo '</div>';
@@ -1080,7 +1080,6 @@ var toggleFieldsArray = ' . $this->toggleFields . ';
             $nextPage = QuickModeThankYouPage::next($pageTree, $pageNumber);
 
             if (!$isThankYouPage) {
-
                 echo '<div class="bfClearfix ' . $this->bsClass('row') . '"></div>';
                 echo '<div class="' . $this->bsClass('form-actions') . '">';
                 echo '<div class="' . $this->bsClass('form-actions-buttons') . '">';
