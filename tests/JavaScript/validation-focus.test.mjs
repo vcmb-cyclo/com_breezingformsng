@@ -22,6 +22,7 @@ namespace {
         public function trim(string $value): bool { return trim($value) !== ''; }
     }
     require 'components/com_breezingformsng/src/Service/Scripting/RequestParameterJavascript.php';
+    require 'components/com_breezingformsng/src/Service/Rendering/QuickMode/QuickModeThankYouPage.php';
     require 'components/com_breezingformsng/src/Service/Scripting/ScriptingEngine.php';
     $ff_request = [];
     $processor = new HTML_facileFormsProcessor();
@@ -49,12 +50,24 @@ namespace {
             'script3cond' => 2, 'script3msg' => ''],
     ];
     $processor->rowcount = count($processor->rows);
+    if (($argv[1] ?? '') === 'thank-you') {
+        $processor->formrow->template_code = base64_encode(json_encode([
+            'properties' => ['lastPageThankYou' => true],
+            'children' => [
+                ['properties' => ['pageNumber' => 1]],
+                ['properties' => ['pageNumber' => 2, 'thankYouPage' => true]],
+                ['properties' => ['pageNumber' => 3]],
+            ],
+        ]));
+        $processor->formrow->pages = 3;
+        $processor->rows[1]->page = 2;
+    }
     $library = [];
     (new \Vcmb\Component\BreezingformsNG\Site\Service\Scripting\ScriptingEngine($processor))
         ->loadBuiltins($library);
     $wanted = ['ff_validationFocus', 'ff_getPageByName', 'ff_getElementByName',
         'ff_switchpage', 'ff_initialize', 'ff_elements', 'ff_currentpage', 'ff_validationFocusName',
-        'ff_validation'];
+        'ff_validation', 'bfInputPage'];
     foreach ($library as [$name, $script]) {
         if (in_array($name, $wanted, true)) {
             echo $script . "\n";
@@ -64,7 +77,7 @@ namespace {
 `;
 const script = execFileSync('php', ['-r', php], { encoding: 'utf8' });
 
-function formContext(currentPage = 1) {
+function formContext(currentPage = 1, generatedScript = script) {
     const state = { name: 'Edited name', choice: 'new choice', initializations: 0, focused: 0 };
     const pages = { bfPage1: { style: {} }, bfPage2: { style: {} } };
     const email = { name: 'ff_nm_Email[]', focus() { state.focused++; } };
@@ -86,7 +99,7 @@ function formContext(currentPage = 1) {
             state.choice = 'stored choice';
         },
     };
-    runInNewContext(script, context);
+    runInNewContext(generatedScript, context);
     context.ff_currentpage = currentPage;
     return { context, state, pages };
 }
@@ -147,4 +160,14 @@ test('validation summaries omit internal element IDs and retain message numbers,
     assert.equal(state.focused, 1);
     assert.equal(state.initializations, 0);
     assert.equal(state.choice, 'new choice');
+});
+
+test('a completion page in the middle is skipped by navigation and aggregate validation', () => {
+    const generated = execFileSync('php', ['-r', php, 'thank-you'], { encoding: 'utf8' });
+    const { context } = formContext(1, generated);
+    context.ff_Email_validation = () => '';
+    context.ff_Choice_validation = () => { throw new Error('Completion field must not be validated'); };
+    assert.equal(context.bfInputPage(1, 1), 3);
+    assert.equal(context.bfInputPage(3, -1), 1);
+    assert.equal(context.ff_validation(0), '');
 });

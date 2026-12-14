@@ -237,6 +237,12 @@ class BootstrapRenderer
         return QuickModeEditorValueBuilder::build($editor);
     }
 
+    /** @return array<string, mixed> */
+    private function pageRoutingTree(): array
+    {
+        return ['properties' => $this->rootMdata, 'children' => $this->dataObject['children'] ?? []];
+    }
+
     public function __construct(HTML_facileFormsProcessor $p, ?string $theme = null)
     {
         $this->p = $p;
@@ -341,7 +347,8 @@ class BootstrapRenderer
             echo QuickModeProgressMarkupBuilder::build(
                 $this->bsClass('progress'),
                 $this->bsClass('bar'),
-                (bool) $this->rootMdata['lastPageThankYou']
+                QuickModeThankYouPage::number($this->pageRoutingTree()) !== null,
+                QuickModeThankYouPage::inputPages($this->pageRoutingTree())
             );
         }
 
@@ -484,9 +491,9 @@ class BootstrapRenderer
                 $display = ' style="display:none;"';
                 if ($this->p->app->getInput()->getInt('ff_form_submitted', 0) == 0 && (int) $this->p->page == $parentPage['pageNumber']) {
                     $display = '';
-                } elseif ($this->p->app->getInput()->getInt('ff_form_submitted', 0) == 1 && $this->rootMdata['lastPageThankYou'] && $parentPage['pageNumber'] == count($this->dataObject['children'])) {
+                } elseif ($this->p->app->getInput()->getInt('ff_form_submitted', 0) == 1 && (int) $parentPage['pageNumber'] === QuickModeThankYouPage::number($this->pageRoutingTree())) {
                     $display = '';
-                } elseif ($this->p->app->getInput()->getInt('ff_form_submitted', 0) == 1 && false == $this->rootMdata['lastPageThankYou'] && $parentPage['pageNumber'] == 1) {
+                } elseif ($this->p->app->getInput()->getInt('ff_form_submitted', 0) == 1 && QuickModeThankYouPage::number($this->pageRoutingTree()) === null && $parentPage['pageNumber'] == QuickModeThankYouPage::firstInputPage($this->pageRoutingTree())) {
                     $display = '';
                 }
 
@@ -1002,22 +1009,19 @@ class BootstrapRenderer
                 echo '</section>' . "\n";
             }
         } elseif (isset($dataObject['properties']) && $dataObject['properties']['type'] == 'page') {
-            $isLastPage = false;
-            if ($this->rootMdata['lastPageThankYou'] && $dataObject['properties']['pageNumber'] == count($this->dataObject['children']) && count($this->dataObject['children']) > 1) {
-                $isLastPage = true;
-            }
+            $pageTree = $this->pageRoutingTree();
+            $pageNumber = (int) $dataObject['properties']['pageNumber'];
+            $isThankYouPage = $pageNumber === QuickModeThankYouPage::number($pageTree);
+            $previousPage = QuickModeThankYouPage::previous($pageTree, $pageNumber);
+            $nextPage = QuickModeThankYouPage::next($pageTree, $pageNumber);
 
-            if (!$isLastPage) {
-                $last = 0;
-                if ($this->rootMdata['lastPageThankYou']) {
-                    $last = 1;
-                }
+            if (!$isThankYouPage) {
 
                 echo '<div class="bfClearfix ' . $this->bsClass('row') . '"></div>';
                 echo '<div class="' . $this->bsClass('form-actions') . '">';
                 echo '<div class="' . $this->bsClass('form-actions-buttons') . '">';
 
-                if ($this->rootMdata['pagingInclude'] && $dataObject['properties']['pageNumber'] > 1) {
+                if ($this->rootMdata['pagingInclude'] && $previousPage !== null) {
                     /* translatables */
                     if (isset($this->rootMdata['pagingPrevLabel_translation' . $this->language_tag]) && $this->rootMdata['pagingPrevLabel_translation' . $this->language_tag] != '') {
                         $this->rootMdata['pagingPrevLabel'] = $this->rootMdata['pagingPrevLabel_translation' . $this->language_tag];
@@ -1026,7 +1030,7 @@ class BootstrapRenderer
                     echo '<button type="button" class="bfPrevButton ' . $this->bsClass('btn') . ' ' . $this->bsClass('btn-primary') . ' ' . $this->bsClass('float-start') . ' button' . $this->fadingClass . '" type="submit" onclick="' . $this->quickModePagingActionBuilder()->previous() . '" value="' . htmlentities(trim($this->rootMdata['pagingPrevLabel']), ENT_QUOTES, 'UTF-8') . '"><span>' . htmlentities(trim($this->rootMdata['pagingPrevLabel']), ENT_QUOTES, 'UTF-8') . '</span></button>' . "\n";
                 }
 
-                if ($this->rootMdata['pagingInclude'] && $dataObject['properties']['pageNumber'] < count($this->dataObject['children']) - $last) {
+                if ($this->rootMdata['pagingInclude'] && $nextPage !== null) {
                     /* translatables */
                     if (isset($this->rootMdata['pagingNextLabel_translation' . $this->language_tag]) && $this->rootMdata['pagingNextLabel_translation' . $this->language_tag] != '') {
                         $this->rootMdata['pagingNextLabel'] = $this->rootMdata['pagingNextLabel_translation' . $this->language_tag];
@@ -1036,7 +1040,7 @@ class BootstrapRenderer
                 }
 
                 $callSubmit = $this->quickModeSubmitActionBuilder()->build(false, $this->hasFlashUpload);
-                if ($this->rootMdata['submitInclude'] && $dataObject['properties']['pageNumber'] + 1 > count($this->dataObject['children']) - $last) {
+                if ($this->rootMdata['submitInclude'] && $nextPage === null) {
                     /* translatables */
                     if (isset($this->rootMdata['submitLabel_translation' . $this->language_tag]) && $this->rootMdata['submitLabel_translation' . $this->language_tag] != '') {
                         $this->rootMdata['submitLabel'] = $this->rootMdata['submitLabel_translation' . $this->language_tag];
@@ -1045,7 +1049,7 @@ class BootstrapRenderer
                     echo '<button type="button" id="bfSubmitButton" class="bfSubmitButton ' . $this->bsClass('btn') . ' ' . $this->bsClass('btn-primary') . ' ' . $this->bsClass('float-end') . ' button' . $this->fadingClass . '" onclick="this.disabled=true;if(typeof bf_htmltextareainit != \'undefined\'){ bf_htmltextareainit() }if(document.getElementById(\'bfPaymentMethod\')){document.getElementById(\'bfPaymentMethod\').value=\'\';};' . $callSubmit . ';" value="' . htmlentities(trim($this->rootMdata['submitLabel']), ENT_QUOTES, 'UTF-8') . '"><span>' . htmlentities(trim($this->rootMdata['submitLabel']), ENT_QUOTES, 'UTF-8') . '</span></button>' . "\n";
                 }
 
-                if ($this->rootMdata['cancelInclude'] && $dataObject['properties']['pageNumber'] + 1 > count($this->dataObject['children']) - $last) {
+                if ($this->rootMdata['cancelInclude'] && $nextPage === null) {
                     /* translatables */
                     if (isset($this->rootMdata['cancelLabel_translation' . $this->language_tag]) && $this->rootMdata['cancelLabel_translation' . $this->language_tag] != '') {
                         $this->rootMdata['cancelLabel'] = $this->rootMdata['cancelLabel_translation' . $this->language_tag];

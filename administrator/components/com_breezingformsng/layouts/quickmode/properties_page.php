@@ -63,7 +63,7 @@ use Joomla\CMS\Language\Text;
                                                 );
                                                 ?>
 
-                                                <a href="#bfPropertiesIntroModal" class="btn btn-sm btn-outline-primary bfng-page-edit" data-bs-toggle="modal">
+                                                <a data-bf-html-property="pageIntro" href="#bfPropertiesIntroModal" class="btn btn-sm btn-outline-primary bfng-page-edit" data-bs-toggle="modal">
                                                     <?php echo Text::_('COM_BREEZINGFORMSNG_EDIT_INTRO'); ?>
                                                 </a>
                                                 <div id="bfPageIntroPreviewFrame" class="bfng-page-intro-preview-frame" hidden>
@@ -96,7 +96,7 @@ use Joomla\CMS\Language\Text;
                                                 );
                                                 ?>
 
-                                                <a href="#bfPropertiesIntroModal2" class="btn btn-sm btn-outline-primary bfng-page-edit" data-bs-toggle="modal">
+                                                <a data-bf-html-property="pageIntro_translation<?php echo $active_language_code; ?>" href="#bfPropertiesIntroModal2" class="btn btn-sm btn-outline-primary bfng-page-edit" data-bs-toggle="modal">
                                                     <?php echo Text::_('COM_BREEZINGFORMSNG_EDIT_INTRO'); ?>
                                                 </a>
 

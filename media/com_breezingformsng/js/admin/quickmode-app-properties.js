@@ -2349,6 +2349,7 @@ JQuery(document).on('change', 'input[name="bfStripeReturnMode"]', function () {
                     mdata.useDefaultErrors = true;
                     mdata.useBalloonErrors = false;
                     mdata.lastPageThankYou = JQuery('#bfFormLastPageThankYou').prop('checked');
+                    window.bfngThankYou.save(appScope.dataObject);
                     mdata.rollover = JQuery('#bfElementAdvancedRollover').prop('checked');
                     mdata.rolloverColor = JQuery('#bfElementAdvancedRolloverColor').val();
                     mdata.toggleFields = JQuery('#bfElementAdvancedToggleFields').val();
@@ -2356,13 +2357,7 @@ JQuery(document).on('change', 'input[name="bfStripeReturnMode"]', function () {
                     mdata.antiSpamHoneypot = JQuery('#bfAntiSpamHoneypot').prop('checked');
                     mdata.antiSpamMinFillSeconds = Math.max(0, Math.min(3600, parseInt(JQuery('#bfAntiSpamMinFillSeconds').val(), 10) || 0));
                     mdata.antiSpamMaxPerHour = Math.max(0, Math.min(1000, parseInt(JQuery('#bfAntiSpamMaxPerHour').val(), 10) || 0));
-                    var pagesSize = JQuery('#bfQuickModeRoot').children("ul").children("li").length;
-                    if (mdata.lastPageThankYou && pagesSize > 1) {
-                        mdata.submittedScriptCondidtion = 2;
-                        mdata.submittedScriptCode = 'function ff_' + mdata.name + '_submitted(status, message){if(status==0){ff_switchpage(' + pagesSize + ');}else{alert(message);}}';
-                    } else {
-                        mdata.submittedScriptCondidtion = -1;
-                    }
+                    appScope.treeModel.updateThankYouPage(appScope.treeModel.getChildren(appScope.dataObject).length);
                     // item.data.title is what the tree actually displays
                     // (toJsTreeNode()'s text field) - previously only synced by
                     // populateFormProperties() (i.e. the *next* time the root is
@@ -2399,6 +2394,7 @@ JQuery(document).on('change', 'input[name="bfStripeReturnMode"]', function () {
 
                         JQuery('#bfElementAdvancedFadeIn').prop('checked', mdata.fadeIn);
                         JQuery('#bfFormLastPageThankYou').prop('checked', mdata.lastPageThankYou);
+                        window.bfngThankYou.populate(appScope.dataObject, BFQMConfig.labels['COM_BREEZINGFORMSNG_PAGE']);
                         var errorsInPage = mdata.showErrorSummary === false ? 'fields' : 'page';
                         JQuery('#bfElementAdvancedErrorDisplay').val(mdata.useErrorAlerts ? 'alert' : errorsInPage);
 

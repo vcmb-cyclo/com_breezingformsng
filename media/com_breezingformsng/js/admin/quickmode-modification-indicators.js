@@ -1,4 +1,4 @@
-import { quickmodeNodeIsModified } from 'com_breezingformsng.quickmode-history';
+import { indexQuickmodeTree, quickmodeNodeIsModified } from 'com_breezingformsng.quickmode-history';
 
 /** Attach the editor's property and tree change indicators to its app instance. */
 export function installQuickmodeModificationIndicators(appScope, history) {
@@ -50,6 +50,7 @@ export function installQuickmodeModificationIndicators(appScope, history) {
     };
 
     appScope.restoreModifiedPropertyFields = function () {
+        appScope.refreshHtmlModificationIndicators();
         var selected = appScope.selectedTreeElement;
         var values = selected ? originalPropertyFields.get(selected.attributes.id) : null;
 
@@ -63,6 +64,20 @@ export function installQuickmodeModificationIndicators(appScope, history) {
             if (target) {
                 appScope.rememberModifiedPropertyField(target);
             }
+        });
+    };
+
+    appScope.refreshHtmlModificationIndicators = function () {
+        var selected = appScope.selectedTreeElement;
+        var original = history.baseline && selected
+            ? indexQuickmodeTree(history.baseline).get(selected.attributes.id)?.node
+            : null;
+
+        document.querySelectorAll('[data-bf-html-property]').forEach(function (link) {
+            var key = link.dataset.bfHtmlProperty;
+            var modified = Boolean(selected && history.baseline)
+                && String(selected.properties[key] || '') !== String(original?.properties[key] || '');
+            link.classList.toggle('bfng-field-modified', modified);
         });
     };
 
@@ -94,6 +109,7 @@ export function installQuickmodeModificationIndicators(appScope, history) {
     };
 
     appScope.refreshModificationIndicators = function () {
+        appScope.refreshHtmlModificationIndicators();
         appScope.refreshScriptBadge();
         var selected = appScope.selectedTreeElement;
         var instance = JQuery('#bfElementExplorer').jstree(true);

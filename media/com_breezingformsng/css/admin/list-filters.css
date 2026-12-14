@@ -41,3 +41,35 @@
 	order: 4;
 	margin-inline-start: auto;
 }
+
+/* Limit only the technical form-name column; leave Joomla's other columns alone. */
+#formList {
+	width: 100%;
+}
+
+#formList :is(th, td) {
+	padding: .5rem .55rem;
+}
+
+#formList :is(th, td):is(:nth-child(6), :nth-child(7), :nth-child(8), :nth-child(9)) {
+	padding-inline: .3rem;
+}
+
+#formList .bfng-form-name {
+	width: 13rem !important;
+	max-width: 13rem;
+	overflow-wrap: anywhere;
+}
+
+#formList .bfng-form-title {
+	width: 18rem !important;
+	max-width: 18rem;
+	overflow-wrap: anywhere;
+}
+
+#formList :is(th, td):nth-child(12) {
+	width: 10rem;
+	white-space: nowrap;
+}
+
+

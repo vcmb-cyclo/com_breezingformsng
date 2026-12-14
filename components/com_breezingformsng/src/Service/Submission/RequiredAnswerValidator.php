@@ -10,6 +10,8 @@ declare(strict_types=1);
 
 namespace Vcmb\Component\BreezingformsNG\Site\Service\Submission;
 
+use Vcmb\Component\BreezingformsNG\Site\Service\Rendering\QuickMode\QuickModeThankYouPage;
+
 /**
  * Server-side check of the required select, radio and number fields.
  *
@@ -48,13 +50,14 @@ final class RequiredAnswerValidator
         $root = \is_array($tree['properties'] ?? null) ? $tree['properties'] : [];
         $pages = \is_array($tree['children'] ?? null) ? array_values($tree['children']) : [];
         // The thank-you page is shown after the submission: nothing on it is posted.
-        if (\count($pages) > 1 && !empty($root['lastPageThankYou'])) {
-            array_pop($pages);
-        }
+        $thankYouPage = QuickModeThankYouPage::number($tree);
         $rules = \is_string($root['toggleFields'] ?? null) ? $root['toggleFields'] : '';
 
         // Direct children of a page only: a section can be hidden as a whole.
-        foreach ($pages as $page) {
+        foreach ($pages as $index => $page) {
+            if ($thankYouPage !== null && (int) ($page['properties']['pageNumber'] ?? ($index + 1)) === $thankYouPage) {
+                continue;
+            }
             foreach (\is_array($page['children'] ?? null) ? $page['children'] : [] as $node) {
                 $properties = \is_array($node['properties'] ?? null) ? $node['properties'] : [];
                 $name = \is_string($properties['bfName'] ?? null) ? $properties['bfName'] : '';

@@ -17,16 +17,22 @@ namespace Vcmb\Component\BreezingformsNG\Site\Service\Rendering\QuickMode;
 /** Builds the shared Bootstrap QuickMode progress widget. */
 final class QuickModeProgressMarkupBuilder
 {
-    public static function build(mixed $progressClass, mixed $barClass, bool $lastPageThankYou): string
+    /** @param list<int>|null $inputPages */
+    public static function build(mixed $progressClass, mixed $barClass, bool $lastPageThankYou, ?array $inputPages = null): string
     {
+        $calculation = $inputPages === null
+            ? 'var pages = JQuery(".bfPage").length' . ($lastPageThankYou ? '-1' : '') . ';'
+                . 'var result = Math.round(((ff_currentpage-1) / pages)*100);'
+            : 'var inputPages=' . json_encode($inputPages, JSON_THROW_ON_ERROR) . ';'
+                . 'var index=inputPages.indexOf(Number(ff_currentpage));'
+                . 'var result=index<0?100:Math.round(index/Math.max(1,inputPages.length)*100);';
         return '<div class="' . (string) $progressClass . '"><div id="bfProgressBar" class="'
             . (string) $barClass . '"></div></div>
                         <script type="text/javascript">
                         <!--
                         function bfUpdateProgress(){
-                            if(ff_currentpage > 1){
-                                var pages = JQuery(".bfPage").length' . ($lastPageThankYou ? '-1' : '') . ';
-                                var result = Math.round(((ff_currentpage-1) / pages)*100);
+                            if(' . ($inputPages === null ? 'ff_currentpage > 1' : 'true') . '){
+                                ' . $calculation . '
                                 JQuery("#bfProgressBar").css("width",result+"%");
                             }else{
                                 JQuery("#bfProgressBar").css("width","0%");

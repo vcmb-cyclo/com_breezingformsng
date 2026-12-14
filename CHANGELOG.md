@@ -7,11 +7,14 @@ Historical GitHub prerelease notes: [6.1.0 RCs](docs/release-archive/6.1.0-RC.md
 ### Changed
 
 - Rename the form availability tab and clarify opening, closing and submission-limit labels while keeping field validation separate.
+- Let administrators choose a thank-you page, with the final page remaining the default.
+- Show dates without times in the administrator form list and give the form title more room than its technical name.
 
 ### Fixed
 
 - Remove internal element numbers from validation messages while keeping links to the affected fields.
 - Identify missing library pieces by their stored names in the form editor warnings.
+- Mark edited page and section HTML in the form editor until it matches the saved content again.
 
 ## 6.1.2-RC7
 

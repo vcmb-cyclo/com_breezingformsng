@@ -105,6 +105,43 @@ test('renumbers pages and updates the thank-you-page script after removal', () =
     assert.equal(root.properties.submittedScriptCondidtion, -1);
 });
 
+test('a selected thank-you page follows its identity through renumbering and defaults after removal', () => {
+    const root = tree();
+    root.children.push(page('bfQuickModePage3'));
+    const selected = root.children[1];
+    selected.properties.thankYouPage = true;
+    const model = new QuickmodeTreeModel(root);
+
+    model.renumberPages();
+    assert.match(root.properties.submittedScriptCode, /ff_switchpage\(2\)/);
+    model.move('bfQuickModePage2', 'bfQuickModePage1', 'before');
+    model.renumberPages();
+    assert.equal(selected.properties.pageNumber, 1);
+    assert.match(root.properties.submittedScriptCode, /ff_switchpage\(1\)/);
+
+    root.properties.lastPageThankYou = false;
+    model.updateThankYouPage(3);
+    assert.equal(selected.properties.thankYouPage, true);
+    assert.equal(root.properties.submittedScriptCondidtion, -1);
+    root.properties.lastPageThankYou = true;
+    model.updateThankYouPage(3);
+    assert.match(root.properties.submittedScriptCode, /ff_switchpage\(1\)/);
+
+    model.remove(selected.attributes.id);
+    model.renumberPages();
+    assert.match(root.properties.submittedScriptCode, /ff_switchpage\(2\)/);
+});
+
+test('the default thank-you page remains the last page when another page is added', () => {
+    const root = tree();
+    const model = new QuickmodeTreeModel(root);
+    model.renumberPages();
+    assert.match(root.properties.submittedScriptCode, /ff_switchpage\(2\)/);
+    model.insert('bfQuickModeRoot', page('bfQuickModePage3'));
+    model.renumberPages();
+    assert.match(root.properties.submittedScriptCode, /ff_switchpage\(3\)/);
+});
+
 test('supplies spaced page titles and unique names without renaming existing pages', () => {
     const root = tree();
     root.children[0].properties.name = 'page1';

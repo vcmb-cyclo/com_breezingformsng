@@ -103,10 +103,8 @@ final class ValidityPagesTest extends TestCase
             __DIR__ . '/../../../../components/com_breezingformsng/src/Service/Rendering/ValidityGate.php'
         );
 
-        self::assertMatchesRegularExpression(
-            '/lastPageThankYou.*?ff_form_submitted.*?\$this->show\(\$processor, \$tree, \[\$visible\[.*?\], true\)/s',
-            $gate
-        );
+        self::assertStringContainsString('QuickModeThankYouPage::number($tree)', $gate);
+        self::assertStringContainsString('$this->show($processor, $tree, [$thankYouPage], true)', $gate);
     }
 
     public function testTheThankYouScriptFollowsTheLastPage(): void
