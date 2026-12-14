@@ -57,9 +57,9 @@ final class QuickmodeWidgetPresetsTest extends TestCase
         self::assertStringContainsString('mdata.dropZone =', $properties);
         self::assertStringContainsString("'#bfElementTypeFileDropZone'", $properties);
 
-        $app = $this->read('media/com_breezingformsng/js/admin/quickmode-app.js');
+        $elements = $this->read('media/com_breezingformsng/js/admin/quickmode-element-controller.js');
         foreach (['Phone', 'DateTime', 'Country', 'Address'] as $type) {
-            self::assertStringContainsString("case 'bfElementType" . $type . "':", $app);
+            self::assertStringContainsString("case 'bfElementType" . $type . "':", $elements);
         }
     }
 }

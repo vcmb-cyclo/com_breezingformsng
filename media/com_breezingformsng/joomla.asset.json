@@ -145,6 +145,26 @@
     },
 
     {
+      "name": "com_breezingformsng.quickmode-tree-controller",
+      "type": "script",
+      "uri": "media/com_breezingformsng/js/admin/quickmode-tree-controller.js",
+      "dependencies": ["editor-api", "com_breezingformsng.quickmode-tree-model", "com_breezingformsng.quickmode-tree-view", "com_breezingformsng.quickmode-search", "com_breezingformsng.quickmode-clipboard"],
+      "importmap": true,
+      "attributes": {"type": "module"},
+      "version": "auto"
+    },
+
+    {
+      "name": "com_breezingformsng.quickmode-element-controller",
+      "type": "script",
+      "uri": "media/com_breezingformsng/js/admin/quickmode-element-controller.js",
+      "dependencies": ["editor-api"],
+      "importmap": true,
+      "attributes": {"type": "module"},
+      "version": "auto"
+    },
+
+    {
       "name": "com_breezingformsng.quickmode-app",
       "type": "script",
       "uri": "media/com_breezingformsng/js/admin/quickmode-app.js",
@@ -155,6 +175,8 @@
         "com_breezingformsng.quickmode-theme-choice",
         "com_breezingformsng.quickmode-validity",
         "com_breezingformsng.quickmode-app-properties",
+        "com_breezingformsng.quickmode-tree-controller",
+        "com_breezingformsng.quickmode-element-controller",
         "com_breezingformsng.quickmode-clipboard",
         "com_breezingformsng.quickmode-tree-model",
         "com_breezingformsng.quickmode-history",

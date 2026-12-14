@@ -38,6 +38,8 @@ export default [
         // ES modules of the QuickMode editor.
         files: [
             'media/com_breezingformsng/js/admin/quickmode-app.js',
+            'media/com_breezingformsng/js/admin/quickmode-tree-controller.js',
+            'media/com_breezingformsng/js/admin/quickmode-element-controller.js',
             'media/com_breezingformsng/js/admin/quickmode-app-properties.js',
             'media/com_breezingformsng/js/admin/form-mail-template.js',
             'media/com_breezingformsng/js/admin/code-copy.js',
