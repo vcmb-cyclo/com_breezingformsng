@@ -1695,20 +1695,6 @@ float:left;
     }
 
     /**
-     * @return list<mixed>
-     */
-    private function quickModeRootChildren(): array
-    {
-        $this->assertQuickModeTreeNode($this->dataObject);
-
-        if (!isset($this->dataObject['children']) || !is_array($this->dataObject['children'])) {
-            return [];
-        }
-
-        return $this->dataObject['children'];
-    }
-
-    /**
      * @param array<string, mixed> $mdata
      * @return ClassicFieldData
      */

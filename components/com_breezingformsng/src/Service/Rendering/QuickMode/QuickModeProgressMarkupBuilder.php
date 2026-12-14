@@ -18,8 +18,12 @@ namespace Vcmb\Component\BreezingformsNG\Site\Service\Rendering\QuickMode;
 final class QuickModeProgressMarkupBuilder
 {
     /** @param list<int>|null $inputPages */
-    public static function build(mixed $progressClass, mixed $barClass, bool $lastPageThankYou, ?array $inputPages = null): string
-    {
+    public static function build(
+        mixed $progressClass,
+        mixed $barClass,
+        bool $lastPageThankYou,
+        ?array $inputPages = null
+    ): string {
         $calculation = $inputPages === null
             ? 'var pages = JQuery(".bfPage").length' . ($lastPageThankYou ? '-1' : '') . ';'
                 . 'var result = Math.round(((ff_currentpage-1) / pages)*100);'
