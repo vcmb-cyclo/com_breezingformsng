@@ -2198,10 +2198,18 @@ JQuery(document).on('change', 'input[name="bfStripeReturnMode"]', function () {
                 var selectedId = appScope.selectedTreeElement.attributes.id;
                 var selected = appScope.treeModel.find(selectedId);
                 var inserted = false;
+                var target = selected;
+                var insertionIndex = null;
 
-                if (selected && appScope.treeModel.canContain(selected, obj)) {
+                if (selected && appScope.treeModel.getNodeType(selected) === 'element'
+                    && appScope.treeModel.getNodeType(obj) === 'element') {
+                    target = appScope.treeModel.getParent(selectedId);
+                    insertionIndex = target ? target.children.indexOf(selected) + 1 : null;
+                }
+
+                if (target && appScope.treeModel.canContain(target, obj)) {
                     try {
-                        inserted = Boolean(appScope.treeModel.insert(selectedId, obj));
+                        inserted = Boolean(appScope.treeModel.insert(target.attributes.id, obj, insertionIndex));
 
                         if (appScope.treeModel.getNodeType(selected) === 'root') {
                             appScope.treeModel.renumberPages(BFQMConfig.labels['COM_BREEZINGFORMSNG_PAGE']);
