@@ -8,6 +8,7 @@
             <item>Rename the form availability tab and clarify opening, closing and submission-limit labels while keeping field validation separate.</item>
             <item>Let administrators choose a thank-you page, with the final page remaining the default.</item>
             <item>Show dates without times in the administrator form list and give the form title more room than its technical name.</item>
+            <item>Remove the repeated submissions unit beside the maximum submissions field.</item>
         </change>
         <fix>
             <item>Remove internal element numbers from validation messages while keeping links to the affected fields.</item>

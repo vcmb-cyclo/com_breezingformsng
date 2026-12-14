@@ -9,6 +9,7 @@ Historical GitHub prerelease notes: [6.1.0 RCs](docs/release-archive/6.1.0-RC.md
 - Rename the form availability tab and clarify opening, closing and submission-limit labels while keeping field validation separate.
 - Let administrators choose a thank-you page, with the final page remaining the default.
 - Show dates without times in the administrator form list and give the form title more room than its technical name.
+- Remove the repeated submissions unit beside the maximum submissions field.
 
 ### Fixed
 
