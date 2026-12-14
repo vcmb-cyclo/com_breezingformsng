@@ -5,6 +5,7 @@ import { createQuickmodeHistory, indexQuickmodeTree, quickmodeNodeIsModified } f
 // Node has no DOM: the history only needs to find its Undo button.
 const undoButton = { disabled: false };
 globalThis.document = { getElementById: (id) => (id === 'bfUndoButton' ? undoButton : null) };
+globalThis.window = { dispatchEvent() {} };
 
 function tree() {
     return {
@@ -108,4 +109,51 @@ test('does not mark nodes modified before the history baseline exists', () => {
     const app = appWith(tree());
 
     assert.equal(quickmodeNodeIsModified(app, { baseline: null }, app.dataObject.children[0]), false);
+});
+
+test('counts functional undo steps rather than properties, including redo and branches', () => {
+    const app = appWith(tree());
+    const history = createQuickmodeHistory(app);
+    history.initialize();
+    assert.equal(history.getChangeCount(), 0);
+    Object.assign(app.dataObject.children[0].properties, {
+        bfType: 'bfTextarea', label: 'Description', value: '', rows: 5,
+        cols: 40, readonly: false, required: true, logging: true,
+    });
+    history.capture();
+    assert.equal(history.getChangeCount(), 1, 'eight property changes are one action');
+    app.dataObject.children[0].properties.label = 'Details';
+    history.capture();
+    assert.equal(history.getChangeCount(), 2);
+    history.undo();
+    assert.equal(history.getChangeCount(), 1);
+    history.redo();
+    assert.equal(history.getChangeCount(), 2);
+    history.undo();
+    app.dataObject.children[0].properties.label = 'New branch';
+    history.capture();
+    history.redo();
+    assert.equal(history.getChangeCount(), 2);
+    assert.equal(app.dataObject.children[0].properties.label, 'New branch');
+});
+
+test('keeps counting after old undo snapshots are discarded and resets on initialization', () => {
+    const app = appWith(tree());
+    const history = createQuickmodeHistory(app);
+    history.initialize();
+    for (let change = 1; change <= 65; change++) {
+        app.dataObject.properties.title = `Edit ${change}`;
+        history.capture();
+        assert.equal(history.getChangeCount(), change);
+    }
+    assert.equal(history.snapshots.length, 50);
+    history.undo();
+    assert.equal(history.getChangeCount(), 64);
+    history.redo();
+    assert.equal(history.getChangeCount(), 65);
+    history.initialize();
+    assert.equal(history.getChangeCount(), 0);
+    app.dataObject.properties.defaultValue = '';
+    history.absorbDefaults();
+    assert.equal(history.getChangeCount(), 0);
 });

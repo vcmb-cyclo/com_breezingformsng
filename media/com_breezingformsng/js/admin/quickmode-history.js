@@ -42,6 +42,7 @@ export function createQuickmodeHistory(appScope) {
     return {
         snapshots: [],
         index: -1,
+        droppedSteps: 0,
         baseline: null,
         limit: 50,
         clone: function (value) {
@@ -52,6 +53,9 @@ export function createQuickmodeHistory(appScope) {
         },
         isPanelEdited: function () {
             return panelEdited;
+        },
+        getChangeCount: function () {
+            return this.droppedSteps + Math.max(0, this.index);
         },
         setPanelEdited: function (edited) {
             panelEdited = edited;
@@ -66,6 +70,7 @@ export function createQuickmodeHistory(appScope) {
             var snapshot = this.clone(appScope.dataObject);
             this.snapshots = [snapshot];
             this.index = 0;
+            this.droppedSteps = 0;
             this.baseline = this.clone(snapshot);
             this.updateControls();
             appScope.refreshModificationIndicators();
@@ -82,9 +87,11 @@ export function createQuickmodeHistory(appScope) {
             this.snapshots.push(snapshot);
             if (this.snapshots.length > this.limit) {
                 this.snapshots.shift();
+                this.droppedSteps++;
             }
             this.index = this.snapshots.length - 1;
             this.updateControls();
+            window.dispatchEvent(new Event('bfqm:history-captured'));
             appScope.refreshModificationIndicators();
         },
         // Leaving a panel nobody typed in writes defaults the node did not hold

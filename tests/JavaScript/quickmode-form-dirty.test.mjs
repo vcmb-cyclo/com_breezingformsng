@@ -117,7 +117,7 @@ assert.equal(badge.textContent, '1 change', 'one changed option is counted once'
 app.dataObject.properties.title = 'Edited form';
 app.dataObject.children.push({ attributes: { id: 'added' }, properties: {}, children: [] });
 tick();
-assert.equal(badge.textContent, '3 changes', 'a setting, an option and an added node are three changes');
+assert.equal(badge.textContent, '2 changes', 'uncommitted tree changes form one action, in addition to the separate option');
 app.dataObject.properties.title = 'Form';
 app.dataObject.children.pop();
 option.value = 'Original';
@@ -135,18 +135,28 @@ const savedLeave = { prevented: false, preventDefault() { this.prevented = true;
 windowEvents.get('beforeunload')(savedLeave);
 assert.equal(savedLeave.prevented, false, 'successful save navigation is allowed');
 
-// A page removed before another one numbers the remaining one again: one change, not several.
-const page = (number, title, child) => ({
-    attributes: { id: `bfQuickModePage${number}`, class: 'bfQuickModePageClass' },
-    properties: { pageNumber: number, title, name: `Page${number}` },
-    children: [{ attributes: { id: child, class: 'bfQuickModeElementClass' }, properties: { label: child }, children: [] }],
-});
-const rootNode = (...children) => ({ attributes: { id: 'bfQuickModeRoot' }, properties: {}, children });
-const counted = (before, after) => {
-    const scope = { ...context, document: { addEventListener() {}, getElementById: () => null } };
-    runInNewContext(source.replace("document.addEventListener('DOMContentLoaded', function () {", 'globalThis.start = (function () {')
-        .replace('var form = document.forms.bfForm;', 'globalThis.count = (a, b) => treeChanges(a, b).total; var form = null;') + ';start();', scope);
-    return scope.count(before, after);
+// The badge uses the history's action count and one pending panel step.
+const countFunction = source.match(/function countChanges\(options, node\) \{[\s\S]*?\n {4}\}/)[0];
+const history = { steps: 0, pending: false,
+    getChangeCount() { return this.steps; }, isPanelEdited() { return this.pending; } };
+const counterScope = {
+    window: { BFQMApp: { history } },
+    initialOptions: 'saved-options', selectedNodeState: 'saved-panel', committedNodeState: 'saved-panel',
+    changedFields: (before, after) => before === after ? 0 : 8,
 };
-assert.equal(counted(rootNode(page(1, 'A', 'a'), page(2, 'B', 'b')), rootNode(page(1, 'B', 'b'))), 1, 'removing a page');
-assert.equal(counted(rootNode(page(1, 'A', 'a'), page(2, 'B', 'b')), rootNode(page(1, 'B', 'b'), page(2, 'A', 'a'))), 1, 'moving a page');
+runInNewContext(`${countFunction}; globalThis.count = countChanges;`, counterScope);
+history.pending = true;
+assert.equal(counterScope.count('saved-options', 'type-changed'), 1, 'eight pending fields count as one action');
+history.steps = 1;
+history.pending = false;
+counterScope.committedNodeState = 'type-changed';
+assert.equal(counterScope.count('saved-options', 'type-changed'), 1, 'committing does not count the action twice');
+history.steps = 2;
+assert.equal(counterScope.count('saved-options', 'type-changed-again'), 2);
+history.steps = 1;
+assert.equal(counterScope.count('saved-options', 'type-changed'), 1, 'undo reduces the badge by one');
+history.steps = 2;
+assert.equal(counterScope.count('saved-options', 'type-changed-again'), 2, 'redo restores one action');
+history.pending = true;
+assert.equal(counterScope.count('saved-options', 'saved-panel'), 3, 'typing back the original panel is another pending action');
+assert.equal(counterScope.count('changed-options', 'type-changed'), 10, 'options do not also add a pending panel step');

@@ -85,93 +85,6 @@ document.addEventListener('DOMContentLoaded', function () {
         }).map(function (field) { return field[2]; })).size;
     }
 
-    function listNodes(root) {
-        var list = [];
-        (function visit(node, parent) {
-            var entry = { node: node, parent: parent, id: node.attributes?.id, kind: node.attributes?.class, children: [] };
-            list.push(entry);
-            parent?.children.push(entry);
-            (node.children || []).forEach(function (child) { visit(child, entry); });
-        }(root, null));
-        return list;
-    }
-
-    // Pages are numbered again when one is moved or removed: they are recognised
-    // by what they hold, then by their title.
-    function matchNodes(before, after) {
-        var matches = new Map([[after[0], before[0]]]);
-        var free = new Set(before.slice(1));
-        function isPage(entry) { return entry.kind === 'bfQuickModePageClass'; }
-        function shared(left, right) {
-            var ids = new Set(left.children.map(function (child) { return child.id; }));
-            return right.children.filter(function (child) { return ids.has(child.id); }).length;
-        }
-        function pair(entry, test) {
-            if (matches.has(entry)) {
-                return;
-            }
-            var found = Array.from(free).filter(function (other) { return isPage(other) === isPage(entry) && test(other); })
-                .sort(function (left, right) { return shared(right, entry) - shared(left, entry); })[0];
-            if (found) {
-                matches.set(entry, found);
-                free.delete(found);
-            }
-        }
-        var pages = after.filter(isPage);
-        pages.forEach(function (entry) { pair(entry, function (other) { return shared(other, entry) > 0; }); });
-        pages.forEach(function (entry) {
-            pair(entry, function (other) { return other.node.properties?.title === entry.node.properties?.title; });
-        });
-        after.forEach(function (entry) { pair(entry, function (other) { return other.id === entry.id; }); });
-        return matches;
-    }
-
-    // Length of the longest run already in order: the other siblings were moved.
-    function inOrder(positions) {
-        var tails = [];
-        positions.forEach(function (position) {
-            var index = tails.findIndex(function (tail) { return tail > position; });
-            tails[index < 0 ? tails.length : index] = position;
-        });
-        return tails.length;
-    }
-
-    // One change for each node added, removed or moved, and one for each setting of a node.
-    function treeChanges(reference, current) {
-        var before = listNodes(reference);
-        var after = listNodes(current);
-        var matches = matchNodes(before, after);
-        var kept = new Set(matches.values());
-        var pagesChanged = reference.children?.length !== current.children?.length;
-        var byId = new Map();
-        var total = after.filter(function (entry) { return !matches.has(entry) && matches.has(entry.parent); }).length
-            + before.filter(function (entry) { return !kept.has(entry) && kept.has(entry.parent); }).length;
-
-        matches.forEach(function (original, entry) {
-            var old = original.node.properties || {};
-            var now = entry.node.properties || {};
-            var settings = Array.from(new Set(Object.keys(old).concat(Object.keys(now)))).filter(function (key) {
-                // Written by the editor itself when pages are added, moved or removed.
-                if (key === 'pageNumber' || entry.id !== original.id && key === 'name' && /^page\d+$/i.test(now.name)
-                    || pagesChanged && !entry.parent && /^submittedScript(Code|Condidtion)$/.test(key)) {
-                    return false;
-                }
-                return JSON.stringify(old[key]) !== JSON.stringify(now[key]);
-            }).length;
-            byId.set(entry.id, settings);
-            total += settings;
-
-            if (entry.parent && matches.get(entry.parent) !== original.parent) {
-                total++;
-            }
-            var positions = entry.children.filter(function (child) { return matches.get(child)?.parent === original; })
-                .map(function (child) { return original.children.indexOf(matches.get(child)); });
-            total += positions.length - inOrder(positions);
-        });
-
-        return { total: total, byId: byId };
-    }
-
     // quickmode-app.js creates BFQMApp during the load event. Capturing the
     // baseline at DOMContentLoaded would therefore record an empty tree and
     // mark the form as dirty as soon as the QuickMode app is initialized.
@@ -187,6 +100,7 @@ document.addEventListener('DOMContentLoaded', function () {
     var initialStructure = null;
     var selectedNode = null;
     var selectedNodeState = null;
+    var committedNodeState = null;
     var previousTree = null;
     var previousHistoryIndex = null;
     var nodeEdited = false;
@@ -256,13 +170,15 @@ document.addEventListener('DOMContentLoaded', function () {
         }
     }
 
-    function countChanges(options, node, nodeId) {
-        // The history holds the saved tree, completed with the defaults the panels write.
-        var reference = window.BFQMApp.history?.baseline || JSON.parse(initialTree);
-        var tree = treeChanges(reference, window.BFQMApp.dataObject);
-        // A value being typed is not in the tree yet.
-        var typed = changedFields(selectedNodeState, node);
-        return tree.total + changedFields(initialOptions, options) + Math.max(0, typed - (tree.byId.get(nodeId) || 0));
+    function countChanges(options, node) {
+        var history = window.BFQMApp.history;
+        var completed = history?.getChangeCount() || 0;
+        // A pending panel edit is one future undo step, regardless of how many
+        // controls it affects. Once committed, the history already counts it.
+        var pending = history ? history.isPanelEdited() && changedFields(committedNodeState || selectedNodeState, node) > 0
+            : treeState() !== initialTree || changedFields(selectedNodeState, node) > 0;
+        // Options are saved separately and are not part of undo/redo.
+        return completed + Number(pending) + changedFields(initialOptions, options);
     }
 
     function sync() {
@@ -308,7 +224,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 previousTree = tree;
                 previousHistoryIndex = window.BFQMApp.history?.index;
                 var early = userEdited || structure !== initialStructure;
-                var earlyCount = early ? countChanges(options, node, nodeId) : 0;
+                var earlyCount = early ? countChanges(options, node) : 0;
                 showBadge(early, earlyCount);
                 syncSaveButton(early);
                 syncSaveChangeCount(earlyCount);
@@ -344,7 +260,7 @@ document.addEventListener('DOMContentLoaded', function () {
         // must clear the badge and disable Save again.
         var dirty = options !== initialOptions || tree !== initialTree
             || structure !== initialStructure || node !== selectedNodeState;
-        var count = dirty ? countChanges(options, node, nodeId) : 0;
+        var count = dirty ? countChanges(options, node) : 0;
         showBadge(dirty, count);
         syncSaveButton(dirty);
         syncSaveChangeCount(count);
@@ -370,7 +286,19 @@ document.addEventListener('DOMContentLoaded', function () {
     form.addEventListener('change', onFieldEdit);
     window.addEventListener('bfqm:ready', sync);
     window.addEventListener('bfqm:leaving', sync);
-    window.addEventListener('bfqm:selected', sync);
+    function rememberCommittedPanel() {
+        committedNodeState = formState(false);
+    }
+    window.addEventListener('bfqm:history-captured', function () {
+        // Type pickers also create history steps through scripted events.
+        // Do not absorb that first action into the initial saved baseline.
+        userEdited = true;
+        rememberCommittedPanel();
+    });
+    window.addEventListener('bfqm:selected', function () {
+        rememberCommittedPanel();
+        sync();
+    });
     window.addEventListener('load', sync);
     window.addEventListener('bfqm:saved', function () { saved = true; });
     function hasUnsavedChanges() {
