@@ -2,6 +2,33 @@
 
 Historical GitHub prerelease notes: [6.1.0 RCs](docs/release-archive/6.1.0-RC.md) and [6.1.1 RCs](docs/release-archive/6.1.1-RC.md). The Git tags remain available for code comparisons.
 
+## 6.1.2
+
+### Added
+
+- Let administrators select a thank-you page, use account and date values as field defaults, and configure spam protection and form conversion previews.
+- Add form editor undo and redo, a searchable field picker, a Password element shortcut, a Separator element, and page or section actions from the form tree.
+- Add read-only script and piece screens, a searchable default-value picker, and Stripe Checkout integration.
+- Extend MCP form editing with required fields, number constraints, reordering and sections.
+
+### Changed
+
+- Consolidate the administrator tools and About screens into a Dashboard, and make the form editor denser with clearer tabs, controls and HTML editing.
+- Clarify form availability settings and keep the standard or custom message and selected-page behavior.
+- Show only dates in the administrator form list, give titles more room than technical names, and remove the repeated submissions unit beside the maximum.
+- Improve form previews, debug tools, package and extension screens, and form audit workflows.
+
+### Fixed
+
+- Save one-page submissions correctly and preserve entries after validation errors.
+- Keep custom visibility rules working, show field errors without internal element numbers, and mark edited page or section HTML until it matches the saved content.
+- Protect uploads during updates and failed submissions, preserve paid downloads, and identify missing library pieces by name.
+- Correct form editor saving, tree updates, field choices, validation state, and administrator links.
+
+### Security
+
+- Verify Stripe webhook signatures, bind confirmed payments to the expected form and record, and avoid logging submitted personal values.
+
 ## 6.1.2-RC8
 
 ### Changed

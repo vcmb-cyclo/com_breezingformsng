@@ -3,6 +3,32 @@
     <changelog>
         <element>com_breezingformsng</element>
         <type>component</type>
+        <version>6.1.2</version>
+        <addition>
+            <item>Let administrators select a thank-you page, use account and date values as field defaults, and configure spam protection and form conversion previews.</item>
+            <item>Add form editor undo and redo, a searchable field picker, a Password element shortcut, a Separator element, and page or section actions from the form tree.</item>
+            <item>Add read-only script and piece screens, a searchable default-value picker, and Stripe Checkout integration.</item>
+            <item>Extend MCP form editing with required fields, number constraints, reordering and sections.</item>
+        </addition>
+        <change>
+            <item>Consolidate the administrator tools and About screens into a Dashboard, and make the form editor denser with clearer tabs, controls and HTML editing.</item>
+            <item>Clarify form availability settings and keep the standard or custom message and selected-page behavior.</item>
+            <item>Show only dates in the administrator form list, give titles more room than technical names, and remove the repeated submissions unit beside the maximum.</item>
+            <item>Improve form previews, debug tools, package and extension screens, and form audit workflows.</item>
+        </change>
+        <fix>
+            <item>Save one-page submissions correctly and preserve entries after validation errors.</item>
+            <item>Keep custom visibility rules working, show field errors without internal element numbers, and mark edited page or section HTML until it matches the saved content.</item>
+            <item>Protect uploads during updates and failed submissions, preserve paid downloads, and identify missing library pieces by name.</item>
+            <item>Correct form editor saving, tree updates, field choices, validation state, and administrator links.</item>
+        </fix>
+        <security>
+            <item>Verify Stripe webhook signatures, bind confirmed payments to the expected form and record, and avoid logging submitted personal values.</item>
+        </security>
+    </changelog>
+    <changelog>
+        <element>com_breezingformsng</element>
+        <type>component</type>
         <version>6.1.2-RC8</version>
         <change>
             <item>Rename the form availability tab and clarify opening, closing and submission-limit labels while keeping field validation separate.</item>
