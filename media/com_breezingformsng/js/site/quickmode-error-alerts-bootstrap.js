@@ -21,6 +21,15 @@ function bfRevealFirstError() {
     }, 0);
 }
 
+/* Under a field, the message loses its "LABEL : " lead-in; the summary keeps it. */
+function bfStripFieldPrefix(message) {
+    return message.split("\n").map(function (line) {
+        var parts = /^[^:\n]{1,60}?[\s\u00a0\u202f]+:[\s\u00a0\u202f]+(\S[\s\S]*)$/.exec(line.trim());
+
+        return parts ? parts[1] : line.trim();
+    }).join("\n");
+}
+
 function bfShowErrors(error) {
     if (!bfShowDefaultErrors) {
         return;
@@ -139,7 +148,7 @@ function bfShowErrors(error) {
         // d-block: the message follows the group of the field, where Bootstrap would hide it.
         feedback.className = "invalid-feedback bf-field-error d-block";
         feedback.id = feedbackId;
-        feedback.textContent = fieldError.message;
+        feedback.textContent = bfStripFieldPrefix(fieldError.message);
         field.append(feedback);
 
         linkedErrors.push({ id: fieldId, name: fieldError.name, message: fieldError.message });
@@ -181,9 +190,13 @@ function bfShowErrors(error) {
     summaries.forEach(function (summary) {
         var title = document.createElement("strong");
         title.className = "bfErrorSummaryTitle";
-        var singular = summary.getAttribute("data-title-singular") || "1 field to correct";
-        var plural = summary.getAttribute("data-title-plural") || "%d fields to correct";
-        title.textContent = count === 1 ? singular : plural.replace("%d", count);
+        var singular = summary.getAttribute("data-title-singular") || "Please correct the following issue:";
+        var plural = summary.getAttribute("data-title-plural") || "Please correct the following %d issues:";
+        var icon = document.createElement("span");
+        icon.className = "bfErrorSummaryIcon";
+        icon.setAttribute("aria-hidden", "true");
+        icon.textContent = "\u26a0\ufe0f";
+        title.append(icon, document.createTextNode(" " + (count === 1 ? singular : plural.replace("%d", count))));
 
         var list = document.createElement("ul");
         list.className = "bfErrorSummaryList";

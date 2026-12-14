@@ -536,7 +536,11 @@ float:left;
                 }
 
                 if (!$this->useErrorAlerts) {
-                    echo '<span class="bfErrorMessage" style="display:none"></span>' . "\n";
+                    echo '<span class="bfErrorMessage" style="display:none" data-title-singular="'
+                        . htmlspecialchars(Text::_('COM_BREEZINGFORMSNG_QM_ERROR_FIELD_TITLE_SINGULAR'), ENT_QUOTES, 'UTF-8')
+                        . '" data-title-plural="'
+                        . htmlspecialchars(Text::_('COM_BREEZINGFORMSNG_QM_ERROR_FIELD_TITLE_PLURAL'), ENT_QUOTES, 'UTF-8')
+                        . '"></span>' . "\n";
                 }
             } elseif ($mdata['type'] == 'section') {
                 if (isset($dataObject['properties']['name']) && isset($mdata['off']) && $mdata['off']) {

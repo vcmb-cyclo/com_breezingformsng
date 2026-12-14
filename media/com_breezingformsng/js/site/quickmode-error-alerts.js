@@ -22,6 +22,15 @@
 
 var bfFieldErrorObserver = null;
 
+/* Under a field, the message loses its "LABEL : " lead-in; the list keeps it. */
+function bfStripFieldPrefix(message) {
+    return message.split("\n").map(function (line) {
+        var parts = /^[^:\n]{1,60}?[\s\u00a0\u202f]+:[\s\u00a0\u202f]+(\S[\s\S]*)$/.exec(line.trim());
+
+        return parts ? parts[1] : line.trim();
+    }).join("\n");
+}
+
 /* Starts the message where its field starts, whatever the label width of the theme. */
 function bfAlignFieldError(feedback) {
     var anchor = Array.from(feedback.parentElement.querySelectorAll("input:not([type=hidden]), select, textarea"))
@@ -114,12 +123,12 @@ function bfShowFieldErrors() {
 
         if (feedback) {
             id = feedback.id;
-            feedback.textContent += "\n" + message;
+            feedback.textContent += "\n" + bfStripFieldPrefix(message);
         } else {
             feedback = document.createElement("div");
             feedback.className = "bf-field-error";
             feedback.id = id;
-            feedback.textContent = message;
+            feedback.textContent = bfStripFieldPrefix(message);
             wrapper.append(feedback);
             bfAlignFieldError(feedback);
 
@@ -291,6 +300,32 @@ function bfKeepUnplacedErrors() {
     });
 }
 
+/* Heads each list with its warning icon and the number of messages left, singular or plural. */
+function bfShowErrorTitles() {
+    document.querySelectorAll(".bfErrorMessage").forEach(function (summary) {
+        var count = summary.querySelectorAll(".bfError").length;
+
+        summary.querySelectorAll(".bfErrorSummaryTitle").forEach(function (title) {
+            title.remove();
+        });
+
+        if (count === 0) {
+            return;
+        }
+
+        var singular = summary.getAttribute("data-title-singular") || "Please correct the following issue:";
+        var plural = summary.getAttribute("data-title-plural") || "Please correct the following %d issues:";
+        var heading = document.createElement("strong");
+        heading.className = "bfErrorSummaryTitle";
+        var icon = document.createElement("span");
+        icon.className = "bfErrorSummaryIcon";
+        icon.setAttribute("aria-hidden", "true");
+        icon.textContent = "\u26a0\ufe0f";
+        heading.append(icon, document.createTextNode(" " + (count === 1 ? singular : plural.replace("%d", count))));
+        summary.prepend(heading);
+    });
+}
+
 /* Without a summary, brings the first message in view; ff_validationFocus() has then shown its page. */
 function bfRevealFirstError() {
     window.setTimeout(function () {
@@ -343,9 +378,14 @@ document.addEventListener("click", function (event) {
                                             var allErrors = "";
                                             var errors = bfErrorLines(error);
                                             for(var i = 0; i < errors.length; i++){
+                                                if (errors[i].trim() === "") {
+                                                    continue;
+                                                }
                                                 allErrors += "<div class=\"bfError\">" + errors[i] + "</div>";
                                             }
-                                            JQuery(".bfErrorMessage").html(allErrors);
+                                            JQuery(".bfErrorMessage").each(function () {
+                                                this.innerHTML = allErrors;
+                                            });
                                             JQuery(".bfErrorMessage").css("display","");
                                             bfShowFieldErrors();
                                             if (typeof bfShowErrorSummary !== "undefined" && !bfShowErrorSummary) {
@@ -354,5 +394,6 @@ document.addEventListener("click", function (event) {
                                             } else {
                                                 bfLinkErrors();
                                             }
+                                            bfShowErrorTitles();
                                         }
 				}

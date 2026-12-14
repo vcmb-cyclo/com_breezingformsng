@@ -251,6 +251,27 @@
     color: red;
 }
 
+/* ##### bullets of the error list ##### */
+
+.bfQuickMode .bfErrorMessage .bfErrorSummaryTitle {
+    display: block;
+    font-weight: bold;
+}
+
+.bfQuickMode .bfErrorMessage .bfErrorSummaryList {
+    margin: 0;
+    padding-inline-start: 1.25em;
+    list-style: disc;
+    font-weight: normal;
+}
+
+.bfQuickMode .bfErrorMessage > .bfError {
+    display: list-item;
+    margin-inline-start: 1.25em;
+    list-style: disc;
+    font-weight: normal;
+}
+
 /* ##### link of an error to its field ##### */
 
 .bfQuickMode .bfErrorMessage a[data-bf-field] {
