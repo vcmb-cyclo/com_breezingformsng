@@ -133,15 +133,6 @@
     background: transparent !important;
 }
 
-/* Help: a visible line under the field instead of a hover-only icon. */
-.bfFormDiv[data-bf-theme="vcmb_j6"] .editlinktip { display: none; }
-
-.bfFormDiv[data-bf-theme="vcmb_j6"] .bfHint {
-    display: block;
-    margin-block-start: .25rem;
-    color: var(--vcmb-muted);
-    font-size: .9em;
-}
 .bfFormDiv[data-bf-theme="vcmb_j6"] .bfRequired { color: var(--vcmb-danger); }
 
 .bfFormDiv[data-bf-theme="vcmb_j6"] .bfErrorMessage {

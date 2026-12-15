@@ -177,12 +177,12 @@ On the form (top item), tab **Advanced**, group "Form Themes", use **Choose a th
 
 **BreezingForms engine** ("BreezingForms Themes"):
 
-- Pick a **Theme** from the list. The list reads the folders in `media/breezingforms/themes/`. In the package these are: aqua, breeze, default, glossy_blue, glossy_gray, qmtheme, vcmb_j5, vcmb_j6.
+- Pick a **Theme** from the list. The list reads the folders in `media/com_breezingformsng/themes/`. In the package these are: aqua, breeze, default, glossy_blue, glossy_gray, qmtheme, vcmb_j5, vcmb_j6.
 - This is the Classic renderer (the original BreezingForms look, independent of Bootstrap).
 
 **Bootstrap engine** ("Bootstrap Themes"):
 
-- Pick a **Theme**: "Default", "carte" (shipped with the component), `vcmb_j5b` (Bootstrap rendering with the VCMB J5 palette), plus any folder you place in `media/breezingforms/themes-bootstrap5/`.
+- Pick a **Theme**: "Default", "carte" (shipped with the component), `vcmb_j5b` (Bootstrap rendering with the VCMB J5 palette), plus any folder you place in `media/com_breezingformsng/themes-bootstrap5/`.
 - **Enable one-page Layout**: Yes uses the **OnePage** renderer instead of the regular Bootstrap one. With it, the whole form is shown on one screen, and file uploads are forced to the HTML5 type.
 - **Labels Top**: all labels above their fields.
 - **Use page intro accentuation**: highlights the page intro.
@@ -319,7 +319,7 @@ Both fields sit in one row, in two equal columns. To go back to one field per li
 - **Preview shows the old form.** Preview shows the saved version. Save, then preview.
 - **Save refused with "The form has changed or another user has locked it".** Reload the editor. See "Concurrent edit protection".
 - **Script and piece changes are not kept.** You lack the "Manage Code" permission.
-- **A theme is not in the list.** For Bootstrap themes, check that the folder is in `media/breezingforms/themes-bootstrap5/`. For the BreezingForms engine, use `media/breezingforms/themes/`.
+- **A theme is not in the list.** For Bootstrap themes, check that the folder is in `media/com_breezingformsng/themes-bootstrap5/`. For the BreezingForms engine, use `media/com_breezingformsng/themes/`.
 - **Versions button missing.** Turn on "Save history" in the component options (Yes by default).
 
 ## See also

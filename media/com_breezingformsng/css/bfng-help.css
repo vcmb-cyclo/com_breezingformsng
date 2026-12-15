@@ -20,6 +20,21 @@ button.bfng-help[type="button"][aria-expanded] {
     cursor: help;
 }
 
+/* Old themes style "button span" as the face of a submit button: the mark inside the help is not one. */
+.bfQuickMode button.bfng-help[type="button"][aria-expanded] span {
+    display: inline !important;
+    height: auto !important;
+    padding: 0 !important;
+    background: none !important;
+    position: static !important;
+    white-space: normal !important;
+}
+
+.bfQuickMode button.bfng-help[type="button"][aria-expanded] span.bfTooltip {
+    padding: 0 15px 0 0 !important;
+    background: transparent url('../themes/default/img/icon_info.png') top left no-repeat !important;
+}
+
 /* No mark of its own: reached by the keyboard only, out of the flow of the label. */
 button.bfng-help.bfng-help--unseen[type="button"][aria-expanded] {
     position: absolute !important;

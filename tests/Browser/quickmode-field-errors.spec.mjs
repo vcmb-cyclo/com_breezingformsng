@@ -20,7 +20,7 @@ const open = async (page, theme, { show = true, dark = false } = {}) => {
     await page.setContent(`<!doctype html><html data-bs-theme="${dark ? 'dark' : 'light'}"><head><meta charset="utf-8"></head>
         <body>${markup(theme)}</body></html>`);
     await page.addStyleTag({ path: 'components/com_breezingformsng/themes/quickmode/system.css' });
-    await page.addStyleTag({ path: `media/breezingforms/themes/${theme}/theme.css` });
+    await page.addStyleTag({ path: `media/com_breezingformsng/themes/${theme}/theme.css` });
     await page.addScriptTag({ path: 'node_modules/jquery/dist/jquery.min.js' });
     await page.addScriptTag({ content: `var JQuery = window.jQuery; var bfShowDefaultErrors = ${show};
         var inlineErrorElements = [];

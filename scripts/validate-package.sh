@@ -161,9 +161,16 @@ if ! unzip -p "${archive}" breezingformsng.xml \
 fi
 
 if ! unzip -p "${archive}" breezingformsng.xml \
-    | grep -Fq '<folder>breezingforms/themes</folder>'; then
-    echo "BreezingForms themes folder is not declared in the manifest." >&2
+    | grep -Fq '<folder>com_breezingformsng</folder>'; then
+    echo "BreezingForms media folder is not declared in the manifest." >&2
     exit 1
 fi
+
+for theme in media/com_breezingformsng/themes/vcmb_j5/theme.css media/com_breezingformsng/themes-bootstrap5/vcmb_j5b/theme.css; do
+    if ! unzip -Z1 "${archive}" | grep -Fxq "${theme}"; then
+        echo "BreezingForms theme is missing from the package: ${theme}" >&2
+        exit 1
+    fi
+done
 
 echo "Package validation passed: ${archive}"

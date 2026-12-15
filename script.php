@@ -3603,7 +3603,7 @@ class com_breezingformsngInstallerScript implements InstallerScriptInterface
         $this->removeObsoleteSystemPlugin();
         $this->removeObsoleteComponentFiles();
         $this->removeObsoleteCaptchaLibrary();
-        $this->removeObsoleteVcmbJ5bTheme();
+        $this->migrateLegacyThemeMedia();
         $this->log(
             'Legacy BreezingForms component cleanup completed in safe mode; uninstall hooks intentionally skipped.'
         );
@@ -3646,26 +3646,78 @@ class com_breezingformsngInstallerScript implements InstallerScriptInterface
         }
     }
 
-    private function removeObsoleteVcmbJ5bTheme(): void
+    /**
+     * Themes moved from media/breezingforms to media/com_breezingformsng. The
+     * shipped themes of the old location are renamed to <name>-old; any other
+     * theme folder (a customer's own theme) is moved. Nothing is deleted.
+     */
+    private function migrateLegacyThemeMedia(): void
     {
-        $directory = JPATH_SITE . '/media/breezingforms/themes/vcmb_j5b';
+        $legacyRoot = JPATH_SITE . '/media/breezingforms';
+        $newRoot = JPATH_SITE . '/media/com_breezingformsng';
+        $shipped = [
+            'themes' => ['aqua', 'breeze', 'default', 'glossy_blue', 'glossy_gray', 'qmtheme', 'vcmb_j5', 'vcmb_j5b', 'vcmb_j6'],
+            'themes-bootstrap5' => ['vcmb_j5b'],
+        ];
 
-        if (!is_link($directory) && !Folder::exists($directory)) {
-            return;
-        }
+        foreach ($shipped as $group => $names) {
+            $source = $legacyRoot . '/' . $group;
 
-        try {
-            // Remove a deployment symlink itself, never its target.
-            $deleted = is_link($directory) ? File::delete($directory) : Folder::delete($directory);
-
-            if (!$deleted) {
-                $this->log(Text::sprintf('JLIB_FILESYSTEM_ERROR_FOLDER_DELETE', $directory), Log::ERROR);
-                return;
+            if (is_link($source) || !is_dir($source)) {
+                continue;
             }
 
-            $this->log('Obsolete directory removed: ' . $directory);
-        } catch (FilesystemException | \UnexpectedValueException $e) {
-            $this->log($e->getMessage(), Log::ERROR);
+            foreach (scandir($source) ?: [] as $entry) {
+                if ($entry === '.' || $entry === '..') {
+                    continue;
+                }
+
+                $path = $source . '/' . $entry;
+
+                try {
+                    // Already set aside by an earlier installation.
+                    if (str_ends_with($entry, '-old')) {
+                        continue;
+                    }
+
+                    if (in_array($entry, $names, true)) {
+                        $aside = $path . '-old';
+
+                        if (file_exists($aside) || is_link($aside)) {
+                            $this->log('Shipped theme kept in its old location, ' . $aside . ' already exists: ' . $path, Log::WARNING);
+                            continue;
+                        }
+
+                        if (!@rename($path, $aside)) {
+                            $this->log('Unable to rename the obsolete theme: ' . $path, Log::ERROR);
+                            continue;
+                        }
+
+                        $this->log('Obsolete theme renamed: ' . $path . ' -> ' . $aside);
+                        continue;
+                    }
+
+                    if (is_link($path) || !is_dir($path)) {
+                        continue;
+                    }
+
+                    $target = $newRoot . '/' . $group . '/' . $entry;
+
+                    if (file_exists($target)) {
+                        $this->log('Custom theme kept in its old location, the new one already exists: ' . $path, Log::WARNING);
+                        continue;
+                    }
+
+                    if (!Folder::create($newRoot . '/' . $group) || !@rename($path, $target)) {
+                        $this->log(Text::sprintf('JLIB_FILESYSTEM_ERROR_FOLDER_DELETE', $path), Log::ERROR);
+                        continue;
+                    }
+
+                    $this->log('Custom theme moved: ' . $path . ' -> ' . $target);
+                } catch (FilesystemException | \UnexpectedValueException $e) {
+                    $this->log($e->getMessage(), Log::ERROR);
+                }
+            }
         }
     }
 
@@ -3917,7 +3969,7 @@ class com_breezingformsngInstallerScript implements InstallerScriptInterface
             JPATH_ADMINISTRATOR . '/components/com_breezingformsng/ajax_cache',
             // Folders a release shipped and a later one dropped. The six classic
             // skins formerly under themes/quickmode are left alone: a site may
-            // have customised them before they moved to media/breezingforms/themes.
+            // have customised them before they moved to media/com_breezingformsng/themes.
             JPATH_ADMINISTRATOR . '/components/com_breezingformsng/libraries/jquery/themes/easymode',
             JPATH_ADMINISTRATOR . '/components/com_breezingformsng/libraries/securimage',
             JPATH_ADMINISTRATOR . '/components/com_breezingformsng/libraries/wz_dragdrop',

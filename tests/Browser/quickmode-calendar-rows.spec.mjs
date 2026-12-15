@@ -15,7 +15,7 @@ for (const theme of ['vcmb_j5', 'vcmb_j6', 'default']) {
             <form class="bfQuickMode">${row('cal', 'Calendar', calendar)}${row('resp', 'Responsive calendar', responsive)}
             <section class="bfElemWrap" id="hidden" style="display: none">x</section></form></div></body></html>`);
         await page.addStyleTag({ path: 'components/com_breezingformsng/themes/quickmode/system.css' });
-        await page.addStyleTag({ path: `media/breezingforms/themes/${theme}/theme.css` });
+        await page.addStyleTag({ path: `media/com_breezingformsng/themes/${theme}/theme.css` });
         // As the renderer does for the rows holding a calendar.
         await page.locator('#cal').evaluate((node) => { node.style.overflow = 'visible'; });
 

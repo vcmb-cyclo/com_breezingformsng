@@ -24,7 +24,7 @@ const open = async (page, scheme = 'light') => {
         <style>.btn { padding: 6px 12px; } .btn-primary { background: #2a69b8; color: #fff; }</style></head>
         <body>${markup}</body></html>`);
     await page.addStyleTag({ path: 'components/com_breezingformsng/themes/quickmode/system.css' });
-    await page.addStyleTag({ path: 'media/breezingforms/themes/vcmb_j5/theme.css' });
+    await page.addStyleTag({ path: 'media/com_breezingformsng/themes/vcmb_j5/theme.css' });
 };
 
 const height = async (page, selector) => (await page.locator(selector).boundingBox()).height;
@@ -86,18 +86,12 @@ for (const scheme of ['light', 'dark']) {
     });
 }
 
-test('shows the help under its field instead of the icon', async ({ page }) => {
+test('keeps the help icon, whether or not the help has a text line', async ({ page }) => {
     await open(page);
 
-    await expect(page.locator('#rowtext .bfHint')).toBeVisible();
-    await expect(page.locator('#rowtext .editlinktip')).toBeHidden();
-    // A field whose help has no text line keeps its icon.
-    await expect(page.locator('#rowmail .editlinktip')).not.toHaveCSS('display', 'none');
-
-    const input = await page.locator('#text').boundingBox();
-    const hint = await page.locator('#rowtext .bfHint').boundingBox();
-    expect(hint.y).toBeGreaterThanOrEqual(input.y + input.height);
-    expect(Math.abs(hint.x - input.x)).toBeLessThan(2);
+    await expect(page.locator('#rowtext .editlinktip')).toBeVisible();
+    await expect(page.locator('#rowmail .editlinktip')).toBeVisible();
+    await expect(page.locator('#rowtext .bfHint')).toBeHidden();
 });
 
 test('puts the section titles on the line of their frame and marks the error list', async ({ page }) => {

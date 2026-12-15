@@ -129,7 +129,7 @@ final class ClassicRendererCharacterizationTest extends TestCase
         self::assertStringContainsString('class="editlinktip hasTooltip"', $html);
     }
 
-    public function testOnlyThemesShowingTheHintTextMakeTheFieldReferenceIt(): void
+    public function testNoThemeMakesTheFieldReferenceTheHiddenHintLine(): void
     {
         foreach (['vcmb_j6', 'vcmb_j5', 'default'] as $theme) {
             $renderer = $this->makeRenderer();
@@ -141,9 +141,7 @@ final class ClassicRendererCharacterizationTest extends TestCase
                     'hint' => $hint,
                 ]));
                 $xpath = $this->xpath($html);
-                $description = $xpath->evaluate('string(//input/@aria-describedby)');
-                $expected = $theme !== 'default' && strip_tags($hint) !== '';
-                self::assertSame($expected ? 'bfHint44' : '', $description);
+                self::assertSame('', $xpath->evaluate('string(//input/@aria-describedby)'));
                 self::assertSame(strip_tags($hint), $xpath->evaluate('string(//small[@id="bfHint44"])'));
             }
         }
@@ -666,8 +664,8 @@ final class ClassicRendererCharacterizationTest extends TestCase
         $this->setPrivate($renderer, 'fadingClass', '');
         $this->setPrivate($renderer, 'language_tag', 'zz-ZZ');
         $this->setPrivate($renderer, 'flashUploadTicket', 'test-ticket-fixed');
-        $this->setPrivate($renderer, 'uploadImagePath', '/media/breezingforms/themes/upload.png');
-        $this->setPrivate($renderer, 'cancelImagePath', '/media/breezingforms/themes/cancel.png');
+        $this->setPrivate($renderer, 'uploadImagePath', '/media/com_breezingformsng/themes/upload.png');
+        $this->setPrivate($renderer, 'cancelImagePath', '/media/com_breezingformsng/themes/cancel.png');
 
         return $renderer;
     }

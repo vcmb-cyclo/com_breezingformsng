@@ -9,7 +9,7 @@ for (const width of [1280, 1536, 390]) {
             .map((file) => readFile(`${directory}/${file}`, 'utf8')));
         await page.setContent(`<div class="bfFormDiv"><form class="bfQuickMode">${markup.join('')}</form></div>`);
         await page.addStyleTag({ path: 'components/com_breezingformsng/themes/quickmode-bootstrap5/system.css' });
-        await page.addStyleTag({ path: 'media/breezingforms/themes-bootstrap5/vcmb_j5b/theme.css' });
+        await page.addStyleTag({ path: 'media/com_breezingformsng/themes-bootstrap5/vcmb_j5b/theme.css' });
         await page.locator('#bfElemWrap42').evaluate((wrapper) => {
             const error = document.createElement('div');
             error.className = 'invalid-feedback bf-field-error d-block';
@@ -56,7 +56,7 @@ test('vcmb_j5b keeps the VCMB palette on Bootstrap markup', async ({ page }) => 
             <button class="btn btn-primary" type="button">Send</button>
         </form>
     </body></html>`);
-    await page.addStyleTag({ path: 'media/breezingforms/themes-bootstrap5/vcmb_j5b/theme.css' });
+    await page.addStyleTag({ path: 'media/com_breezingformsng/themes-bootstrap5/vcmb_j5b/theme.css' });
 
     await expect(page.locator('.form-control')).toHaveCSS('background-color', 'rgb(255, 255, 255)');
     await expect(page.locator('.btn-primary')).toHaveCSS('background-color', 'rgb(91, 140, 197)');
@@ -77,7 +77,7 @@ test('vcmb_j5b keeps the phone widget and debug name in the right column', async
     await page.addStyleTag({ path: 'components/com_breezingformsng/themes/quickmode-bootstrap5/system.css' });
     await page.addStyleTag({ path: 'media/com_breezingformsng/css/bfng-widgets.css' });
     await page.addStyleTag({ path: 'media/com_breezingformsng/css/site/quickmode-debug-bar.css' });
-    await page.addStyleTag({ path: 'media/breezingforms/themes-bootstrap5/vcmb_j5b/theme.css' });
+    await page.addStyleTag({ path: 'media/com_breezingformsng/themes-bootstrap5/vcmb_j5b/theme.css' });
 
     const positions = await page.evaluate(() => {
         const label = document.querySelector('.form-label').getBoundingClientRect();

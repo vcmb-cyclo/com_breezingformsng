@@ -211,25 +211,6 @@
     color: var(--j5-counter, #0071bc);
 }
 
-/* ##### help: a visible line under the field instead of a hover-only icon ##### */
-
-.bfQuickMode .bfElemWrap:has(> .bfHint) .editlinktip {
-    display: none;
-}
-
-.bfQuickMode .bfHint {
-    display: block;
-    clear: both;
-    margin-block-start: .25rem;
-    color: var(--j5-muted, #4f5b66);
-    font-size: .9em;
-}
-
-.bfQuickMode section.bfLabelLeft > .bfHint {
-    /* As wide as the label column and its margin. */
-    margin-inline-start: calc(45% + 10px);
-}
-
 
 /* ##### Section Description ##### */
 

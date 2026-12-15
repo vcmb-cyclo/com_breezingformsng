@@ -2,7 +2,7 @@ import { test, expect } from '@playwright/test';
 import { readdirSync } from 'node:fs';
 
 // Classic themes style every button of the form: the buttons of the phone widget must keep their own look.
-const themes = readdirSync('media/breezingforms/themes', { withFileTypes: true })
+const themes = readdirSync('media/com_breezingformsng/themes', { withFileTypes: true })
     .filter((entry) => entry.isDirectory())
     .map((entry) => entry.name);
 const library = 'media/com_breezingformsng/libraries/intl-tel-input';
@@ -17,7 +17,7 @@ const measure = async (page, theme) => {
         `${library}/css/intlTelInput.min.css`];
 
     if (theme) {
-        styles.push(`media/breezingforms/themes/${theme}/theme.css`);
+        styles.push(`media/com_breezingformsng/themes/${theme}/theme.css`);
     }
 
     for (const path of styles) {

@@ -72,7 +72,7 @@ final class QuickmodeModelTest extends TestCase
         };
         class_alias($textStub::class, 'Joomla\\CMS\\Language\\Text');
         define('JPATH_SITE', $this->themeDirectory);
-        $themes = $this->themeDirectory . '/media/breezingforms/themes-bootstrap5';
+        $themes = $this->themeDirectory . '/media/com_breezingformsng/themes-bootstrap5';
         $theme = $themes . '/custom';
         self::assertTrue(mkdir($theme, 0777, true));
         $variables = $theme . '/vars.txt';

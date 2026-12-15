@@ -35,7 +35,7 @@ Only one captcha (Captcha or ReCaptcha) is allowed per form.
 ## Rendering
 - Theme engine **Bootstrap**: Bootstrap 5 markup; "Enable one-page Layout" switches to the
   one-page renderer (forces HTML5 uploads). Options: label on top, progress bar, hero unit, well.
-- Theme engine **BreezingForms**: classic skins from `media/breezingforms/themes/`
+- Theme engine **BreezingForms**: classic skins from `media/com_breezingformsng/themes/`
   (`default`, `aqua`, `breeze`, `glossy_blue`, `glossy_gray`, …).
 
 ## Visibility rules
