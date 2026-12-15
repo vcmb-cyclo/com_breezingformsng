@@ -124,6 +124,18 @@ option.value = 'Original';
 tick();
 assert.equal(badge.hidden, true, 'reverting an option clears the badge');
 
+// A real edit, then every change undone: nothing is unsaved, so leaving is allowed.
+option.value = 'Changed by user';
+form.events.get('input')({ isTrusted: true });
+assert.equal(badge.hidden, false, 'a real option edit displays the badge');
+option.value = 'Original';
+form.events.get('input')({ isTrusted: true });
+tick();
+assert.equal(badge.hidden, true, 'undoing back to zero clears the badge');
+const undoneLeave = { prevented: false, preventDefault() { this.prevented = true; } };
+windowEvents.get('beforeunload')(undoneLeave);
+assert.equal(undoneLeave.prevented, false, 'undoing back to zero no longer blocks leaving');
+
 nodeField.value = 'edited by user';
 form.events.get('input')({ isTrusted: true });
 assert.equal(badge.hidden, false, 'editing an ordinary element displays the badge');
