@@ -193,7 +193,7 @@ test('the help of a group of radio buttons opens from its legend, and the group 
     await expect(group).toHaveAccessibleDescription(new RegExp(HINT));
 });
 
-test('a classic theme that writes the help under the field keeps the field named', async ({ page }) => {
+test('a classic theme that uses the help icon keeps the field named', async ({ page }) => {
     await openAdmin(page);
     await createFormWithHint(page);
     await page.locator('main [data-bs-toggle="tab"]:visible', { hasText: 'Advanced' }).first().click();
@@ -202,6 +202,6 @@ test('a classic theme that writes the help under the field keeps the field named
     const id = new URL(page.url()).searchParams.get('form');
 
     await page.goto(`index.php?option=com_breezingformsng&view=form&ff_form=${id}`);
-    await expect(page.locator('.bfHint', { hasText: HINT })).toBeVisible();
+    await expect(page.locator('.bfHint', { hasText: HINT })).toBeHidden();
     await expect(page.getByRole('textbox', { name: 'Email', exact: true })).toHaveAccessibleDescription(new RegExp(HINT));
 });
