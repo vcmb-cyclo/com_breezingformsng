@@ -70,7 +70,8 @@
 
 .bfQuickMode .bf-form-inline .bf-form-group > .form-control,
 .bfQuickMode .bf-form-inline .bf-form-group > .form-select,
-.bfQuickMode .bf-form-inline .bf-form-group > .form-control-color {
+.bfQuickMode .bf-form-inline .bf-form-group > .form-control-color,
+.bfQuickMode .bf-form-inline .bf-form-group > .nonform-control {
     grid-column: 2;
     grid-row: 1;
     display: block !important;
@@ -100,6 +101,36 @@
     width: 100%;
 }
 
+/* A fieldset lays its legend outside its anonymous content box: grid placement
+   alone cannot align a choice group with ordinary controls. */
+.bfQuickMode .bf-form-inline fieldset.bf-form-group {
+    display: flow-root !important;
+}
+
+.bfQuickMode .bf-form-inline fieldset.bf-form-group > legend.form-label {
+    float: left;
+    width: 30%;
+    min-width: 9rem;
+    margin: 0;
+}
+
+.bfQuickMode .bf-form-inline fieldset.bf-form-group > .nonform-control {
+    display: block;
+    margin-inline-start: calc(max(9rem, 30%) + 1rem);
+    width: auto;
+    min-width: 0;
+}
+
+.bfQuickMode .bfElemWrap > .bf-field-error {
+    margin-inline-start: calc(max(9rem, 30%) + 1rem);
+    width: calc(100% - max(9rem, 30%) - 1rem);
+}
+
+.bfQuickMode .bfNextButton {
+    float: right;
+    margin-inline-start: auto;
+}
+
 @media (max-width: 575.98px) {
     .bfQuickMode .bf-form-inline .bf-form-group {
         display: block !important;
@@ -108,6 +139,23 @@
     .bfQuickMode .bf-form-inline .bf-form-group > .form-label {
         display: block !important;
         margin-bottom: .35rem;
+    }
+
+    .bfQuickMode .bf-form-inline fieldset.bf-form-group > legend.form-label {
+        float: none;
+        width: 100%;
+        min-width: 0;
+        margin-bottom: .35rem;
+    }
+
+    .bfQuickMode .bf-form-inline fieldset.bf-form-group > .nonform-control {
+        margin-inline-start: 0;
+        width: 100%;
+    }
+
+    .bfQuickMode .bfElemWrap > .bf-field-error {
+        margin-inline-start: 0;
+        width: 100%;
     }
 }
 
