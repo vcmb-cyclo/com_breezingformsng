@@ -2,6 +2,12 @@
 
 Historical GitHub prerelease notes: [6.1.0 RCs](docs/release-archive/6.1.0-RC.md) and [6.1.1 RCs](docs/release-archive/6.1.1-RC.md). The Git tags remain available for code comparisons.
 
+## 6.1.3-RC1
+
+### Fixed
+
+- Save forms with empty validation, initialization or action script selections on strict databases.
+
 ## 6.1.2
 
 ### Added

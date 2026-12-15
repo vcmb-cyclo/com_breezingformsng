@@ -187,6 +187,27 @@ final class QuickmodeModelTest extends TestCase
         self::assertTrue($element['options']['mailback']);
     }
 
+    public function testEmptyScriptIdsAndConditionsAreNormalizedToIntegerZeroBeforeBinding(): void
+    {
+        $warnings = [];
+        $element = $this->elementOf(
+            [
+                'validationId' => '', 'validationCondition' => '',
+                'initId' => '', 'initCondition' => '',
+                'actionId' => '', 'actionCondition' => '',
+            ] + self::textProperties(),
+            $warnings
+        );
+        $model = (new \ReflectionClass(QuickmodeModel::class))->newInstanceWithoutConstructor();
+        $method = new \ReflectionMethod($model, 'elementFields');
+        $fields = $method->invoke($model, $element, 52, 1);
+
+        self::assertSame([], $warnings);
+        foreach (['script1cond', 'script1id', 'script2cond', 'script2id', 'script3cond', 'script3id'] as $column) {
+            self::assertSame(0, $fields[$column], $column . ' must be stored as integer zero when empty');
+        }
+    }
+
     private function scanThemeDir(string $folder): array
     {
         $model = (new \ReflectionClass(QuickmodeModel::class))->newInstanceWithoutConstructor();
