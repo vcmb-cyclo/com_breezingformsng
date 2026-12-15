@@ -34,3 +34,36 @@ test('HTML edit links track page, section and translated content, including rest
     app.refreshHtmlModificationIndicators();
     assert.ok(links.every(link => !link.marked));
 });
+
+function treeIndicators({ panelEdited, modifiedIds }) {
+    const anchors = new Map();
+    const nodes = ['a', 'b', 'c'].map(id => ({ attributes: { id }, properties: {} }));
+    nodes.forEach(node => anchors.set(node.attributes.id, { marked: false }));
+    const instance = {
+        get_json: () => nodes.map(node => ({ id: node.attributes.id })),
+        get_node: id => ({ children: () => ({ toggleClass(_name, marked) { anchors.get(id).marked = marked; } }) }),
+    };
+    const history = { baseline: {}, isPanelEdited: () => panelEdited };
+    const app = { selectedTreeElement: nodes[2], treeModel: { find: id => nodes.find(node => node.attributes.id === id) } };
+    const context = { indexQuickmodeTree, quickmodeNodeIsModified,
+        JQuery: () => ({ jstree: () => instance }),
+        document: { querySelectorAll: () => [], getElementById: () => null } };
+    runInNewContext(source, context);
+    context.installQuickmodeModificationIndicators(app, history);
+    app.nodeIsModified = node => modifiedIds.includes(node.attributes.id);
+
+    return { app, anchors };
+}
+
+test('tree markers are recalculated for every node, so a modified node left stays marked', () => {
+    const { app, anchors } = treeIndicators({ panelEdited: false, modifiedIds: ['a'] });
+    app.refreshModificationIndicators();
+    assert.deepEqual([...anchors].map(([id, anchor]) => [id, anchor.marked]), [['a', true], ['b', false], ['c', false]]);
+});
+
+test('the node being typed in keeps its marker until the edit is committed', () => {
+    const { app, anchors } = treeIndicators({ panelEdited: true, modifiedIds: [] });
+    app.refreshModificationIndicators();
+    assert.equal(anchors.get('c').marked, true);
+    assert.equal(anchors.get('a').marked, false);
+});

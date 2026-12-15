@@ -22,7 +22,13 @@ export function installQuickmodeModificationIndicators(appScope, history) {
         var values = new Map();
         JQuery('#bfQuickModeRight .bfProperties, #bfQuickModeRight .bfValidation, #bfQuickModeRight .bfAdvanced, #bfOptionsFieldsWrap')
             .filter(function () { return this.style.display !== 'none'; })
-            .find(':input[id]').each(function () {
+            .find(':input[id]').filter(function () {
+                // The panels of the other element types stay in the page, hidden
+                // and filled by their own element: they are no part of this one.
+                return !JQuery(this).parentsUntil('#bfQuickModeRight').filter(function () {
+                    return this.style.display === 'none';
+                }).length;
+            }).each(function () {
                 values.set(this.id, propertyValue(this));
             });
         originalPropertyFields.set(selected.attributes.id, values);
@@ -111,16 +117,23 @@ export function installQuickmodeModificationIndicators(appScope, history) {
     appScope.refreshModificationIndicators = function () {
         appScope.refreshHtmlModificationIndicators();
         appScope.refreshScriptBadge();
-        var selected = appScope.selectedTreeElement;
         var instance = JQuery('#bfElementExplorer').jstree(true);
 
-        if (instance && selected) {
-            var selectedNode = instance.get_node(selected.attributes.id, true);
-
-            if (selectedNode && selectedNode.children) {
-                selectedNode.children('.jstree-anchor')
-                    .toggleClass('bfng-tree-modified', appScope.nodeIsModified(selected));
-            }
+        if (!instance) {
+            return;
         }
+
+        // Every node: redrawing one (a renamed label) drops its marker, and
+        // the node left is no longer the selected one.
+        instance.get_json('#', { flat: true }).forEach(function (entry) {
+            var node = appScope.treeModel.find(entry.id);
+            var element = node ? instance.get_node(entry.id, true) : null;
+
+            if (element && element.children) {
+                element.children('.jstree-anchor')
+                    .toggleClass('bfng-tree-modified', appScope.nodeIsModified(node)
+                        || (node === appScope.selectedTreeElement && history.isPanelEdited()));
+            }
+        });
     };
 }
