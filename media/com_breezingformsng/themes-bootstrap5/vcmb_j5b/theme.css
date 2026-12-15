@@ -24,6 +24,10 @@
 .bfQuickMode {
     color: var(--vcmb-ink);
 
+    /* Unchanged in light mode; a dark form paints its own page, even on a white site. */
+    background: light-dark(transparent, #16202c);
+    border-radius: .5rem;
+
     /* The widgets (drop zone, rating, robot check) read these names; without them they fall back to light colours. */
     --bf-card: var(--vcmb-field);
     --bf-field: var(--vcmb-surface);
