@@ -23,6 +23,19 @@
 
 .bfQuickMode {
     color: var(--vcmb-ink);
+
+    /* The widgets (drop zone, rating, robot check) read these names; without them they fall back to light colours. */
+    --bf-card: var(--vcmb-field);
+    --bf-field: var(--vcmb-surface);
+    --bf-text: var(--vcmb-ink);
+    --bf-muted: var(--vcmb-muted);
+    --bf-line: var(--vcmb-border);
+    --bf-accent: var(--vcmb-primary);
+    --bf-accent-ink: light-dark(#23568a, #a6d5ff);
+    --bf-accent-tint: color-mix(in srgb, var(--vcmb-primary) 18%, var(--vcmb-field));
+    --bf-selected-ink: var(--vcmb-ink);
+    --bf-danger: var(--vcmb-danger);
+    --bf-shadow: 0 6px 24px rgb(0 0 0 / .15);
 }
 
 .bfQuickMode fieldset,
@@ -198,6 +211,69 @@
     color: var(--vcmb-ink);
 }
 
+/* The site template paints light pictures behind a list, a box and a dot: the theme brings its own, in both modes. */
+.bfQuickMode {
+    --vcmb-chevron: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='none' stroke='%23212529' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='m2 5 6 6 6-6'/%3e%3c/svg%3e");
+    --vcmb-check: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3e%3cpath fill='none' stroke='%23fff' stroke-linecap='round' stroke-linejoin='round' stroke-width='3' d='m6 10 3 3 6-6'/%3e%3c/svg%3e");
+    --vcmb-dot: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='-4 -4 8 8'%3e%3ccircle r='2' fill='%23fff'/%3e%3c/svg%3e");
+}
+
+[data-bs-theme="dark"] .bfQuickMode {
+    --vcmb-chevron: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='none' stroke='%23e4ecf5' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='m2 5 6 6 6-6'/%3e%3c/svg%3e");
+    --vcmb-check: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3e%3cpath fill='none' stroke='%23111a24' stroke-linecap='round' stroke-linejoin='round' stroke-width='3' d='m6 10 3 3 6-6'/%3e%3c/svg%3e");
+    --vcmb-dot: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='-4 -4 8 8'%3e%3ccircle r='2' fill='%23111a24'/%3e%3c/svg%3e");
+}
+
+[data-bs-theme="light"] .bfQuickMode {
+    --vcmb-chevron: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='none' stroke='%23212529' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='m2 5 6 6 6-6'/%3e%3c/svg%3e");
+    --vcmb-check: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3e%3cpath fill='none' stroke='%23fff' stroke-linecap='round' stroke-linejoin='round' stroke-width='3' d='m6 10 3 3 6-6'/%3e%3c/svg%3e");
+    --vcmb-dot: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='-4 -4 8 8'%3e%3ccircle r='2' fill='%23fff'/%3e%3c/svg%3e");
+}
+
+@media (prefers-color-scheme: dark) {
+    .bfQuickMode {
+        --vcmb-chevron: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='none' stroke='%23e4ecf5' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='m2 5 6 6 6-6'/%3e%3c/svg%3e");
+        --vcmb-check: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3e%3cpath fill='none' stroke='%23111a24' stroke-linecap='round' stroke-linejoin='round' stroke-width='3' d='m6 10 3 3 6-6'/%3e%3c/svg%3e");
+        --vcmb-dot: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='-4 -4 8 8'%3e%3ccircle r='2' fill='%23111a24'/%3e%3c/svg%3e");
+    }
+
+    [data-bs-theme="light"] .bfQuickMode {
+        --vcmb-chevron: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='none' stroke='%23212529' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='m2 5 6 6 6-6'/%3e%3c/svg%3e");
+        --vcmb-check: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3e%3cpath fill='none' stroke='%23fff' stroke-linecap='round' stroke-linejoin='round' stroke-width='3' d='m6 10 3 3 6-6'/%3e%3c/svg%3e");
+        --vcmb-dot: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='-4 -4 8 8'%3e%3ccircle r='2' fill='%23fff'/%3e%3c/svg%3e");
+    }
+}
+
+.bfQuickMode .form-check-input {
+    background-color: var(--vcmb-field);
+    border-color: var(--vcmb-line);
+}
+
+.bfQuickMode .form-check-input:checked {
+    background-color: var(--vcmb-primary);
+    border-color: var(--vcmb-primary);
+}
+
+.bfQuickMode .form-check-input[type="checkbox"]:checked {
+    background-image: var(--vcmb-check);
+}
+
+.bfQuickMode .form-check-input[type="radio"]:checked {
+    background-image: var(--vcmb-dot);
+}
+
+.bfQuickMode .form-check-input:focus {
+    border-color: var(--vcmb-primary);
+    box-shadow: 0 0 0 .25rem color-mix(in srgb, var(--vcmb-primary) 25%, transparent);
+}
+
+.bfQuickMode .form-select:not(.is-invalid, .is-valid) {
+    background-image: var(--vcmb-chevron);
+    background-position: right .75rem center;
+    background-repeat: no-repeat;
+    background-size: 1rem .75rem;
+}
+
 .bfQuickMode .form-control:focus,
 .bfQuickMode .form-select:focus {
     border-color: var(--vcmb-primary);
@@ -214,6 +290,23 @@
     background-color: var(--vcmb-primary);
     border-color: var(--vcmb-primary);
     color: var(--vcmb-primary-ink);
+}
+
+.bfQuickMode .btn-secondary {
+    --bs-btn-bg: var(--vcmb-surface);
+    --bs-btn-border-color: var(--vcmb-line);
+    --bs-btn-color: var(--vcmb-ink);
+    --bs-btn-hover-bg: color-mix(in srgb, var(--vcmb-surface) 80%, var(--vcmb-ink));
+    --bs-btn-hover-border-color: var(--vcmb-line);
+    --bs-btn-hover-color: var(--vcmb-ink);
+    background-color: var(--vcmb-surface);
+    border-color: var(--vcmb-line);
+    color: var(--vcmb-ink);
+}
+
+.bfQuickMode .form-select option {
+    background-color: var(--vcmb-field);
+    color: var(--vcmb-ink);
 }
 
 .bfQuickMode .bfErrorMessage {

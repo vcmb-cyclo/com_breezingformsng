@@ -44,6 +44,19 @@
     --j5-button: light-dark(#fff, #1f2d3d);
     --bf-error-color: var(--j5-error);
 
+    /* The widgets (drop zone, rating, robot check) read these names; without them they fall back to light colours. */
+    --bf-card: var(--j5-field);
+    --bf-field: var(--j5-surface);
+    --bf-text: var(--j5-ink);
+    --bf-muted: var(--j5-muted);
+    --bf-line: var(--j5-hairline);
+    --bf-accent: var(--j5-ring);
+    --bf-accent-ink: var(--j5-link);
+    --bf-accent-tint: color-mix(in srgb, var(--j5-ring) 18%, var(--j5-field));
+    --bf-selected-ink: var(--j5-ink);
+    --bf-danger: var(--j5-error);
+    --bf-shadow: 0 6px 24px rgb(0 0 0 / .15);
+
     /* Unchanged in light mode; a dark form paints its own page, even on a white site. */
     color: light-dark(currentcolor, #e4ecf5);
     background: light-dark(transparent, #16202c);
@@ -286,6 +299,9 @@
 }
 
 .bfQuickMode button.bfCalendar {
+    background-color: var(--j5-button);
+    border-color: var(--j5-line);
+    color: var(--j5-ink);
     box-sizing: border-box;
     min-height: 1.75rem;
     min-width: 1.75rem;
