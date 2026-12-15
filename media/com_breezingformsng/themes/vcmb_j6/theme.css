@@ -11,6 +11,19 @@
     --vcmb-muted: light-dark(#4f6277, #b9c7d6);
     --vcmb-hairline: light-dark(#d5dde5, #34475c);
     --bf-error-color: var(--vcmb-danger);
+
+    /* The widgets (drop zone, rating, robot check) read these names; without them they fall back to light colours. */
+    --bf-card: var(--vcmb-paper);
+    --bf-field: var(--vcmb-paper);
+    --bf-text: var(--vcmb-ink);
+    --bf-muted: var(--vcmb-muted);
+    --bf-line: var(--vcmb-hairline);
+    --bf-accent: var(--vcmb-blue);
+    --bf-accent-ink: var(--vcmb-blue);
+    --bf-accent-tint: color-mix(in srgb, var(--vcmb-blue) 18%, var(--vcmb-paper));
+    --bf-selected-ink: var(--vcmb-ink);
+    --bf-danger: var(--vcmb-danger);
+    --bf-shadow: 0 6px 24px rgb(0 0 0 / .15);
     color: var(--vcmb-ink);
     background: var(--vcmb-paper);
     accent-color: var(--vcmb-blue);
@@ -133,15 +146,6 @@
     background: transparent !important;
 }
 
-/* Help: a visible line under the field instead of a hover-only icon. */
-.bfFormDiv[data-bf-theme="vcmb_j6"] .editlinktip { display: none; }
-
-.bfFormDiv[data-bf-theme="vcmb_j6"] .bfHint {
-    display: block;
-    margin-block-start: .25rem;
-    color: var(--vcmb-muted);
-    font-size: .9em;
-}
 .bfFormDiv[data-bf-theme="vcmb_j6"] .bfRequired { color: var(--vcmb-danger); }
 
 .bfFormDiv[data-bf-theme="vcmb_j6"] .bfErrorMessage {
@@ -192,4 +196,10 @@
 
     .bfFormDiv[data-bf-theme="vcmb_j6"] .bfSignature { width: 100%; }
     .bfFormDiv[data-bf-theme="vcmb_j6"] .bfElementGroupNoWrap { white-space: normal; }
+}
+
+.bfFormDiv[data-bf-theme="vcmb_j6"] button.bfCalendar {
+    background-color: var(--vcmb-paper);
+    border-color: var(--vcmb-line);
+    color: var(--vcmb-ink);
 }

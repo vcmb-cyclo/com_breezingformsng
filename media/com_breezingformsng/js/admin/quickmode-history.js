@@ -106,6 +106,12 @@ export function createQuickmodeHistory(appScope) {
                 if (before === after) {
                     return true;
                 }
+                // Former forms stored a ticked box as "checked": rewriting it as
+                // true is the same choice, no change.
+                if (before === 'checked' && after === true) {
+                    added.push({ nodeId: nodeId, path: path, value: after, replace: true });
+                    return true;
+                }
                 if (!before || !after || typeof before !== 'object' || typeof after !== 'object'
                     || (Array.isArray(after) && before.length !== after.length)) {
                     return false;
@@ -137,8 +143,51 @@ export function createQuickmodeHistory(appScope) {
                     var entry = nodes.get(addition.nodeId);
                     var owner = entry && entry.node;
                     addition.path.slice(0, -1).forEach(function (step) { owner = owner && owner[step]; });
-                    if (owner && !(key in owner)) {
+                    if (owner && (addition.replace || !(key in owner))) {
                         owner[key] = clone(addition.value);
+                    }
+                });
+            });
+        },
+        // Leaving a panel nobody typed in also rewrites the node's own values
+        // (numbers as text, defaults filled in): the same choices, so the
+        // reference and every step take them and no change is counted.
+        absorbNormalization: function () {
+            var selected = appScope.selectedTreeElement;
+            if (this.index < 0 || !selected || !selected.attributes) {
+                return;
+            }
+            var id = selected.attributes.id;
+            var current = this.clone(appScope.dataObject);
+            var currentNode = indexQuickmodeTree(current).get(id);
+            var expected = this.clone(this.snapshots[this.index]);
+            var expectedNode = indexQuickmodeTree(expected).get(id);
+            if (!currentNode || !expectedNode) {
+                return;
+            }
+            var now = currentNode.node.properties || {};
+            var before = expectedNode.node.properties || {};
+            var rewritten = Object.keys(now).filter(function (key) {
+                return !this.same(before[key], now[key]);
+            }, this);
+            expectedNode.node.properties = this.clone(now);
+            // Only this node's own values may differ from the current step.
+            if (!rewritten.length || !this.same(expected, current)) {
+                return;
+            }
+            var same = this.same;
+            var clone = this.clone;
+            // A step that holds something else for the key is a real edit: it stays.
+            [this.baseline].concat(this.snapshots).forEach(function (state) {
+                var entry = indexQuickmodeTree(state).get(id);
+                if (!entry) {
+                    return;
+                }
+                var properties = entry.node.properties = entry.node.properties || {};
+                rewritten.forEach(function (key) {
+                    if (!(key in properties) || same(properties[key], before[key])
+                        || String(properties[key]) === String(before[key])) {
+                        properties[key] = clone(now[key]);
                     }
                 });
             });

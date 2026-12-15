@@ -158,9 +158,9 @@ docker exec -e HTTP_HOST=localhost "${web_container}" php /var/www/html/cli/joom
 docker exec -e MYSQL_PWD=joomla "${db_container}" mysql -N -ujoomla joomla \
     -e "UPDATE \`${table_prefix}extensions\` SET enabled = 0 WHERE type = 'plugin' AND folder = 'system' AND element = 'bfcompat';"
 
-for theme_file in themes/default/theme.css themes/aqua/theme.css; do
-    if ! docker exec "${web_container}" test -f "/var/www/html/media/breezingforms/${theme_file}"; then
-        echo "Installed package is missing /media/breezingforms/${theme_file}." >&2
+for theme_file in themes/default/theme.css themes/aqua/theme.css themes-bootstrap5/vcmb_j5b/theme.css; do
+    if ! docker exec "${web_container}" test -f "/var/www/html/media/com_breezingformsng/${theme_file}"; then
+        echo "Installed package is missing /media/com_breezingformsng/${theme_file}." >&2
         exit 1
     fi
 done

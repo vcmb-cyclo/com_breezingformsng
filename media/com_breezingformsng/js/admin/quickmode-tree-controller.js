@@ -346,6 +346,7 @@ export function initializeQuickmodeTreeController(appScope) {
 
             if (!appScope.history.isPanelEdited()) {
                 appScope.history.absorbDefaults();
+                appScope.history.absorbNormalization();
             }
 
             appScope.selectedTreeElement = node;

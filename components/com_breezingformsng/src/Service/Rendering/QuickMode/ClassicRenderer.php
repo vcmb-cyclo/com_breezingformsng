@@ -308,8 +308,8 @@ float:left;
         RuntimeAssetLoader::style($this->p->app, Uri::root(true) . '/components/com_breezingformsng/themes/quickmode/system.css');
 
         // loading theme
-        if ($this->rootMdata['theme'] != 'none' && is_file(JPATH_SITE . '/media/breezingforms/themes/' . $this->rootMdata['theme'] . '/theme.css')) {
-            RuntimeAssetLoader::style($this->p->app, Uri::root(true) . '/media/breezingforms/themes/' . $this->rootMdata['theme'] . '/theme.css');
+        if ($this->rootMdata['theme'] != 'none' && is_file(JPATH_SITE . '/media/com_breezingformsng/themes/' . $this->rootMdata['theme'] . '/theme.css')) {
+            RuntimeAssetLoader::style($this->p->app, Uri::root(true) . '/media/com_breezingformsng/themes/' . $this->rootMdata['theme'] . '/theme.css');
         }
     }
 
@@ -408,7 +408,7 @@ float:left;
         $this->rootMdata = $this->normalizeClassicFieldData($this->quickModeNodeProperties($dataObject));
         if (array_key_exists('theme', $this->rootMdata)) {
             $this->rootMdata['theme'] = QuickModeThemeName::resolve(
-                JPATH_SITE . '/media/breezingforms/themes',
+                JPATH_SITE . '/media/com_breezingformsng/themes',
                 $this->rootMdata['theme'],
                 [],
                 'none'
@@ -438,13 +438,13 @@ float:left;
         $this->toggleFields = $this->parseToggleFields(isset($this->rootMdata['toggleFields']) ? $this->rootMdata['toggleFields'] : '[]');
 
         $this->flashUploadTicket = bin2hex(random_bytes(16));
-        $this->cancelImagePath = Uri::root(true) . '/media/breezingforms/themes/cancel.png';
-        $this->uploadImagePath = Uri::root(true) . '/media/breezingforms/themes/upload.png';
-        if (is_file(JPATH_SITE . '/media/breezingforms/themes/' . $this->rootMdata['theme'] . '/img/cancel.png')) {
-            $this->cancelImagePath = Uri::root(true) . '/media/breezingforms/themes/' . $this->rootMdata['theme'] . '/img/cancel.png';
+        $this->cancelImagePath = Uri::root(true) . '/media/com_breezingformsng/themes/cancel.png';
+        $this->uploadImagePath = Uri::root(true) . '/media/com_breezingformsng/themes/upload.png';
+        if (is_file(JPATH_SITE . '/media/com_breezingformsng/themes/' . $this->rootMdata['theme'] . '/img/cancel.png')) {
+            $this->cancelImagePath = Uri::root(true) . '/media/com_breezingformsng/themes/' . $this->rootMdata['theme'] . '/img/cancel.png';
         }
-        if (is_file(JPATH_SITE . '/media/breezingforms/themes/' . $this->rootMdata['theme'] . '/img/upload.png')) {
-            $this->uploadImagePath = Uri::root(true) . '/media/breezingforms/themes/' . $this->rootMdata['theme'] . '/img/upload.png';
+        if (is_file(JPATH_SITE . '/media/com_breezingformsng/themes/' . $this->rootMdata['theme'] . '/img/upload.png')) {
+            $this->uploadImagePath = Uri::root(true) . '/media/com_breezingformsng/themes/' . $this->rootMdata['theme'] . '/img/upload.png';
         }
     }
 
@@ -760,16 +760,8 @@ float:left;
                 $tabIndex .= $this->quickModeRequiredMarkupBuilder()->ariaRequiredAttribute((string) $mdata['bfType'], !empty($mdata['required']));
 
                 $hintLine = '';
-                $hintId = '';
                 if ($mdata['bfType'] !== 'bfHidden' && trim((string) ($mdata['hint'] ?? '')) !== '') {
                     $hintLine = trim(strip_tags($this->quickModeHintContentResolver()->resolve((string) $mdata['hint'], true)));
-                    // These themes show the help line under the field: the field refers to it.
-                    $visibleHint = in_array($this->rootMdata['theme'] ?? '', ['vcmb_j5b', 'vcmb_j6'], true);
-
-                    if ($hintLine !== '' && $visibleHint) {
-                        $hintId = 'bfHint' . (int) $mdata['dbId'];
-                        $tabIndex .= 'aria-describedby="' . $hintId . '" ';
-                    }
                 }
 
                 $mdata = QuickModeSubmittedValueHydrator::hydrate($this->p, $mdata, $this->language_tag);
@@ -837,15 +829,15 @@ float:left;
                         break;
 
                     case 'bfCaptcha':
-                        $this->renderCaptchaField($mdata, $hintId);
+                        $this->renderCaptchaField($mdata);
                         break;
 
                     case 'bfCalendar':
-                        $this->renderCalendarField($mdata, $hintId);
+                        $this->renderCalendarField($mdata);
                         break;
 
                     case 'bfCalendarResponsive':
-                        $this->renderCalendarResponsiveField($mdata, $hintId);
+                        $this->renderCalendarResponsiveField($mdata);
                         break;
 
                     case 'bfSignature':
@@ -1273,7 +1265,7 @@ float:left;
     /**
      * @param array<string, mixed> $mdata
      */
-    private function renderCaptchaField(array $mdata, string $hintId): void
+    private function renderCaptchaField(array $mdata): void
     {
         $mdata = $this->normalizeClassicFieldData($mdata);
         $captcha_url = $this->quickModeCaptchaUrlBuilder()->build(
@@ -1296,7 +1288,7 @@ float:left;
         echo $this->quickModeCaptchaMarkupBuilder()->buildResponseInput(
             isset($mdata['width']) && intval($mdata['width']) > 0 && (intval($mdata['width']) - 45 >= 230) ? ' style="width:' . (intval($mdata['width']) - 45) . 'px;"' : '',
             'ff_elem',
-            $hintId !== '' ? 'aria-describedby="' . $hintId . '" ' : '',
+            '',
             true
         );
         echo '<a href="#" class="ff_elem" role="button" onclick="' . $this->quickModeCaptchaReloadScriptBuilder()->build($captcha_url) . '"><img alt="' . htmlspecialchars(Text::_('COM_BREEZINGFORMSNG_RC_REFRESH'), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . '" src="' . Uri::root(true) . '/media/com_breezingformsng/images/site/captcha/refresh-captcha.png" /></a>' . "\n";
@@ -1306,7 +1298,7 @@ float:left;
     /**
      * @param array<string, mixed> $mdata
      */
-    private function renderCalendarField(array $mdata, string $hintId): void
+    private function renderCalendarField(array $mdata): void
     {
         $mdata = $this->normalizeClassicFieldData($mdata);
         /* translatables */
@@ -1345,10 +1337,6 @@ float:left;
             'firstDay' => (isset($mdata['firstDay']) && $mdata['firstDay'] != '') ? $mdata['firstDay'] : '7',
         ];
 
-        if ($hintId !== '') {
-            $calAttr['aria-describedby'] = $hintId;
-        }
-
         echo $this->classicString(
             HTMLHelper::_('calendar', $left, "ff_nm_" . $mdata['bfName'] . "[]", "ff_elem" . $mdata['dbId'], $mdata['format'], $calAttr),
             'calendarMarkup'
@@ -1358,7 +1346,7 @@ float:left;
     /**
      * @param array<string, mixed> $mdata
      */
-    private function renderCalendarResponsiveField(array $mdata, string $hintId): void
+    private function renderCalendarResponsiveField(array $mdata): void
     {
         $mdata = $this->normalizeClassicFieldData($mdata);
         /* translatables */
@@ -1400,7 +1388,7 @@ float:left;
             (string) $mdata['bfName'],
             (int) $mdata['dbId'],
             (string) $left,
-            $size . ($hintId !== '' ? 'aria-describedby="' . $hintId . '" ' : '')
+            $size
         );
         echo $this->quickModeCalendarButtonBuilder()->build(
             'type="button"',

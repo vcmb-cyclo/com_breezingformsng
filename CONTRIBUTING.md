@@ -61,6 +61,39 @@ Some checks require additional Joomla libraries or a running disposable Joomla i
 
 ## Checks before submitting a pull request
 
+### Focused local feedback
+
+Load the installed Node toolchain first: `source ~/.nvm/nvm.sh && nvm use 22`.
+Use explicit targets for local feedback. The optional wrapper below streams complete
+stdout/stderr to a unique, ignored `test-results/local-*/output.log`, prints a short
+status and duration, and preserves a nonzero exit code on failure. Failures show
+only the last 25 lines (up to 8 KB); inspect the full log before diagnosing or retrying.
+Commands run directly without a shell; invoke local executables by their path.
+
+```bash
+# Lint only the changed JavaScript and run its related tests
+npm run check:local -- node_modules/.bin/eslint media/com_breezingformsng/js/admin/quickmode-tree-model.js
+npm run check:local -- node --test tests/JavaScript/quickmode-tree-model.test.mjs
+
+# Select the affected browser scenario or PHP test explicitly
+npm run check:local -- node_modules/.bin/playwright test tests/Browser/quickmode-tree-settings.spec.mjs
+npm run check:local -- vendor/bin/phpunit tests/Performance/PerformanceRegressionTest.php
+```
+
+Choose tests from the behavior and dependencies affected, including callers of a
+changed shared module. PHP changes also require `php -l` on each changed file.
+UI changes require the relevant save/reload and visual checks. Optional extension
+paths require a real-Joomla test with that extension enabled; installation/schema
+changes require fresh install, upgrade and idempotence checks on disposable data.
+Reuse a running disposable Docker environment within a validation session when
+its state is suitable; restore manually changed extension settings afterwards.
+
+After a failure, diagnose it before rerunning. Repeat only affected checks after
+a targeted correction. Keep full logs local and report commands, targets and
+pass/fail/skipped results briefly; logs can contain sensitive test data and must
+be reviewed before sharing. A successful focused run proves only its selected
+scope. Full GitHub Actions checks remain required before merge or stable release.
+
 Install dependencies and run the checks relevant to your changes. The current repository provides these commands:
 
 ```bash

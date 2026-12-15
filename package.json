@@ -5,6 +5,7 @@
   "type": "module",
   "description": "CI tooling for BreezingForms NG",
   "scripts": {
+    "check:local": "node scripts/check-local.mjs",
     "lint": "npm run lint:css && npm run lint:js && npm run lint:inline-scripts && npm run vendor:check",
     "lint:css": "stylelint \"media/com_breezingformsng/css/**/*.css\"",
     "lint:js": "eslint media/com_breezingformsng/js scripts tests/JavaScript tests/Browser tests/E2E eslint.config.mjs playwright.config.mjs playwright.e2e.config.mjs stylelint.config.mjs",

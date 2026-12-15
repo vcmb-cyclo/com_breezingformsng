@@ -178,7 +178,7 @@ use Joomla\CMS\Language\Text;
                                                 if (isset($dbObject['properties']['themebootstrap'])) {
                                                     $themeboostrapfolder = $dbObject['properties']['themebootstrap'];
                                                     $folder = 'themes-bootstrap5';
-                                                    $themesbootstrap_path = JPATH_SITE . '/media/breezingforms/' . $folder . '/' . $themeboostrapfolder . '/';
+                                                    $themesbootstrap_path = JPATH_SITE . '/media/com_breezingformsng/' . $folder . '/' . $themeboostrapfolder . '/';
                                                     if (is_dir($themesbootstrap_path) && file_exists($themesbootstrap_path . 'vars.txt')) {
                                                         $varsfile = file_get_contents($themesbootstrap_path . 'vars.txt');
                                                         $varscontent = $varsfile !== false ? htmlentities($varsfile, ENT_QUOTES, 'UTF-8') : '';

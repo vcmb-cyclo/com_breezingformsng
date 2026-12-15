@@ -105,12 +105,12 @@ final class FormDebugBarTest extends TestCase
 
     public function testOnlyAnInstalledThemeCanBeRequested(): void
     {
-        $themes = FormDebugContext::installedThemes(__DIR__ . '/../../../../media/breezingforms/themes');
+        $themes = FormDebugContext::installedThemes(__DIR__ . '/../../../../media/com_breezingformsng/themes');
 
-        self::assertContains('vcmb_j5b', $themes);
-        self::assertSame('vcmb_j5b', FormDebugContext::requestedTheme('vcmb_j5b', $themes));
+        self::assertContains('vcmb_j5', $themes);
+        self::assertSame('vcmb_j5', FormDebugContext::requestedTheme('vcmb_j5', $themes));
 
-        foreach (['', 'unknown', '..', '../themes', 'vcmb_j5b/img'] as $requested) {
+        foreach (['', 'unknown', '..', '../themes', 'vcmb_j5/img'] as $requested) {
             self::assertNull(FormDebugContext::requestedTheme($requested, $themes), $requested);
         }
     }

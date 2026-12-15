@@ -157,3 +157,52 @@ test('keeps counting after old undo snapshots are discarded and resets on initia
     history.absorbDefaults();
     assert.equal(history.getChangeCount(), 0);
 });
+
+test('absorbs the rewrite of an untouched node (numbers as text, defaults, "checked") as no change', () => {
+    const root = tree();
+    root.children[0].properties = { label: 'Name', tabIndex: -1, validationMessage: '', required: 'checked' };
+    const app = appWith(root);
+    const history = createQuickmodeHistory(app);
+    history.initialize();
+
+    Object.assign(app.dataObject.children[0].properties, { tabIndex: '-1', validationMessage: 'Enter a name.', required: true });
+    history.absorbNormalization();
+    history.capture();
+
+    assert.equal(history.index, 0);
+    assert.equal(history.getChangeCount(), 0);
+    assert.equal(history.baseline.children[0].properties.tabIndex, '-1');
+    assert.equal(history.baseline.children[0].properties.validationMessage, 'Enter a name.');
+    assert.equal(history.baseline.children[0].properties.required, true);
+});
+
+test('keeps a real edit a change when the node is left and rewritten afterwards', () => {
+    const app = appWith(tree());
+    const history = createQuickmodeHistory(app);
+    history.initialize();
+
+    app.dataObject.children[0].properties.label = 'Full name';
+    history.capture();
+    app.dataObject.children[0].properties.tabIndex = '-1';
+    history.absorbNormalization();
+
+    assert.equal(history.baseline.children[0].properties.label, 'Name');
+    assert.equal(history.snapshots[0].children[0].properties.label, 'Name');
+    assert.equal(history.getChangeCount(), 1);
+
+    history.undo();
+    assert.equal(app.dataObject.children[0].properties.label, 'Name');
+    assert.equal(history.getChangeCount(), 0);
+});
+
+test('does not absorb a rewrite when another node also changed', () => {
+    const app = appWith(tree());
+    const history = createQuickmodeHistory(app);
+    history.initialize();
+
+    app.dataObject.children[0].properties.tabIndex = '-1';
+    app.dataObject.properties.title = 'Renamed';
+    history.absorbNormalization();
+
+    assert.equal('tabIndex' in history.baseline.children[0].properties, false);
+});

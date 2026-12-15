@@ -303,7 +303,10 @@ document.addEventListener('DOMContentLoaded', function () {
     window.addEventListener('bfqm:saved', function () { saved = true; });
     function hasUnsavedChanges() {
         sync();
-        return !saved && (userEdited || initialState !== null && !badge.hidden
+        // userEdited protects navigation only until the baseline exists; after
+        // that the badge is the truth, so an undo back to zero is clean again.
+        return !saved && (initialState === null && userEdited
+            || initialState !== null && !badge.hidden
             || initialStructure !== null && treeStructure() !== initialStructure);
     }
 

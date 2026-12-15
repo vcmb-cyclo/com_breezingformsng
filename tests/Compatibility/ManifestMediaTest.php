@@ -27,8 +27,12 @@ final class ManifestMediaTest extends TestCase
         $folders = $manifest->xpath('/extension/media[@folder="media"]/folder');
 
         self::assertIsArray($folders);
-        self::assertCount(2, $folders);
+        self::assertCount(1, $folders);
         self::assertSame('com_breezingformsng', (string) $folders[0]);
-        self::assertSame('breezingforms/themes', (string) $folders[1]);
+
+        $mediaDirectory = __DIR__ . '/../../media/' . (string) $folders[0];
+
+        self::assertDirectoryExists($mediaDirectory . '/themes');
+        self::assertDirectoryExists($mediaDirectory . '/themes-bootstrap5');
     }
 }

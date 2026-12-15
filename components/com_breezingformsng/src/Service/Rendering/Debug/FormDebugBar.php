@@ -96,11 +96,11 @@ final class FormDebugBar
 
         $classic = ($properties['themebootstrapThemeEngine'] ?? '') !== 'bootstrap';
         $themes = $classic
-            ? FormDebugContext::installedThemes(JPATH_SITE . '/media/breezingforms/themes')
+            ? FormDebugContext::installedThemes(JPATH_SITE . '/media/com_breezingformsng/themes')
             : [
-                ...FormDebugContext::bootstrapThemes(JPATH_SITE . '/media/breezingforms/themes-bootstrap5'),
+                ...FormDebugContext::bootstrapThemes(JPATH_SITE . '/media/com_breezingformsng/themes-bootstrap5'),
                 ...FormDebugContext::classicChoices(
-                    FormDebugContext::installedThemes(JPATH_SITE . '/media/breezingforms/themes')
+                    FormDebugContext::installedThemes(JPATH_SITE . '/media/com_breezingformsng/themes')
                 ),
             ];
         $override = FormDebugContext::requestedTheme(

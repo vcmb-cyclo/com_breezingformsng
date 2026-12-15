@@ -261,7 +261,7 @@ class OnePageRenderer
         );
         if (array_key_exists('themebootstrap', $this->rootMdata)) {
             $this->rootMdata['themebootstrap'] = QuickModeThemeName::resolve(
-                JPATH_SITE . '/media/breezingforms/themes-bootstrap5',
+                JPATH_SITE . '/media/com_breezingformsng/themes-bootstrap5',
                 $this->rootMdata['themebootstrap'],
                 ['carte']
             );
@@ -290,10 +290,10 @@ class OnePageRenderer
         $this->flashUploadTicket = bin2hex(random_bytes(16));
 
         $this->cancelImagePath = Uri::root(true) . '/components/com_breezingformsng/themes/quickmode-bootstrap' . '5' . '/cancel.png';
-        if (isset($this->rootMdata['themebootstrap']) && is_file(JPATH_SITE . '/media/breezingforms/themes-bootstrap' . '5' . '/' . $this->rootMdata['themebootstrap'] . '/images/cancel.png')) {
-            $this->cancelImagePath = Uri::root(true) . '/media/breezingforms/themes-bootstrap' . '5' . '/' . $this->rootMdata['themebootstrap'] . '/images/cancel.png';
+        if (isset($this->rootMdata['themebootstrap']) && is_file(JPATH_SITE . '/media/com_breezingformsng/themes-bootstrap' . '5' . '/' . $this->rootMdata['themebootstrap'] . '/images/cancel.png')) {
+            $this->cancelImagePath = Uri::root(true) . '/media/com_breezingformsng/themes-bootstrap' . '5' . '/' . $this->rootMdata['themebootstrap'] . '/images/cancel.png';
         }
-        if (isset($this->rootMdata['themebootstrap']) && is_file(JPATH_SITE . '/media/breezingforms/themes-bootstrap' . '5' . '/' . $this->rootMdata['themebootstrap'] . '/images/upload.png')) {
+        if (isset($this->rootMdata['themebootstrap']) && is_file(JPATH_SITE . '/media/com_breezingformsng/themes-bootstrap' . '5' . '/' . $this->rootMdata['themebootstrap'] . '/images/upload.png')) {
         }
     }
 
@@ -422,10 +422,10 @@ var toggleFieldsArray = ' . $this->toggleFields . ';
             $scriptjs = '';
             $scriptphp = '';
 
-            $themecss_path = JPATH_SITE . '/media/breezingforms/themes-bootstrap' . '5' . '/' . $this->rootMdata['themebootstrap'] . '/theme.css';
-            $vars_path = JPATH_SITE . '/media/breezingforms/themes-bootstrap' . '5' . '/' . $this->rootMdata['themebootstrap'] . '/vars.txt';
-            $scriptjs_path = JPATH_SITE . '/media/breezingforms/themes-bootstrap' . '5' . '/' . $this->rootMdata['themebootstrap'] . '/script.js';
-            $scriptphp_path = JPATH_SITE . '/media/breezingforms/themes-bootstrap' . '5' . '/' . $this->rootMdata['themebootstrap'] . '/script.php';
+            $themecss_path = JPATH_SITE . '/media/com_breezingformsng/themes-bootstrap' . '5' . '/' . $this->rootMdata['themebootstrap'] . '/theme.css';
+            $vars_path = JPATH_SITE . '/media/com_breezingformsng/themes-bootstrap' . '5' . '/' . $this->rootMdata['themebootstrap'] . '/vars.txt';
+            $scriptjs_path = JPATH_SITE . '/media/com_breezingformsng/themes-bootstrap' . '5' . '/' . $this->rootMdata['themebootstrap'] . '/script.js';
+            $scriptphp_path = JPATH_SITE . '/media/com_breezingformsng/themes-bootstrap' . '5' . '/' . $this->rootMdata['themebootstrap'] . '/script.php';
 
             if ($this->rootMdata['themebootstrap'] != '' && $this->rootMdata['themebootstrap'] != 'none' && file_exists($themecss_path)) {
                 if (file_exists($vars_path)) {

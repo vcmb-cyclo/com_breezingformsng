@@ -358,7 +358,7 @@ class QuickmodeModel extends BaseDatabaseModel
      */
     public function getThemes(): array
     {
-        return $this->scanThemeDir(JPATH_SITE . '/media/breezingforms/themes/');
+        return $this->scanThemeDir(JPATH_SITE . '/media/com_breezingformsng/themes/');
     }
 
     /**
@@ -367,7 +367,7 @@ class QuickmodeModel extends BaseDatabaseModel
     public function getThemesBootstrap(): array
     {
         // "carte" ships with the component as a stylesheet (media/com_breezingformsng/css/theme-carte.css).
-        return array_values(array_unique(['carte', ...$this->scanThemeDir(JPATH_SITE . '/media/breezingforms/themes-bootstrap5/')]));
+        return array_values(array_unique(['carte', ...$this->scanThemeDir(JPATH_SITE . '/media/com_breezingformsng/themes-bootstrap5/')]));
     }
 
     // ── Private helpers ───────────────────────────────────────────────────────
@@ -502,7 +502,7 @@ class QuickmodeModel extends BaseDatabaseModel
                     && in_array($mdata['themebootstrap'], $this->getThemesBootstrap(), true)
                 ) {
                     $varspath = QuickmodeThemePath::resolve(
-                        JPATH_SITE . '/media/breezingforms/themes-bootstrap5',
+                        JPATH_SITE . '/media/com_breezingformsng/themes-bootstrap5',
                         $mdata['themebootstrap']
                     );
                     if ($varspath !== null) {

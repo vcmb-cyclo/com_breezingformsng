@@ -20,7 +20,7 @@ const open = async (page, theme, { show = true, dark = false } = {}) => {
     await page.setContent(`<!doctype html><html data-bs-theme="${dark ? 'dark' : 'light'}"><head><meta charset="utf-8"></head>
         <body>${markup(theme)}</body></html>`);
     await page.addStyleTag({ path: 'components/com_breezingformsng/themes/quickmode/system.css' });
-    await page.addStyleTag({ path: `media/breezingforms/themes/${theme}/theme.css` });
+    await page.addStyleTag({ path: `media/com_breezingformsng/themes/${theme}/theme.css` });
     await page.addScriptTag({ path: 'node_modules/jquery/dist/jquery.min.js' });
     await page.addScriptTag({ content: `var JQuery = window.jQuery; var bfShowDefaultErrors = ${show};
         var inlineErrorElements = [];
@@ -38,10 +38,15 @@ const offsetFromField = () => Math.abs(document.querySelector('#rowLastName > .b
     - document.querySelector('#last').getBoundingClientRect().left);
 
 test('repeats each message under its field and keeps the list on top', async ({ page }) => {
-    await open(page, 'vcmb_j5b');
+    await open(page, 'vcmb_j5');
     await showErrors(page, [...errors, ['LastName', ''], ['Unknown', 'No such field.\n']]);
 
-    await expect(page.locator('.bfErrorMessage .bfError')).toHaveCount(5);
+    await expect(page.locator('.bfErrorMessage .bfError')).toHaveText([
+        'Please enter your last name.',
+        'Please choose a reason.',
+        'Please enter your phone number.',
+        'No such field.',
+    ]);
     await expect(page.locator('.bf-field-error')).toHaveCount(3);
     await expect(page.locator('#rowLastName > .bf-field-error')).toHaveText('Please enter your <b>last</b> name.');
     await expect(page.locator('#rowReason > .bf-field-error')).toHaveText('Please choose a reason.');
@@ -52,7 +57,7 @@ test('repeats each message under its field and keeps the list on top', async ({ 
 });
 
 test('removes the messages of corrected fields at the next check', async ({ page }) => {
-    await open(page, 'vcmb_j5b');
+    await open(page, 'vcmb_j5');
     await showErrors(page, errors);
     await showErrors(page, errors.slice(1));
 
@@ -68,14 +73,14 @@ test('removes the messages of corrected fields at the next check', async ({ page
 });
 
 test('adds nothing when the form does not show the default errors', async ({ page }) => {
-    await open(page, 'vcmb_j5b', { show: false });
+    await open(page, 'vcmb_j5', { show: false });
     await showErrors(page, errors);
 
     await expect(page.locator('.bf-field-error')).toHaveCount(0);
 });
 
 test('aligns the message again after a resize and on a page shown later', async ({ page }) => {
-    await open(page, 'vcmb_j5b');
+    await open(page, 'vcmb_j5');
     await page.evaluate(() => {
         document.querySelector('fieldset').style.display = 'none';
     });
@@ -89,7 +94,7 @@ test('aligns the message again after a resize and on a page shown later', async 
     await expect.poll(() => page.evaluate(offsetFromField)).toBeLessThan(2);
 });
 
-for (const theme of ['vcmb_j5', 'vcmb_j5b', 'vcmb_j6']) {
+for (const theme of ['vcmb_j5', 'vcmb_j6']) {
     for (const dark of [false, true]) {
         test(`the field message of ${theme} is readable, ${dark ? 'dark' : 'light'}`, async ({ page }) => {
             await open(page, theme, { dark });
@@ -147,7 +152,7 @@ test('keeps the message close to its field in the Bootstrap renderers', async ({
     await expect(page.locator('#right').locator('..')).toHaveCSS('margin-bottom', '16px');
 });
 
-for (const theme of ['vcmb_j5', 'vcmb_j5b', 'breeze']) {
+for (const theme of ['vcmb_j5', 'breeze']) {
     test(`links each error of the list to its field (${theme})`, async ({ page }) => {
         await open(page, theme);
         await showErrors(page, [...errors, ['Unknown', 'No such field.\n']]);
@@ -164,7 +169,7 @@ for (const theme of ['vcmb_j5', 'vcmb_j5b', 'breeze']) {
 }
 
 test('links messages sent without newlines and opens the page of the field', async ({ page }) => {
-    await open(page, 'vcmb_j5b');
+    await open(page, 'vcmb_j5');
     await page.evaluate(() => {
         window.ff_currentpage = 1;
         window.ff_getPageByName = () => 2;
@@ -180,7 +185,7 @@ test('links messages sent without newlines and opens the page of the field', asy
 });
 
 test('under the fields only, lists just the errors without a field and shows the first one', async ({ page }) => {
-    await open(page, 'vcmb_j5b');
+    await open(page, 'vcmb_j5');
     await page.evaluate(() => {
         window.bfShowErrorSummary = false;
         document.querySelector('fieldset').style.marginTop = '1500px';

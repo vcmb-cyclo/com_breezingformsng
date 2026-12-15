@@ -1,0 +1,332 @@
+/* VCMB J5B: Bootstrap 5 theme with the VCMB J5 palette. */
+.bfQuickMode {
+    --vcmb-surface: light-dark(#eff5fa, #1f2d3d);
+    --vcmb-field: light-dark(#fff, #111a24);
+    --vcmb-ink: light-dark(#212529, #e4ecf5);
+    --vcmb-line: light-dark(#767676, #8799ab);
+    --vcmb-border: light-dark(#ccc, #3b4b5e);
+    --vcmb-primary: light-dark(#5b8cc5, #8ab8ee);
+    --vcmb-primary-ink: light-dark(#fff, #111a24);
+    --vcmb-danger: light-dark(#a01515, #ffb3bb);
+    --vcmb-danger-surface: light-dark(#ffeded, #3a1720);
+    --vcmb-muted: light-dark(#4f5b66, #b9c7d6);
+    color: var(--vcmb-ink);
+    color-scheme: light;
+}
+
+[data-bs-theme="dark"] .bfQuickMode { color-scheme: dark; }
+[data-bs-theme="light"] .bfQuickMode { color-scheme: light; }
+
+@media (prefers-color-scheme: dark) {
+    .bfQuickMode { color-scheme: dark; }
+}
+
+.bfQuickMode {
+    color: var(--vcmb-ink);
+
+    /* Unchanged in light mode; a dark form paints its own page, even on a white site. */
+    background: light-dark(transparent, #16202c);
+    border-radius: .5rem;
+
+    /* The widgets (drop zone, rating, robot check) read these names; without them they fall back to light colours. */
+    --bf-card: var(--vcmb-field);
+    --bf-field: var(--vcmb-surface);
+    --bf-text: var(--vcmb-ink);
+    --bf-muted: var(--vcmb-muted);
+    --bf-line: var(--vcmb-border);
+    --bf-accent: var(--vcmb-primary);
+    --bf-accent-ink: light-dark(#23568a, #a6d5ff);
+    --bf-accent-tint: color-mix(in srgb, var(--vcmb-primary) 18%, var(--vcmb-field));
+    --bf-selected-ink: var(--vcmb-ink);
+    --bf-danger: var(--vcmb-danger);
+    --bf-shadow: 0 6px 24px rgb(0 0 0 / .15);
+}
+
+.bfQuickMode fieldset,
+.bfQuickMode .bf-form-inline,
+.bfQuickMode .bf-form-group,
+.bfQuickMode section.bfElemWrap {
+    width: 100%;
+}
+
+.bfQuickMode fieldset {
+    background: transparent;
+    border: 0;
+    margin: 0 0 1.5rem;
+    padding: 0;
+}
+
+.bfQuickMode fieldset > legend {
+    background: transparent;
+    border: 0;
+    color: var(--vcmb-ink);
+    font-size: 1.35rem;
+    font-weight: 400;
+    margin: 0 0 .75rem;
+    padding: 0;
+}
+
+/* A section is a card; its title is a primary-colour tab on the card's top edge, as in VCMB J5.
+   Choice groups (fieldset.bf-form-group) keep the plain look above. */
+.bfQuickMode fieldset:not(.bf-form-group) {
+    background: var(--vcmb-field);
+    border: 1px solid var(--vcmb-border);
+    border-radius: .5rem;
+    margin-block: 1.75rem 1.5rem;
+    padding: 1.25rem 1rem .5rem;
+}
+
+.bfQuickMode fieldset:not(.bf-form-group) > legend:not(.form-label) {
+    background: var(--vcmb-primary);
+    border-radius: .375rem;
+    color: var(--vcmb-primary-ink);
+    float: none;
+    font-size: 1.1rem;
+    font-weight: 700;
+    line-height: 1.3;
+    margin: 0 0 0 -.25rem;
+    padding: .25rem .75rem;
+    width: auto;
+}
+
+.bfQuickMode .bf-form-inline,
+.bfQuickMode .bf-form-group {
+    display: block;
+}
+
+.bfQuickMode .bf-form-inline .bf-form-group {
+    display: grid !important;
+    column-gap: 1rem;
+    grid-template-columns: minmax(9rem, 30%) minmax(0, 1fr);
+    align-items: center;
+}
+
+.bfQuickMode .bf-form-inline .bf-form-group > .form-label {
+    grid-column: 1;
+    grid-row: 1;
+    margin-bottom: 0;
+    width: auto;
+}
+
+.bfQuickMode .bf-form-inline .bf-form-group > .form-control,
+.bfQuickMode .bf-form-inline .bf-form-group > .form-select,
+.bfQuickMode .bf-form-inline .bf-form-group > .form-control-color,
+.bfQuickMode .bf-form-inline .bf-form-group > .nonform-control {
+    grid-column: 2;
+    grid-row: 1;
+    display: block !important;
+    min-width: 0;
+    width: 100%;
+}
+
+/* The debug name is inserted before the label. Keep the phone tag at the right
+   of its label instead of letting it become the first grid cell. */
+.bfQuickMode .bf-form-inline .bf-form-group:has(.iti) {
+    position: relative;
+}
+
+.bfQuickMode .bf-form-inline .bf-form-group:has(.iti) > .bfng-debug-field {
+    justify-self: end;
+    grid-column: 2;
+    grid-row: 1;
+    margin-inline-end: 0;
+    position: relative;
+    z-index: 1;
+}
+
+.bfQuickMode .bf-form-inline .bf-form-group:has(.iti) .iti {
+    grid-column: 2;
+    grid-row: 1;
+    margin-inline-start: 0;
+    width: 100%;
+}
+
+/* A fieldset lays its legend outside its anonymous content box: grid placement
+   alone cannot align a choice group with ordinary controls. */
+.bfQuickMode .bf-form-inline fieldset.bf-form-group {
+    display: flow-root !important;
+}
+
+.bfQuickMode .bf-form-inline fieldset.bf-form-group > legend.form-label {
+    float: left;
+    width: 30%;
+    min-width: 9rem;
+    margin: 0;
+}
+
+.bfQuickMode .bf-form-inline fieldset.bf-form-group > .nonform-control {
+    display: block;
+    margin-inline-start: calc(max(9rem, 30%) + 1rem);
+    width: auto;
+    min-width: 0;
+}
+
+.bfQuickMode .bfElemWrap > .bf-field-error {
+    margin-inline-start: calc(max(9rem, 30%) + 1rem);
+    width: calc(100% - max(9rem, 30%) - 1rem);
+}
+
+.bfQuickMode .bfNextButton {
+    float: right;
+    margin-inline-start: auto;
+}
+
+@media (max-width: 575.98px) {
+    .bfQuickMode .bf-form-inline .bf-form-group {
+        display: block !important;
+    }
+
+    .bfQuickMode .bf-form-inline .bf-form-group > .form-label {
+        display: block !important;
+        margin-bottom: .35rem;
+    }
+
+    .bfQuickMode .bf-form-inline fieldset.bf-form-group > legend.form-label {
+        float: none;
+        width: 100%;
+        min-width: 0;
+        margin-bottom: .35rem;
+    }
+
+    .bfQuickMode .bf-form-inline fieldset.bf-form-group > .nonform-control {
+        margin-inline-start: 0;
+        width: 100%;
+    }
+
+    .bfQuickMode .bfElemWrap > .bf-field-error {
+        margin-inline-start: 0;
+        width: 100%;
+    }
+}
+
+.bfQuickMode section.bfElemWrap {
+    background: var(--vcmb-surface);
+    border: 0;
+    border-radius: .375rem;
+    margin-bottom: 1rem;
+    padding: .25rem;
+}
+
+.bfQuickMode .form-control,
+.bfQuickMode .form-select,
+.bfQuickMode .form-control-color {
+    background-color: var(--vcmb-field);
+    border-color: var(--vcmb-line);
+    color: var(--vcmb-ink);
+}
+
+/* The site template paints light pictures behind a list, a box and a dot: the theme brings its own, in both modes. */
+.bfQuickMode {
+    --vcmb-chevron: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='none' stroke='%23212529' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='m2 5 6 6 6-6'/%3e%3c/svg%3e");
+    --vcmb-check: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3e%3cpath fill='none' stroke='%23fff' stroke-linecap='round' stroke-linejoin='round' stroke-width='3' d='m6 10 3 3 6-6'/%3e%3c/svg%3e");
+    --vcmb-dot: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='-4 -4 8 8'%3e%3ccircle r='2' fill='%23fff'/%3e%3c/svg%3e");
+}
+
+[data-bs-theme="dark"] .bfQuickMode {
+    --vcmb-chevron: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='none' stroke='%23e4ecf5' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='m2 5 6 6 6-6'/%3e%3c/svg%3e");
+    --vcmb-check: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3e%3cpath fill='none' stroke='%23111a24' stroke-linecap='round' stroke-linejoin='round' stroke-width='3' d='m6 10 3 3 6-6'/%3e%3c/svg%3e");
+    --vcmb-dot: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='-4 -4 8 8'%3e%3ccircle r='2' fill='%23111a24'/%3e%3c/svg%3e");
+}
+
+[data-bs-theme="light"] .bfQuickMode {
+    --vcmb-chevron: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='none' stroke='%23212529' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='m2 5 6 6 6-6'/%3e%3c/svg%3e");
+    --vcmb-check: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3e%3cpath fill='none' stroke='%23fff' stroke-linecap='round' stroke-linejoin='round' stroke-width='3' d='m6 10 3 3 6-6'/%3e%3c/svg%3e");
+    --vcmb-dot: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='-4 -4 8 8'%3e%3ccircle r='2' fill='%23fff'/%3e%3c/svg%3e");
+}
+
+@media (prefers-color-scheme: dark) {
+    .bfQuickMode {
+        --vcmb-chevron: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='none' stroke='%23e4ecf5' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='m2 5 6 6 6-6'/%3e%3c/svg%3e");
+        --vcmb-check: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3e%3cpath fill='none' stroke='%23111a24' stroke-linecap='round' stroke-linejoin='round' stroke-width='3' d='m6 10 3 3 6-6'/%3e%3c/svg%3e");
+        --vcmb-dot: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='-4 -4 8 8'%3e%3ccircle r='2' fill='%23111a24'/%3e%3c/svg%3e");
+    }
+
+    [data-bs-theme="light"] .bfQuickMode {
+        --vcmb-chevron: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='none' stroke='%23212529' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='m2 5 6 6 6-6'/%3e%3c/svg%3e");
+        --vcmb-check: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3e%3cpath fill='none' stroke='%23fff' stroke-linecap='round' stroke-linejoin='round' stroke-width='3' d='m6 10 3 3 6-6'/%3e%3c/svg%3e");
+        --vcmb-dot: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='-4 -4 8 8'%3e%3ccircle r='2' fill='%23fff'/%3e%3c/svg%3e");
+    }
+}
+
+.bfQuickMode .form-check-input {
+    background-color: var(--vcmb-field);
+    border-color: var(--vcmb-line);
+}
+
+.bfQuickMode .form-check-input:checked {
+    background-color: var(--vcmb-primary);
+    border-color: var(--vcmb-primary);
+}
+
+.bfQuickMode .form-check-input[type="checkbox"]:checked {
+    background-image: var(--vcmb-check);
+}
+
+.bfQuickMode .form-check-input[type="radio"]:checked {
+    background-image: var(--vcmb-dot);
+}
+
+.bfQuickMode .form-check-input:focus {
+    border-color: var(--vcmb-primary);
+    box-shadow: 0 0 0 .25rem color-mix(in srgb, var(--vcmb-primary) 25%, transparent);
+}
+
+.bfQuickMode .form-select:not(.is-invalid, .is-valid) {
+    background-image: var(--vcmb-chevron);
+    background-position: right .75rem center;
+    background-repeat: no-repeat;
+    background-size: 1rem .75rem;
+}
+
+.bfQuickMode .form-control:focus,
+.bfQuickMode .form-select:focus {
+    border-color: var(--vcmb-primary);
+    box-shadow: 0 0 0 .25rem color-mix(in srgb, var(--vcmb-primary) 25%, transparent);
+}
+
+.bfQuickMode .btn-primary {
+    --bs-btn-bg: var(--vcmb-primary);
+    --bs-btn-border-color: var(--vcmb-primary);
+    --bs-btn-color: var(--vcmb-primary-ink);
+    --bs-btn-hover-bg: color-mix(in srgb, var(--vcmb-primary) 85%, #000);
+    --bs-btn-hover-border-color: color-mix(in srgb, var(--vcmb-primary) 85%, #000);
+    --bs-btn-hover-color: var(--vcmb-primary-ink);
+    background-color: var(--vcmb-primary);
+    border-color: var(--vcmb-primary);
+    color: var(--vcmb-primary-ink);
+}
+
+.bfQuickMode .btn-secondary {
+    --bs-btn-bg: var(--vcmb-surface);
+    --bs-btn-border-color: var(--vcmb-line);
+    --bs-btn-color: var(--vcmb-ink);
+    --bs-btn-hover-bg: color-mix(in srgb, var(--vcmb-surface) 80%, var(--vcmb-ink));
+    --bs-btn-hover-border-color: var(--vcmb-line);
+    --bs-btn-hover-color: var(--vcmb-ink);
+    background-color: var(--vcmb-surface);
+    border-color: var(--vcmb-line);
+    color: var(--vcmb-ink);
+}
+
+.bfQuickMode .form-select option {
+    background-color: var(--vcmb-field);
+    color: var(--vcmb-ink);
+}
+
+.bfQuickMode .bfErrorMessage {
+    background: var(--vcmb-danger-surface);
+    border-left: .25rem solid var(--vcmb-danger);
+    color: var(--vcmb-danger);
+    padding: .75rem 1rem;
+}
+
+.bfQuickMode .bfHint,
+.bfQuickMode .form-text {
+    color: var(--vcmb-muted);
+}
+
+.bfQuickMode input:disabled,
+.bfQuickMode select:disabled,
+.bfQuickMode textarea:disabled {
+    background-color: var(--vcmb-surface);
+}
