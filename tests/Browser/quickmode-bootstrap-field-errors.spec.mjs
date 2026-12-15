@@ -40,7 +40,8 @@ test('Bootstrap validation marks fields, gives each one a message and links the 
     await expect(name).toHaveAttribute('aria-invalid', 'true');
     await expect(name).toHaveAttribute('aria-describedby', 'ff_elem42Feedback');
     await expect(page.locator('#ff_elem42Feedback')).toHaveText('Name is empty and invalid');
-    await expect(summary.locator('strong')).toHaveText('3 fields to correct');
+    await expect(summary.locator('.bfErrorSummaryIcon')).toHaveText('⚠️');
+    await expect(summary.locator('strong')).toContainText('3 fields to correct');
     await expect(summary.locator('li a').first()).toHaveAttribute('href', '#ff_elem42');
     await expect(summary.locator('li a')).toHaveText([
         'Name is empty and invalid',
@@ -96,7 +97,7 @@ test('the summary preserves unlinked and aggregate-only errors alongside linked 
     const summary = page.locator('.bfErrorMessage');
     await expect(summary.locator('li')).toHaveText(['Value required', 'Value required', 'Check the form settings']);
     await expect(summary.locator('a')).toHaveCount(1);
-    await expect(summary.locator('strong')).toHaveText('3 fields to correct');
+    await expect(summary.locator('strong')).toHaveText('⚠️ Please correct the following 3 issues:');
 });
 
 test('field and summary errors render untrusted validator text as text', async ({ page }) => {
@@ -196,5 +197,5 @@ test('one empty field gives one visible message under it and one line in the sum
 
     await expect(page.locator('#ff_elem16Feedback')).toBeVisible();
     await expect(page.locator('.bfErrorMessage li')).toHaveText(['Required value.', 'The form is closed.']);
-    await expect(page.locator('.bfErrorMessage strong')).toHaveText('2 fields to correct');
+    await expect(page.locator('.bfErrorMessage strong')).toContainText('2 fields to correct');
 });
