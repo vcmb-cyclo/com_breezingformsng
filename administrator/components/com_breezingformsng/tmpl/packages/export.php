@@ -86,7 +86,8 @@ const bfPackageNewFlag = document.getElementById('bf-package-new-flag');
 const bfPackageDetails = document.getElementById('bf-package-details');
 
 // Nothing shows until the list picks a package. An existing one fills in its
-// details, and one with assigned items lists only those items, all ticked. "New package" shows the ID field.
+// details, and one with assigned items lists only those items. Forms start
+// unchecked. "New package" shows the ID field.
 const bfShowProfile = (preserveValues = false) => {
     const isNew = 'new' in bfPackageChoice.selectedOptions[0].dataset;
     const id = isNew ? '' : bfPackageChoice.value;
@@ -125,13 +126,15 @@ const bfShowProfile = (preserveValues = false) => {
     }
     document.getElementById('bf-package-audit').classList.toggle('d-none', !hasAudit);
 
-    // A package that already has items exports them: they can be unticked, and the items of
-    // other packages are out of reach. Any other choice leaves every item selectable.
+    // Restrict existing packages to their assigned items. Forms require an explicit
+    // selection; other item types keep their existing defaults.
     for (const box of bfSelections.querySelectorAll('input[type="checkbox"]')) {
         const outside = assigned && box.dataset.bfPackage !== id;
         box.disabled = outside;
         box.closest('[data-bf-row]').classList.toggle('d-none', outside);
-        if (assigned && !preserveValues) {
+        if (!preserveValues && box.name === 'forms[]') {
+            box.checked = false;
+        } else if (assigned && !preserveValues) {
             box.checked = !outside;
         }
     }
