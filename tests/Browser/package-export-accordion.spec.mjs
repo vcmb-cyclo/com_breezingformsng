@@ -46,12 +46,15 @@ test('new package opens its information and the user can close it', async ({ pag
     await info.evaluate((element) => element.classList.remove('show'));
     await page.locator('#bf-package-choice').selectOption({ index: 2 });
     await expect(info).not.toHaveClass(/show/);
-    // An existing package preselects its own items, and only them.
-    await expect(page.locator('[data-bf-package="existing"]')).toBeChecked();
+    // Choosing an existing package requires explicit form selection.
+    await expect(page.locator('[data-bf-package="existing"]')).not.toBeChecked();
+    await expect(page.locator('[data-bf-package="existing"]')).toBeEnabled();
+    await expect(page.locator('[data-bf-package="other"]')).toBeDisabled();
     await expect(page.locator('[data-bf-package="other"]')).not.toBeChecked();
     await page.locator('#bf-package-choice').selectOption({ index: 3 });
     await expect(page.locator('[data-bf-package="existing"]')).not.toBeChecked();
-    await expect(page.locator('[data-bf-package="other"]')).toBeChecked();
+    await expect(page.locator('[data-bf-package="other"]')).not.toBeChecked();
+    await expect(page.locator('[data-bf-package="other"]')).toBeEnabled();
     await page.locator('#bf-package-choice').selectOption({ index: 1 });
     await expect(info).toHaveClass(/show/);
     await expect(page.locator('#bf-selections')).not.toHaveClass(/d-none/);
