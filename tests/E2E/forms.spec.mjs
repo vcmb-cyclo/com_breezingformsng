@@ -362,6 +362,7 @@ test.describe('forms', () => {
 
     test('a failed Options save says so, stays on the page and can be tried again', async () => {
         await openQuickMode();
+        await page.locator('#bfFormDescription').fill('Retry an options save with pending changes');
         const before = Number(formRow(formId).version);
         const token = await page.evaluate(() => {
             const field = [...document.querySelectorAll('#bfOptionsFieldsWrap input[type=hidden]')]
@@ -371,7 +372,7 @@ test.describe('forms', () => {
             return name;
         });
 
-        await page.locator('#toolbar-apply').click();
+        await page.locator('#toolbar-apply button').click();
         await expect(page.locator('joomla-alert[type="danger"], joomla-alert[type="error"]').first()).toBeVisible();
         expect(Number(formRow(formId).version)).toBe(before);
 
@@ -397,6 +398,7 @@ test.describe('forms', () => {
     test('a save from another tab reloads the page too', async () => {
         await openQuickMode();
         const before = Number(formRow(formId).version);
+        await page.locator('#bfFormDescription').fill('Save from another tab');
         await page.locator('#fragment-2-tab').click();
         await saveQuickMode();
 
@@ -405,6 +407,7 @@ test.describe('forms', () => {
 
         // Back on the first tab, the Save button still answers.
         await page.locator('#fragment-1-tab').click();
+        await page.locator('#bfFormDescription').fill('Second save from another tab');
         await saveQuickMode();
         expect(Number(formRow(formId).version)).toBe(before + 2);
     });
