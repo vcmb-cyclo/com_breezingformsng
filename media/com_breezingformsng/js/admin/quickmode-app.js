@@ -483,7 +483,7 @@ import { installQuickmodeElementController, registerQuickmodeElementCode } from 
                 // forms.save -> back here with #fragment-3), reopen that tab instead of
                 // the default one.
                 if (location.hash === '#fragment-3') {
-                    appScope.showOptionsTab();
+                    app.showOptionsTab();
                 }
 
                 JQuery('#adminForm').get(0).onsubmit = function () {

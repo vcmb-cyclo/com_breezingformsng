@@ -8,6 +8,18 @@ if (start < 0 || end < 0) {
     throw new Error('Cannot locate the form editor toolbar actions');
 }
 const toolbarActions = source.slice(start, end);
+const reopenStart = source.indexOf('// After a redirect from the options');
+const reopenEnd = source.indexOf("JQuery('#adminForm').get(0).onsubmit", reopenStart);
+const reopenOptions = source.slice(reopenStart, reopenEnd);
+
+test('reopening Emails after Save restores the options tab without aborting toolbar setup', async ({ page }) => {
+    const calls = await page.evaluate((code) => {
+        const app = { showOptionsTab() { window.optionsReopened = true; } };
+        new Function('app', 'location', code)(app, { hash: '#fragment-3' });
+        return window.optionsReopened;
+    }, reopenOptions);
+    expect(calls).toBe(true);
+});
 
 test.beforeEach(async ({ page }) => {
     await page.setContent(`

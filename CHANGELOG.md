@@ -2,6 +2,12 @@
 
 Historical GitHub prerelease notes: [6.1.0 RCs](docs/release-archive/6.1.0-RC.md) and [6.1.1 RCs](docs/release-archive/6.1.1-RC.md). The Git tags remain available for code comparisons.
 
+## 6.1.4-RC3
+
+### Fixed
+
+- Restore the form editor after saving email settings so subsequent saves and Close work correctly and release the form lock.
+
 ## 6.1.4-RC2
 
 ### Changed

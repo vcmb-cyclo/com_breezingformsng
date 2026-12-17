@@ -3,6 +3,14 @@
     <changelog>
         <element>com_breezingformsng</element>
         <type>component</type>
+        <version>6.1.4-RC3</version>
+        <fix>
+            <item>Restore the form editor after saving email settings so subsequent saves and Close work correctly and release the form lock.</item>
+        </fix>
+    </changelog>
+    <changelog>
+        <element>com_breezingformsng</element>
+        <type>component</type>
         <version>6.1.4-RC2</version>
         <change>
             <item>Sort administrator and user email placeholder lists alphabetically and add a search filter, keeping each field's label and value together.</item>
