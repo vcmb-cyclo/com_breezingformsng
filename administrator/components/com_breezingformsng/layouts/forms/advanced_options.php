@@ -336,11 +336,6 @@ $paneErrors = ['php-pieces' => $missingPieces !== []];
       </div>
 
       <div class="row mb-3">
-        <label class="col-sm-3 col-form-label" for="jf_custom_mail_subject"<?= $labelTip('COM_BREEZINGFORMSNG_FORMS_MAILSUBJECT_TIP'); ?>><?= Text::_('COM_BREEZINGFORMSNG_FORMS_MAILSUBJECT'); ?></label>
-        <div class="col-sm-9"><input type="text" class="form-control" id="jf_custom_mail_subject" name="custom_mail_subject" value="<?= htmlspecialchars($formOptions->custom_mail_subject ?? ''); ?>"></div>
-      </div>
-
-      <div class="row mb-3">
         <label class="col-sm-3 col-form-label" for="jf_alt_mailfrom"<?= $labelTip('COM_BREEZINGFORMSNG_FORMS_MAILFROM_TIP'); ?>><?= Text::_('COM_BREEZINGFORMSNG_FORMS_MAILFROM'); ?></label>
         <div class="col-sm-9"><input type="text" class="form-control" id="jf_alt_mailfrom" name="alt_mailfrom" value="<?= htmlspecialchars($formOptions->alt_mailfrom ?? ''); ?>"></div>
       </div>
@@ -372,6 +367,11 @@ $paneErrors = ['php-pieces' => $missingPieces !== []];
             <?php endforeach; ?>
           </select>
         </div>
+      </div>
+
+      <div class="row mb-3">
+        <label class="col-sm-3 col-form-label" for="jf_custom_mail_subject"<?= $labelTip('COM_BREEZINGFORMSNG_FORMS_MAILSUBJECT_TIP'); ?>><?= Text::_('COM_BREEZINGFORMSNG_FORMS_MAILSUBJECT'); ?></label>
+        <div class="col-sm-9"><input type="text" class="form-control" id="jf_custom_mail_subject" name="custom_mail_subject" value="<?= htmlspecialchars($formOptions->custom_mail_subject ?? ''); ?>"></div>
       </div>
 
       <div class="row mb-3">
@@ -450,11 +450,6 @@ $paneErrors = ['php-pieces' => $missingPieces !== []];
       </div>
 
       <div class="row mb-3">
-        <label class="col-sm-3 col-form-label" for="jf_mb_custom_mail_subject"<?= $labelTip('COM_BREEZINGFORMSNG_FORMS_MB_MAILSUBJECT_TIP'); ?>><?= Text::_('COM_BREEZINGFORMSNG_FORMS_MB_MAILSUBJECT'); ?></label>
-        <div class="col-sm-9"><input type="text" class="form-control" id="jf_mb_custom_mail_subject" name="mb_custom_mail_subject" value="<?= htmlspecialchars($formOptions->mb_custom_mail_subject ?? ''); ?>"></div>
-      </div>
-
-      <div class="row mb-3">
         <label class="col-sm-3 col-form-label" for="jf_mb_alt_mailfrom"<?= $labelTip('COM_BREEZINGFORMSNG_FORMS_MB_MAILFROM_TIP'); ?>><?= Text::_('COM_BREEZINGFORMSNG_FORMS_MB_MAILFROM'); ?></label>
         <div class="col-sm-9"><input type="text" class="form-control" id="jf_mb_alt_mailfrom" name="mb_alt_mailfrom" value="<?= htmlspecialchars($formOptions->mb_alt_mailfrom ?? ''); ?>"></div>
       </div>
@@ -486,6 +481,11 @@ $paneErrors = ['php-pieces' => $missingPieces !== []];
             <?php endforeach; ?>
           </select>
         </div>
+      </div>
+
+      <div class="row mb-3">
+        <label class="col-sm-3 col-form-label" for="jf_mb_custom_mail_subject"<?= $labelTip('COM_BREEZINGFORMSNG_FORMS_MB_MAILSUBJECT_TIP'); ?>><?= Text::_('COM_BREEZINGFORMSNG_FORMS_MB_MAILSUBJECT'); ?></label>
+        <div class="col-sm-9"><input type="text" class="form-control" id="jf_mb_custom_mail_subject" name="mb_custom_mail_subject" value="<?= htmlspecialchars($formOptions->mb_custom_mail_subject ?? ''); ?>"></div>
       </div>
 
       <div class="row mb-3">
