@@ -1,6 +1,16 @@
 import { JoomlaEditor } from 'editor-api';
 import { readEditorValue } from './editor-value.js';
 
+document.addEventListener('input', (event) => {
+	if (!event.target.matches('[data-bf-mail-filter]')) {
+		return;
+	}
+	const term = event.target.value.trim().toLocaleLowerCase();
+	for (const row of event.target.closest('[data-bf-mail-fields]').querySelectorAll('[data-bf-mail-name]')) {
+		row.hidden = !row.dataset.bfMailName.toLocaleLowerCase().includes(term);
+	}
+});
+
 document.addEventListener('change', (event) => {
 	const toggle = event.target.closest('[data-bf-mail-template-toggle]');
 

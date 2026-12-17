@@ -150,6 +150,7 @@ if (!empty($quickMode)) {
     ]);
 }
 $mailFieldNames = FormsAdvancedOptionsHtml::mailFieldNames((int) ($formOptions->id ?? 0), (int) ($formOptions->emaillog ?? 1));
+sort($mailFieldNames, SORT_NATURAL | SORT_FLAG_CASE);
 $mbCustomEmail = (int) ($formOptions->mb_email_type ?? 0) === 1;
 $mbDefaultBody = FormsAdvancedOptionsHtml::mailbackDefaultBody($formOptions);
 $mbEmailHtml = FormsAdvancedOptionsHtml::mailbackHtmlSelection($formOptions);
@@ -413,14 +414,18 @@ $paneErrors = ['php-pieces' => $missingPieces !== []];
         </div>
 
         <div class="row mb-3">
-          <div class="col-sm-3">
+          <div class="col-sm-3" data-bf-mail-fields>
             <div class="form-text mb-2"><?= Text::_('COM_BREEZINGFORMSNG_FORMS_MB_EMAIL_FIELDS_HINT'); ?></div>
+            <label class="visually-hidden" for="bfAdminMailFieldFilter"><?= Text::_('JSEARCH_FILTER'); ?></label>
+            <input type="search" id="bfAdminMailFieldFilter" class="form-control form-control-sm mb-2" data-bf-mail-filter placeholder="<?= htmlspecialchars(Text::_('JSEARCH_FILTER'), ENT_QUOTES, 'UTF-8'); ?>">
             <div class="overflow-auto" style="max-height:400px">
               <?php foreach ($mailFieldNames as $mailFieldName) : ?>
+                <div data-bf-mail-name="<?= htmlspecialchars($mailFieldName, ENT_QUOTES, 'UTF-8'); ?>">
                     <?php foreach (['label', 'value'] as $mailFieldPart) : ?>
                         <?php $mailPlaceholder = htmlspecialchars('{' . $mailFieldName . ':' . $mailFieldPart . '}', ENT_QUOTES, 'UTF-8'); ?>
                         <button type="button" class="btn btn-link btn-sm d-block p-0 text-start" data-bf-mail-placeholder="<?= $mailPlaceholder; ?>" data-bf-mail-target="jf_email_custom_template"><?= $mailPlaceholder; ?></button>
                     <?php endforeach; ?>
+                </div>
               <?php endforeach; ?>
             </div>
           </div>
@@ -527,14 +532,18 @@ $paneErrors = ['php-pieces' => $missingPieces !== []];
         </div>
 
         <div class="row mb-3">
-          <div class="col-sm-3">
+          <div class="col-sm-3" data-bf-mail-fields>
             <div class="form-text mb-2"><?= Text::_('COM_BREEZINGFORMSNG_FORMS_MB_EMAIL_FIELDS_HINT'); ?></div>
+            <label class="visually-hidden" for="bfUserMailFieldFilter"><?= Text::_('JSEARCH_FILTER'); ?></label>
+            <input type="search" id="bfUserMailFieldFilter" class="form-control form-control-sm mb-2" data-bf-mail-filter placeholder="<?= htmlspecialchars(Text::_('JSEARCH_FILTER'), ENT_QUOTES, 'UTF-8'); ?>">
             <div class="overflow-auto" style="max-height:400px">
               <?php foreach ($mailFieldNames as $mailFieldName) : ?>
+                <div data-bf-mail-name="<?= htmlspecialchars($mailFieldName, ENT_QUOTES, 'UTF-8'); ?>">
                     <?php foreach (['label', 'value'] as $mailFieldPart) : ?>
                         <?php $mailPlaceholder = htmlspecialchars('{' . $mailFieldName . ':' . $mailFieldPart . '}', ENT_QUOTES, 'UTF-8'); ?>
                         <button type="button" class="btn btn-link btn-sm d-block p-0 text-start" data-bf-mail-placeholder="<?= $mailPlaceholder; ?>" data-bf-mail-target="jf_mb_email_custom_template"><?= $mailPlaceholder; ?></button>
                     <?php endforeach; ?>
+                </div>
               <?php endforeach; ?>
             </div>
           </div>

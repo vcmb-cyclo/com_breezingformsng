@@ -3,6 +3,14 @@
     <changelog>
         <element>com_breezingformsng</element>
         <type>component</type>
+        <version>6.1.4-RC2</version>
+        <change>
+            <item>Sort administrator and user email placeholder lists alphabetically and add a search filter, keeping each field's label and value together.</item>
+        </change>
+    </changelog>
+    <changelog>
+        <element>com_breezingformsng</element>
+        <type>component</type>
         <version>6.1.4-RC1</version>
         <fix>
             <item>Prevent duplicate native form submissions when saving, closing or previewing forms in the editor.</item>

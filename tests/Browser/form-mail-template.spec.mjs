@@ -12,6 +12,15 @@ const MARKUP = `
     <input type="radio" name="mb_email_type" id="custom" value="1" data-bf-mail-template-toggle="template" data-bf-mail-default-toggle="preview">
     <form id="adminForm"><textarea id="jf_mb_email_custom_template">stale</textarea><textarea id="jf_script1code">stale</textarea><textarea id="plain">kept</textarea></form>
     <div id="preview">Default body</div>
+    <div data-bf-mail-fields id="adminFields">
+        <input type="search" data-bf-mail-filter aria-label="Search admin fields">
+        <div data-bf-mail-name="Adresse"><button>{Adresse:label}</button><button>{Adresse:value}</button></div>
+        <div data-bf-mail-name="Nom"><button>{Nom:label}</button><button>{Nom:value}</button></div>
+    </div>
+    <div data-bf-mail-fields id="userFields">
+        <input type="search" data-bf-mail-filter aria-label="Search user fields">
+        <div data-bf-mail-name="Nom"><button>{Nom:label}</button><button>{Nom:value}</button></div>
+    </div>
     <div id="template" hidden>
         <button type="button" id="field" data-bf-mail-placeholder="{name:value}" data-bf-mail-target="jf_template">{name:value}</button>
     </div>`;
@@ -45,5 +54,18 @@ test.describe('form-mail-template.js', () => {
         await expect(page.locator('#jf_mb_email_custom_template')).toHaveValue('edited jf_mb_email_custom_template');
         await expect(page.locator('#jf_script1code')).toHaveValue('edited jf_script1code');
         await expect(page.locator('#plain')).toHaveValue('kept');
+    });
+
+    test('filters paired placeholders without changing the other email list', async ({ page }) => {
+        const search = page.getByRole('searchbox', { name: 'Search admin fields' });
+        await search.fill('  nOM  ');
+        await expect(page.locator('#adminFields [data-bf-mail-name="Adresse"]')).toBeHidden();
+        await expect(page.locator('#adminFields [data-bf-mail-name="Nom"]')).toBeVisible();
+        await expect(page.locator('#userFields [data-bf-mail-name="Nom"]')).toBeVisible();
+        await search.fill('missing');
+        await expect(page.locator('#adminFields [data-bf-mail-name="Nom"]')).toBeHidden();
+        await search.fill('');
+        await expect(page.locator('#adminFields [data-bf-mail-name="Adresse"]')).toBeVisible();
+        await expect(page.locator('#adminFields [data-bf-mail-name="Nom"]')).toBeVisible();
     });
 });

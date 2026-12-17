@@ -2,6 +2,12 @@
 
 Historical GitHub prerelease notes: [6.1.0 RCs](docs/release-archive/6.1.0-RC.md) and [6.1.1 RCs](docs/release-archive/6.1.1-RC.md). The Git tags remain available for code comparisons.
 
+## 6.1.4-RC2
+
+### Changed
+
+- Sort administrator and user email placeholder lists alphabetically and add a search filter, keeping each field's label and value together.
+
 ## 6.1.4-RC1
 
 ### Fixed
