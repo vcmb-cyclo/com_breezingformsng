@@ -1,4 +1,5 @@
 import { JoomlaEditor } from 'editor-api';
+import { readEditorValue } from './editor-value.js';
 
 document.addEventListener('change', (event) => {
 	const toggle = event.target.closest('[data-bf-mail-template-toggle]');
@@ -23,7 +24,7 @@ document.addEventListener('breezingformsng:form-submit', (event) => {
 		const editor = JoomlaEditor.get(field.id);
 
 		if (editor) {
-			field.value = editor.getValue();
+			field.value = readEditorValue(editor, field);
 		}
 	});
 }, true);

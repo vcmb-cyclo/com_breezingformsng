@@ -2,6 +2,14 @@
 
 Historical GitHub prerelease notes: [6.1.0 RCs](docs/release-archive/6.1.0-RC.md) and [6.1.1 RCs](docs/release-archive/6.1.1-RC.md). The Git tags remain available for code comparisons.
 
+## 6.1.4-RC1
+
+### Fixed
+
+- Prevent duplicate native form submissions when saving, closing or previewing forms in the editor.
+- Preserve administrator and user custom email content when saving or copying from JCE Code and Preview modes.
+- Read JCE content without resetting editor changes, and preserve unchanged HTML during form saves.
+
 ## 6.1.3
 
 ### Added

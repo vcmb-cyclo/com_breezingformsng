@@ -1,3 +1,5 @@
+import { readEditorValue } from './editor-value.js';
+
 /** Split the base64-encoded JSON tree into the chunks expected by QuickmodeController. */
 export function splitQuickmodeSavePayload(payload, chunkSize = 20000) {
     var chunks = [];
@@ -97,7 +99,7 @@ export function createQuickmodeSave({ getApp, getLoadedSubmittedScript, config, 
             }
 
             if (instance && typeof instance.getValue === 'function') {
-                field.value = instance.getValue();
+                field.value = readEditorValue(instance, field);
             }
         });
     }

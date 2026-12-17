@@ -3,6 +3,16 @@
     <changelog>
         <element>com_breezingformsng</element>
         <type>component</type>
+        <version>6.1.4-RC1</version>
+        <fix>
+            <item>Prevent duplicate native form submissions when saving, closing or previewing forms in the editor.</item>
+            <item>Preserve administrator and user custom email content when saving or copying from JCE Code and Preview modes.</item>
+            <item>Read JCE content without resetting editor changes, and preserve unchanged HTML during form saves.</item>
+        </fix>
+    </changelog>
+    <changelog>
+        <element>com_breezingformsng</element>
+        <type>component</type>
         <version>6.1.3</version>
         <addition>
             <item>Add VCMB Bootstrap form styling with section cards and dark mode support.</item>

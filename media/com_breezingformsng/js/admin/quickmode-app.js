@@ -490,16 +490,24 @@ import { installQuickmodeElementController, registerQuickmodeElementCode } from 
                     return false;
                 };
 
-                JQuery('joomla-toolbar-button').click(function (e) {
+                JQuery('joomla-toolbar-button').each(function () {
+                    // Own these actions before Joomla's child button submits adminForm.
+                    // Cancelling a bubbling click is too late: form.submit() already ran.
+                    this.addEventListener('click', function (e) {
 
                     let pressbutton = JQuery(this).attr('task');
 
-                    // Buttons without a task, such as Versions, keep their native behaviour.
-                    if (!pressbutton) {
+                    // Other toolbar actions keep their native behaviour.
+                    if (!['save', 'close', 'preview', 'preview_site'].includes(pressbutton)) {
                         return;
                     }
 
                     e.preventDefault();
+                    e.stopImmediatePropagation();
+
+                    if (this.disabled) {
+                        return;
+                    }
 
                     // A keyboard shortcut still reaches the toolbar of a locked editor.
                     if (document.getElementById('bfQuickModeWrapper').inert) {
@@ -578,6 +586,7 @@ import { installQuickmodeElementController, registerQuickmodeElementCode } from 
                     }
 
                     return false;
+                    }, true);
                 });
 
             });

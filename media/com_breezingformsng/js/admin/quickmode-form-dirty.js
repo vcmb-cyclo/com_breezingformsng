@@ -17,6 +17,7 @@
  */
 
 import { JoomlaEditor } from 'editor-api';
+import { readEditorValue } from './editor-value.js';
 
 document.addEventListener('DOMContentLoaded', function () {
     var form = document.forms.bfForm;
@@ -65,7 +66,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 try {
                     var editor = JoomlaEditor.get(field.id);
                     if (editor && typeof editor.getValue === 'function') {
-                        value = editor.getValue();
+                        value = readEditorValue(editor, field);
                     }
                 } catch (e) {
                     value = field.value;

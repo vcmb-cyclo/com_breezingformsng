@@ -1,4 +1,9 @@
 import { test, expect } from '@playwright/test';
+import { readFileSync } from 'node:fs';
+
+const readerUrl = 'data:text/javascript;base64,' + Buffer.from(readFileSync('media/com_breezingformsng/js/admin/editor-value.js', 'utf8')).toString('base64');
+const mailScript = readFileSync('media/com_breezingformsng/js/admin/form-mail-template.js', 'utf8')
+    .replace('./editor-value.js', readerUrl);
 
 const MARKUP = `
     <script type="importmap">{"imports": {"editor-api": "data:text/javascript,export const JoomlaEditor = { get: (id) => (id === 'plain' ? undefined : { getValue: () => 'edited ' + id, replaceSelection: (value) => { window.inserted.push([id, value]); } }) };"}}</script>
@@ -14,7 +19,7 @@ const MARKUP = `
 test.describe('form-mail-template.js', () => {
     test.beforeEach(async ({ page }) => {
         await page.setContent(MARKUP);
-        await page.addScriptTag({ path: 'media/com_breezingformsng/js/admin/form-mail-template.js', type: 'module' });
+        await page.addScriptTag({ content: mailScript, type: 'module' });
         await page.waitForLoadState('networkidle');
     });
 
