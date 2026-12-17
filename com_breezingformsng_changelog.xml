@@ -3,6 +3,20 @@
     <changelog>
         <element>com_breezingformsng</element>
         <type>component</type>
+        <version>6.1.4</version>
+        <change>
+            <item>Sort administrator and user email placeholder lists alphabetically and add a search filter, keeping each field's label and value together.</item>
+        </change>
+        <fix>
+            <item>Preserve custom email content when reading, saving or copying JCE Code and Preview modes without resetting unsaved editor changes.</item>
+            <item>Initialize the form editor before reopening email settings, so Save and Close work reliably with TinyMCE and JCE and release form locks.</item>
+            <item>Prevent duplicate native submissions from the form editor's Save, Close and preview buttons.</item>
+            <item>Clear rich-text editors' unsaved-change warnings only after successful server saves, avoiding unnecessary leave-page prompts.</item>
+        </fix>
+    </changelog>
+    <changelog>
+        <element>com_breezingformsng</element>
+        <type>component</type>
         <version>6.1.4-RC4</version>
         <fix>
             <item>Reopen email settings only after the form editor is initialized, preventing failed Close actions after saves with TinyMCE or JCE.</item>

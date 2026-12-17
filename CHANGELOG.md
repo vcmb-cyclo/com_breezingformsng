@@ -2,6 +2,19 @@
 
 Historical GitHub prerelease notes: [6.1.0 RCs](docs/release-archive/6.1.0-RC.md) and [6.1.1 RCs](docs/release-archive/6.1.1-RC.md). The Git tags remain available for code comparisons.
 
+## 6.1.4
+
+### Changed
+
+- Sort administrator and user email placeholder lists alphabetically and add a search filter, keeping each field's label and value together.
+
+### Fixed
+
+- Preserve custom email content when reading, saving or copying JCE Code and Preview modes without resetting unsaved editor changes.
+- Initialize the form editor before reopening email settings, so Save and Close work reliably with TinyMCE and JCE and release form locks.
+- Prevent duplicate native submissions from the form editor's Save, Close and preview buttons.
+- Clear rich-text editors' unsaved-change warnings only after successful server saves, avoiding unnecessary leave-page prompts.
+
 ## 6.1.4-RC4
 
 ### Fixed
