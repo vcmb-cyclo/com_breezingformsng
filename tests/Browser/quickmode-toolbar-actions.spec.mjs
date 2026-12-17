@@ -8,18 +8,33 @@ if (start < 0 || end < 0) {
     throw new Error('Cannot locate the form editor toolbar actions');
 }
 const toolbarActions = source.slice(start, end);
-const reopenStart = source.indexOf('// After a redirect from the options');
-const reopenEnd = source.indexOf("JQuery('#adminForm').get(0).onsubmit", reopenStart);
-const reopenOptions = source.slice(reopenStart, reopenEnd);
+const loadSetup = source.slice(source.indexOf("window.addEventListener('load', function () {"), source.indexOf('registerQuickmodeElementCode(function'));
+const readySetup = source.slice(source.indexOf('JQuery(document).ready(function () {'), source.indexOf('function addslashes'));
 
-test('reopening Emails after Save restores the options tab without aborting toolbar setup', async ({ page }) => {
-    const calls = await page.evaluate((code) => {
-        const app = { showOptionsTab() { window.optionsReopened = true; } };
-        new Function('app', 'location', code)(app, { hash: '#fragment-3' });
-        return window.optionsReopened;
-    }, reopenOptions);
-    expect(calls).toBe(true);
-});
+for (const readyFirst of [true, false]) {
+    test(`email restoration waits for the application (${readyFirst ? 'DOM ready first' : 'load first'})`, async ({ page }) => {
+        const calls = await page.evaluate(({ loadSetup, readySetup, readyFirst }) => {
+            let load;
+            let ready;
+            const calls = [];
+            const jq = (value) => value === document ? { ready: (callback) => { ready = callback; } } : window.JQuery(value);
+            const target = { addEventListener: (_name, callback) => { load = callback; }, dispatchEvent() {} };
+            function App() {
+                this.dataObject = {};
+                this.findDataObjectItem = () => null;
+                this.history = { initialize: () => calls.push('history') };
+                this.showOptionsTab = () => calls.push('options');
+            }
+            new Function('window', 'JQuery', 'location', 'BF_QuickModeApp', 'makeModalDraggable',
+                'var app = null; var loadedSubmittedScript = {};\n' + loadSetup + readySetup)(
+                target, jq, { hash: '#fragment-3' }, App, () => {}
+            );
+            if (readyFirst) { ready(); load(); } else { load(); ready(); }
+            return calls;
+        }, { loadSetup, readySetup, readyFirst });
+        expect(calls).toEqual(['history', 'options']);
+    });
+}
 
 test.beforeEach(async ({ page }) => {
     await page.setContent(`

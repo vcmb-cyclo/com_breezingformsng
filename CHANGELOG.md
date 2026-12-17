@@ -2,6 +2,13 @@
 
 Historical GitHub prerelease notes: [6.1.0 RCs](docs/release-archive/6.1.0-RC.md) and [6.1.1 RCs](docs/release-archive/6.1.1-RC.md). The Git tags remain available for code comparisons.
 
+## 6.1.4-RC4
+
+### Fixed
+
+- Reopen email settings only after the form editor is initialized, preventing failed Close actions after saves with TinyMCE or JCE.
+- Clear rich-text editors' unsaved-change warnings after successful server saves, avoiding unnecessary leave-page prompts.
+
 ## 6.1.4-RC3
 
 ### Fixed

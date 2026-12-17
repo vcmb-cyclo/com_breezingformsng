@@ -3,6 +3,15 @@
     <changelog>
         <element>com_breezingformsng</element>
         <type>component</type>
+        <version>6.1.4-RC4</version>
+        <fix>
+            <item>Reopen email settings only after the form editor is initialized, preventing failed Close actions after saves with TinyMCE or JCE.</item>
+            <item>Clear rich-text editors' unsaved-change warnings after successful server saves, avoiding unnecessary leave-page prompts.</item>
+        </fix>
+    </changelog>
+    <changelog>
+        <element>com_breezingformsng</element>
+        <type>component</type>
         <version>6.1.4-RC3</version>
         <fix>
             <item>Restore the form editor after saving email settings so subsequent saves and Close work correctly and release the form lock.</item>

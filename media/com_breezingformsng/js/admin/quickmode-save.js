@@ -1,5 +1,13 @@
 import { readEditorValue } from './editor-value.js';
 
+/** Acknowledge persisted changes only after the server confirms the save. */
+export function markEditorSaved(editor) {
+    const type = editor?.getType?.();
+    if (type === 'jce' || type === 'tinymce') {
+        editor.getRawInstance().setDirty(false);
+    }
+}
+
 /** Split the base64-encoded JSON tree into the chunks expected by QuickmodeController. */
 export function splitQuickmodeSavePayload(payload, chunkSize = 20000) {
     var chunks = [];
@@ -152,6 +160,11 @@ export function createQuickmodeSave({ getApp, getLoadedSubmittedScript, config, 
             })
             .then(function (answer) {
                 if (answer.success) {
+                    // The editors' own beforeunload guards must agree with the
+                    // server before the successful save reloads the document.
+                    wrap.find('textarea').each(function () {
+                        markEditorSaved(editor.get(this.id) || editor.get(this.name));
+                    });
                     // The note belongs to the version just stored: the next save starts without one.
                     JQuery('#jf_version_note').val('');
                     callback();

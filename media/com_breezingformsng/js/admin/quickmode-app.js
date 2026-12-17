@@ -399,6 +399,11 @@ import { installQuickmodeElementController, registerQuickmodeElementCode } from 
                     }
                 }
                 app.history.initialize();
+                // Options can only be restored after the application exists.
+                // DOM ready may precede window.load while mail editors load.
+                if (location.hash === '#fragment-3') {
+                    app.showOptionsTab();
+                }
                 window.dispatchEvent(new CustomEvent('bfqm:ready'));
             });
 
@@ -478,13 +483,6 @@ import { installQuickmodeElementController, registerQuickmodeElementCode } from 
 
                 makeModalDraggable('bfPreviewModal');
                 makeModalDraggable('bfPreviewModal2');
-
-                // After a redirect from the options' own save (bfOptionsForm ->
-                // forms.save -> back here with #fragment-3), reopen that tab instead of
-                // the default one.
-                if (location.hash === '#fragment-3') {
-                    app.showOptionsTab();
-                }
 
                 JQuery('#adminForm').get(0).onsubmit = function () {
                     return false;
