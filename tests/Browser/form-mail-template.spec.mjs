@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 
 const readerUrl = 'data:text/javascript;base64,' + Buffer.from(readFileSync('media/com_breezingformsng/js/admin/editor-value.js', 'utf8')).toString('base64');
 const mailScript = readFileSync('media/com_breezingformsng/js/admin/form-mail-template.js', 'utf8')
-    .replace('./editor-value.js', readerUrl);
+    .replace('com_breezingformsng.editor-value', readerUrl);
 
 const MARKUP = `
     <script type="importmap">{"imports": {"editor-api": "data:text/javascript,export const JoomlaEditor = { get: (id) => (id === 'plain' ? undefined : { getValue: () => 'edited ' + id, replaceSelection: (value) => { window.inserted.push([id, value]); } }) };"}}</script>

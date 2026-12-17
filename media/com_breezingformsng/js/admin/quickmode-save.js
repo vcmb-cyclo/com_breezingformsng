@@ -1,4 +1,4 @@
-import { readEditorValue } from './editor-value.js';
+import { readEditorValue } from 'com_breezingformsng.editor-value';
 
 /** Acknowledge persisted changes only after the server confirms the save. */
 export function markEditorSaved(editor) {

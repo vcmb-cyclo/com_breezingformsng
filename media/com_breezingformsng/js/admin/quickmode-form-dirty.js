@@ -17,7 +17,7 @@
  */
 
 import { JoomlaEditor } from 'editor-api';
-import { readEditorValue } from './editor-value.js';
+import { readEditorValue } from 'com_breezingformsng.editor-value';
 
 document.addEventListener('DOMContentLoaded', function () {
     var form = document.forms.bfForm;

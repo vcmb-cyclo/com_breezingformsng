@@ -1,6 +1,10 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { splitQuickmodeSavePayload, markEditorSaved } from '../../media/com_breezingformsng/js/admin/quickmode-save.js';
+import { readFileSync } from 'node:fs';
+
+const source = readFileSync(new URL('../../media/com_breezingformsng/js/admin/quickmode-save.js', import.meta.url), 'utf8')
+    .replace('com_breezingformsng.editor-value', new URL('../../media/com_breezingformsng/js/admin/editor-value.js', import.meta.url).href);
+const { splitQuickmodeSavePayload, markEditorSaved } = await import('data:text/javascript;base64,' + Buffer.from(source).toString('base64'));
 
 test('acknowledges saved rich text without rewriting its content', () => {
     for (const type of ['jce', 'tinymce']) {

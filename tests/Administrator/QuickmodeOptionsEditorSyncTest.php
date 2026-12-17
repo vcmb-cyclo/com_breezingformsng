@@ -40,7 +40,7 @@ final class QuickmodeOptionsEditorSyncTest extends TestCase
         self::assertStringContainsString("wrap.find('textarea').each", $source);
         self::assertStringContainsString('var instance = editor.get(field.id);', $source);
         self::assertStringContainsString('instance = editor.get(field.name);', $source);
-        self::assertStringContainsString('field.value = instance.getValue();', $source);
+        self::assertStringContainsString('field.value = readEditorValue(instance, field);', $source);
         self::assertStringContainsString("window.dispatchEvent(new CustomEvent('bfqm:ready'));", $app);
     }
 }

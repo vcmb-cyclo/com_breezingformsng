@@ -8,7 +8,7 @@
  * SPDX-License-Identifier: GPL-2.0-or-later
  */
 import { JoomlaEditor } from 'editor-api';
-import { readEditorValue } from './editor-value.js';
+import { readEditorValue } from 'com_breezingformsng.editor-value';
 
 // navigator.clipboard only exists on HTTPS and localhost.
 const selectAndCopy = (text) => {
