@@ -3,6 +3,26 @@
     <changelog>
         <element>com_breezingformsng</element>
         <type>component</type>
+        <version>6.1.3</version>
+        <addition>
+            <item>Add VCMB Bootstrap form styling with section cards and dark mode support.</item>
+        </addition>
+        <change>
+            <item>Place administrator and user email subjects directly above their email body settings.</item>
+            <item>Leave forms unselected when choosing a package to export, while preserving restored draft selections.</item>
+            <item>Consolidate shipped themes in the component media directory and migrate existing themes during updates.</item>
+            <item>Insert new elements after the selected element in the form editor.</item>
+        </change>
+        <fix>
+            <item>Save forms with empty validation, initialization or action script selections on strict databases.</item>
+            <item>Keep editor modification indicators consistent when navigating elements and undoing changes.</item>
+            <item>Improve theme controls, help icons and validation error summaries.</item>
+            <item>Respect the site session identity in the frontend debug toolbar.</item>
+        </fix>
+    </changelog>
+    <changelog>
+        <element>com_breezingformsng</element>
+        <type>component</type>
         <version>6.1.3-RC3</version>
         <change>
             <item>Leave forms unselected when choosing a package to export, while preserving restored draft selections.</item>
