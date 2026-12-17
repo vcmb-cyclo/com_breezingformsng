@@ -13,7 +13,7 @@
 		<downloads>
 			<downloadurl type="full" format="zip">https://github.com/vcmb-cyclo/com_breezingformsng/releases/download/v6.1.3/com_breezingformsng-6.1.3.zip</downloadurl>
 		</downloads>
-		<sha256>875e4e195100ef53eae220088faad1a938b0453f02df02ebf87979df31a00422</sha256>
+		<sha256>beff3ac84425c04a67e423ec9a7a55080b52988227677f655a922a8b997257a6</sha256>
 		<tags>
 			<tag>stable</tag>
 		</tags>
