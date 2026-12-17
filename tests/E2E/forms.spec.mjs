@@ -57,7 +57,7 @@ test.describe('forms', () => {
 
     const saveQuickMode = async () => {
         const reloaded = page.waitForEvent('load', { timeout: 45000 });
-        await page.locator('#toolbar-apply').click();
+        await page.locator('#toolbar-apply button').click();
         await reloaded;
         await page.waitForFunction(() => window.BFQMApp && window.BFQMApp.selectedTreeElement);
     };
@@ -308,6 +308,7 @@ test.describe('forms', () => {
 
     test('a QuickMode save keeps the email settings', async () => {
         await openQuickMode();
+        await page.locator('#bfFormDescription').fill('Save while preserving email settings');
         await saveQuickMode();
 
         const row = formRow(formId);
@@ -319,6 +320,7 @@ test.describe('forms', () => {
 
     test('a QuickMode save shows its message on the page', async () => {
         await openQuickMode();
+        await page.locator('#bfFormDescription').fill('Save success message check');
         await saveQuickMode();
 
         await expect(page.locator('joomla-alert[type="success"]')).toContainText(formRow(formId).title);
