@@ -82,7 +82,7 @@ final class QuickModeTextFieldStrategy
             ? $lengthAttribute . '="' . intval($field['maxLength']) . '" '
             : '';
 
-        return (new QuickModeInputBuilder())->build(
+        $input = (new QuickModeInputBuilder())->build(
             $class,
             !empty($field['range']) ? 'range' : 'number',
             (string) $field['bfName'],
@@ -91,10 +91,34 @@ final class QuickModeTextFieldStrategy
             $attributesBeforeLength . $length . $attributesAfterLength,
             (string) ($field['placeholder'] ?? ''),
             $includeBounds
-                ? ' step="' . ($field['step'] ?? '') . '" max="' . ($field['max'] ?? '')
+                ? ' step="' . $this->step($field) . '" max="' . ($field['max'] ?? '')
                     . '" min="' . ($field['min'] ?? '') . '"'
                 : ''
         );
+
+        // A percentage is only shown as such: the value typed is the value kept.
+        return empty($field['percent'])
+            ? $input
+            : rtrim($input, "\n") . '<span class="bfng-number-percent" style="margin-inline-start:.35em" aria-hidden="true">%</span>' . "\n";
+    }
+
+    /**
+     * The step given, else the one the decimals allow: 2 decimals step by 0.01.
+     *
+     * @param array<string, mixed> $field
+     */
+    private function step(array $field): string
+    {
+        $step = (string) ($field['step'] ?? '');
+        $decimals = $field['decimals'] ?? '';
+
+        if ($step !== '' || !is_numeric($decimals) || (int) $decimals < 0 || (int) $decimals > 10) {
+            return $step;
+        }
+
+        $digits = (int) $decimals;
+
+        return $digits === 0 ? '1' : '0.' . str_repeat('0', $digits - 1) . '1';
     }
 
     /**
