@@ -28,7 +28,7 @@ export function createQuickmodeTreeView(appScope) {
         return debugId > 0 ? debugId + ' - ' + title : title;
     }
 
-    function toJsTreeNode(node) {
+    function toJsTreeNode(node, check = appScope.createModificationCheck()) {
         var type = appScope.treeModel.getNodeType(node) || 'default';
         var properties = node.properties || {};
         var hasEmptyCustomValidation = Number(properties.validationCondition) === 2
@@ -38,7 +38,7 @@ export function createQuickmodeTreeView(appScope) {
         if (hasEmptyCustomValidation) {
             classes.push('bfng-tree-validation-error');
         }
-        if (appScope.nodeIsModified(node)) {
+        if (appScope.nodeIsModified(node, check)) {
             classes.push('bfng-tree-modified');
         }
         if (appScope.nodeShowsScriptMark(node)) {
@@ -54,7 +54,7 @@ export function createQuickmodeTreeView(appScope) {
             } : {}) : {},
             type: type,
             state: { opened: node.state !== 'close' },
-            children: appScope.treeModel.getChildren(node).map(toJsTreeNode)
+            children: appScope.treeModel.getChildren(node).map(child => toJsTreeNode(child, check))
         };
     }
 

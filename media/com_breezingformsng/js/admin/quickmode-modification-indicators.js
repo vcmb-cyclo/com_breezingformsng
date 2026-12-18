@@ -1,4 +1,4 @@
-import { indexQuickmodeTree, quickmodeNodeIsModified } from 'com_breezingformsng.quickmode-history';
+import { indexQuickmodeTree, quickmodeNodeIsModified, createQuickmodeModificationCheck } from 'com_breezingformsng.quickmode-history';
 
 /** Attach the editor's property and tree change indicators to its app instance. */
 export function installQuickmodeModificationIndicators(appScope, history) {
@@ -90,8 +90,12 @@ export function installQuickmodeModificationIndicators(appScope, history) {
         });
     };
 
-    appScope.nodeIsModified = function (node) {
-        return quickmodeNodeIsModified(appScope, history, node);
+    appScope.createModificationCheck = function () {
+        return createQuickmodeModificationCheck(appScope, history);
+    };
+
+    appScope.nodeIsModified = function (node, check) {
+        return check ? check(node) : quickmodeNodeIsModified(appScope, history, node);
     };
 
     // Debug mode only: a field with an initialisation or action script, or the form
@@ -216,11 +220,13 @@ export function installQuickmodeModificationIndicators(appScope, history) {
             return;
         }
 
+        var check = appScope.createModificationCheck();
+
         // A parent of a changed node shows a lighter mark, so a change stays
         // visible when its section is folded.
         var holdsChange = function (node) {
             return appScope.treeModel.getChildren(node).some(function (child) {
-                return appScope.nodeIsModified(child) || holdsChange(child);
+                return appScope.nodeIsModified(child, check) || holdsChange(child);
             });
         };
 
@@ -235,7 +241,7 @@ export function installQuickmodeModificationIndicators(appScope, history) {
 
                 appScope.syncTreeMarks(anchors.get(0), node);
                 anchors
-                    .toggleClass('bfng-tree-modified', appScope.nodeIsModified(node)
+                    .toggleClass('bfng-tree-modified', appScope.nodeIsModified(node, check)
                         || (node === appScope.selectedTreeElement && history.isPanelEdited()))
                     .toggleClass('bfng-tree-modified-parent', holdsChange(node))
                     .toggleClass('bfng-tree-script', appScope.nodeShowsScriptMark(node));

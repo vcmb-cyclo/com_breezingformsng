@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { runInNewContext } from 'node:vm';
-import { indexQuickmodeTree, quickmodeNodeIsModified } from '../../media/com_breezingformsng/js/admin/quickmode-history.js';
+import { indexQuickmodeTree, quickmodeNodeIsModified, createQuickmodeModificationCheck } from '../../media/com_breezingformsng/js/admin/quickmode-history.js';
 
 const source = readFileSync(new URL('../../media/com_breezingformsng/js/admin/quickmode-modification-indicators.js', import.meta.url), 'utf8')
     .replace(/^import .*;\r?\n/, '').replace('export function ', 'function ');
@@ -15,7 +15,7 @@ test('HTML edit links track page, section and translated content, including rest
     const node = { attributes: { id: 'page1' }, properties: Object.fromEntries(keys.map(key => [key, '<p>Saved</p>'])) };
     const history = { baseline: structuredClone(node) };
     const app = { selectedTreeElement: node };
-    const context = { indexQuickmodeTree, quickmodeNodeIsModified,
+    const context = { indexQuickmodeTree, quickmodeNodeIsModified, createQuickmodeModificationCheck,
         document: { querySelectorAll: () => links } };
     runInNewContext(source, context);
     context.installQuickmodeModificationIndicators(app, history);
@@ -53,7 +53,7 @@ function treeIndicators({ panelEdited, modifiedIds, debug = false, childrenById 
         find: id => nodes.find(node => node.attributes.id === id),
         getChildren: node => (childrenById[node.attributes.id] || []).map(id => nodes.find(child => child.attributes.id === id)),
     } };
-    const context = { indexQuickmodeTree, quickmodeNodeIsModified,
+    const context = { indexQuickmodeTree, quickmodeNodeIsModified, createQuickmodeModificationCheck,
         JQuery: () => ({ jstree: () => instance }),
         window: { BFQMConfig: { debugMode: debug } }, document: { querySelectorAll: () => [], getElementById: () => null } };
     runInNewContext(source, context);
@@ -119,7 +119,7 @@ test('the property baseline also covers the element Scripts tab', () => {
     const selectors = [];
     const chain = { filter: () => chain, find: () => chain, each: () => chain };
     const app = { selectedTreeElement: { attributes: { id: 'e1' } } };
-    const context = { indexQuickmodeTree, quickmodeNodeIsModified,
+    const context = { indexQuickmodeTree, quickmodeNodeIsModified, createQuickmodeModificationCheck,
         JQuery: (selector) => { selectors.push(selector); return chain; } };
     runInNewContext(source, context);
     context.installQuickmodeModificationIndicators(app, {});
@@ -149,7 +149,7 @@ test('the Validation tab counts the rules of the selected field and names them i
         getNodeClass: () => 'bfQuickModeElementClass',
         elementScripts: { validation: [{ id: 7, name: 'ff_valuenotempty', title: 'Value not empty' }] },
     };
-    const context = { indexQuickmodeTree, quickmodeNodeIsModified,
+    const context = { indexQuickmodeTree, quickmodeNodeIsModified, createQuickmodeModificationCheck,
         document: { getElementById: (id) => (id === 'bfValidationBadge' ? badge : null) },
         Joomla: { Text: { _: (key) => key } } };
     runInNewContext(source, context);

@@ -20,61 +20,90 @@ export function indexQuickmodeTree(root) {
     return result;
 }
 
-// Moving one node shifts the index of its neighbours without changing their order.
-// Among the siblings that kept their parent, the longest run still in the original
-// order is left alone: only the nodes outside it count as moved.
-function movedAmongSiblings(currentIndex, originalIndex, parentId, nodeId) {
-    var siblings = (currentIndex.get(parentId)?.node.children || []).map(function (child) {
-        return child.attributes.id;
-    }).filter(function (id) {
-        return originalIndex.get(id)?.parentId === parentId;
-    });
-    if (parentId === null) {
-        return false;
+// A checker belongs to one render pass: build the tree indexes and sibling
+// movement sets once, then reuse them for each node in the tree.
+export function createQuickmodeModificationCheck(appScope, history, activeMoves) {
+    if (!history.baseline) {
+        return function () { return false; };
     }
+    var currentIndex = indexQuickmodeTree(appScope.dataObject);
+    var originalIndex = indexQuickmodeTree(history.baseline);
+    var recorded = history.movedIds || new Set();
+    var moved = new Set();
 
-    var ranks = siblings.map(function (id) { return originalIndex.get(id).position; });
-    var length = ranks.map(function () { return 1; });
-    var previous = ranks.map(function () { return -1; });
-    var best = -1;
-
-    ranks.forEach(function (rank, i) {
-        for (var j = 0; j < i; j++) {
-            if (ranks[j] < rank && length[j] + 1 > length[i]) {
-                length[i] = length[j] + 1;
-                previous[i] = j;
+    currentIndex.forEach(function (entry, parentId) {
+        var siblings = (entry.node.children || []).map(function (child) {
+            return child.attributes.id;
+        }).filter(function (id) {
+            return originalIndex.get(id)?.parentId === parentId;
+        });
+        var ranks = siblings.map(function (id) { return originalIndex.get(id).position; });
+        var suffixMin = [];
+        var minimum = Infinity;
+        for (var i = ranks.length - 1; i >= 0; i--) {
+            suffixMin[i] = minimum;
+            minimum = Math.min(minimum, ranks[i]);
+        }
+        var maximum = -1;
+        siblings.forEach(function (id, index) {
+            // Explicit actions disambiguate adjacent swaps. A move returned to
+            // its original relative order no longer needs a marker.
+            if (recorded.has(id) && (maximum > ranks[index] || suffixMin[index] < ranks[index])) {
+                moved.add(id);
+                if (activeMoves) {
+                    activeMoves.add(id);
+                }
             }
+            maximum = Math.max(maximum, ranks[index]);
+        });
+
+        // Unrecorded model changes still get a deterministic longest increasing
+        // subsequence, in O(n log n), excluding explicitly moved siblings.
+        var remaining = siblings.filter(function (id) { return !recorded.has(id); });
+        var tails = [];
+        var previous = [];
+        remaining.forEach(function (id, index) {
+            var rank = originalIndex.get(id).position;
+            var low = 0;
+            var high = tails.length;
+            while (low < high) {
+                var middle = (low + high) >>> 1;
+                if (originalIndex.get(remaining[tails[middle]]).position < rank) {
+                    low = middle + 1;
+                } else {
+                    high = middle;
+                }
+            }
+            previous[index] = low ? tails[low - 1] : -1;
+            tails[low] = index;
+        });
+        var kept = new Set();
+        for (var k = tails.length ? tails[tails.length - 1] : -1; k >= 0; k = previous[k]) {
+            kept.add(remaining[k]);
         }
-        if (best < 0 || length[i] > length[best]) {
-            best = i;
-        }
+        remaining.forEach(function (id) {
+            if (!kept.has(id)) {
+                moved.add(id);
+            }
+        });
     });
 
-    var kept = new Set();
-    for (var k = best; k >= 0; k = previous[k]) {
-        kept.add(siblings[k]);
-    }
-
-    return !kept.has(nodeId);
+    return function (node) {
+        if (!node || !node.attributes) {
+            return false;
+        }
+        var current = currentIndex.get(node.attributes.id);
+        var original = originalIndex.get(node.attributes.id);
+        if (!current || !original || current.parentId !== original.parentId || moved.has(node.attributes.id)) {
+            return true;
+        }
+        return JSON.stringify({ attributes: current.node.attributes, data: current.node.data, properties: current.node.properties })
+            !== JSON.stringify({ attributes: original.node.attributes, data: original.node.data, properties: original.node.properties });
+    };
 }
 
 export function quickmodeNodeIsModified(appScope, history, node) {
-    if (!history.baseline || !node || !node.attributes) {
-        return false;
-    }
-
-    var currentIndex = indexQuickmodeTree(appScope.dataObject);
-    var originalIndex = indexQuickmodeTree(history.baseline);
-    var current = currentIndex.get(node.attributes.id);
-    var original = originalIndex.get(node.attributes.id);
-
-    if (!current || !original || current.parentId !== original.parentId
-        || movedAmongSiblings(currentIndex, originalIndex, current.parentId, node.attributes.id)) {
-        return true;
-    }
-
-    return JSON.stringify({ attributes: current.node.attributes, data: current.node.data, properties: current.node.properties })
-        !== JSON.stringify({ attributes: original.node.attributes, data: original.node.data, properties: original.node.properties });
+    return createQuickmodeModificationCheck(appScope, history)(node);
 }
 
 export function createQuickmodeHistory(appScope) {
@@ -82,6 +111,11 @@ export function createQuickmodeHistory(appScope) {
 
     return {
         snapshots: [],
+        moveSnapshots: [],
+        movedIds: new Set(),
+        recordMove: function (id) {
+            this.movedIds.add(id);
+        },
         index: -1,
         droppedSteps: 0,
         baseline: null,
@@ -110,6 +144,8 @@ export function createQuickmodeHistory(appScope) {
         initialize: function () {
             var snapshot = this.clone(appScope.dataObject);
             this.snapshots = [snapshot];
+            this.movedIds = new Set();
+            this.moveSnapshots = [[]];
             this.index = 0;
             this.droppedSteps = 0;
             this.baseline = this.clone(snapshot);
@@ -121,13 +157,28 @@ export function createQuickmodeHistory(appScope) {
                 return;
             }
             var snapshot = this.clone(appScope.dataObject);
+            // Forget moves whose original relative order has been restored.
+            // Otherwise a later adjacent swap could revive the old marker.
+            var activeMoves = new Set();
+            createQuickmodeModificationCheck(appScope, this, activeMoves);
+            var currentIndex = indexQuickmodeTree(appScope.dataObject);
+            var originalIndex = indexQuickmodeTree(this.baseline);
+            this.movedIds.forEach(function (id) {
+                if (currentIndex.get(id)?.parentId !== originalIndex.get(id)?.parentId) {
+                    activeMoves.add(id);
+                }
+            });
+            this.movedIds = activeMoves;
             if (this.same(snapshot, this.snapshots[this.index])) {
                 return;
             }
             this.snapshots.splice(this.index + 1);
+            this.moveSnapshots.splice(this.index + 1);
+            this.moveSnapshots.push(Array.from(this.movedIds));
             this.snapshots.push(snapshot);
             if (this.snapshots.length > this.limit) {
                 this.snapshots.shift();
+                this.moveSnapshots.shift();
                 this.droppedSteps++;
             }
             this.index = this.snapshots.length - 1;
@@ -239,6 +290,7 @@ export function createQuickmodeHistory(appScope) {
             }
             var selectedId = appScope.selectedTreeElement && appScope.selectedTreeElement.attributes.id;
             appScope.dataObject = this.clone(this.snapshots[index]);
+            this.movedIds = new Set(this.moveSnapshots[index]);
             appScope.treeModel.root = appScope.dataObject;
             appScope.treeModel.rebuildIndex();
             // The old panel still contains the values from before undo. It must
