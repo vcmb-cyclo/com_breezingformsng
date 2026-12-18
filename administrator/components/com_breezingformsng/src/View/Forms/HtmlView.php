@@ -171,7 +171,6 @@ class HtmlView extends \Vcmb\Component\BreezingformsNG\Administrator\View\Breezi
                 ->usePreset('choicesjs')
                 ->useScript('com_breezingformsng.library-select');
             Text::script('COM_BREEZINGFORMSNG_LIBRARY_SEARCH');
-            Text::script('COM_BREEZINGFORMSNG_LIBRARY_DESCRIPTION');
             Text::script('JGLOBAL_SELECT_NO_RESULTS_MATCH');
 
             if (FormsAdvancedOptionsHtml::missingPieces($this->form, [

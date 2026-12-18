@@ -138,19 +138,6 @@ final class LibrarySelectTest extends TestCase
         );
     }
 
-    public function testEveryDescriptionIsLabelledAsTheDescriptionOfTheChoice(): void
-    {
-        foreach (['advanced_element.php' => 2, 'validation_element.php' => 1] as $layout => $count) {
-            $source = file_get_contents(self::ADMIN . 'layouts/quickmode/' . $layout);
-            self::assertIsString($source);
-            self::assertSame($count, substr_count($source, 'class="bf-library-description" data-label='), $layout);
-        }
-
-        $script = file_get_contents(self::ROOT . 'media/com_breezingformsng/js/admin/library-select.js');
-        self::assertIsString($script);
-        self::assertStringContainsString("Joomla.Text._('COM_BREEZINGFORMSNG_LIBRARY_DESCRIPTION')", $script);
-    }
-
     /** @return iterable<string, array{string}> */
     public static function languages(): iterable
     {
@@ -165,6 +152,5 @@ final class LibrarySelectTest extends TestCase
         $strings = parse_ini_file(self::ADMIN . 'language/' . $tag . '/com_breezingformsng.ini');
         self::assertIsArray($strings);
         self::assertNotEmpty($strings['COM_BREEZINGFORMSNG_LIBRARY_SEARCH'] ?? '');
-        self::assertNotEmpty($strings['COM_BREEZINGFORMSNG_LIBRARY_DESCRIPTION'] ?? '');
     }
 }

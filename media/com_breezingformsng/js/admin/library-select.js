@@ -100,7 +100,6 @@
         if (!box) {
             box = document.createElement('div');
             box.className = 'bf-library-description';
-            box.dataset.label = Joomla.Text._('COM_BREEZINGFORMSNG_LIBRARY_DESCRIPTION');
             box.setAttribute('aria-live', 'polite');
             host.after(box);
         }

@@ -91,7 +91,7 @@ use Joomla\CMS\Language\Text;
                                                             :
                                                         </span><br /> <select id="bfValidationScriptSelection"></select>
                                                     </div>
-                                                    <div id="bfValidationScriptSelectionDescription" class="bf-library-description" data-label="<?php echo htmlspecialchars(Text::_('COM_BREEZINGFORMSNG_LIBRARY_DESCRIPTION')); ?>"></div>
+                                                    <div id="bfValidationScriptSelectionDescription" class="bf-library-description"></div>
                                                 </div>
 
                                                 <div id="bfValidationScriptCustom" style="display:none">

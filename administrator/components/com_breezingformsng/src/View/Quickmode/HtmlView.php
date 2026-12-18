@@ -189,7 +189,6 @@ class HtmlView extends BaseHtmlView
         $wa->useScript('com_breezingformsng.code-copy');
         $wa->usePreset('choicesjs')->useScript('com_breezingformsng.library-select');
         Text::script('COM_BREEZINGFORMSNG_LIBRARY_SEARCH');
-        Text::script('COM_BREEZINGFORMSNG_LIBRARY_DESCRIPTION');
         Text::script('COM_BREEZINGFORMSNG_QM_EMPTY_CUSTOM_VALIDATION');
         Text::script('COM_BREEZINGFORMSNG_AVAILABILITY');
         Text::script('COM_BREEZINGFORMSNG_ELEMENT_VALIDATION');
