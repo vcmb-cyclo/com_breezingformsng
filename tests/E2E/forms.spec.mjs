@@ -365,8 +365,8 @@ test.describe('forms', () => {
         expect(Number(row.pages)).toBe(pages);
         expect(row.emailadr).toBe('tree@example.invalid');
 
-        // Edited on the General tab, the recipient stays too.
-        await page.locator('#tab-general').click();
+        // Edited on the Emails tab, the recipient stays too.
+        await page.locator('#tab-email').click();
         await page.fill('#jf_emailadr', 'options@example.invalid');
         await saveQuickMode();
         row = formRow(formId);
