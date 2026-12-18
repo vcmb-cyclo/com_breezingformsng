@@ -118,6 +118,14 @@ class HtmlView extends BaseHtmlView
             return $segments;
         }
 
+        // Scripts, Pieces and Integrator are reached from the dashboard.
+        if ($this->isDevelopmentArea()) {
+            $segments[] = [
+                'label' => Text::_('COM_BREEZINGFORMSNG_CONFIG'),
+                'url' => 'index.php?option=com_breezingformsng&view=dashboard',
+            ];
+        }
+
         $segments[] = $section;
 
         $detail = $this->getDetailLabel();
@@ -127,6 +135,16 @@ class HtmlView extends BaseHtmlView
         }
 
         return $segments;
+    }
+
+    private function isDevelopmentArea(): bool
+    {
+        $input = Factory::getApplication()->getInput();
+        $view = $input->getCmd('view', '');
+        $act = $input->getCmd('act', '');
+
+        return \in_array($view, ['scripts', 'script', 'pieces', 'piece', 'integrator'], true)
+            || \in_array($act, ['managescripts', 'managepieces', 'integrate'], true);
     }
 
     /**
