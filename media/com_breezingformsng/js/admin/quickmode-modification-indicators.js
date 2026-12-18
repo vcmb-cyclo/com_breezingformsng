@@ -104,6 +104,41 @@ export function installQuickmodeModificationIndicators(appScope, history) {
             && (Number(properties.initCondition) > 0 || Number(properties.actionCondition) > 0);
     };
 
+    // Debug mode only: a field with a library or custom validation gets a "V".
+    appScope.nodeShowsValidationMark = function (node) {
+        var properties = node.properties || {};
+
+        return Boolean(window.BFQMConfig && window.BFQMConfig.debugMode)
+            && appScope.getNodeClass(node) === 'bfQuickModeElementClass'
+            && Number(properties.validationCondition) > 0;
+    };
+
+    // The marks are real elements, not a pseudo-element, so each can carry its tooltip.
+    appScope.syncTreeMarks = function (anchor, node) {
+        if (!anchor) {
+            return;
+        }
+
+        anchor.querySelectorAll('.bfng-tree-mark').forEach(function (mark) { mark.remove(); });
+        [
+            ['V', 'validation', appScope.nodeShowsValidationMark(node), 'COM_BREEZINGFORMSNG_QM_TREE_MARK_VALIDATION'],
+            ['S', 'script', appScope.nodeShowsScriptMark(node), 'COM_BREEZINGFORMSNG_QM_TREE_MARK_SCRIPT']
+        ].forEach(function (definition) {
+            if (!definition[2]) {
+                return;
+            }
+
+            var mark = document.createElement('span');
+            var label = Joomla.Text._(definition[3]);
+
+            mark.className = 'bfng-tree-mark bfng-tree-mark--' + definition[1];
+            mark.textContent = definition[0];
+            mark.title = label;
+            mark.setAttribute('aria-label', label);
+            anchor.appendChild(mark);
+        });
+    };
+
     appScope.refreshScriptBadge = function () {
         var badge = document.getElementById('bfScriptBadge');
         var selected = appScope.selectedTreeElement;
@@ -151,7 +186,10 @@ export function installQuickmodeModificationIndicators(appScope, history) {
             var element = node ? instance.get_node(entry.id, true) : null;
 
             if (element && element.children) {
-                element.children('.jstree-anchor')
+                var anchors = element.children('.jstree-anchor');
+
+                appScope.syncTreeMarks(anchors.get(0), node);
+                anchors
                     .toggleClass('bfng-tree-modified', appScope.nodeIsModified(node)
                         || (node === appScope.selectedTreeElement && history.isPanelEdited()))
                     .toggleClass('bfng-tree-modified-parent', holdsChange(node))

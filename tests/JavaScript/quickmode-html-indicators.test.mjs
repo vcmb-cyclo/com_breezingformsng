@@ -41,7 +41,7 @@ function treeIndicators({ panelEdited, modifiedIds, debug = false, childrenById 
     nodes.forEach(node => anchors.set(node.attributes.id, { marked: false }));
     const instance = {
         get_json: () => nodes.map(node => ({ id: node.attributes.id })),
-        get_node: id => ({ children: () => ({ toggleClass(name, marked) {
+        get_node: id => ({ children: () => ({ get: () => null, toggleClass(name, marked) {
             if (name === 'bfng-tree-modified') { anchors.get(id).marked = marked; }
             if (name === 'bfng-tree-modified-parent') { anchors.get(id).parentMarked = marked; }
             if (name === 'bfng-tree-script') { anchors.get(id).script = marked; }
@@ -118,4 +118,18 @@ test('the property baseline also covers the element Scripts tab', () => {
     context.installQuickmodeModificationIndicators(app, {});
     app.rememberPropertyBaseline();
     assert.ok(selectors.some(selector => selector.includes('#bfQuickModeRight .bfScripts')));
+});
+
+test('in debug mode only a field with a library or custom validation gets the "V" mark', () => {
+    const getNodeClass = (node) => (node.page ? 'bfQuickModePageClass' : 'bfQuickModeElementClass');
+    const off = treeIndicators({ panelEdited: false, modifiedIds: [] }).app;
+    off.getNodeClass = getNodeClass;
+    assert.equal(off.nodeShowsValidationMark({ properties: { validationCondition: 1 } }), false);
+
+    const on = treeIndicators({ panelEdited: false, modifiedIds: [], debug: true }).app;
+    on.getNodeClass = getNodeClass;
+    assert.equal(on.nodeShowsValidationMark({ properties: { validationCondition: 1 } }), true);
+    assert.equal(on.nodeShowsValidationMark({ properties: { validationCondition: 2 } }), true);
+    assert.equal(on.nodeShowsValidationMark({ properties: { validationCondition: 0 } }), false);
+    assert.equal(on.nodeShowsValidationMark({ page: true, properties: { validationCondition: 1 } }), false);
 });
