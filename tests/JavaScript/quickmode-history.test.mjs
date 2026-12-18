@@ -206,3 +206,20 @@ test('does not absorb a rewrite when another node also changed', () => {
 
     assert.equal('tabIndex' in history.baseline.children[0].properties, false);
 });
+
+test('moving a node does not mark the siblings whose order is unchanged', () => {
+    const child = (id) => ({ attributes: { id }, properties: {}, children: [] });
+    const root = { attributes: { id: 'root' }, properties: {}, children: ['a', 'b', 'c', 'd'].map(child) };
+    const app = appWith(root);
+    const history = { baseline: JSON.parse(JSON.stringify(root)) };
+    const marked = () => root.children.map(node => quickmodeNodeIsModified(app, history, node));
+
+    root.children.push(root.children.shift());
+    assert.deepEqual(root.children.map(node => node.attributes.id), ['b', 'c', 'd', 'a']);
+    assert.deepEqual(marked(), [false, false, false, true]);
+
+    root.children.unshift(root.children.pop());
+    root.children.unshift(root.children.pop());
+    assert.deepEqual(root.children.map(node => node.attributes.id), ['d', 'a', 'b', 'c']);
+    assert.deepEqual(marked(), [true, false, false, false]);
+});

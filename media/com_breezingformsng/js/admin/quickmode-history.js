@@ -20,15 +20,52 @@ export function indexQuickmodeTree(root) {
     return result;
 }
 
+// Moving one node shifts the index of its neighbours without changing their order.
+// Among the siblings that kept their parent, the longest run still in the original
+// order is left alone: only the nodes outside it count as moved.
+function movedAmongSiblings(currentIndex, originalIndex, parentId, nodeId) {
+    var siblings = (currentIndex.get(parentId)?.node.children || []).map(function (child) {
+        return child.attributes.id;
+    }).filter(function (id) {
+        return originalIndex.get(id)?.parentId === parentId;
+    });
+    var ranks = siblings.map(function (id) { return originalIndex.get(id).position; });
+    var length = ranks.map(function () { return 1; });
+    var previous = ranks.map(function () { return -1; });
+    var best = -1;
+
+    ranks.forEach(function (rank, i) {
+        for (var j = 0; j < i; j++) {
+            if (ranks[j] < rank && length[j] + 1 > length[i]) {
+                length[i] = length[j] + 1;
+                previous[i] = j;
+            }
+        }
+        if (best < 0 || length[i] > length[best]) {
+            best = i;
+        }
+    });
+
+    var kept = new Set();
+    for (var k = best; k >= 0; k = previous[k]) {
+        kept.add(siblings[k]);
+    }
+
+    return !kept.has(nodeId);
+}
+
 export function quickmodeNodeIsModified(appScope, history, node) {
     if (!history.baseline || !node || !node.attributes) {
         return false;
     }
 
-    var current = indexQuickmodeTree(appScope.dataObject).get(node.attributes.id);
-    var original = indexQuickmodeTree(history.baseline).get(node.attributes.id);
+    var currentIndex = indexQuickmodeTree(appScope.dataObject);
+    var originalIndex = indexQuickmodeTree(history.baseline);
+    var current = currentIndex.get(node.attributes.id);
+    var original = originalIndex.get(node.attributes.id);
 
-    if (!current || !original || current.parentId !== original.parentId || current.position !== original.position) {
+    if (!current || !original || current.parentId !== original.parentId
+        || movedAmongSiblings(currentIndex, originalIndex, current.parentId, node.attributes.id)) {
         return true;
     }
 
