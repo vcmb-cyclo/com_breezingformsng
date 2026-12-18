@@ -335,9 +335,13 @@ final class QuickmodeHtml
                                 <input class="form-check-input" type="checkbox" id="triggerScrollable">
                                 <label class="form-check-label" for="triggerScrollable"><?php echo Text::_('COM_BREEZINGFORMSNG_QM_KEEP_PANEL_DOCKED'); ?></label>
                             </div>
-                            <div class="form-check form-switch mb-0">
+                            <div class="form-check form-switch mb-2">
                                 <input class="form-check-input" type="checkbox" id="scrollElementList">
                                 <label class="form-check-label" for="scrollElementList"><?php echo Text::_('COM_BREEZINGFORMSNG_QM_SCROLL_ELEMENT_LIST'); ?></label>
+                            </div>
+                            <div class="form-check form-switch mb-0">
+                                <input class="form-check-input" type="checkbox" id="treeShowNames">
+                                <label class="form-check-label" for="treeShowNames"><?php echo Text::_('COM_BREEZINGFORMSNG_QM_TREE_SHOW_NAMES'); ?></label>
                             </div>
                         </div>
                     </div>

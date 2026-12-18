@@ -3,6 +3,16 @@
  */
 /* global BFQMConfig */
 export function createQuickmodeTreeView(appScope) {
+    // Tree settings menu switch: rows show the element names instead of the labels.
+    var namesKey = 'bfng.quickmode.treeNames';
+    var showNames = false;
+
+    try {
+        showNames = window.localStorage.getItem(namesKey) === '1';
+    } catch {
+        // Storage blocked by the browser: the switch lasts for this page only.
+    }
+
     function elementTypeIcon(node) {
         var option = appScope.treeModel.getElementTypeOption(node);
 
@@ -14,7 +24,11 @@ export function createQuickmodeTreeView(appScope) {
     // The properties title is a reliable fallback while data.title is waiting
     // for the selected panel to be committed.
     function nodeLabel(node, type) {
-        var title = (node.data && node.data.title)
+        // Elements keep their name in bfName; the form, pages and sections in name.
+        var rawName = node.properties && (node.properties.bfName || node.properties.name);
+        var name = rawName ? JQuery('<div/>').text(rawName).html() : '';
+        var title = (showNames && name)
+            || (node.data && node.data.title)
             || (node.properties && node.properties.title)
             || node.attributes.id;
         var debugId = 0;
@@ -71,9 +85,7 @@ export function createQuickmodeTreeView(appScope) {
         badge.hidden = !BFQMConfig.debugMode || dbId < 1;
     };
 
-    window.addEventListener('bfqm:debug', function () {
-        appScope.updateElementIdBadge();
-
+    function relabelTree() {
         var instance = JQuery('#bfElementExplorer').jstree(true);
 
         if (!instance) {
@@ -92,6 +104,27 @@ export function createQuickmodeTreeView(appScope) {
 
         // Renaming redraws the rows: set the marks afterwards.
         appScope.refreshModificationIndicators();
+    }
+
+    window.addEventListener('bfqm:debug', function () {
+        appScope.updateElementIdBadge();
+        relabelTree();
+    });
+
+    // Tree settings menu: names instead of labels, kept in this browser.
+    JQuery(function () {
+        JQuery('#treeShowNames').prop('checked', showNames);
+    });
+    JQuery(document).on('change', '#treeShowNames', function () {
+        showNames = this.checked;
+
+        try {
+            window.localStorage.setItem(namesKey, showNames ? '1' : '0');
+        } catch {
+            // Storage blocked by the browser: the switch lasts for this page only.
+        }
+
+        relabelTree();
     });
 
     // An element's name is its node id: jsTree must learn the new one at once,
