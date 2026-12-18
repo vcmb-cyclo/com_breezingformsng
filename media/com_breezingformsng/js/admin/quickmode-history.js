@@ -29,6 +29,10 @@ function movedAmongSiblings(currentIndex, originalIndex, parentId, nodeId) {
     }).filter(function (id) {
         return originalIndex.get(id)?.parentId === parentId;
     });
+    if (parentId === null) {
+        return false;
+    }
+
     var ranks = siblings.map(function (id) { return originalIndex.get(id).position; });
     var length = ranks.map(function () { return 1; });
     var previous = ranks.map(function () { return -1; });

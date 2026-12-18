@@ -214,6 +214,9 @@ test('moving a node does not mark the siblings whose order is unchanged', () => 
     const history = { baseline: JSON.parse(JSON.stringify(root)) };
     const marked = () => root.children.map(node => quickmodeNodeIsModified(app, history, node));
 
+    assert.equal(quickmodeNodeIsModified(app, history, root), false);
+    assert.deepEqual(marked(), [false, false, false, false]);
+
     root.children.push(root.children.shift());
     assert.deepEqual(root.children.map(node => node.attributes.id), ['b', 'c', 'd', 'a']);
     assert.deepEqual(marked(), [false, false, false, true]);
