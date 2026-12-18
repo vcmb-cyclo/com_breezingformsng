@@ -23,25 +23,31 @@ use Joomla\CMS\Language\Text;
                                                     <?php echo Text::_('COM_BREEZINGFORMSNG_TYPE') ?>
                                                     :
                                                 </span>
-                                                <input
+                                                <span class="form-check form-check-inline">
+                                                    <input
                                                     onclick="JQuery('#bfInitScriptFlags').css('display', 'none');
                                                                                             JQuery('#bfInitScriptLibrary').css('display', 'none');
                                                                                             JQuery('#bfInitScriptCustom').css('display', 'none');"
-                                                    type="radio" name="initType" id="bfInitTypeNone" class="bfInitType"
+                                                    type="radio" name="initType" id="bfInitTypeNone" class="form-check-input bfInitType"
                                                     value="0" />
-                                                <?php echo Text::_('COM_BREEZINGFORMSNG_NONE') ?>
-                                                <input
+                                                    <label class="form-check-label" for="bfInitTypeNone"><?php echo Text::_('COM_BREEZINGFORMSNG_NONE') ?></label>
+                                                </span>
+                                                <span class="form-check form-check-inline">
+                                                    <input
                                                     onclick="JQuery('#bfInitScriptFlags').css('display', '');JQuery('#bfInitScriptLibrary').css('display', '');
                                                                                             JQuery('#bfInitScriptCustom').css('display', 'none');"
-                                                    type="radio" name="initType" id="bfInitTypeLibrary" class="bfInitType"
+                                                    type="radio" name="initType" id="bfInitTypeLibrary" class="form-check-input bfInitType"
                                                     value="1" />
-                                                <?php echo Text::_('COM_BREEZINGFORMSNG_LIBRARY') ?>
-                                                <input
+                                                    <label class="form-check-label" for="bfInitTypeLibrary"><?php echo Text::_('COM_BREEZINGFORMSNG_LIBRARY') ?></label>
+                                                </span>
+                                                <span class="form-check form-check-inline">
+                                                    <input
                                                     onclick="JQuery('#bfInitScriptFlags').css('display', '');
                                                                                             JQuery('#bfInitScriptLibrary').css('display', 'none');JQuery('#bfInitScriptCustom').css('display', '');"
-                                                    type="radio" name="initType" id="bfInitTypeCustom" class="bfInitType"
+                                                    type="radio" name="initType" id="bfInitTypeCustom" class="form-check-input bfInitType"
                                                     value="2" />
-                                                <?php echo Text::_('COM_BREEZINGFORMSNG_CUSTOM') ?>
+                                                    <label class="form-check-label" for="bfInitTypeCustom"><?php echo Text::_('COM_BREEZINGFORMSNG_CUSTOM') ?></label>
+                                                </span>
                                             </div>
                                             <div id="bfInitScriptFlags" style="display:none">
                                                 <hr />
@@ -97,27 +103,33 @@ use Joomla\CMS\Language\Text;
                                                     <?php echo Text::_('COM_BREEZINGFORMSNG_TYPE') ?>
                                                     :
                                                 </span>
-                                                <input
+                                                <span class="form-check form-check-inline">
+                                                    <input
                                                     onclick="JQuery('#bfActionScriptFlags').css('display', 'none');
                                                                                             JQuery('#bfActionScriptLibrary').css('display', 'none');
                                                                                             JQuery('#bfActionScriptCustom').css('display', 'none');"
                                                     type="radio" name="actionType" name="actionType" id="bfActionTypeNone"
-                                                    class="bfActionType" value="0" />
-                                                <?php echo Text::_('COM_BREEZINGFORMSNG_NONE') ?>
-                                                <input
+                                                    class="form-check-input bfActionType" value="0" />
+                                                    <label class="form-check-label" for="bfActionTypeNone"><?php echo Text::_('COM_BREEZINGFORMSNG_NONE') ?></label>
+                                                </span>
+                                                <span class="form-check form-check-inline">
+                                                    <input
                                                     onclick="JQuery('#bfActionScriptFlags').css('display', '');
                                                                                             JQuery('#bfActionScriptLibrary').css('display', '');
                                                                                             JQuery('#bfActionScriptCustom').css('display', 'none');"
-                                                    type="radio" name="actionType" id="bfActionTypeLibrary" class="bfActionType"
+                                                    type="radio" name="actionType" id="bfActionTypeLibrary" class="form-check-input bfActionType"
                                                     value="1" />
-                                                <?php echo Text::_('COM_BREEZINGFORMSNG_LIBRARY') ?>
-                                                <input
+                                                    <label class="form-check-label" for="bfActionTypeLibrary"><?php echo Text::_('COM_BREEZINGFORMSNG_LIBRARY') ?></label>
+                                                </span>
+                                                <span class="form-check form-check-inline">
+                                                    <input
                                                     onclick="JQuery('#bfActionScriptFlags').css('display', '');
                                                                                             JQuery('#bfActionScriptLibrary').css('display', 'none');
                                                                                             JQuery('#bfActionScriptCustom').css('display', '');"
-                                                    type="radio" name="actionType" id="bfActionTypeCustom" class="bfActionType"
+                                                    type="radio" name="actionType" id="bfActionTypeCustom" class="form-check-input bfActionType"
                                                     value="2" />
-                                                <?php echo Text::_('COM_BREEZINGFORMSNG_CUSTOM') ?>
+                                                    <label class="form-check-label" for="bfActionTypeCustom"><?php echo Text::_('COM_BREEZINGFORMSNG_CUSTOM') ?></label>
+                                                </span>
                                             </div>
                                             <div id="bfActionScriptFlags" style="display:none">
                                                 <hr />

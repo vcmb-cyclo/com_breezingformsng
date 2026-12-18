@@ -1403,3 +1403,9 @@ body:has(#bfQuickModeWrapper) > .tooltip { pointer-events: none; }
     vertical-align: middle;
   }
 }
+
+/* Scripts tab: the entry and action checkboxes sat glued to their label and to
+   the next choice, unlike the radio choices (form-check-inline). */
+#fragment-5 :is(.bfInitFormEntryLabel, .bfActionLabel) {
+  margin-inline: .35em 1.25em;
+}
