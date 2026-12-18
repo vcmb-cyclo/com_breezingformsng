@@ -70,6 +70,36 @@ final class DashboardDevelopmentSectionTest extends TestCase
         }
     }
 
+    public function testInstallerDoesNotRecreateTheMovedEntriesAndRemovesThoseOfEarlierVersions(): void
+    {
+        $script = (string) file_get_contents(__DIR__ . '/../../script.php');
+
+        foreach (['view=scripts', 'view=pieces', 'MENUS_NEW_SCRIPT', 'MENUS_NEW_PIECE', 'MENUS_NEW_INTEGRATION'] as $needle) {
+            self::assertStringNotContainsString($needle, $script, $needle);
+        }
+
+        foreach (['breezingformsng-scripts', 'breezingformsng-pieces', 'breezingformsng-integrator'] as $alias) {
+            self::assertSame(1, substr_count($script, "quote('$alias')"), $alias);
+        }
+    }
+
+    public function testCodeUsersWithoutConfigurationStillReachTheDevelopmentSection(): void
+    {
+        $view = (string) file_get_contents(self::COMPONENT . '/src/View/Dashboard/HtmlView.php');
+        $tools = (string) file_get_contents(self::COMPONENT . '/tmpl/dashboard/tools.php');
+
+        self::assertStringContainsString('if (!$this->canUseAdminTools && !$this->canUseCode)', $view);
+        self::assertStringContainsString('if ($this->canUseAdminTools) {', $view);
+
+        foreach (['maintenance', 'packages', 'information'] as $section) {
+            self::assertMatchesRegularExpression(
+                '/if \(\$view->canUseAdminTools\) : \?>\s*<section class="card" id="bf-tools-' . $section . '"/',
+                $tools,
+                $section
+            );
+        }
+    }
+
     public function testNewStringsExistInAllLocales(): void
     {
         $keys = [

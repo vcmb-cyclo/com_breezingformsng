@@ -2846,38 +2846,6 @@ class com_breezingformsngInstallerScript implements InstallerScriptInterface
                     ],
                 ],
                 [
-                    'COM_BREEZINGFORMSNG_MANAGE_SCRIPTS',
-                    'breezingformsng-scripts',
-                    'view=scripts',
-                    [
-                        'menu-quicktask' => 'index.php?option=' . self::TARGET_COMPONENT
-                            . '&view=scripts&task=scripts.add',
-                        'menu-quicktask-title' => 'COM_BREEZINGFORMSNG_MENUS_NEW_SCRIPT',
-                        'menu-quicktask-icon' => 'plus',
-                    ],
-                ],
-                [
-                    'COM_BREEZINGFORMSNG_MANAGE_PIECES',
-                    'breezingformsng-pieces',
-                    'view=pieces',
-                    [
-                        'menu-quicktask' => 'index.php?option=' . self::TARGET_COMPONENT
-                            . '&view=pieces&task=pieces.add',
-                        'menu-quicktask-title' => 'COM_BREEZINGFORMSNG_MENUS_NEW_PIECE',
-                        'menu-quicktask-icon' => 'plus',
-                    ],
-                ],
-                [
-                    'COM_BREEZINGFORMSNG_INTEGRATOR',
-                    'breezingformsng-integrator',
-                    'view=integrator',
-                    [
-                        'menu-quicktask' => 'index.php?option=' . self::TARGET_COMPONENT . '&task=integrator.edit',
-                        'menu-quicktask-title' => 'COM_BREEZINGFORMSNG_MENUS_NEW_INTEGRATION',
-                        'menu-quicktask-icon' => 'plus',
-                    ],
-                ],
-                [
                     'COM_BREEZINGFORMSNG_CONFIGURATION',
                     'breezingformsng-configuration',
                     'view=dashboard',
@@ -2961,6 +2929,24 @@ class com_breezingformsngInstallerScript implements InstallerScriptInterface
                     . ')'
                 );
             $db->setQuery($query)->execute();
+
+            // Scripts, Pieces and Integrator moved to the dashboard: drop the entries (and their "+") of earlier versions.
+            $db->setQuery(
+                $db->createQuery()
+                    ->delete($db->quoteName('#__menu'))
+                    ->where($db->quoteName('client_id') . ' = 1')
+                    ->where($db->quoteName('parent_id') . ' = ' . $parentId)
+                    ->where(
+                        $db->quoteName('alias')
+                        . ' IN ('
+                        . $db->quote('breezingformsng-scripts')
+                        . ', '
+                        . $db->quote('breezingformsng-pieces')
+                        . ', '
+                        . $db->quote('breezingformsng-integrator')
+                        . ')'
+                    )
+            )->execute();
 
             $this->log('BFNG administration submenu entries checked: ' . $checked . ' item(s).');
         } catch (\Throwable $e) {

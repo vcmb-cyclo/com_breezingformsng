@@ -67,6 +67,9 @@ class HtmlView extends BaseHtmlView
     /** Who may open Scripts, Pieces and Integrator, shown in the Development section. */
     public bool $canUseCode = false;
 
+    /** Who may use the maintenance, package and information tools of the dashboard. */
+    public bool $canUseAdminTools = false;
+
     public function display($tpl = null)
     {
         if ($this->getLayout() === 'help') {
@@ -99,19 +102,28 @@ class HtmlView extends BaseHtmlView
         $layout = $this->getLayout();
 
         if ($layout === 'default') {
-            // The page belongs to the configuration area, as it did at its former address.
-            AreaAccess::assert($user, AreaAccess::CONFIGURATION);
-            $this->mcpEnabled = McpAvailability::isEnabled();
-            $this->mcpRouted = McpAvailability::isRouted();
-            $database = Factory::getContainer()->get(DatabaseInterface::class);
-            $this->trashedTotal = array_sum(array_column((new RecordInventoryService($database))->getInventory(), 'trashed'))
-                + array_sum(array_column((new TrashInventoryService($database))->getTrashedItems(), 'count'));
-            $wa->useStyle('com_breezingformsng.mcp-status')
-                ->useScript('com_breezingformsng.tools-audit');
-            foreach (
-                ['TOOLS_AUDIT_ISSUES', 'TOOLS_AUDIT_ISSUES_1', 'TOOLS_AUDIT_CLEAN', 'TOOLS_AUDIT_UNAVAILABLE'] as $key
-            ) {
-                Text::script('COM_BREEZINGFORMSNG_' . $key);
+            // The page belongs to the configuration area, as it did at its former address. A user who may
+            // only open the code tools still reaches the dashboard, which then shows the Development section alone.
+            $this->canUseAdminTools = AreaAccess::isAllowed($user, AreaAccess::CONFIGURATION);
+
+            if (!$this->canUseAdminTools && !$this->canUseCode) {
+                AreaAccess::assert($user, AreaAccess::CONFIGURATION);
+            }
+
+            $wa->useStyle('com_breezingformsng.mcp-status');
+
+            if ($this->canUseAdminTools) {
+                $this->mcpEnabled = McpAvailability::isEnabled();
+                $this->mcpRouted = McpAvailability::isRouted();
+                $database = Factory::getContainer()->get(DatabaseInterface::class);
+                $this->trashedTotal = array_sum(array_column((new RecordInventoryService($database))->getInventory(), 'trashed'))
+                    + array_sum(array_column((new TrashInventoryService($database))->getTrashedItems(), 'count'));
+                $wa->useScript('com_breezingformsng.tools-audit');
+                foreach (
+                    ['TOOLS_AUDIT_ISSUES', 'TOOLS_AUDIT_ISSUES_1', 'TOOLS_AUDIT_CLEAN', 'TOOLS_AUDIT_UNAVAILABLE'] as $key
+                ) {
+                    Text::script('COM_BREEZINGFORMSNG_' . $key);
+                }
             }
         }
 

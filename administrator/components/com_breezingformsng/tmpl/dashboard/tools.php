@@ -118,6 +118,7 @@ $renderTile = static function (array $tile) use ($layoutUrl, $mcpLogo): string {
 ?>
 <div class="row g-3">
     <div class="col-lg-6 d-flex flex-column gap-3">
+        <?php if ($view->canUseAdminTools) : ?>
         <section class="card" id="bf-tools-maintenance" aria-labelledby="bf-tools-maintenance-title">
             <div class="card-body">
                 <h2 class="h5" id="bf-tools-maintenance-title"><?= Text::_('COM_BREEZINGFORMSNG_TOOLS_MAINTENANCE_TITLE'); ?></h2>
@@ -132,6 +133,7 @@ $renderTile = static function (array $tile) use ($layoutUrl, $mcpLogo): string {
                 </div>
             </div>
         </section>
+        <?php endif; ?>
 
         <?php if ($view->canUseCode) : ?>
         <section class="card" id="bf-tools-development" aria-labelledby="bf-tools-development-title">
@@ -149,6 +151,7 @@ $renderTile = static function (array $tile) use ($layoutUrl, $mcpLogo): string {
         </section>
         <?php endif; ?>
 
+        <?php if ($view->canUseAdminTools) : ?>
         <section class="card" id="bf-tools-packages" aria-labelledby="bf-tools-packages-title">
             <div class="card-body">
                 <div class="bf-section-head">
@@ -162,7 +165,9 @@ $renderTile = static function (array $tile) use ($layoutUrl, $mcpLogo): string {
                 </div>
             </div>
         </section>
+        <?php endif; ?>
 
+        <?php if ($view->canUseAdminTools) : ?>
         <section class="card" id="bf-tools-information" aria-labelledby="bf-tools-information-title">
             <div class="card-body">
                 <h2 class="h5" id="bf-tools-information-title"><?= htmlspecialchars(Text::_('COM_BREEZINGFORMSNG_TOOLS_INFORMATION_TITLE'), ENT_QUOTES, 'UTF-8'); ?></h2>
@@ -177,5 +182,6 @@ $renderTile = static function (array $tile) use ($layoutUrl, $mcpLogo): string {
                 </div>
             </div>
         </section>
+        <?php endif; ?>
     </div>
 </div>
