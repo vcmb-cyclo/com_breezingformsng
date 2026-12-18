@@ -35,19 +35,24 @@ test('HTML edit links track page, section and translated content, including rest
     assert.ok(links.every(link => !link.marked));
 });
 
-function treeIndicators({ panelEdited, modifiedIds, debug = false }) {
+function treeIndicators({ panelEdited, modifiedIds, debug = false, childrenById = {} }) {
     const anchors = new Map();
     const nodes = ['a', 'b', 'c'].map(id => ({ attributes: { id }, properties: {} }));
     nodes.forEach(node => anchors.set(node.attributes.id, { marked: false }));
     const instance = {
         get_json: () => nodes.map(node => ({ id: node.attributes.id })),
         get_node: id => ({ children: () => ({ toggleClass(name, marked) {
-            if (name === 'bfng-tree-modified') { anchors.get(id).marked = marked; } else { anchors.get(id).script = marked; }
+            if (name === 'bfng-tree-modified') { anchors.get(id).marked = marked; }
+            if (name === 'bfng-tree-modified-parent') { anchors.get(id).parentMarked = marked; }
+            if (name === 'bfng-tree-script') { anchors.get(id).script = marked; }
             return this;
         } }) }),
     };
     const history = { baseline: {}, isPanelEdited: () => panelEdited };
-    const app = { selectedTreeElement: nodes[2], treeModel: { find: id => nodes.find(node => node.attributes.id === id) } };
+    const app = { selectedTreeElement: nodes[2], treeModel: {
+        find: id => nodes.find(node => node.attributes.id === id),
+        getChildren: node => (childrenById[node.attributes.id] || []).map(id => nodes.find(child => child.attributes.id === id)),
+    } };
     const context = { indexQuickmodeTree, quickmodeNodeIsModified,
         JQuery: () => ({ jstree: () => instance }),
         window: { BFQMConfig: { debugMode: debug } }, document: { querySelectorAll: () => [], getElementById: () => null } };
@@ -69,6 +74,22 @@ test('the node being typed in keeps its marker until the edit is committed', () 
     app.refreshModificationIndicators();
     assert.equal(anchors.get('c').marked, true);
     assert.equal(anchors.get('a').marked, false);
+});
+
+test('marks every ancestor of a modified descendant and clears the marks when the change is reverted', () => {
+    const modifiedIds = ['c'];
+    const { app, anchors } = treeIndicators({
+        panelEdited: false, modifiedIds, childrenById: { a: ['b'], b: ['c'] },
+    });
+
+    app.refreshModificationIndicators();
+    assert.deepEqual([...anchors.values()].map(anchor => anchor.parentMarked), [true, true, false]);
+    assert.deepEqual([...anchors.values()].map(anchor => anchor.marked), [false, false, true]);
+    assert.ok([...anchors.values()].every(anchor => !anchor.script));
+
+    modifiedIds.length = 0;
+    app.refreshModificationIndicators();
+    assert.ok([...anchors.values()].every(anchor => !anchor.parentMarked && !anchor.marked));
 });
 
 test('in debug mode only a field with an initialisation or action script gets the "S" mark', () => {
