@@ -1096,7 +1096,7 @@ use Joomla\CMS\Language\Text;
                                                         id="bfInitScriptSelection"></select>
                                                 </div>
                                                 <br />
-                                                <div id="bfInitSelectionDescription" style="white-space: pre-line;"></div>
+                                                <div id="bfInitSelectionDescription" class="bf-library-description" data-label="<?php echo htmlspecialchars(Text::_('COM_BREEZINGFORMSNG_LIBRARY_DESCRIPTION')); ?>"></div>
                                             </div>
 
                                             <div id="bfInitScriptCustom" style="display:none">
@@ -1189,7 +1189,7 @@ use Joomla\CMS\Language\Text;
                                                         id="bfActionsScriptSelection"></select>
                                                 </div>
                                                 <br />
-                                                <div id="bfActionsScriptSelectionDescription" style="white-space: pre-line;"></div>
+                                                <div id="bfActionsScriptSelectionDescription" class="bf-library-description" data-label="<?php echo htmlspecialchars(Text::_('COM_BREEZINGFORMSNG_LIBRARY_DESCRIPTION')); ?>"></div>
                                             </div>
 
                                             <div id="bfActionScriptCustom" style="display:none">

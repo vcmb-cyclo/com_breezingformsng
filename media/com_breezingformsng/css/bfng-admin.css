@@ -1225,6 +1225,34 @@ main .bfng-html-modal.modal-dialog {
     color: var(--bs-secondary-color, #6c757d);
 }
 
+/* Description of the chosen function: a note under the list, labelled as such. */
+.bf-library-description {
+    position: relative;
+    max-height: 12em;
+    margin-top: 8px;
+    padding: 8px 12px 8px 14px;
+    overflow-y: auto;
+    border-inline-start: 3px solid var(--bs-info, #0dcaf0);
+    border-radius: 0 var(--bs-border-radius, 6px) var(--bs-border-radius, 6px) 0;
+    background: var(--bs-tertiary-bg, #f8f9fa);
+    font-size: 13px;
+    line-height: 1.5;
+    white-space: pre-line;
+}
+.bf-library-description:empty {
+    display: none;
+}
+.bf-library-description::before {
+    content: attr(data-label);
+    display: block;
+    margin-bottom: 2px;
+    color: var(--bs-secondary-color, #6c757d);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+}
+
 /* Library lists: the height and the text of the other fields, instead of the larger ones of Atum. */
 #bfQuickModeWrapper .bf-library-select,
 #bfQuickModeWrapper .bf-library-select .choices__inner,

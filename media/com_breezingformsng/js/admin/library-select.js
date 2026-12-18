@@ -99,11 +99,9 @@
 
         if (!box) {
             box = document.createElement('div');
-            box.className = 'bf-library-description form-text';
+            box.className = 'bf-library-description';
+            box.dataset.label = Joomla.Text._('COM_BREEZINGFORMSNG_LIBRARY_DESCRIPTION');
             box.setAttribute('aria-live', 'polite');
-            box.style.whiteSpace = 'pre-line';
-            box.style.maxHeight = '12em';
-            box.style.overflowY = 'auto';
             host.after(box);
         }
 
