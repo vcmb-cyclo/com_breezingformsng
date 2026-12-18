@@ -353,7 +353,8 @@ test.describe('forms', () => {
         expect(row.emailadr).toBe('tree@example.invalid');
 
         // Edited on the Options tab, the recipient stays too.
-        await page.evaluate(() => { document.getElementById('jf_emailadr').value = 'options@example.invalid'; });
+        await page.locator('#fragment-3-tab').click();
+        await page.fill('#jf_emailadr', 'options@example.invalid');
         await saveQuickMode();
         row = formRow(formId);
         expect(row.emailadr).toBe('options@example.invalid');
