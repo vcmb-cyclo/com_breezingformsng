@@ -133,3 +133,30 @@ test('in debug mode only a field with a library or custom validation gets the "V
     assert.equal(on.nodeShowsValidationMark({ properties: { validationCondition: 0 } }), false);
     assert.equal(on.nodeShowsValidationMark({ page: true, properties: { validationCondition: 1 } }), false);
 });
+
+test('the Validation tab counts the rules of the selected field and names them in a tooltip', () => {
+    const badge = { hidden: true, textContent: '', title: '', setAttribute(name, value) { this[name] = value; } };
+    const node = { attributes: { id: 'e1' }, properties: {} };
+    const app = {
+        selectedTreeElement: node,
+        getNodeClass: () => 'bfQuickModeElementClass',
+        elementScripts: { validation: [{ id: 7, name: 'ff_valuenotempty', title: 'Value not empty' }] },
+    };
+    const context = { indexQuickmodeTree, quickmodeNodeIsModified,
+        document: { getElementById: (id) => (id === 'bfValidationBadge' ? badge : null) },
+        Joomla: { Text: { _: (key) => key } } };
+    runInNewContext(source, context);
+    context.installQuickmodeModificationIndicators(app, {});
+
+    app.refreshValidationBadge();
+    assert.equal(badge.hidden, true);
+
+    node.properties = { required: true, validationCondition: 1, validationId: 7 };
+    app.refreshValidationBadge();
+    assert.deepEqual([badge.hidden, badge.textContent, badge.title],
+        [false, '2', 'COM_BREEZINGFORMSNG_ELEMENT_VALIDATION_REQUIRED, Value not empty']);
+
+    node.properties = { required: false, validationCondition: 2 };
+    app.refreshValidationBadge();
+    assert.deepEqual([badge.textContent, badge.title], ['1', 'COM_BREEZINGFORMSNG_CUSTOM']);
+});

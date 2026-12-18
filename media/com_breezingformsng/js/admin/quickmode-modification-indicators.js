@@ -162,9 +162,45 @@ export function installQuickmodeModificationIndicators(appScope, history) {
         badge.setAttribute('aria-label', names.join(', '));
     };
 
+    // The number of rules of the selected field (required, library or custom validation)
+    // on the Validation tab; the tooltip names them.
+    appScope.refreshValidationBadge = function () {
+        var badge = document.getElementById('bfValidationBadge');
+        var selected = appScope.selectedTreeElement;
+
+        if (!badge) {
+            return;
+        }
+
+        var properties = selected && appScope.getNodeClass(selected) === 'bfQuickModeElementClass'
+            ? selected.properties || {}
+            : {};
+        var names = [];
+
+        if (properties.required) {
+            names.push(Joomla.Text._('COM_BREEZINGFORMSNG_ELEMENT_VALIDATION_REQUIRED'));
+        }
+
+        if (Number(properties.validationCondition) === 1) {
+            var script = ((appScope.elementScripts || {}).validation || []).find(function (candidate) {
+                return String(candidate.id) === String(properties.validationId);
+            });
+
+            names.push(script ? String(script.title || script.name) : Joomla.Text._('COM_BREEZINGFORMSNG_LIBRARY'));
+        } else if (Number(properties.validationCondition) === 2) {
+            names.push(Joomla.Text._('COM_BREEZINGFORMSNG_CUSTOM'));
+        }
+
+        badge.hidden = names.length === 0;
+        badge.textContent = String(names.length);
+        badge.title = names.join(', ');
+        badge.setAttribute('aria-label', names.join(', '));
+    };
+
     appScope.refreshModificationIndicators = function () {
         appScope.refreshHtmlModificationIndicators();
         appScope.refreshScriptBadge();
+        appScope.refreshValidationBadge();
         var instance = JQuery('#bfElementExplorer').jstree(true);
 
         if (!instance) {

@@ -206,7 +206,8 @@ import { installQuickmodeElementController, registerQuickmodeElementCode } from 
                         return;
                     }
 
-                    tab.textContent = Joomla.Text._(property === 'bfFormValidation'
+                    // The label only: the tab also holds the count of the field's rules.
+                    document.getElementById('bfValidationTabLabel').textContent = Joomla.Text._(property === 'bfFormValidation'
                         ? 'COM_BREEZINGFORMSNG_AVAILABILITY'
                         : 'COM_BREEZINGFORMSNG_ELEMENT_VALIDATION');
 

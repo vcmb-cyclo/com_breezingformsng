@@ -122,9 +122,8 @@
 
 /* .bfng-split: replaces #bfQuickModeWrapper/Left/Right's float-based
    two-column layout (charte section 07, "Supprime les float et le
-   padding-left: 310px"). Ids/existing classes are kept - custom.js
-   still prepends icons into "#bfQuickModeRight .tab-items"/".tab-element"
-   regardless of how the column is laid out - only the box model changes. */
+   padding-left: 310px"). Ids/existing classes are kept - only the box
+   model changes. */
 .bfng-split {
   display: flex;
   align-items: flex-start;
