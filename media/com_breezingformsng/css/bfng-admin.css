@@ -951,6 +951,18 @@ main .bfng-html-modal.modal-dialog {
   padding-inline-start: .75rem;
   border-inline-start: 2px solid var(--bfng-border);
 }
+/* Custom fields: one block per field group, flowing over 2 or 3 columns. */
+.bfng-type-panel__list--user-values > .bfng-type-panel__family {
+  column-gap: .75rem;
+  column-width: 12rem;
+}
+.bfng-type-panel__list--user-values > .bfng-type-panel__family > .bfng-type-menu__group {
+  column-span: all;
+}
+.bfng-type-panel__block {
+  break-inside: avoid;
+  padding-bottom: .25rem;
+}
 .bfng-type-panel__column > .bfng-type-panel__family + .bfng-type-panel__family {
   margin-top: .5rem;
 }
