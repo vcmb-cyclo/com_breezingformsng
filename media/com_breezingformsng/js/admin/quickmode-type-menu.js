@@ -137,6 +137,44 @@ function enhancePanel(select) {
 		}
 	}
 
+	// A column of the custom fields holds at most this many lines, the group title included.
+	var MAX_COLUMN_LINES = 12;
+
+	// Cuts the options into blocks of one field group, each at most one column tall (a long group
+	// repeats its title), then fills the columns in order: a block is never split between two
+	// columns, so a title never ends a column and no column stays empty.
+	function layoutColumns(options) {
+		var blocks = [];
+
+		options.forEach(function (option) {
+			var own = option.dataset.bfngSubgroup || '';
+			var last = blocks[blocks.length - 1];
+			var room = MAX_COLUMN_LINES - (own === '' ? 0 : 1);
+
+			if (!last || last.own !== own || last.options.length >= room) {
+				last = { own: own, options: [] };
+				blocks.push(last);
+			}
+			last.options.push(option);
+		});
+
+		var columnsOfBlocks = [];
+		var lines = MAX_COLUMN_LINES;
+
+		blocks.forEach(function (block) {
+			var height = block.options.length + (block.own === '' ? 0 : 1);
+
+			if (lines + height > MAX_COLUMN_LINES) {
+				columnsOfBlocks.push([]);
+				lines = 0;
+			}
+			columnsOfBlocks[columnsOfBlocks.length - 1].push(block);
+			lines += height;
+		});
+
+		return columnsOfBlocks;
+	}
+
 	function addGroup(title, options, className, parent, columns) {
 		var group = document.createElement('div');
 		var heading = document.createElement('div');
@@ -148,32 +186,9 @@ function enhancePanel(select) {
 		group.setAttribute('role', 'group');
 		group.setAttribute('aria-labelledby', heading.id);
 		group.appendChild(heading);
-		var subgroup = '';
-		var subheading = null;
-		// With columns, each field group is a block kept whole in one column.
-		var block = group;
-		options.forEach(function (option) {
-			var item = document.createElement('div');
-			// The recent choices are listed as picked, without their subgroups.
-			var own = className === 'bfng-type-panel__recent' ? '' : option.dataset.bfngSubgroup || '';
 
-			if (own !== subgroup) {
-				subgroup = own;
-				subheading = document.createElement('div');
-				subheading.id = heading.id + 'Sub' + items.length;
-				subheading.className = 'bfng-type-panel__subgroup';
-				subheading.setAttribute('role', 'presentation');
-				subheading.textContent = own;
-				if (columns) {
-					// Heading and fields stay together: a group never starts at the foot of a column.
-					block = document.createElement('div');
-					block.className = 'bfng-type-panel__block';
-					group.appendChild(block);
-					block.appendChild(subheading);
-				} else {
-					group.appendChild(subheading);
-				}
-			}
+		function addOption(option, own, subheading, target) {
+			var item = document.createElement('div');
 			var matchesCurrentUserValue = currentUserValueKey !== '' && option.value === currentUserValueKey;
 
 			// A recent choice is also rendered in its family: keep DOM ids unique while
@@ -199,9 +214,58 @@ function enhancePanel(select) {
 				item.setAttribute('aria-disabled', 'true');
 			}
 
-			(columns ? block : group).appendChild(item);
+			target.appendChild(item);
 			items.push(item);
-		});
+		}
+
+		function addSubheading(own, target) {
+			var subheading = document.createElement('div');
+
+			subheading.id = heading.id + 'Sub' + items.length;
+			subheading.className = 'bfng-type-panel__subgroup';
+			subheading.setAttribute('role', 'presentation');
+			subheading.textContent = own;
+			target.appendChild(subheading);
+
+			return subheading;
+		}
+
+		if (columns) {
+			var grid = document.createElement('div');
+
+			grid.className = 'bfng-type-panel__cols';
+			group.appendChild(grid);
+			layoutColumns(options).forEach(function (blocks) {
+				var column = document.createElement('div');
+
+				column.className = 'bfng-type-panel__col';
+				grid.appendChild(column);
+				blocks.forEach(function (block) {
+					var holder = document.createElement('div');
+					var subheading = block.own === '' ? null : addSubheading(block.own, holder);
+
+					holder.className = 'bfng-type-panel__block';
+					column.appendChild(holder);
+					block.options.forEach(function (option) {
+						addOption(option, block.own, subheading, holder);
+					});
+				});
+			});
+		} else {
+			var subgroup = '';
+			var subheading = null;
+
+			options.forEach(function (option) {
+				// The recent choices are listed as picked, without their subgroups.
+				var own = className === 'bfng-type-panel__recent' ? '' : option.dataset.bfngSubgroup || '';
+
+				if (own !== subgroup) {
+					subgroup = own;
+					subheading = addSubheading(own, group);
+				}
+				addOption(option, own, subheading, group);
+			});
+		}
 		(parent || list).appendChild(group);
 		return group;
 	}

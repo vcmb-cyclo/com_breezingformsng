@@ -258,7 +258,7 @@ test('sets the fields of a field group back under its name', async ({ page }) =>
     await page.addScriptTag({ path: 'media/com_breezingformsng/js/admin/quickmode-type-menu.js' });
     await page.locator('#userValuesButton').click();
 
-    const rows = page.locator('#userValuesPanel .bfng-type-panel__family > :not(.bfng-type-menu__group)');
+    const rows = page.locator('#userValuesPanel .bfng-type-panel__cols :is(.bfng-type-panel__subgroup, [role="option"])');
     await expect(rows).toHaveText(['Free field', 'Club', 'Name', 'Town', 'Rides', 'Bike']);
     const left = async (name) => (await page.locator(`#userValuesPanel [data-value="${name}"]`).boundingBox()).x;
     expect(await left('field.name')).toBeGreaterThan(await left('field.free'));
@@ -268,6 +268,42 @@ test('sets the fields of a field group back under its name', async ({ page }) =>
     await expect(page.locator('#userValuesPanel .is-active')).toHaveText('Name');
     await page.keyboard.type('rides');
     await expect(rows).toHaveText(['Rides', 'Bike']);
+});
+
+test('fills the custom field columns with at most 12 lines each and no empty column', async ({ page }) => {
+    const group = (name, count) => Array.from({ length: count }, (_, index) =>
+        `<option value="${name}.${index}" data-bfng-subgroup="${name}" data-keywords="${name}">${name} ${index}</option>`).join('');
+
+    await page.setViewportSize({ width: 1200, height: 900 });
+    await page.setContent(`<!doctype html><html><body><span class="bfng-type-select">
+        <select id="userValues" data-bfng-type-panel data-bfng-type-user-values data-search-label="Search a value"
+            data-recent-label="Recent" data-empty-label="None found">
+            <option value="">Available values</option>
+            <optgroup label="Custom fields" data-bfng-user-custom-fields>
+                ${group('Alpha', 8)}${group('Beta', 2)}${group('Gamma', 14)}${group('Delta', 3)}
+            </optgroup>
+        </select></span></body></html>`);
+    await page.addStyleTag({ path: 'media/com_breezingformsng/css/bfng-admin.css' });
+    await page.addScriptTag({ path: 'media/com_breezingformsng/js/admin/quickmode-type-menu.js' });
+    await page.locator('#userValuesButton').click();
+
+    const columns = await page.locator('#userValuesPanel .bfng-type-panel__col').evaluateAll((nodes) => nodes.map((node) => ({
+        lines: node.querySelectorAll('.bfng-type-panel__subgroup, [role="option"]').length,
+        firstIsTitle: node.firstElementChild.firstElementChild.classList.contains('bfng-type-panel__subgroup'),
+        lastIsTitle: node.lastElementChild.lastElementChild.classList.contains('bfng-type-panel__subgroup'),
+        width: node.getBoundingClientRect().width,
+    })));
+
+    expect(columns.length).toBeGreaterThan(1);
+    for (const column of columns) {
+        expect(column.lines).toBeGreaterThan(0);
+        expect(column.lines).toBeLessThanOrEqual(12);
+        expect(column.firstIsTitle).toBe(true);
+        expect(column.lastIsTitle).toBe(false);
+        expect(column.width).toBeGreaterThan(100);
+    }
+    // 27 fields in all: every field is listed once, the long group repeating its own title.
+    await expect(page.locator('#userValuesPanel [role="option"]')).toHaveCount(27);
 });
 
 test('reads the select again at each opening and closes outside', async ({ page }) => {
