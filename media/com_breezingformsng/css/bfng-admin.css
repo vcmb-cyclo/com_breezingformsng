@@ -310,13 +310,24 @@ joomla-toolbar-button[task="save"] { position: relative; overflow: visible; }
   color: var(--bfng-accent-700);
   font-weight: 600;
 }
-#bfElementExplorer .jstree-anchor.bfng-tree-modified {
-  background: #fff200;
-  box-shadow: inset 4px 0 #ffb900;
-  color: #4d3900;
+/* Unsaved change: a dot right after the name (and after the debug "S"), drawn
+   as a background so the row keeps its own colours. A parent of a changed
+   node gets a lighter, hollow dot. */
+#bfElementExplorer .jstree-anchor {
+  --bfng-tree-dot: light-dark(#b35c00, #f2a33a);
+  --bfng-tree-dot-soft: light-dark(#d9a26a, #a07b45);
 }
-#bfElementExplorer .jstree-anchor.bfng-tree-modified.jstree-clicked {
-  background: #ffd900;
+#bfElementExplorer .jstree-anchor:is(.bfng-tree-modified, .bfng-tree-modified-parent) {
+  background-position: right .2em center;
+  background-repeat: no-repeat;
+  background-size: .7em .7em;
+  padding-inline-end: 1.1em;
+}
+#bfElementExplorer .jstree-anchor.bfng-tree-modified {
+  background-image: radial-gradient(circle, var(--bfng-tree-dot) 0 .34em, transparent .36em);
+}
+#bfElementExplorer .jstree-anchor.bfng-tree-modified-parent:not(.bfng-tree-modified) {
+  background-image: radial-gradient(circle, transparent 0 .2em, var(--bfng-tree-dot-soft) .22em .33em, transparent .35em);
 }
 /* Debug mode: small "S" after the name of a field that has a script. */
 #bfElementExplorer .jstree-anchor.bfng-tree-script::after {

@@ -111,9 +111,8 @@ overflow:hidden;width: 100%;
 	color: var(--bfng-qm-ink) !important;
 }
 
-/* Modified markers keep their yellow background in the dark theme: dark text on it.
-   The selected node has the dark selection background below, so it keeps the light text. */
-[data-bs-theme="dark"] #bfQuickModeWrapper.bfng .jstree-anchor.bfng-tree-modified:not(.jstree-clicked),
+/* Modified property fields keep their yellow background in the dark theme: dark text on it.
+   (The tree marks a change with a dot and keeps its own text colour.) */
 [data-bs-theme="dark"] #bfQuickModeWrapper.bfng #bfQuickModeRight :is(.bfng-field-modified, .bfng-option-modified) label {
 	color: #4d3900 !important;
 }

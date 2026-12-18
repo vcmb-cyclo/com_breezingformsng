@@ -136,6 +136,14 @@ export function installQuickmodeModificationIndicators(appScope, history) {
             return;
         }
 
+        // A parent of a changed node shows a lighter mark, so a change stays
+        // visible when its section is folded.
+        var holdsChange = function (node) {
+            return appScope.treeModel.getChildren(node).some(function (child) {
+                return appScope.nodeIsModified(child) || holdsChange(child);
+            });
+        };
+
         // Every node: redrawing one (a renamed label) drops its marker, and
         // the node left is no longer the selected one.
         instance.get_json('#', { flat: true }).forEach(function (entry) {
@@ -146,6 +154,7 @@ export function installQuickmodeModificationIndicators(appScope, history) {
                 element.children('.jstree-anchor')
                     .toggleClass('bfng-tree-modified', appScope.nodeIsModified(node)
                         || (node === appScope.selectedTreeElement && history.isPanelEdited()))
+                    .toggleClass('bfng-tree-modified-parent', holdsChange(node))
                     .toggleClass('bfng-tree-script', appScope.nodeShowsScriptMark(node));
             }
         });

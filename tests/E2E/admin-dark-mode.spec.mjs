@@ -111,7 +111,7 @@ test('administrator screens use dark surfaces with readable text in dark mode', 
     expect(failures, `Dark theme issues:\n${failures.join('\n')}`).toEqual([]);
 });
 
-test('the yellow modification markers of the form editor stay readable in dark mode', async ({ page, baseURL }) => {
+test('the modification markers of the form editor stay readable in dark mode', async ({ page, baseURL }) => {
     await page.route('**/plg_system_guidedtours/**', (route) => route.abort());
     await page.context().addCookies([{ name: 'userColorScheme', value: 'dark', url: baseURL }]);
     await page.goto(ADMIN);
@@ -125,6 +125,8 @@ test('the yellow modification markers of the form editor stay readable in dark m
     await page.locator('#bfElementLabel').fill('Email');
 
     const nodes = page.locator('#bfElementExplorer .jstree-anchor.bfng-tree-modified:not(.jstree-clicked)');
-    await expect(nodes.first()).toHaveCSS('color', 'rgb(77, 57, 0)');
+    // The tree marks a change with a dot after the name; its text keeps the normal colour.
+    await expect(nodes.first()).toHaveCSS('background-image', /radial-gradient/);
+    await expect(nodes.first()).not.toHaveCSS('color', 'rgb(77, 57, 0)');
     await expect(page.locator('#bfQuickModeRight .bfng-field-modified label').first()).toHaveCSS('color', 'rgb(77, 57, 0)');
 });
