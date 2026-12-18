@@ -142,10 +142,7 @@ $renderTile = static function (array $tile) use ($layoutUrl, $mcpLogo): string {
         <?php if ($canUseCode) : ?>
         <section class="card" id="bf-tools-development" aria-labelledby="bf-tools-development-title">
             <div class="card-body">
-                <div class="bf-section-head">
-                    <h2 class="h5" id="bf-tools-development-title"><?= htmlspecialchars(Text::_('COM_BREEZINGFORMSNG_TOOLS_DEVELOPMENT_TITLE'), ENT_QUOTES, 'UTF-8'); ?></h2>
-                    <p class="text-muted"><?= Text::_('COM_BREEZINGFORMSNG_TOOLS_DEVELOPMENT_DESC'); ?></p>
-                </div>
+                <h2 class="h5" id="bf-tools-development-title"><?= htmlspecialchars(Text::_('COM_BREEZINGFORMSNG_TOOLS_DEVELOPMENT_TITLE'), ENT_QUOTES, 'UTF-8'); ?></h2>
                 <div class="bf-tiles">
                     <?php foreach ($developmentTiles as $tile) : ?>
                         <?= $renderTile($tile); ?>
