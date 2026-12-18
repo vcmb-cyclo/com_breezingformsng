@@ -12,9 +12,9 @@ for (const view of ['scripts', 'pieces', 'integrator']) {
         await page.goto(`${ADMIN}?option=com_breezingformsng&view=${view}`);
 
         const title = page.locator('#subhead-container h1, .page-title').first();
-        await expect(title.locator('a')).toHaveCount(2);
-        await expect(title.locator('a').first()).toHaveAttribute('href', /option=com_breezingformsng$/);
-        await expect(title.locator('a').nth(1)).toHaveAttribute('href', /view=dashboard/);
+        // The component name and the current screen stay plain text: only the dashboard links.
+        await expect(title.locator('a')).toHaveCount(1);
+        await expect(title.locator('a')).toHaveAttribute('href', /view=dashboard/);
         expect((await title.innerText()).split(' / ')).toHaveLength(3);
     });
 }
