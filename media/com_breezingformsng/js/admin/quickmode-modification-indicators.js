@@ -20,7 +20,7 @@ export function installQuickmodeModificationIndicators(appScope, history) {
         }
 
         var values = new Map();
-        JQuery('#bfQuickModeRight .bfProperties, #bfQuickModeRight .bfValidation, #bfQuickModeRight .bfAdvanced, #bfOptionsFieldsWrap')
+        JQuery('#bfQuickModeRight .bfProperties, #bfQuickModeRight .bfValidation, #bfQuickModeRight .bfAdvanced, #bfQuickModeRight .bfScripts, #bfOptionsFieldsWrap')
             .filter(function () { return this.style.display !== 'none'; })
             .find(':input[id]').filter(function () {
                 // The panels of the other element types stay in the page, hidden

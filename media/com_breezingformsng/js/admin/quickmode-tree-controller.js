@@ -530,7 +530,7 @@ export function initializeQuickmodeTreeController(appScope) {
             return false;
         }
         return !target.matches('input:not([type="checkbox"]):not([type="radio"]):not([type="button"]), textarea')
-            || target.closest('.bfProperties, .bfValidation, .bfAdvanced') !== null;
+            || target.closest('.bfProperties, .bfValidation, .bfAdvanced, .bfScripts') !== null;
     };
     document.addEventListener('keydown', function (event) {
         // A locked editor is being saved: its tree must not move.

@@ -86,3 +86,15 @@ test('in debug mode only a field with an initialisation or action script gets th
     assert.equal(on.nodeShowsScriptMark(withoutScript), false);
     assert.equal(on.nodeShowsScriptMark({ page: true, properties: { initCondition: 2 } }), false);
 });
+
+test('the property baseline also covers the element Scripts tab', () => {
+    const selectors = [];
+    const chain = { filter: () => chain, find: () => chain, each: () => chain };
+    const app = { selectedTreeElement: { attributes: { id: 'e1' } } };
+    const context = { indexQuickmodeTree, quickmodeNodeIsModified,
+        JQuery: (selector) => { selectors.push(selector); return chain; } };
+    runInNewContext(source, context);
+    context.installQuickmodeModificationIndicators(app, {});
+    app.rememberPropertyBaseline();
+    assert.ok(selectors.some(selector => selector.includes('#bfQuickModeRight .bfScripts')));
+});
