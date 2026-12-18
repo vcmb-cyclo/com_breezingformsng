@@ -354,10 +354,10 @@ jobs:
           npm ci
           npx playwright install --with-deps chromium
 
-      # These suites use isolated Docker networks and containers. Running them
-      # concurrently keeps the migration and browser checks from extending the
-      # package job one after another.
-      - name: Run Joomla smoke, migration and browser journeys in parallel
+      # Smoke and migration may run concurrently, but their Docker network
+      # teardown must finish before Chromium starts: host network changes can
+      # abort its asset requests with ERR_NETWORK_CHANGED.
+      - name: Run Joomla smoke and migration, then browser journeys
         run: |
           set +e
           scripts/joomla-install-smoke.sh "${{ steps.package.outputs.archive }}" >"$RUNNER_TEMP/smoke.log" 2>&1 &
@@ -377,11 +377,10 @@ jobs:
               migration_pid=$!
             fi
           fi
-          scripts/joomla-e2e.sh "${{ steps.package.outputs.archive }}" >"$RUNNER_TEMP/e2e.log" 2>&1 &
-          e2e_pid=$!
           wait "$smoke_pid"; smoke_status=$?
           if [[ "${migration_pid:-}" ]]; then wait "$migration_pid"; migration_status=$?; fi
-          wait "$e2e_pid"; e2e_status=$?
+          scripts/joomla-e2e.sh "${{ steps.package.outputs.archive }}" >"$RUNNER_TEMP/e2e.log" 2>&1
+          e2e_status=$?
           if [[ "$smoke_status" -ne 0 || "${migration_status:-1}" -ne 0 || "$e2e_status" -ne 0 ]]; then
             for log in "$RUNNER_TEMP"/{smoke,migration,e2e,migration-download,migration-checksum}.log; do
               [[ -f "$log" ]] && { echo "===== $log"; cat "$log"; }
