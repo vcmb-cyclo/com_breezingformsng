@@ -137,7 +137,7 @@ function enhancePanel(select) {
 		}
 	}
 
-	function addGroup(title, options, className, parent) {
+	function addGroup(title, options, className, parent, columns) {
 		var group = document.createElement('div');
 		var heading = document.createElement('div');
 
@@ -150,6 +150,8 @@ function enhancePanel(select) {
 		group.appendChild(heading);
 		var subgroup = '';
 		var subheading = null;
+		// With columns, each field group is a block kept whole in one column.
+		var block = group;
 		options.forEach(function (option) {
 			var item = document.createElement('div');
 			// The recent choices are listed as picked, without their subgroups.
@@ -189,7 +191,7 @@ function enhancePanel(select) {
 				item.setAttribute('aria-disabled', 'true');
 			}
 
-			group.appendChild(item);
+			(columns ? block : group).appendChild(item);
 			items.push(item);
 		});
 		(parent || list).appendChild(group);
@@ -260,7 +262,7 @@ function enhancePanel(select) {
 				var parent = userValuesLayout
 					? (family.hasAttribute('data-bfng-user-custom-fields') ? null : leftColumn)
 					: (compact && index > 1 ? lastColumn : null);
-				var group = addGroup(family.label, found, 'bfng-type-panel__family', parent);
+				var group = addGroup(family.label, found, 'bfng-type-panel__family', parent, userValuesLayout && parent === null);
 				if (compact && index === 0) {
 					group.dataset.bfngInputFamily = '';
 				}

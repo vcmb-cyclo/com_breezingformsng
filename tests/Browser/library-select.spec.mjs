@@ -29,9 +29,9 @@ test('lists the entries without sections, keeps the selection and renews the sea
     await expect(page.locator('#list')).toHaveValue('2');
     await expect(page.locator('#list optgroup')).toHaveCount(0);
     await expect(page.locator('#list option')).toHaveText([
-        'FF::ff_checked — Checked',
+        'Checked',
         'FF::ff_die',
-        'GN::gn_format_ville — Format -> Ville',
+        'Format -> Ville',
     ]);
 
     // The editor fills the list again for each element.

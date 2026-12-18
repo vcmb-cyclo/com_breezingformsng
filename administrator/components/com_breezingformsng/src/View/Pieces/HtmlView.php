@@ -83,6 +83,10 @@ class HtmlView extends BaseHtmlView
         /** @var HtmlDocument $document */
         $document = $this->getDocument();
         $toolbar = $document->getToolbar() ?? throw new \RuntimeException('The toolbar is not available.');
+        $toolbar->linkButton('development_back')
+            ->url(Uri::base() . 'index.php?option=com_breezingformsng&view=dashboard')
+            ->text('JTOOLBAR_BACK')
+            ->icon('fa-solid fa-arrow-left');
         $user = $this->getCurrentUser();
         $this->canEdit = AreaAccess::isAllowed($user, AreaAccess::CODE);
         $this->canOpen = $user->authorise('core.edit', 'com_breezingformsng');

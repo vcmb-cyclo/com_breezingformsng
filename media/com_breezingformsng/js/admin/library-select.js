@@ -22,12 +22,15 @@
         .join('\n')
         .replace(/^\n+|\n+$/g, '');
 
-    // "package::name" tells which function it is, the title says what it does.
-    const label = (item) => {
-        const key = item.package + '::' + item.name;
+    // The title says what the function does; "package::name" goes on a second line and is searchable.
+    const escapeHtml = (text) => text.replace(/[&<>"']/g, (c) => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
+    })[c]);
+
+    const titleOf = (item) => {
         const title = String(item.title || '').trim();
 
-        return title === '' || title === item.name ? key : key + ' — ' + title;
+        return title === '' || title === item.name ? item.package + '::' + item.name : title;
     };
 
     const release = (select) => {
@@ -54,7 +57,7 @@
             // Upwards, the search box leaves the tabs of the editor, which cut it off.
             position: 'bottom',
             itemSelectText: '',
-            searchFields: ['label'],
+            searchFields: ['label', 'customProperties.key'],
             searchResultLimit: 200,
             searchPlaceholderValue: text('COM_BREEZINGFORMSNG_LIBRARY_SEARCH'),
             noResultsText: text('JGLOBAL_SELECT_NO_RESULTS_MATCH'),
@@ -73,7 +76,15 @@
             || items.find((item) => item.package === 'FF');
 
         items.forEach((item) => {
-            const option = new Option(label(item), item.id);
+            const key = item.package + '::' + item.name;
+            const title = titleOf(item);
+            const option = new Option(title, item.id);
+
+            if (title !== key) {
+                option.dataset.labelDescription = escapeHtml(key);
+                option.dataset.customProperties = JSON.stringify({ key });
+            }
+
             option.defaultSelected = item === chosen;
             select.append(option);
         });
@@ -88,11 +99,8 @@
 
         if (!box) {
             box = document.createElement('div');
-            box.className = 'bf-library-description form-text';
+            box.className = 'bf-library-description';
             box.setAttribute('aria-live', 'polite');
-            box.style.whiteSpace = 'pre-line';
-            box.style.maxHeight = '12em';
-            box.style.overflowY = 'auto';
             host.after(box);
         }
 

@@ -310,13 +310,24 @@ joomla-toolbar-button[task="save"] { position: relative; overflow: visible; }
   color: var(--bfng-accent-700);
   font-weight: 600;
 }
-#bfElementExplorer .jstree-anchor.bfng-tree-modified {
-  background: #fff200;
-  box-shadow: inset 4px 0 #ffb900;
-  color: #4d3900;
+/* Unsaved change: a dot right after the name (and after the debug "S"), drawn
+   as a background so the row keeps its own colours. A parent of a changed
+   node gets a lighter, hollow dot. */
+#bfElementExplorer .jstree-anchor {
+  --bfng-tree-dot: light-dark(#b35c00, #f2a33a);
+  --bfng-tree-dot-soft: light-dark(#d9a26a, #a07b45);
 }
-#bfElementExplorer .jstree-anchor.bfng-tree-modified.jstree-clicked {
-  background: #ffd900;
+#bfElementExplorer .jstree-anchor:is(.bfng-tree-modified, .bfng-tree-modified-parent) {
+  background-position: right .2em center;
+  background-repeat: no-repeat;
+  background-size: .7em .7em;
+  padding-inline-end: 1.1em;
+}
+#bfElementExplorer .jstree-anchor.bfng-tree-modified {
+  background-image: radial-gradient(circle, var(--bfng-tree-dot) 0 .34em, transparent .36em);
+}
+#bfElementExplorer .jstree-anchor.bfng-tree-modified-parent:not(.bfng-tree-modified) {
+  background-image: radial-gradient(circle, transparent 0 .2em, var(--bfng-tree-dot-soft) .22em .33em, transparent .35em);
 }
 /* Debug mode: small "S" after the name of a field that has a script. */
 #bfElementExplorer .jstree-anchor.bfng-tree-script::after {
@@ -954,6 +965,18 @@ main .bfng-html-modal.modal-dialog {
   padding-inline-start: .75rem;
   border-inline-start: 2px solid var(--bfng-border);
 }
+/* Custom fields: one block per field group, flowing over 2 or 3 columns. */
+.bfng-type-panel__list--user-values > .bfng-type-panel__family {
+  column-gap: .75rem;
+  column-width: 12rem;
+}
+.bfng-type-panel__list--user-values > .bfng-type-panel__family > .bfng-type-menu__group {
+  column-span: all;
+}
+.bfng-type-panel__block {
+  break-inside: avoid;
+  padding-bottom: .25rem;
+}
 .bfng-type-panel__column > .bfng-type-panel__family + .bfng-type-panel__family {
   margin-top: .5rem;
 }
@@ -1187,6 +1210,55 @@ main .bfng-html-modal.modal-dialog {
     position: relative;
 }
 
+/* Library lists: the title leads, "package::name" follows in small type on a second line; the
+   search box takes the whole width of the open list. */
+:is(#bfQuickModeWrapper, body) .choices.bf-library-select .choices__list--dropdown input.choices__input--cloned {
+    display: block;
+    box-sizing: border-box;
+    width: 100% !important;
+    margin: 0;
+    padding: 8px 12px 8px 34px !important;
+    border: 0 !important;
+    border-bottom: 1px solid var(--bs-border-color, #dee2e6) !important;
+    border-radius: 0 !important;
+    background: transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%23888' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='7' cy='7' r='5'/%3E%3Cpath d='M11 11l3.5 3.5'/%3E%3C/svg%3E") no-repeat 12px center !important;
+}
+.choices.bf-library-select .choices__list--dropdown .choices__item--choice {
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    padding-block: 7px;
+    line-height: 1.35;
+}
+.bf-library-select .choices__description {
+    display: block;
+    margin-top: 1px;
+    font-family: var(--bs-font-monospace, monospace);
+    font-size: 12px;
+    opacity: 1;
+    color: var(--bs-secondary-color, #6c757d);
+}
+
+/* Description of the chosen function: right under the list. */
+.choices.bf-library-select {
+    margin-bottom: 0;
+}
+.bf-library-description {
+    max-height: 12em;
+    margin: 4px 0 0 12px;
+    overflow-y: auto;
+    color: var(--bs-secondary-color, #6c757d);
+    font-size: 13px;
+    line-height: 1.45;
+    white-space: pre-line;
+}
+/* Next to its list, the box already stands at the edge of the list. */
+.choices + .bf-library-description {
+    margin-left: 0;
+}
+.bf-library-description:empty {
+    display: none;
+}
 /* Library lists: the height and the text of the other fields, instead of the larger ones of Atum. */
 #bfQuickModeWrapper .bf-library-select,
 #bfQuickModeWrapper .bf-library-select .choices__inner,

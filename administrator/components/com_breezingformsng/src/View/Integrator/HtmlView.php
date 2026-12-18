@@ -144,6 +144,10 @@ class HtmlView extends \Vcmb\Component\BreezingformsNG\Administrator\View\Breezi
         }
 
         $toolbar = $document->getToolbar() ?? throw new \RuntimeException('The toolbar is not available.');
+        $toolbar->linkButton('development_back')
+            ->url(Uri::base() . 'index.php?option=com_breezingformsng&view=dashboard')
+            ->text('JTOOLBAR_BACK')
+            ->icon('fa-solid fa-arrow-left');
         $user = $this->getCurrentUser();
         $canEditState = $user->authorise('core.edit.state', 'com_breezingformsng');
         $canDelete = $user->authorise('core.delete', 'com_breezingformsng');

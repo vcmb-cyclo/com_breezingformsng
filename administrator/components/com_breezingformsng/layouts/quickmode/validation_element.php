@@ -91,8 +91,7 @@ use Joomla\CMS\Language\Text;
                                                             :
                                                         </span><br /> <select id="bfValidationScriptSelection"></select>
                                                     </div>
-                                                    <br />
-                                                    <div id="bfValidationScriptSelectionDescription" style="white-space: pre-line;"></div>
+                                                    <div id="bfValidationScriptSelectionDescription" class="bf-library-description"></div>
                                                 </div>
 
                                                 <div id="bfValidationScriptCustom" style="display:none">

@@ -154,7 +154,9 @@
     margin: 0;
 }
 
+/* Bootstrap clears the element after a legend (legend + * { clear: left }): without clear: none the choices fall under the label. */
 .bfQuickMode .bf-form-inline fieldset.bf-form-group > .nonform-control {
+    clear: none;
     display: block;
     margin-inline-start: calc(max(9rem, 30%) + 1rem);
     width: auto;
@@ -248,14 +250,40 @@
     }
 }
 
+/* Choice controls: centred on their label, larger, with a darker edge and a checked colour that keeps 4.5:1 with the mark. */
+.bfQuickMode .form-check {
+    align-items: center;
+    display: flex;
+    gap: .5em;
+    min-height: 0;
+    padding-left: 0;
+}
+
+.bfQuickMode .form-check.form-check-inline {
+    display: inline-flex;
+}
+
+.bfQuickMode .form-check > .form-check-input {
+    flex: none;
+    float: none;
+    margin: 0;
+}
+
+.bfQuickMode .form-check > label {
+    margin: 0;
+}
+
 .bfQuickMode .form-check-input {
+    --vcmb-check-bg: light-dark(#2f66a8, #8ab8ee);
     background-color: var(--vcmb-field);
-    border-color: var(--vcmb-line);
+    border: 2px solid light-dark(#555, #a9b8c8);
+    height: 1.35em;
+    width: 1.35em;
 }
 
 .bfQuickMode .form-check-input:checked {
-    background-color: var(--vcmb-primary);
-    border-color: var(--vcmb-primary);
+    background-color: var(--vcmb-check-bg);
+    border-color: var(--vcmb-check-bg);
 }
 
 .bfQuickMode .form-check-input[type="checkbox"]:checked {
@@ -267,8 +295,8 @@
 }
 
 .bfQuickMode .form-check-input:focus {
-    border-color: var(--vcmb-primary);
-    box-shadow: 0 0 0 .25rem color-mix(in srgb, var(--vcmb-primary) 25%, transparent);
+    border-color: var(--vcmb-check-bg);
+    box-shadow: 0 0 0 .25rem color-mix(in srgb, var(--vcmb-check-bg) 30%, transparent);
 }
 
 .bfQuickMode .form-select:not(.is-invalid, .is-valid) {
