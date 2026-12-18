@@ -40,6 +40,24 @@ final class QuickmodeValidationTabTest extends TestCase
         self::assertStringNotContainsString('id="bfValidationScript"', $this->read('layouts/quickmode/properties_element.php'));
     }
 
+    public function testTheValidationListShowsFourChoicesUnlessTheExtendedModeIsChecked(): void
+    {
+        self::assertStringContainsString('id="bfValidationScriptExtended"', $this->read('layouts/quickmode/validation_element.php'));
+
+        $js = $this->read('../../../media/com_breezingformsng/js/admin/quickmode-app-properties.js');
+
+        self::assertMatchesRegularExpression(
+            "/ff_valuenotempty: 0,\\s+ff_anychecked: 1,\\s+ff_checked: 2,\\s+ff_unchecked: 3,/",
+            $js
+        );
+        self::assertStringContainsString("['ff_valuenotempty', 'ff_anychecked', 'ff_checked', 'ff_unchecked']", $js);
+        self::assertStringContainsString('String(script.id) === String(selectedId)', $js);
+
+        foreach (glob(self::COMPONENT . '/language/*/com_breezingformsng.ini') as $file) {
+            self::assertStringContainsString('COM_BREEZINGFORMSNG_QM_VALIDATION_EXTENDED_MODE=', (string) file_get_contents($file));
+        }
+    }
+
     public function testHiddenElementsDoNotExposeAnEmptyValidationTab(): void
     {
         $properties = $this->read('../../../media/com_breezingformsng/js/admin/quickmode-app-properties.js');
