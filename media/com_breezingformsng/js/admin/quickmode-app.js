@@ -70,6 +70,14 @@ import { installQuickmodeElementController, registerQuickmodeElementCode } from 
                 this.elementScripts = BFQMConfig.elementScripts;
                 this.dataObject = BFQMConfig.dataObject;
 
+                // Legacy theme settings are dropped when the form properties panel is
+                // committed and again on save. Drop them here so that merely leaving
+                // the form panel does not count as an unsaved change.
+                ['themebootstrapUse3', 'themebootstrap3builtin', 'themebootstrap3classpfx', 'themeusebootstraplegacy']
+                    .forEach(function (key) {
+                        delete this.dataObject?.properties?.[key];
+                    }, this);
+
                 // Sofort was discontinued by Klarna and removed: drop the elements
                 // still stored in the form; saving the form removes them for good.
                 var removedSofortElements = 0;

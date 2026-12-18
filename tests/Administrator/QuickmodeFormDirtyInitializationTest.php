@@ -31,4 +31,18 @@ final class QuickmodeFormDirtyInitializationTest extends TestCase
         self::assertStringContainsString("window.addEventListener('load', sync);", $source);
         self::assertStringNotContainsString('var initialState = formState();', $source);
     }
+
+    public function testLegacyThemeKeysAreDroppedWhenTheTreeLoads(): void
+    {
+        $source = file_get_contents(
+            __DIR__ . '/../../media/com_breezingformsng/js/admin/quickmode-app.js'
+        );
+
+        self::assertIsString($source);
+        self::assertStringContainsString("'themeusebootstraplegacy'", $source);
+        self::assertLessThan(
+            strpos($source, 'dropSofortElements'),
+            strpos($source, "'themeusebootstraplegacy'")
+        );
+    }
 }
