@@ -60,6 +60,13 @@ test.describe('forms', () => {
         await page.locator('#toolbar-apply button').click();
         await reloaded;
         await page.waitForFunction(() => window.BFQMApp && window.BFQMApp.selectedTreeElement);
+
+        // Joomla may show its anonymous statistics prompt after the first save.
+        // Dismiss it so it cannot block subsequent editor interactions.
+        const statisticsPrompt = page.getByRole('alertdialog', { name: 'Help us make Joomla! better!' });
+        if (await statisticsPrompt.isVisible().catch(() => false)) {
+            await statisticsPrompt.getByRole('button', { name: 'No' }).click();
+        }
     };
 
     const selectNode = async (type) => {
