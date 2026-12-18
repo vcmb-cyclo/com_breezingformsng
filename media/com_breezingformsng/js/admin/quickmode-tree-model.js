@@ -316,6 +316,21 @@ export class QuickmodeTreeModel {
         return this.getNodeType(target) === 'root' ? 'form' : 'element';
     }
 
+    /**
+     * What a paste into the target adds: the copied node itself, or, for a copied
+     * form, its pages (a form is pasted into the form level only). Empty when the
+     * target cannot take it.
+     */
+    getPasteParts(target, copied) {
+        if (this.getNodeType(copied) === 'root') {
+            return this.getNodeType(target) === 'root'
+                ? this.getChildren(copied).filter((child) => this.getNodeType(child) === 'page')
+                : [];
+        }
+
+        return this.canContain(target, copied) ? [copied] : [];
+    }
+
     isDescendant(ancestor, candidate) {
         let current = this.getParent(candidate && candidate.attributes && candidate.attributes.id);
 

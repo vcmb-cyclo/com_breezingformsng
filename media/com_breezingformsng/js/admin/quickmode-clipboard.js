@@ -1,5 +1,5 @@
 /**
- * The copied section or element of the QuickMode tree. It is kept in the browser
+ * The copied form, page, section or element of the QuickMode tree. It is kept in the browser
  * storage so it can be pasted into another form; the page memory takes over
  * when the storage is unavailable or full.
  */
@@ -36,7 +36,7 @@ export function createQuickmodeClipboard({ storage, key, formId }) {
                 const copy = JSON.parse(raw ?? memory);
                 const type = copy?.node?.properties?.type;
 
-                if (!copy?.node?.attributes?.id || (type !== 'section' && type !== 'element')) {
+                if (!copy?.node?.attributes?.id || !['root', 'page', 'section', 'element'].includes(type)) {
                     return null;
                 }
 
