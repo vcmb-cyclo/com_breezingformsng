@@ -36,19 +36,19 @@ final class LibrarySelectTest extends TestCase
         ];
     }
 
-    public function testTheNameLeadsTheEntryFollowedByTheTitleWhenItSaysMore(): void
+    public function testTheTitleLeadsTheEntryWhenItSaysMore(): void
     {
         self::assertSame(
-            'FF::ff_InitLib — Init Library',
-            FormsAdvancedOptionsHtml::libraryLabel($this->piece(1, 'FF', 'ff_InitLib', 'Init Library'))
+            'Init Library',
+            FormsAdvancedOptionsHtml::libraryTitle($this->piece(1, 'FF', 'ff_InitLib', 'Init Library'))
         );
         self::assertSame(
             'FF::ff_die',
-            FormsAdvancedOptionsHtml::libraryLabel($this->piece(2, 'FF', 'ff_die', 'ff_die'))
+            FormsAdvancedOptionsHtml::libraryTitle($this->piece(2, 'FF', 'ff_die', 'ff_die'))
         );
         self::assertSame(
             'FF::ff_die',
-            FormsAdvancedOptionsHtml::libraryLabel($this->piece(3, 'FF', 'ff_die', ' '))
+            FormsAdvancedOptionsHtml::libraryTitle($this->piece(3, 'FF', 'ff_die', ' '))
         );
     }
 
@@ -64,7 +64,10 @@ final class LibrarySelectTest extends TestCase
         // "package::name" already tells the package: no section titles.
         self::assertStringNotContainsString('<optgroup', $html);
         self::assertStringContainsString('<option value="6" selected', $html);
-        self::assertStringContainsString('FF::ff_die — Stop &lt;the&gt; form', $html);
+        self::assertStringContainsString('>Stop &lt;the&gt; form</option>', $html);
+        // The name goes on the second line, escaped twice: the list reads it as HTML.
+        self::assertStringContainsString('data-label-description="FF::ff_die"', $html);
+        self::assertStringContainsString('data-label-description="' . htmlspecialchars(htmlspecialchars('GN::gn_<x>')) . '"', FormsAdvancedOptionsHtml::bfSel([$this->piece(7, 'GN', 'gn_<x>', 'Title')], 'p', 0));
         self::assertStringContainsString(
             'data-bf-description="Does &lt;b&gt;this&lt;/b&gt; &amp; &quot;that&quot;"',
             $html

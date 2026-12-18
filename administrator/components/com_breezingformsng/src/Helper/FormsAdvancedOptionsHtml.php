@@ -85,22 +85,35 @@ final class FormsAdvancedOptionsHtml
         foreach ($list as $item) {
             $sel  = (int) $item->id === (int) $current ? ' selected' : '';
             $out .= '<option value="' . (int) $item->id . '"' . $sel
-                . ' data-bf-description="' . htmlspecialchars((string) ($item->description ?? '')) . '">'
-                . htmlspecialchars(self::libraryLabel($item)) . '</option>';
+                . ' data-bf-description="' . htmlspecialchars((string) ($item->description ?? '')) . '"'
+                . self::libraryKeyAttributes($item) . '>'
+                . htmlspecialchars(self::libraryTitle($item)) . '</option>';
         }
         $out .= '</select>';
 
         return $out;
     }
 
-    /** "package::name" tells which function it is, the title says what it does. */
-    public static function libraryLabel(\stdClass $item): string
+    /** The title says what the function does; without a distinct title, "package::name" leads. */
+    public static function libraryTitle(\stdClass $item): string
     {
         $title = trim((string) ($item->title ?? ''));
 
-        return $title === '' || $title === (string) ($item->name ?? '')
-            ? (string) $item->text
-            : $item->text . ' — ' . $title;
+        return $title === '' || $title === (string) ($item->name ?? '') ? (string) $item->text : $title;
+    }
+
+    /**
+     * "package::name" tells which function it is: second line of the entry (shown under the
+     * title) and searchable. Nothing when the title is already that name.
+     */
+    private static function libraryKeyAttributes(\stdClass $item): string
+    {
+        if (self::libraryTitle($item) === (string) $item->text) {
+            return '';
+        }
+
+        return ' data-label-description="' . htmlspecialchars(htmlspecialchars((string) $item->text)) . '"'
+            . ' data-custom-properties="' . htmlspecialchars((string) json_encode(['key' => (string) $item->text])) . '"';
     }
 
     /**

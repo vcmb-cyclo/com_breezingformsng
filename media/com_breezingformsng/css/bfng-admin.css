@@ -1196,6 +1196,35 @@ main .bfng-html-modal.modal-dialog {
     position: relative;
 }
 
+/* Library lists: the title leads, "package::name" follows in small type on a second line; the
+   search box takes the whole width of the open list. */
+:is(#bfQuickModeWrapper, body) .choices.bf-library-select .choices__list--dropdown input.choices__input--cloned {
+    display: block;
+    box-sizing: border-box;
+    width: 100% !important;
+    margin: 0;
+    padding: 8px 12px 8px 34px !important;
+    border: 0 !important;
+    border-bottom: 1px solid var(--bs-border-color, #dee2e6) !important;
+    border-radius: 0 !important;
+    background: transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%23888' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='7' cy='7' r='5'/%3E%3Cpath d='M11 11l3.5 3.5'/%3E%3C/svg%3E") no-repeat 12px center !important;
+}
+.choices.bf-library-select .choices__list--dropdown .choices__item--choice {
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    padding-block: 7px;
+    line-height: 1.35;
+}
+.bf-library-select .choices__description {
+    display: block;
+    margin-top: 1px;
+    font-family: var(--bs-font-monospace, monospace);
+    font-size: 12px;
+    opacity: 1;
+    color: var(--bs-secondary-color, #6c757d);
+}
+
 /* Library lists: the height and the text of the other fields, instead of the larger ones of Atum. */
 #bfQuickModeWrapper .bf-library-select,
 #bfQuickModeWrapper .bf-library-select .choices__inner,
