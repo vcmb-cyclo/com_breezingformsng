@@ -23,6 +23,10 @@ use Joomla\CMS\Uri\Uri;
 /** @psalm-suppress InvalidScope */
 $view = $this;
 $mcpActive = $view->mcpEnabled && $view->mcpRouted;
+/** @psalm-suppress InternalProperty The view is a class of this component, read by its own template. */
+$canUseCode = $view->canUseCode;
+/** @psalm-suppress InternalProperty The view is a class of this component, read by its own template. */
+$canUseAdminTools = $view->canUseAdminTools;
 $mcpLogo = Uri::root(true) . '/media/com_breezingformsng/images/mcp/';
 $layoutUrl = static fn (string $layout): string => Route::_(
     'index.php?option=com_breezingformsng&view=packages&layout=' . $layout
@@ -118,7 +122,7 @@ $renderTile = static function (array $tile) use ($layoutUrl, $mcpLogo): string {
 ?>
 <div class="row g-3">
     <div class="col-lg-6 d-flex flex-column gap-3">
-        <?php if ($view->canUseAdminTools) : ?>
+        <?php if ($canUseAdminTools) : ?>
         <section class="card" id="bf-tools-maintenance" aria-labelledby="bf-tools-maintenance-title">
             <div class="card-body">
                 <h2 class="h5" id="bf-tools-maintenance-title"><?= Text::_('COM_BREEZINGFORMSNG_TOOLS_MAINTENANCE_TITLE'); ?></h2>
@@ -135,7 +139,7 @@ $renderTile = static function (array $tile) use ($layoutUrl, $mcpLogo): string {
         </section>
         <?php endif; ?>
 
-        <?php if ($view->canUseCode) : ?>
+        <?php if ($canUseCode) : ?>
         <section class="card" id="bf-tools-development" aria-labelledby="bf-tools-development-title">
             <div class="card-body">
                 <div class="bf-section-head">
@@ -151,7 +155,7 @@ $renderTile = static function (array $tile) use ($layoutUrl, $mcpLogo): string {
         </section>
         <?php endif; ?>
 
-        <?php if ($view->canUseAdminTools) : ?>
+        <?php if ($canUseAdminTools) : ?>
         <section class="card" id="bf-tools-packages" aria-labelledby="bf-tools-packages-title">
             <div class="card-body">
                 <div class="bf-section-head">
@@ -167,7 +171,7 @@ $renderTile = static function (array $tile) use ($layoutUrl, $mcpLogo): string {
         </section>
         <?php endif; ?>
 
-        <?php if ($view->canUseAdminTools) : ?>
+        <?php if ($canUseAdminTools) : ?>
         <section class="card" id="bf-tools-information" aria-labelledby="bf-tools-information-title">
             <div class="card-body">
                 <h2 class="h5" id="bf-tools-information-title"><?= htmlspecialchars(Text::_('COM_BREEZINGFORMSNG_TOOLS_INFORMATION_TITLE'), ENT_QUOTES, 'UTF-8'); ?></h2>

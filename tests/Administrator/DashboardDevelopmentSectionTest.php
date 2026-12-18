@@ -52,7 +52,7 @@ final class DashboardDevelopmentSectionTest extends TestCase
         self::assertNotFalse($development);
         self::assertNotFalse($packages);
         self::assertTrue($maintenance < $development && $development < $packages);
-        self::assertStringContainsString('if ($view->canUseCode)', $tools);
+        self::assertStringContainsString('if ($canUseCode)', $tools);
         self::assertStringContainsString('$this->canUseCode = AreaAccess::isAllowed($user, AreaAccess::CODE);', $view);
 
         foreach (['scripts', 'pieces', 'integrator'] as $name) {
@@ -93,7 +93,7 @@ final class DashboardDevelopmentSectionTest extends TestCase
 
         foreach (['maintenance', 'packages', 'information'] as $section) {
             self::assertMatchesRegularExpression(
-                '/if \(\$view->canUseAdminTools\) : \?>\s*<section class="card" id="bf-tools-' . $section . '"/',
+                '/if \(\$canUseAdminTools\) : \?>\s*<section class="card" id="bf-tools-' . $section . '"/',
                 $tools,
                 $section
             );
