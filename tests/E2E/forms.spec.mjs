@@ -176,9 +176,14 @@ test.describe('forms', () => {
             const frame = page.frameLocator(`#${link} iframe`);
             await expect(frame.locator('input[type=submit]').first()).toBeVisible();
             const content = page.frames().find((candidate) => /quickmode\.editor/.test(candidate.url()));
+            // TinyMCE throws while its document is still being built: keep polling until it is ready.
             await expect.poll(() => content.evaluate(async () => {
                 const { JoomlaEditor } = await import('editor-api');
-                return JoomlaEditor.get('bfEditor')?.getValue() ?? '';
+                try {
+                    return JoomlaEditor.get('bfEditor')?.getValue() ?? '';
+                } catch {
+                    return '';
+                }
             })).toContain('Stored text');
 
             const editorType = await content.evaluate(async () => {
