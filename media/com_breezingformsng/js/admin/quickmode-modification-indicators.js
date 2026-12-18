@@ -94,14 +94,23 @@ export function installQuickmodeModificationIndicators(appScope, history) {
         return quickmodeNodeIsModified(appScope, history, node);
     };
 
-    // Debug mode only: a field with an initialisation or action script gets an
-    // "S" after its name in the tree.
+    // Debug mode only: a field with an initialisation or action script, or the form
+    // itself with a script run after submission, gets an "S" after its name in the tree.
     appScope.nodeShowsScriptMark = function (node) {
         var properties = node.properties || {};
 
-        return Boolean(window.BFQMConfig && window.BFQMConfig.debugMode)
-            && appScope.getNodeClass(node) === 'bfQuickModeElementClass'
-            && (Number(properties.initCondition) > 0 || Number(properties.actionCondition) > 0);
+        if (!(window.BFQMConfig && window.BFQMConfig.debugMode)) {
+            return false;
+        }
+
+        switch (appScope.getNodeClass(node)) {
+            case 'bfQuickModeRootClass':
+                return Number(properties.submittedScriptCondidtion) > 0;
+            case 'bfQuickModeElementClass':
+                return Number(properties.initCondition) > 0 || Number(properties.actionCondition) > 0;
+            default:
+                return false;
+        }
     };
 
     // Debug mode only: a field with a library or custom validation gets a "V".

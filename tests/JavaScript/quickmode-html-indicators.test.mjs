@@ -106,6 +106,13 @@ test('in debug mode only a field with an initialisation or action script gets th
     assert.equal(on.nodeShowsScriptMark(withScript), true);
     assert.equal(on.nodeShowsScriptMark(withoutScript), false);
     assert.equal(on.nodeShowsScriptMark({ page: true, properties: { initCondition: 2 } }), false);
+
+    const classOf = (node) => node.root ? 'bfQuickModeRootClass' : getNodeClass(node);
+    on.getNodeClass = classOf;
+    assert.equal(on.nodeShowsScriptMark({ root: true, properties: { submittedScriptCondidtion: 2 } }), true);
+    assert.equal(on.nodeShowsScriptMark({ root: true, properties: { submittedScriptCondidtion: 1 } }), true);
+    assert.equal(on.nodeShowsScriptMark({ root: true, properties: { submittedScriptCondidtion: 0 } }), false);
+    assert.equal(on.nodeShowsScriptMark({ root: true, properties: { submittedScriptCondidtion: -1 } }), false);
 });
 
 test('the property baseline also covers the element Scripts tab', () => {

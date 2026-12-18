@@ -329,22 +329,29 @@ joomla-toolbar-button[task="save"] { position: relative; overflow: visible; }
   background-image: radial-gradient(circle, transparent 0 .2em, var(--bfng-tree-dot-soft) .22em .33em, transparent .35em);
 }
 /* Debug mode: small round marks after the name of a field, "V" for a validation
-   (first) and "S" for a script. Each one carries its own tooltip. */
+   (first) and "S" for a script, the size of the counts on the tabs. Each one carries its own tooltip. */
 #bfElementExplorer .jstree-anchor .bfng-tree-mark {
   background: var(--bfng-accent-500);
   border-radius: 50%;
+  box-sizing: border-box;
   color: var(--bfng-surface);
   align-items: center;
   display: inline-flex;
+  flex: none;
   font-size: 0.75em;
   font-weight: 700;
-  height: 1.7em;
+  height: 1.43em;
   justify-content: center;
   line-height: inherit;
-  margin-block-start: calc((1lh - 1.7em) / 2);
+  margin-block-start: calc((1lh - 1.43em) / 2);
   margin-inline-start: var(--bfng-space-3);
+  max-height: 1.43em;
+  max-width: 1.43em;
+  min-height: 1.43em;
+  min-width: 1.43em;
+  padding: 0;
   vertical-align: top;
-  width: 1.7em;
+  width: 1.43em;
 }
 #bfElementExplorer .jstree-anchor .bfng-tree-mark--validation {
   background: var(--bfng-success, #198754);

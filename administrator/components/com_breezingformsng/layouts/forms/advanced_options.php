@@ -131,7 +131,7 @@ $piecesBeginSubmit = $pieceBeginSubmit;
 $piecesEndSubmit = $pieceEndSubmit;
 
 $countBadge = static fn (int $count): string => $count > 0
-    ? ' <span class="badge bg-primary text-white">' . $count . '</span>'
+    ? ' <span class="bfng-tab-count">' . $count . '</span>'
     : '';
 $labelTip = static fn (string $key): string => ' title="' . htmlspecialchars(Text::_($key), ENT_QUOTES, 'UTF-8') . '"';
 
@@ -167,20 +167,20 @@ $paneErrors = ['php-pieces' => $missingPieces !== []];
   <ul class="nav nav-tabs bfng-tabs" id="<?= $tabIdentifier; ?>" role="tablist">
     <li class="nav-item" role="presentation">
       <button class="nav-link active" id="tab-general" data-bs-toggle="tab" data-bs-target="#pane-general"
-              type="button" role="tab"><?= Text::_('COM_BREEZINGFORMSNG_FORMS_TAB_GENERAL'); ?><?php if ($entryCounts['general'] > 0): ?> <span class="badge bg-primary text-white"><?= $entryCounts['general']; ?></span><?php endif; ?></button>
+              type="button" role="tab"><?= Text::_('COM_BREEZINGFORMSNG_FORMS_TAB_GENERAL'); ?><?php if ($entryCounts['general'] > 0): ?> <span class="bfng-tab-count"><?= $entryCounts['general']; ?></span><?php endif; ?></button>
     </li>
     <li class="nav-item" role="presentation">
       <button class="nav-link" id="tab-email" data-bs-toggle="tab" data-bs-target="#pane-email"
-              type="button" role="tab"><?= Text::_('COM_BREEZINGFORMSNG_FORMS_TAB_EMAIL'); ?><?php if ($entryCounts['email'] > 0): ?> <span class="badge bg-primary text-white"><?= $entryCounts['email']; ?></span><?php endif; ?></button>
+              type="button" role="tab"><?= Text::_('COM_BREEZINGFORMSNG_FORMS_TAB_EMAIL'); ?><?php if ($entryCounts['email'] > 0): ?> <span class="bfng-tab-count"><?= $entryCounts['email']; ?></span><?php endif; ?></button>
     </li>
     <li class="nav-item" role="presentation">
       <button class="nav-link" id="tab-scripts" data-bs-toggle="tab" data-bs-target="#pane-scripts"
-              type="button" role="tab"><?= Text::_('COM_BREEZINGFORMSNG_FORMS_TAB_SCRIPTS'); ?><?php if ($entryCounts['scripts'] > 0): ?> <span class="badge bg-primary text-white"><?= $entryCounts['scripts']; ?></span><?php endif; ?></button>
+              type="button" role="tab"><?= Text::_('COM_BREEZINGFORMSNG_FORMS_TAB_SCRIPTS'); ?><?php if ($entryCounts['scripts'] > 0): ?> <span class="bfng-tab-count"><?= $entryCounts['scripts']; ?></span><?php endif; ?></button>
     </li>
     <?php foreach ($optionTabs as $pane => $label): ?>
     <li class="nav-item" role="presentation">
       <button class="nav-link" id="tab-<?= $pane; ?>" data-bs-toggle="tab" data-bs-target="#pane-<?= $pane; ?>"
-              type="button" role="tab"><?= $label; ?><?php if (($entryCounts[$pane] ?? 0) > 0): ?> <span class="badge bg-primary text-white"><?= $entryCounts[$pane] ?? 0; ?></span><?php endif; ?><?php if (!empty($paneErrors[$pane])): ?> <span class="icon-warning text-danger" title="<?= htmlspecialchars(Text::_('COM_BREEZINGFORMSNG_FORMS_PIECE_MISSING'), ENT_QUOTES, 'UTF-8'); ?>" aria-hidden="true"></span><span class="visually-hidden"><?= Text::_('COM_BREEZINGFORMSNG_FORMS_PIECE_MISSING'); ?></span><?php endif; ?></button>
+              type="button" role="tab"><?= $label; ?><?php if (($entryCounts[$pane] ?? 0) > 0): ?> <span class="bfng-tab-count"><?= $entryCounts[$pane] ?? 0; ?></span><?php endif; ?><?php if (!empty($paneErrors[$pane])): ?> <span class="icon-warning text-danger" title="<?= htmlspecialchars(Text::_('COM_BREEZINGFORMSNG_FORMS_PIECE_MISSING'), ENT_QUOTES, 'UTF-8'); ?>" aria-hidden="true"></span><span class="visually-hidden"><?= Text::_('COM_BREEZINGFORMSNG_FORMS_PIECE_MISSING'); ?></span><?php endif; ?></button>
     </li>
     <?php endforeach; ?>
   </ul>
