@@ -41,6 +41,9 @@ export function createQuickmodeTreeView(appScope) {
         if (appScope.nodeIsModified(node)) {
             classes.push('bfng-tree-modified');
         }
+        if (appScope.nodeShowsScriptMark(node)) {
+            classes.push('bfng-tree-script');
+        }
 
         return {
             id: node.attributes.id,
@@ -86,6 +89,9 @@ export function createQuickmodeTreeView(appScope) {
 
             appScope.treeModel.getChildren(node).forEach(relabel);
         }(appScope.dataObject));
+
+        // Renaming redraws the rows: set the marks afterwards.
+        appScope.refreshModificationIndicators();
     });
 
     // An element's name is its node id: jsTree must learn the new one at once,

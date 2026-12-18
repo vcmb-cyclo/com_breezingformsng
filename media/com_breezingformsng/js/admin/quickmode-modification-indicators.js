@@ -94,6 +94,16 @@ export function installQuickmodeModificationIndicators(appScope, history) {
         return quickmodeNodeIsModified(appScope, history, node);
     };
 
+    // Debug mode only: a field with an initialisation or action script gets an
+    // "S" after its name in the tree.
+    appScope.nodeShowsScriptMark = function (node) {
+        var properties = node.properties || {};
+
+        return Boolean(window.BFQMConfig && window.BFQMConfig.debugMode)
+            && appScope.getNodeClass(node) === 'bfQuickModeElementClass'
+            && (Number(properties.initCondition) > 0 || Number(properties.actionCondition) > 0);
+    };
+
     appScope.refreshScriptBadge = function () {
         var badge = document.getElementById('bfScriptBadge');
         var selected = appScope.selectedTreeElement;
@@ -135,7 +145,8 @@ export function installQuickmodeModificationIndicators(appScope, history) {
             if (element && element.children) {
                 element.children('.jstree-anchor')
                     .toggleClass('bfng-tree-modified', appScope.nodeIsModified(node)
-                        || (node === appScope.selectedTreeElement && history.isPanelEdited()));
+                        || (node === appScope.selectedTreeElement && history.isPanelEdited()))
+                    .toggleClass('bfng-tree-script', appScope.nodeShowsScriptMark(node));
             }
         });
     };

@@ -318,6 +318,24 @@ joomla-toolbar-button[task="save"] { position: relative; overflow: visible; }
 #bfElementExplorer .jstree-anchor.bfng-tree-modified.jstree-clicked {
   background: #ffd900;
 }
+/* Debug mode: small "S" after the name of a field that has a script. */
+#bfElementExplorer .jstree-anchor.bfng-tree-script::after {
+  background: var(--bfng-accent-500);
+  border-radius: 50%;
+  color: var(--bfng-surface);
+  align-items: center;
+  content: "S";
+  display: inline-flex;
+  font-size: 0.75em;
+  font-weight: 700;
+  height: 1.7em;
+  justify-content: center;
+  line-height: inherit;
+  margin-block-start: calc((1lh - 1.7em) / 2);
+  margin-inline-start: var(--bfng-space-3);
+  vertical-align: top;
+  width: 1.7em;
+}
 /* Keep the change marker on the property that was edited, rather than on the
    whole panel.  This also covers the classic form fields in the Options tab. */
 #bfQuickModeRight .bfng-field-modified,
