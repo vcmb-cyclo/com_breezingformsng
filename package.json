@@ -33,6 +33,6 @@
   "dependencies": {
     "intl-tel-input": "29.5.13",
     "jstree": "3.3.17",
-    "sweetalert2": "11.26.26"
+    "sweetalert2": "11.26.28"
   }
 }
