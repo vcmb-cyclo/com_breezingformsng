@@ -1,4 +1,5 @@
 <?php
+
 /**
  * @package BreezingFormsNG
  * @copyright Copyright (C) 2024-2026 by XDA+GIL
@@ -8,6 +9,7 @@
 defined('_JEXEC') or die;
 
 /** @var callable(string): string $copyCodeButton */
+/** @var callable(string): string $renderCodeMirror */
 use Joomla\CMS\Language\Text;
 ?>
                                     <div class="bfScripts" id="bfElementScriptsPanel">
@@ -80,7 +82,7 @@ use Joomla\CMS\Language\Text;
                                                     </div>
 
                                                     <?php
-                                                    echo \Vcmb\Component\BreezingformsNG\Administrator\Helper\QuickmodeHtml::renderCodeMirror('bfInitCode');
+                                                    echo $renderCodeMirror('bfInitCode');
                                                     ?>
                                                 </div>
                                             </div>
@@ -172,7 +174,7 @@ use Joomla\CMS\Language\Text;
                                                         <?php echo $copyCodeButton('bfActionCode'); ?>
                                                     </div>
                                                     <?php
-                                                    echo \Vcmb\Component\BreezingformsNG\Administrator\Helper\QuickmodeHtml::renderCodeMirror('bfActionCode');
+                                                    echo $renderCodeMirror('bfActionCode');
                                                     ?>
                                                 </div>
                                             </div>
