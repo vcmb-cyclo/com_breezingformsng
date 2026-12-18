@@ -178,6 +178,7 @@ final class QuickmodeHtml
         $optionsPieceEndSubmit = $advancedOptions['pieceEndSubmit'] ?? [];
         $userValueOptions = $advancedOptions['userValueOptions'] ?? [];
         $copyCodeButton = static fn (string $editorId): string => FormsAdvancedOptionsHtml::copyCodeButton($editorId);
+        $renderCodeMirror = static fn (string $name): string => self::renderCodeMirror($name);
 
         /** @var CMSApplication $app */
         $app = Factory::getApplication();
@@ -419,7 +420,15 @@ final class QuickmodeHtml
                                     aria-controls="fragment-2" aria-selected="false"
                                     onclick="JQuery('.bfFadingMessage').css('display', 'none')">
                                     <?php echo Text::_('COM_BREEZINGFORMSNG_ADVANCED') ?>
-                                    <span id="bfScriptBadge" class="bfng-tabs__script" role="img" hidden>S</span>
+                                </button>
+                            </li>
+                            <li class="nav-item d-none" role="presentation">
+                                <button type="button" class="nav-link" id="fragment-5-tab"
+                                    data-bs-toggle="tab" data-bs-target="#fragment-5" role="tab"
+                                    aria-controls="fragment-5" aria-selected="false"
+                                    onclick="JQuery('.bfFadingMessage').css('display', 'none')">
+                                    <?php echo Text::_('COM_BREEZINGFORMSNG_FORMS_TAB_SCRIPTS') ?>
+                                    <span id="bfScriptBadge" class="badge bg-primary text-white" hidden>0</span>
                                 </button>
                             </li>
                             <li class="nav-item" role="presentation">
@@ -469,6 +478,15 @@ final class QuickmodeHtml
                                     <br />
                                     <br />
 
+                                </div>
+                            </div>
+
+                            <div id="fragment-5" class="tab-pane fade" role="tabpanel" aria-labelledby="fragment-5-tab">
+                                <div>
+                                    <div class="bfFadingMessage bfng-message bfng-message--info" style="display:none"></div>
+                                    <?php self::renderSection('scripts_element', get_defined_vars()); ?>
+                                    <br />
+                                    <br />
                                 </div>
                             </div>
 

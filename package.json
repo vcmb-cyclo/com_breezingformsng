@@ -24,8 +24,8 @@
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",
-    "@playwright/test": "1.65.2",
-    "eslint": "10.16.0",
+    "@playwright/test": "1.66.0",
+    "eslint": "10.17.0",
     "globals": "17.15.0",
     "stylelint": "18.2.0",
     "stylelint-config-standard": "41.1.0"
@@ -33,6 +33,6 @@
   "dependencies": {
     "intl-tel-input": "29.5.13",
     "jstree": "3.3.17",
-    "sweetalert2": "11.26.26"
+    "sweetalert2": "11.26.28"
   }
 }

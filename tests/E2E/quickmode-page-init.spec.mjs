@@ -19,7 +19,7 @@ test('a hidden element runs Page Entry on the first visible page of an open form
         await page.locator('#bfElementTypeButton').click();
         await page.locator('#bfElementTypeList .bfng-type-icon--bfElementTypeHidden').first().click();
         await page.fill('#bfElementName', name);
-        await page.locator('#fragment-2-tab').click();
+        await page.locator('#fragment-5-tab').click();
         await page.locator('#bfInitTypeCustom').check();
         await page.locator(trigger).check();
         await page.evaluate(async script => {
