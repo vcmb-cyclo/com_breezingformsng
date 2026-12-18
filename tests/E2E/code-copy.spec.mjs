@@ -111,7 +111,7 @@ test('the inline code of scripts and pieces is copied to the clipboard', async (
     await page.waitForFunction(() => window.BFQMApp.treeModel.getNodeType(window.BFQMApp.selectedTreeElement) === 'element');
     await page.locator('#bfElementTypeButton').click();
     await page.locator('#bfElementTypeList .bfng-type-icon--bfElementTypeText').first().click();
-    await page.locator('#fragment-2-tab').click();
+    await page.locator('#fragment-5-tab').click();
 
     for (const name of ['Init', 'Action']) {
         await copyFromRow(page, {

@@ -235,6 +235,27 @@ import { installQuickmodeElementController, registerQuickmodeElementCode } from 
                     tab.parentElement.classList.toggle('d-none', !visible);
                 };
 
+                // Only a field has initialisation and action scripts; any other
+                // node has no Scripts tab.
+                this.toggleScripts = function (isElement) {
+                    var tab = document.getElementById('fragment-5-tab');
+
+                    if (!tab) {
+                        return;
+                    }
+
+                    var visible = isElement === true
+                        && ['bfInitScript', 'bfActionScript'].some(function (id) {
+                            return document.getElementById(id).style.display !== 'none';
+                        });
+
+                    if (!visible && tab.classList.contains('active')) {
+                        bootstrap.Tab.getOrCreateInstance(document.getElementById('fragment-1-tab')).show();
+                    }
+
+                    tab.parentElement.classList.toggle('d-none', !visible);
+                };
+
                 initializeQuickmodeTreeController(appScope);
 
                 // A Stripe amount from a field must name a field of the form, or

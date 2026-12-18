@@ -384,6 +384,7 @@ export function initializeQuickmodeTreeController(appScope) {
                     JQuery('#bfAdvancedSaveButtonTop').css('display', 'none');
                     break;
             }
+            appScope.toggleScripts(appScope.getNodeClass(node) === 'bfQuickModeElementClass');
             appScope.rememberPropertyBaseline();
             appScope.restoreModifiedPropertyFields();
             appScope.refreshModificationIndicators();

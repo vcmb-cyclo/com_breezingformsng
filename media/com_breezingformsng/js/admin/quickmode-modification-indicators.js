@@ -109,12 +109,12 @@ export function installQuickmodeModificationIndicators(appScope, history) {
             .filter(function (script) { return Number(properties[script[0]]) > 0; })
             .map(function (script) {
                 return document.querySelector('#' + script[1] + ' legend').textContent.trim();
-            })
-            .join(', ');
+            });
 
-        badge.hidden = names === '';
-        badge.title = names;
-        badge.setAttribute('aria-label', names);
+        badge.hidden = names.length === 0;
+        badge.textContent = String(names.length);
+        badge.title = names.join(', ');
+        badge.setAttribute('aria-label', names.join(', '));
     };
 
     appScope.refreshModificationIndicators = function () {
