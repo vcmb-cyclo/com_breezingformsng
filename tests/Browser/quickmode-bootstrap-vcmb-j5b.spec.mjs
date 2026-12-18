@@ -89,3 +89,62 @@ test('vcmb_j5b keeps the phone widget and debug name in the right column', async
     expect(positions.phone.left).toBeGreaterThan(positions.label.right);
     expect(positions.debug.left).toBeGreaterThan(positions.label.right);
 });
+
+for (const scheme of ['light', 'dark']) {
+    test(`vcmb_j5b centres the choice controls on their label with a readable checked state (${scheme})`, async ({ page }) => {
+        await page.emulateMedia({ colorScheme: scheme });
+        await page.setContent(`<!doctype html><html data-bs-theme="${scheme}"><body style="font-size:18px">
+            <form class="bfQuickMode">
+                <div class="form-check"><input class="form-check-input" type="radio" id="r1" checked><label for="r1" style="line-height:2">Email</label></div>
+                <div class="form-check form-check-inline"><input class="form-check-input" type="checkbox" id="c1" checked><label for="c1" style="line-height:2">News</label></div>
+            </form></body></html>`);
+        await page.addStyleTag({ path: 'media/com_breezingformsng/themes-bootstrap5/vcmb_j5b/theme.css' });
+
+        for (const id of ['r1', 'c1']) {
+            const state = await page.evaluate((target) => {
+                const input = document.getElementById(target);
+                const label = document.querySelector(`label[for="${target}"]`);
+                const a = input.getBoundingClientRect();
+                const b = label.getBoundingClientRect();
+                const channels = (value) => value.match(/[\d.]+/g).slice(0, 3).map(Number).map((v) => {
+                    const c = v / 255;
+                    return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+                });
+                const luminance = (value) => { const [r, g, bl] = channels(value); return 0.2126 * r + 0.7152 * g + 0.0722 * bl; };
+                const style = getComputedStyle(input);
+                const mark = getComputedStyle(document.querySelector('.bfQuickMode')).getPropertyValue(target === 'r1' ? '--vcmb-dot' : '--vcmb-check');
+                const markColour = decodeURIComponent(mark).match(/(?:stroke|fill)='(#[0-9a-f]{6}|#fff)'/i)[1];
+                const hex = markColour.length === 4 ? '#ffffff' : markColour;
+                const markRgb = `rgb(${parseInt(hex.slice(1, 3), 16)}, ${parseInt(hex.slice(3, 5), 16)}, ${parseInt(hex.slice(5, 7), 16)})`;
+                const [high, low] = [luminance(style.backgroundColor), luminance(markRgb)].sort((x, y) => y - x);
+
+                return {
+                    centresApart: Math.abs((a.top + a.height / 2) - (b.top + b.height / 2)),
+                    size: a.width / parseFloat(style.fontSize),
+                    markContrast: (high + 0.05) / (low + 0.05),
+                };
+            }, id);
+
+            expect(state.centresApart).toBeLessThan(2);
+            expect(state.size).toBeGreaterThan(1.3);
+            expect(state.markContrast).toBeGreaterThanOrEqual(4.5);
+        }
+    });
+}
+
+test('vcmb_j5b keeps a choice group on the line of its label although Bootstrap clears the element after a legend', async ({ page }) => {
+    const directory = 'tests/Site/Service/Rendering/QuickMode/__snapshots__';
+    const markup = (await Promise.all(['bootstrap_bfRadioGroup.html', 'bootstrap_bfCheckboxGroup.html']
+        .map((file) => readFile(`${directory}/${file}`, 'utf8')))).join('');
+    await page.setViewportSize({ width: 1536, height: 700 });
+    await page.setContent(`<!doctype html><html><head><style>legend { float: left; width: 100%; } legend + * { clear: left; }</style></head>
+        <body><div class="bfFormDiv"><form class="bfQuickMode">${markup}</form></div></body></html>`);
+    await page.addStyleTag({ path: 'components/com_breezingformsng/themes/quickmode-bootstrap5/system.css' });
+    await page.addStyleTag({ path: 'media/com_breezingformsng/themes-bootstrap5/vcmb_j5b/theme.css' });
+
+    for (const group of await page.locator('fieldset.bf-form-group').all()) {
+        const legend = await group.locator('legend').boundingBox();
+        const first = await group.locator('.form-check').first().boundingBox();
+        expect(Math.abs((first.y + first.height / 2) - (legend.y + legend.height / 2))).toBeLessThan(6);
+    }
+});
