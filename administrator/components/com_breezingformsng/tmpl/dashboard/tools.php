@@ -42,6 +42,14 @@ $maintenanceTiles = [
     ['id' => 'bf-tools-mcp', 'logo' => true, 'title' => 'COM_BREEZINGFORMSNG_TOOLS_MCP_TITLE',
         'desc' => 'COM_BREEZINGFORMSNG_TOOLS_TILE_MCP_DESC', 'url' => $dashboardUrl('mcp'), 'state' => $mcpActive],
 ];
+$developmentTiles = [
+    ['id' => 'bf-tools-scripts', 'icon' => 'fa-file-code', 'title' => 'COM_BREEZINGFORMSNG_TOOLS_TILE_SCRIPTS',
+        'desc' => 'COM_BREEZINGFORMSNG_TOOLS_TILE_SCRIPTS_DESC', 'url' => Route::_('index.php?option=com_breezingformsng&view=scripts')],
+    ['id' => 'bf-tools-pieces', 'icon' => 'fa-puzzle-piece', 'title' => 'COM_BREEZINGFORMSNG_TOOLS_TILE_PIECES',
+        'desc' => 'COM_BREEZINGFORMSNG_TOOLS_TILE_PIECES_DESC', 'url' => Route::_('index.php?option=com_breezingformsng&view=pieces')],
+    ['id' => 'bf-tools-integrator', 'icon' => 'fa-plug', 'title' => 'COM_BREEZINGFORMSNG_INTEGRATOR',
+        'desc' => 'COM_BREEZINGFORMSNG_TOOLS_TILE_INTEGRATOR_DESC', 'url' => Route::_('index.php?option=com_breezingformsng&view=integrator')],
+];
 $informationTiles = [
     ['id' => 'bf-tools-statistics', 'icon' => 'fa-chart-column', 'title' => 'COM_BREEZINGFORMSNG_TOOLS_STATISTICS_TITLE',
         'desc' => 'COM_BREEZINGFORMSNG_TOOLS_TILE_STATISTICS_DESC', 'url' => $dashboardUrl('statistics')],
@@ -125,10 +133,28 @@ $renderTile = static function (array $tile) use ($layoutUrl, $mcpLogo): string {
             </div>
         </section>
 
+        <?php if ($view->canUseCode) : ?>
+        <section class="card" id="bf-tools-development" aria-labelledby="bf-tools-development-title">
+            <div class="card-body">
+                <div class="bf-section-head">
+                    <h2 class="h5" id="bf-tools-development-title"><?= htmlspecialchars(Text::_('COM_BREEZINGFORMSNG_TOOLS_DEVELOPMENT_TITLE'), ENT_QUOTES, 'UTF-8'); ?></h2>
+                    <p class="text-muted"><?= Text::_('COM_BREEZINGFORMSNG_TOOLS_DEVELOPMENT_DESC'); ?></p>
+                </div>
+                <div class="bf-tiles">
+                    <?php foreach ($developmentTiles as $tile) : ?>
+                        <?= $renderTile($tile); ?>
+                    <?php endforeach; ?>
+                </div>
+            </div>
+        </section>
+        <?php endif; ?>
+
         <section class="card" id="bf-tools-packages" aria-labelledby="bf-tools-packages-title">
             <div class="card-body">
-                <h2 class="h5" id="bf-tools-packages-title"><?= htmlspecialchars(Text::_('COM_BREEZINGFORMSNG_TOOLS_PACKAGES_TITLE'), ENT_QUOTES, 'UTF-8'); ?></h2>
-                <p class="text-muted"><?= Text::_('COM_BREEZINGFORMSNG_TOOLS_PACKAGES_DESC'); ?></p>
+                <div class="bf-section-head">
+                    <h2 class="h5" id="bf-tools-packages-title"><?= htmlspecialchars(Text::_('COM_BREEZINGFORMSNG_TOOLS_PACKAGES_TITLE'), ENT_QUOTES, 'UTF-8'); ?></h2>
+                    <p class="text-muted"><?= Text::_('COM_BREEZINGFORMSNG_TOOLS_PACKAGES_DESC'); ?></p>
+                </div>
                 <div class="bf-tiles">
                     <?php foreach ($packageTiles as $tile) : ?>
                         <?= $renderTile($tile); ?>

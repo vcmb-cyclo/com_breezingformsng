@@ -38,6 +38,25 @@
     grid-column: 1 / -1;
 }
 
+/* A section title with its introduction on the same line, the text on the right;
+   on a narrow screen the text goes under the title. */
+.bf-section-head {
+    align-items: baseline;
+    column-gap: 1rem;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+}
+.bf-section-head > p {
+    margin: 0 0 .5rem;
+    text-align: end;
+}
+@media (max-width: 575.98px) {
+    .bf-section-head > p {
+        text-align: start;
+    }
+}
+
 /* The tools view is one ordered dashboard: keep related blocks together
    instead of letting the two Bootstrap columns split MCP and Sample data. */
 .row.g-3:has(#bf-tools-maintenance) {
@@ -49,6 +68,7 @@
     display: contents !important;
 }
 .row.g-3:has(#bf-tools-maintenance) #bf-tools-maintenance { order: 1; }
+.row.g-3:has(#bf-tools-maintenance) #bf-tools-development { order: 2; }
 .row.g-3:has(#bf-tools-maintenance) #bf-tools-packages { order: 3; }
 .row.g-3:has(#bf-tools-maintenance) #bf-tools-information { order: 4; }
 

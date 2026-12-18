@@ -64,6 +64,9 @@ class HtmlView extends BaseHtmlView
 
     public bool $canDeleteOrphans = false;
 
+    /** Who may open Scripts, Pieces and Integrator, shown in the Development section. */
+    public bool $canUseCode = false;
+
     public function display($tpl = null)
     {
         if ($this->getLayout() === 'help') {
@@ -76,6 +79,7 @@ class HtmlView extends BaseHtmlView
         $user = $this->getCurrentUser();
         $this->canRepair = AreaAccess::canRepair($user);
         $this->canDeleteOrphans = AreaAccess::canDeleteOrphans($user);
+        $this->canUseCode = AreaAccess::isAllowed($user, AreaAccess::CODE);
         $this->canEditPluginState = $user->authorise('core.edit.state', 'com_plugins');
         $this->canViewChangelog = $user->authorise('core.manage', 'com_installer');
         $this->canEditModuleState = $this->canViewChangelog
