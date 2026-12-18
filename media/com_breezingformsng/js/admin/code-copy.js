@@ -8,6 +8,7 @@
  * SPDX-License-Identifier: GPL-2.0-or-later
  */
 import { JoomlaEditor } from 'editor-api';
+import { readEditorValue } from 'com_breezingformsng.editor-value';
 
 // navigator.clipboard only exists on HTTPS and localhost.
 const selectAndCopy = (text) => {
@@ -39,11 +40,11 @@ document.addEventListener('click', async (event) => {
 	}
 
 	const id = button.dataset.bfCopyCode;
-	const code = JoomlaEditor.get(id)?.getValue() ?? document.getElementById(id).value;
 	const icon = button.firstElementChild;
 	const copyLabel = button.getAttribute('aria-label');
 
 	try {
+		const code = readEditorValue(JoomlaEditor.get(id), document.getElementById(id));
 		await copy(code);
 	} catch {
 		Joomla.renderMessages({ error: [button.dataset.failed] });

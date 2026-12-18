@@ -42,6 +42,7 @@ export default [
             'media/com_breezingformsng/js/admin/quickmode-element-controller.js',
             'media/com_breezingformsng/js/admin/quickmode-app-properties.js',
             'media/com_breezingformsng/js/admin/form-mail-template.js',
+            'media/com_breezingformsng/js/admin/editor-value.js',
             'media/com_breezingformsng/js/admin/code-copy.js',
             'media/com_breezingformsng/js/admin/quickmode-editor.js',
             'media/com_breezingformsng/js/admin/quickmode-form-dirty.js',

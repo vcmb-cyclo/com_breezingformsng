@@ -42,6 +42,9 @@ export function installQuickmodeModificationIndicators(appScope, history) {
     };
 
     appScope.rememberModifiedPropertyField = function (target) {
+        if (target.hasAttribute?.('data-bf-mail-filter')) {
+            return;
+        }
         var selected = appScope.selectedTreeElement;
         var field = JQuery(target).closest('.bfng-field, #bfOptionsFieldsWrap .row.mb-3');
 

@@ -87,9 +87,19 @@
     },
 
     {
+      "name": "com_breezingformsng.editor-value",
+      "type": "script",
+      "uri": "media/com_breezingformsng/js/admin/editor-value.js",
+      "importmap": true,
+      "attributes": {"type": "module"},
+      "version": "auto"
+    },
+
+    {
       "name": "com_breezingformsng.quickmode-save",
       "type": "script",
       "uri": "media/com_breezingformsng/js/admin/quickmode-save.js",
+      "dependencies": ["com_breezingformsng.editor-value"],
       "importmap": true,
       "attributes": {"type": "module"},
       "version": "auto"
@@ -207,7 +217,7 @@
       "name": "com_breezingformsng.quickmode-form-dirty",
       "type": "script",
       "uri": "media/com_breezingformsng/js/admin/quickmode-form-dirty.js",
-      "dependencies": ["com_breezingformsng.quickmode-app", "editor-api"],
+      "dependencies": ["com_breezingformsng.quickmode-app", "editor-api", "com_breezingformsng.editor-value"],
       "attributes": {"type": "module"},
       "version": "auto"
     },
@@ -353,7 +363,7 @@
       "name": "com_breezingformsng.form-mail-template",
       "type": "script",
       "uri": "media/com_breezingformsng/js/admin/form-mail-template.js",
-      "dependencies": ["editor-api"],
+      "dependencies": ["editor-api", "com_breezingformsng.editor-value"],
       "attributes": {"type": "module"},
       "version": "auto"
     },
@@ -362,7 +372,7 @@
       "name": "com_breezingformsng.code-copy",
       "type": "script",
       "uri": "media/com_breezingformsng/js/admin/code-copy.js",
-      "dependencies": ["core", "editor-api"],
+      "dependencies": ["core", "editor-api", "com_breezingformsng.editor-value"],
       "attributes": {"type": "module"},
       "version": "auto"
     },

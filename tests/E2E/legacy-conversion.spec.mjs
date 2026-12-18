@@ -102,8 +102,9 @@ test.describe('legacy form conversion', () => {
             });
             expect(fields).toHaveLength(1);
             expect(fields[0]).toMatchObject({ bfType: 'bfTextfield', value: 'initial' });
+            await page.locator('#bfFormDescription').fill('Converted copy save check');
             const reload = page.waitForEvent('load', { timeout: 45000 });
-            await page.locator('#toolbar-apply').click();
+            await page.locator('#toolbar-apply button').click();
             await reload;
             await page.waitForFunction(() => window.BFQMApp && window.BFQMApp.selectedTreeElement);
             const saved = snapshot(form.id);
@@ -190,8 +191,9 @@ test.describe('legacy form conversion', () => {
 
         await page.goto(`${admin}?option=com_breezingformsng&task=quickmode.display&form=${copy.id}`);
         await page.waitForFunction(() => window.BFQMApp && window.BFQMApp.selectedTreeElement);
+        await page.locator('#bfFormDescription').fill('Converted copy save check');
         const reload = page.waitForEvent('load', { timeout: 45000 });
-        await page.locator('#toolbar-apply').click();
+        await page.locator('#toolbar-apply button').click();
         await reload;
         await page.waitForFunction(() => window.BFQMApp && window.BFQMApp.selectedTreeElement);
         const saved = snapshot(form.id);
@@ -228,8 +230,9 @@ test.describe('legacy form conversion', () => {
 
         await page.goto(`${admin}?option=com_breezingformsng&task=quickmode.display&form=${copy.id}`);
         await page.waitForFunction(() => window.BFQMApp && window.BFQMApp.selectedTreeElement);
+        await page.locator('#bfFormDescription').fill('Converted copy save check');
         const reload = page.waitForEvent('load', { timeout: 45000 });
-        await page.locator('#toolbar-apply').click();
+        await page.locator('#toolbar-apply button').click();
         await reload;
         await page.waitForFunction(() => window.BFQMApp && window.BFQMApp.selectedTreeElement);
         const saved = snapshot(form.id);
