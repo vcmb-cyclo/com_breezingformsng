@@ -2,6 +2,23 @@
 
 Historical GitHub prerelease notes: [6.1.0 RCs](docs/release-archive/6.1.0-RC.md) and [6.1.1 RCs](docs/release-archive/6.1.1-RC.md). The Git tags remain available for code comparisons.
 
+## 6.1.5-RC1
+
+### Added
+
+- Add a Scripts tab for form elements in the form editor, with an "S" marker in the tree for fields that have a script.
+
+### Changed
+
+- Move Scripts, Pieces and Integrator into a "Development" section of the dashboard for a lighter administrator menu.
+- Show custom fields in the value picker on 2 or 3 columns per group.
+- Show the script title first in the Scenario menu, with a full-width search.
+- Show library choice descriptions under the list.
+
+### Fixed
+
+- Stop the form editor from reporting unsaved changes after a simple click on an element.
+
 ## 6.1.4
 
 ### Changed

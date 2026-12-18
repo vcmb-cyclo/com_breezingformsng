@@ -3,6 +3,23 @@
     <changelog>
         <element>com_breezingformsng</element>
         <type>component</type>
+        <version>6.1.5-RC1</version>
+        <add>
+            <item>Add a Scripts tab for form elements in the form editor, with an "S" marker in the tree for fields that have a script.</item>
+        </add>
+        <change>
+            <item>Move Scripts, Pieces and Integrator into a "Development" section of the dashboard for a lighter administrator menu.</item>
+            <item>Show custom fields in the value picker on 2 or 3 columns per group.</item>
+            <item>Show the script title first in the Scenario menu, with a full-width search.</item>
+            <item>Show library choice descriptions under the list.</item>
+        </change>
+        <fix>
+            <item>Stop the form editor from reporting unsaved changes after a simple click on an element.</item>
+        </fix>
+    </changelog>
+    <changelog>
+        <element>com_breezingformsng</element>
+        <type>component</type>
         <version>6.1.4</version>
         <change>
             <item>Sort administrator and user email placeholder lists alphabetically and add a search filter, keeping each field's label and value together.</item>
