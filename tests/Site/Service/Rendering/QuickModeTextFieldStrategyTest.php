@@ -70,4 +70,30 @@ final class QuickModeTextFieldStrategyTest extends TestCase
 
         self::assertStringContainsString('placeholder="000"', $html);
     }
+
+    public function testNumberInputDecimalsSetTheStepOnlyWhenNoStepIsGiven(): void
+    {
+        $strategy = new QuickModeTextFieldStrategy();
+        $field = ['bfName' => 'rate', 'dbId' => 15, 'value' => '', 'max' => '10', 'min' => '0'];
+
+        self::assertStringContainsString('step="0.01"', $strategy->numberInput($field + ['decimals' => '2'], 'en-GB', 'ff_elem', '', '', 'max'));
+        self::assertStringContainsString('step="0.1"', $strategy->numberInput($field + ['decimals' => 1], 'en-GB', 'ff_elem', '', '', 'max'));
+        self::assertStringContainsString('step="1"', $strategy->numberInput($field + ['decimals' => '0'], 'en-GB', 'ff_elem', '', '', 'max'));
+        self::assertStringContainsString('step="5"', $strategy->numberInput($field + ['decimals' => '2', 'step' => '5'], 'en-GB', 'ff_elem', '', '', 'max'));
+        self::assertStringContainsString('step=""', $strategy->numberInput($field + ['decimals' => ''], 'en-GB', 'ff_elem', '', '', 'max'));
+        self::assertStringContainsString('step=""', $strategy->numberInput($field + ['decimals' => 'abc'], 'en-GB', 'ff_elem', '', '', 'max'));
+    }
+
+    public function testNumberInputShowsAPercentSignAfterTheFieldOnly(): void
+    {
+        $strategy = new QuickModeTextFieldStrategy();
+        $field = ['bfName' => 'rate', 'dbId' => 16, 'value' => '25', 'step' => '1', 'max' => '100', 'min' => '0'];
+
+        $plain = $strategy->numberInput($field, 'en-GB', 'ff_elem', '', '', 'max');
+        $percent = $strategy->numberInput($field + ['percent' => true], 'en-GB', 'ff_elem', '', '', 'max');
+
+        self::assertStringNotContainsString('%', $plain);
+        self::assertStringContainsString('value="25"', $percent);
+        self::assertMatchesRegularExpression('#/><span class="bfng-number-percent"[^>]*>%</span>#', $percent);
+    }
 }
