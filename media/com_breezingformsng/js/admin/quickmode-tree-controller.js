@@ -98,6 +98,10 @@ export function installQuickmodeTreeMethods(appScope) {
     appScope.moveDataObjectItem = function (sourceId, targetId, index, obj) {
         var result = appScope.treeModel.move(sourceId, targetId, 'inside', index);
 
+        if (result) {
+            appScope.history.recordMove(sourceId);
+        }
+
         if (result && appScope.treeModel.getNodeType(result.parent) === 'root') {
             appScope.treeModel.renumberPages(BFQMConfig.labels['COM_BREEZINGFORMSNG_PAGE']);
         }

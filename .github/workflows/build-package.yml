@@ -291,7 +291,7 @@ jobs:
           retention-days: 14
 
   package:
-    name: Build and smoke-test package
+    name: Build package
     needs: [php-compatibility, lint, frontend-checks, phpstan, unit-tests]
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -336,8 +336,80 @@ jobs:
       - name: Validate package contents
         run: scripts/validate-package.sh "${{ steps.package.outputs.archive }}"
 
+      - name: Upload installation package
+        uses: actions/upload-artifact@v7
+        with:
+          name: installation-package
+          path: ${{ steps.package.outputs.archive }}
+          retention-days: 14
+
+  smoke:
+    name: Joomla install smoke and migration
+    needs: package
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Download installation package
+        uses: actions/download-artifact@v8
+        with:
+          name: installation-package
+          path: build
+
+      - name: Run Joomla smoke and migration
+        run: |
+          set +e
+          archive="$(ls build/*.zip)"
+          scripts/joomla-install-smoke.sh "$archive" >"$RUNNER_TEMP/smoke.log" 2>&1 &
+          smoke_pid=$!
+          published="$RUNNER_TEMP/com_breezingformsng-6.1.0.zip"
+          curl -fsSL -o "$published" \
+            https://github.com/vcmb-cyclo/com_breezingformsng/releases/download/v6.1.0/com_breezingformsng-6.1.0.zip \
+            >"$RUNNER_TEMP/migration-download.log" 2>&1
+          migration_download_status=$?
+          if [[ "$migration_download_status" -eq 0 ]]; then
+            echo "32e4c436c8697a7571a70d4a2a75dbc924cf06ca050f38bc94adef0691e6f5d9  $published" | sha256sum --check --strict - \
+              >"$RUNNER_TEMP/migration-checksum.log" 2>&1
+            migration_status=$?
+            if [[ "$migration_status" -eq 0 ]]; then
+              scripts/joomla-rename-migration.sh "$published" "$archive" \
+                >"$RUNNER_TEMP/migration.log" 2>&1 &
+              migration_pid=$!
+            fi
+          fi
+          wait "$smoke_pid"; smoke_status=$?
+          if [[ "${migration_pid:-}" ]]; then wait "$migration_pid"; migration_status=$?; fi
+          if [[ "$smoke_status" -ne 0 || "${migration_status:-1}" -ne 0 ]]; then
+            for log in "$RUNNER_TEMP"/{smoke,migration,migration-download,migration-checksum}.log; do
+              [[ -f "$log" ]] && { echo "===== $log"; cat "$log"; }
+            done
+            exit 1
+          fi
+
+  e2e:
+    name: Browser journeys (shard ${{ matrix.shard }}/4)
+    needs: package
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Download installation package
+        uses: actions/download-artifact@v8
+        with:
+          name: installation-package
+          path: build
+
       - name: Setup Node.js for the browser journeys
-        id: node
         uses: actions/setup-node@v7
         with:
           node-version: '24'
@@ -354,59 +426,21 @@ jobs:
           npm ci
           npx playwright install --with-deps chromium
 
-      # Smoke and migration may run concurrently, but their Docker network
-      # teardown must finish before Chromium starts: host network changes can
-      # abort its asset requests with ERR_NETWORK_CHANGED.
-      - name: Run Joomla smoke and migration, then browser journeys
-        run: |
-          set +e
-          scripts/joomla-install-smoke.sh "${{ steps.package.outputs.archive }}" >"$RUNNER_TEMP/smoke.log" 2>&1 &
-          smoke_pid=$!
-          published="$RUNNER_TEMP/com_breezingformsng-6.1.0.zip"
-          curl -fsSL -o "$published" \
-            https://github.com/vcmb-cyclo/com_breezingformsng/releases/download/v6.1.0/com_breezingformsng-6.1.0.zip \
-            >"$RUNNER_TEMP/migration-download.log" 2>&1
-          migration_download_status=$?
-          if [[ "$migration_download_status" -eq 0 ]]; then
-            echo "32e4c436c8697a7571a70d4a2a75dbc924cf06ca050f38bc94adef0691e6f5d9  $published" | sha256sum --check --strict - \
-              >"$RUNNER_TEMP/migration-checksum.log" 2>&1
-            migration_status=$?
-            if [[ "$migration_status" -eq 0 ]]; then
-              scripts/joomla-rename-migration.sh "$published" "${{ steps.package.outputs.archive }}" \
-                >"$RUNNER_TEMP/migration.log" 2>&1 &
-              migration_pid=$!
-            fi
-          fi
-          wait "$smoke_pid"; smoke_status=$?
-          if [[ "${migration_pid:-}" ]]; then wait "$migration_pid"; migration_status=$?; fi
-          scripts/joomla-e2e.sh "${{ steps.package.outputs.archive }}" >"$RUNNER_TEMP/e2e.log" 2>&1
-          e2e_status=$?
-          if [[ "$smoke_status" -ne 0 || "${migration_status:-1}" -ne 0 || "$e2e_status" -ne 0 ]]; then
-            for log in "$RUNNER_TEMP"/{smoke,migration,e2e,migration-download,migration-checksum}.log; do
-              [[ -f "$log" ]] && { echo "===== $log"; cat "$log"; }
-            done
-            exit 1
-          fi
+      - name: Run the browser journeys
+        run: scripts/joomla-e2e.sh "$(ls build/*.zip)" --shard=${{ matrix.shard }}/4
 
       - name: Upload the journey traces
         if: failure()
         uses: actions/upload-artifact@v7
         with:
-          name: e2e-traces
+          name: e2e-traces-${{ matrix.shard }}
           path: test-results/
           retention-days: 7
-
-      - name: Upload installation package
-        uses: actions/upload-artifact@v7
-        with:
-          name: installation-package
-          path: ${{ steps.package.outputs.archive }}
-          retention-days: 14
 
   release:
     name: Publish release
     if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
-    needs: [lint, frontend-checks, phpstan, unit-tests, package]
+    needs: [lint, frontend-checks, phpstan, unit-tests, package, smoke, e2e]
     runs-on: ubuntu-latest
     timeout-minutes: 10
     # One publication at a time, whatever the tag: two tags must not rewrite

@@ -28,16 +28,19 @@ test('projects the canonical tree to jsTree labels, validation state and icons',
     globalThis.window = { addEventListener: (name, callback) => events.set(name, callback) };
     globalThis.document = { getElementById: () => null };
 
+    let checksCreated = 0;
     const app = {
         dataObject: root,
         history: { capture() {} },
-        nodeIsModified: () => false,
+        createModificationCheck: () => { checksCreated++; return () => false; },
+        nodeIsModified: (_node, check) => check(_node),
         nodeShowsScriptMark: () => false,
         treeModel: new QuickmodeTreeModel(root),
     };
     const view = createQuickmodeTreeView(app);
     const projected = view.toJsTreeNode(root);
 
+    assert.equal(checksCreated, 1, 'one shared check for the entire tree projection');
     assert.equal(projected.text, '125 - Form');
     assert.equal(projected.children[0].text, '7 - Name');
     assert.equal(projected.children[0].icon, 'bfng-tree__icon bfng-type-icon--bfElementTypeText');
@@ -63,7 +66,8 @@ test('keeps refresh and selection methods available on the editor app', () => {
     const app = {
         dataObject: root,
         history: { capture() {} },
-        nodeIsModified: () => false,
+        createModificationCheck: () => () => false,
+        nodeIsModified: (_node, check) => check(_node),
         nodeShowsScriptMark: () => false,
         treeModel: new QuickmodeTreeModel(root),
     };

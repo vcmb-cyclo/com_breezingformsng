@@ -7,14 +7,14 @@ const source = readFileSync(new URL('../../media/com_breezingformsng/js/admin/qu
 const toggle = source.match(/this\.toggleValidation = (function \(property\) \{[\s\S]*?\n {16}\});/)[1];
 
 test('the form shows Availability while field rules retain Validation', () => {
+    const label = { textContent: '' };
     const tab = {
-        textContent: '',
         classList: { contains: () => false },
         parentElement: { classList: { toggle() {} } },
     };
     const context = {
         document: {
-            getElementById: (id) => id === 'fragment-4-tab' ? tab : { style: { display: '' } },
+            getElementById: (id) => id === 'fragment-4-tab' ? tab : (id === 'bfValidationTabLabel' ? label : { style: { display: '' } }),
         },
         JQuery: () => ({ css() {} }),
         Joomla: { Text: { _: (key) => ({
@@ -24,9 +24,9 @@ test('the form shows Availability while field rules retain Validation', () => {
     };
     const toggleValidation = runInNewContext(`(${toggle})`, context);
     toggleValidation('bfFormValidation');
-    assert.equal(tab.textContent, 'Availability');
+    assert.equal(label.textContent, 'Availability');
     toggleValidation('bfElementValidationPanel');
-    assert.equal(tab.textContent, 'Validation');
+    assert.equal(label.textContent, 'Validation');
     toggleValidation('bfFormValidation');
-    assert.equal(tab.textContent, 'Availability');
+    assert.equal(label.textContent, 'Availability');
 });

@@ -122,9 +122,8 @@
 
 /* .bfng-split: replaces #bfQuickModeWrapper/Left/Right's float-based
    two-column layout (charte section 07, "Supprime les float et le
-   padding-left: 310px"). Ids/existing classes are kept - custom.js
-   still prepends icons into "#bfQuickModeRight .tab-items"/".tab-element"
-   regardless of how the column is laid out - only the box model changes. */
+   padding-left: 310px"). Ids/existing classes are kept - only the box
+   model changes. */
 .bfng-split {
   display: flex;
   align-items: flex-start;
@@ -329,23 +328,33 @@ joomla-toolbar-button[task="save"] { position: relative; overflow: visible; }
 #bfElementExplorer .jstree-anchor.bfng-tree-modified-parent:not(.bfng-tree-modified) {
   background-image: radial-gradient(circle, transparent 0 .2em, var(--bfng-tree-dot-soft) .22em .33em, transparent .35em);
 }
-/* Debug mode: small "S" after the name of a field that has a script. */
-#bfElementExplorer .jstree-anchor.bfng-tree-script::after {
+/* Debug mode: small round marks after the name of a field, "V" for a validation
+   (first) and "S" for a script, the size of the counts on the tabs. Each one carries its own tooltip. */
+#bfElementExplorer .jstree-anchor .bfng-tree-mark {
   background: var(--bfng-accent-500);
   border-radius: 50%;
+  box-sizing: border-box;
   color: var(--bfng-surface);
   align-items: center;
-  content: "S";
   display: inline-flex;
+  flex: none;
   font-size: 0.75em;
   font-weight: 700;
-  height: 1.7em;
+  height: 1.43em;
   justify-content: center;
   line-height: inherit;
-  margin-block-start: calc((1lh - 1.7em) / 2);
+  margin-block-start: calc((1lh - 1.43em) / 2);
   margin-inline-start: var(--bfng-space-3);
+  max-height: 1.43em;
+  max-width: 1.43em;
+  min-height: 1.43em;
+  min-width: 1.43em;
+  padding: 0;
   vertical-align: top;
-  width: 1.7em;
+  width: 1.43em;
+}
+#bfElementExplorer .jstree-anchor .bfng-tree-mark--validation {
+  background: var(--bfng-success, #198754);
 }
 /* Keep the change marker on the property that was edited, rather than on the
    whole panel.  This also covers the classic form fields in the Options tab. */
@@ -945,7 +954,7 @@ main .bfng-html-modal.modal-dialog {
 }
 .bfng-type-panel__list--user-values {
   align-items: start;
-  grid-template-columns: minmax(0, .75fr) minmax(0, 1.25fr);
+  grid-template-columns: minmax(11rem, .6fr) minmax(0, 2.4fr);
 }
 .bfng-type-panel__column {
   display: flex;
@@ -965,17 +974,25 @@ main .bfng-html-modal.modal-dialog {
   padding-inline-start: .75rem;
   border-inline-start: 2px solid var(--bfng-border);
 }
-/* Custom fields: one block per field group, flowing over 2 or 3 columns. */
-.bfng-type-panel__list--user-values > .bfng-type-panel__family {
-  column-gap: .75rem;
-  column-width: 12rem;
-}
+/* Custom fields: columns of at most 12 lines; a track with nothing in it collapses. */
 .bfng-type-panel__list--user-values > .bfng-type-panel__family > .bfng-type-menu__group {
-  column-span: all;
+  grid-column: 1 / -1;
+}
+.bfng-type-panel__cols {
+  column-gap: .75rem;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+  row-gap: .5rem;
+}
+.bfng-type-panel__col {
+  align-self: start;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
 }
 .bfng-type-panel__block {
   break-inside: avoid;
-  padding-bottom: .25rem;
+  padding-bottom: .5rem;
 }
 .bfng-type-panel__column > .bfng-type-panel__family + .bfng-type-panel__family {
   margin-top: .5rem;

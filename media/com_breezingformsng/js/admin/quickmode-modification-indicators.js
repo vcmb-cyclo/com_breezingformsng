@@ -1,4 +1,4 @@
-import { indexQuickmodeTree, quickmodeNodeIsModified } from 'com_breezingformsng.quickmode-history';
+import { indexQuickmodeTree, quickmodeNodeIsModified, createQuickmodeModificationCheck } from 'com_breezingformsng.quickmode-history';
 
 /** Attach the editor's property and tree change indicators to its app instance. */
 export function installQuickmodeModificationIndicators(appScope, history) {
@@ -90,18 +90,66 @@ export function installQuickmodeModificationIndicators(appScope, history) {
         });
     };
 
-    appScope.nodeIsModified = function (node) {
-        return quickmodeNodeIsModified(appScope, history, node);
+    appScope.createModificationCheck = function () {
+        return createQuickmodeModificationCheck(appScope, history);
     };
 
-    // Debug mode only: a field with an initialisation or action script gets an
-    // "S" after its name in the tree.
+    appScope.nodeIsModified = function (node, check) {
+        return check ? check(node) : quickmodeNodeIsModified(appScope, history, node);
+    };
+
+    // Debug mode only: a field with an initialisation or action script, or the form
+    // itself with a script run after submission, gets an "S" after its name in the tree.
     appScope.nodeShowsScriptMark = function (node) {
+        var properties = node.properties || {};
+
+        if (!(window.BFQMConfig && window.BFQMConfig.debugMode)) {
+            return false;
+        }
+
+        switch (appScope.getNodeClass(node)) {
+            case 'bfQuickModeRootClass':
+                return Number(properties.submittedScriptCondidtion) > 0;
+            case 'bfQuickModeElementClass':
+                return Number(properties.initCondition) > 0 || Number(properties.actionCondition) > 0;
+            default:
+                return false;
+        }
+    };
+
+    // Debug mode only: a field with a library or custom validation gets a "V".
+    appScope.nodeShowsValidationMark = function (node) {
         var properties = node.properties || {};
 
         return Boolean(window.BFQMConfig && window.BFQMConfig.debugMode)
             && appScope.getNodeClass(node) === 'bfQuickModeElementClass'
-            && (Number(properties.initCondition) > 0 || Number(properties.actionCondition) > 0);
+            && Number(properties.validationCondition) > 0;
+    };
+
+    // The marks are real elements, not a pseudo-element, so each can carry its tooltip.
+    appScope.syncTreeMarks = function (anchor, node) {
+        if (!anchor) {
+            return;
+        }
+
+        anchor.querySelectorAll('.bfng-tree-mark').forEach(function (mark) { mark.remove(); });
+        [
+            ['V', 'validation', appScope.nodeShowsValidationMark(node), 'COM_BREEZINGFORMSNG_QM_TREE_MARK_VALIDATION'],
+            ['S', 'script', appScope.nodeShowsScriptMark(node), 'COM_BREEZINGFORMSNG_QM_TREE_MARK_SCRIPT']
+        ].forEach(function (definition) {
+            if (!definition[2]) {
+                return;
+            }
+
+            var mark = document.createElement('span');
+            var label = Joomla.Text._(definition[3]);
+
+            mark.className = 'bfng-tree-mark bfng-tree-mark--' + definition[1];
+            mark.textContent = definition[0];
+            mark.title = label;
+            mark.setAttribute('aria-label', label);
+            anchor.appendChild(mark);
+        });
     };
 
     appScope.refreshScriptBadge = function () {
@@ -127,20 +175,58 @@ export function installQuickmodeModificationIndicators(appScope, history) {
         badge.setAttribute('aria-label', names.join(', '));
     };
 
+    // The number of rules of the selected field (required, library or custom validation)
+    // on the Validation tab; the tooltip names them.
+    appScope.refreshValidationBadge = function () {
+        var badge = document.getElementById('bfValidationBadge');
+        var selected = appScope.selectedTreeElement;
+
+        if (!badge) {
+            return;
+        }
+
+        var properties = selected && appScope.getNodeClass(selected) === 'bfQuickModeElementClass'
+            ? selected.properties || {}
+            : {};
+        var names = [];
+
+        if (properties.required) {
+            names.push(Joomla.Text._('COM_BREEZINGFORMSNG_ELEMENT_VALIDATION_REQUIRED'));
+        }
+
+        if (Number(properties.validationCondition) === 1) {
+            var script = ((appScope.elementScripts || {}).validation || []).find(function (candidate) {
+                return String(candidate.id) === String(properties.validationId);
+            });
+
+            names.push(script ? String(script.title || script.name) : Joomla.Text._('COM_BREEZINGFORMSNG_LIBRARY'));
+        } else if (Number(properties.validationCondition) === 2) {
+            names.push(Joomla.Text._('COM_BREEZINGFORMSNG_CUSTOM'));
+        }
+
+        badge.hidden = names.length === 0;
+        badge.textContent = String(names.length);
+        badge.title = names.join(', ');
+        badge.setAttribute('aria-label', names.join(', '));
+    };
+
     appScope.refreshModificationIndicators = function () {
         appScope.refreshHtmlModificationIndicators();
         appScope.refreshScriptBadge();
+        appScope.refreshValidationBadge();
         var instance = JQuery('#bfElementExplorer').jstree(true);
 
         if (!instance) {
             return;
         }
 
+        var check = appScope.createModificationCheck();
+
         // A parent of a changed node shows a lighter mark, so a change stays
         // visible when its section is folded.
         var holdsChange = function (node) {
             return appScope.treeModel.getChildren(node).some(function (child) {
-                return appScope.nodeIsModified(child) || holdsChange(child);
+                return appScope.nodeIsModified(child, check) || holdsChange(child);
             });
         };
 
@@ -151,8 +237,11 @@ export function installQuickmodeModificationIndicators(appScope, history) {
             var element = node ? instance.get_node(entry.id, true) : null;
 
             if (element && element.children) {
-                element.children('.jstree-anchor')
-                    .toggleClass('bfng-tree-modified', appScope.nodeIsModified(node)
+                var anchors = element.children('.jstree-anchor');
+
+                appScope.syncTreeMarks(anchors.get(0), node);
+                anchors
+                    .toggleClass('bfng-tree-modified', appScope.nodeIsModified(node, check)
                         || (node === appScope.selectedTreeElement && history.isPanelEdited()))
                     .toggleClass('bfng-tree-modified-parent', holdsChange(node))
                     .toggleClass('bfng-tree-script', appScope.nodeShowsScriptMark(node));

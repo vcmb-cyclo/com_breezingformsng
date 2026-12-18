@@ -11,6 +11,9 @@ import { JoomlaEditor } from 'editor-api';
     // "required field" check leads, followed by format checks and then choices.
     const validationScriptPriority = {
         ff_valuenotempty: 0,
+        ff_anychecked: 1,
+        ff_checked: 2,
+        ff_unchecked: 3,
         ff_htmlvaluenotempty: 10,
         ff_validemail: 20,
         ff_validemail_repeat: 30,
@@ -25,13 +28,13 @@ import { JoomlaEditor } from 'editor-api';
         ff_dollaramount2dp: 120,
         ff_securitycode_entered: 130,
         ff_securitycode_ok: 140,
-        ff_checked: 150,
-        ff_anychecked: 160,
-        ff_unchecked: 170,
         ff_MaxCheckedInGroups: 180,
         ff_flashupload_not_empty: 190,
         ff_showvalidation: 200
     };
+
+    // Without the extended mode, the list holds only the four first choices.
+    const basicValidationScripts = ['ff_valuenotempty', 'ff_anychecked', 'ff_checked', 'ff_unchecked'];
 
     const orderedValidationScripts = (scripts) => scripts.slice().sort((left, right) => {
         const leftPriority = validationScriptPriority[left.name] ?? 1000;
@@ -2002,6 +2005,22 @@ JQuery(document).on('change', 'input[name="bfStripeReturnMode"]', function () {
             }
         };
 
+        // The extended mode lists every library validation; otherwise only the basic ones,
+        // plus the one already chosen so that a saved choice never disappears.
+        appScope.fillValidationScriptList = function (selectedId) {
+            var extended = document.getElementById('bfValidationScriptExtended').checked;
+            var scripts = orderedValidationScripts(appScope.elementScripts.validation).filter(function (script) {
+                return extended || basicValidationScripts.includes(script.name) || String(script.id) === String(selectedId);
+            });
+
+            window.bfLibrarySelect.fill(document.getElementById('bfValidationScriptSelection'), scripts, selectedId);
+        };
+
+        JQuery(document).on('change', '#bfValidationScriptExtended', function () {
+            appScope.fillValidationScriptList(JQuery('#bfValidationScriptSelection').val());
+            appScope.setValidationScriptDescription();
+        });
+
         appScope.populateElementValidationScript = function () {
 
             var mdata = appScope.getProperties(appScope.selectedTreeElement);
@@ -2014,11 +2033,12 @@ JQuery(document).on('change', 'input[name="bfStripeReturnMode"]', function () {
 
                 JQuery('#bfValidationScript').css('display', '');
 
-                window.bfLibrarySelect.fill(
-                    document.getElementById('bfValidationScriptSelection'),
-                    orderedValidationScripts(appScope.elementScripts.validation),
-                    mdata.validationId
-                );
+                var chosen = appScope.elementScripts.validation.find(function (script) {
+                    return String(script.id) === String(mdata.validationId);
+                });
+                document.getElementById('bfValidationScriptExtended').checked = Boolean(chosen)
+                    && !basicValidationScripts.includes(chosen.name);
+                appScope.fillValidationScriptList(mdata.validationId);
 
                 JQuery('#bfValidationMessage').val(mdata.validationMessage);
                 JQuery('#bfValidationMessageTrans').val(typeof mdata['validationMessage_translation'+BFQMConfig.lang] != "undefined" ? mdata['validationMessage_translation'+BFQMConfig.lang] : "");

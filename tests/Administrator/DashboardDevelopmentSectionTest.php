@@ -53,6 +53,8 @@ final class DashboardDevelopmentSectionTest extends TestCase
         self::assertNotFalse($packages);
         self::assertTrue($maintenance < $development && $development < $packages);
         self::assertStringContainsString('if ($canUseCode)', $tools);
+        // The section title stands alone: no introduction text under or beside it.
+        self::assertStringNotContainsString('TOOLS_DEVELOPMENT_DESC', $tools);
         self::assertStringContainsString('$this->canUseCode = AreaAccess::isAllowed($user, AreaAccess::CODE);', $view);
 
         foreach (['scripts', 'pieces', 'integrator'] as $name) {
@@ -104,7 +106,6 @@ final class DashboardDevelopmentSectionTest extends TestCase
     {
         $keys = [
             'COM_BREEZINGFORMSNG_TOOLS_DEVELOPMENT_TITLE',
-            'COM_BREEZINGFORMSNG_TOOLS_DEVELOPMENT_DESC',
             'COM_BREEZINGFORMSNG_TOOLS_TILE_SCRIPTS',
             'COM_BREEZINGFORMSNG_TOOLS_TILE_SCRIPTS_DESC',
             'COM_BREEZINGFORMSNG_TOOLS_TILE_PIECES',

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { createQuickmodeHistory, indexQuickmodeTree, quickmodeNodeIsModified } from '../../media/com_breezingformsng/js/admin/quickmode-history.js';
+import { createQuickmodeHistory, createQuickmodeModificationCheck, indexQuickmodeTree, quickmodeNodeIsModified } from '../../media/com_breezingformsng/js/admin/quickmode-history.js';
 
 // Node has no DOM: the history only needs to find its Undo button.
 const undoButton = { disabled: false };
@@ -205,4 +205,124 @@ test('does not absorb a rewrite when another node also changed', () => {
     history.absorbNormalization();
 
     assert.equal('tabIndex' in history.baseline.children[0].properties, false);
+});
+
+test('moving a node does not mark the siblings whose order is unchanged', () => {
+    const child = (id) => ({ attributes: { id }, properties: {}, children: [] });
+    const root = { attributes: { id: 'root' }, properties: {}, children: ['a', 'b', 'c', 'd'].map(child) };
+    const app = appWith(root);
+    const history = { baseline: JSON.parse(JSON.stringify(root)) };
+    const marked = () => root.children.map(node => quickmodeNodeIsModified(app, history, node));
+
+    assert.equal(quickmodeNodeIsModified(app, history, root), false);
+    assert.deepEqual(marked(), [false, false, false, false]);
+
+    root.children.push(root.children.shift());
+    assert.deepEqual(root.children.map(node => node.attributes.id), ['b', 'c', 'd', 'a']);
+    assert.deepEqual(marked(), [false, false, false, true]);
+
+    root.children.unshift(root.children.pop());
+    root.children.unshift(root.children.pop());
+    assert.deepEqual(root.children.map(node => node.attributes.id), ['d', 'a', 'b', 'c']);
+    assert.deepEqual(marked(), [true, false, false, false]);
+});
+
+test('marks the explicitly moved sibling across undo, redo, branching and reset', () => {
+    const child = (id) => ({ attributes: { id }, properties: {}, children: [] });
+    const app = appWith({ attributes: { id: 'root' }, properties: {}, children: ['a', 'b', 'c', 'd'].map(child) });
+    const history = createQuickmodeHistory(app);
+    history.initialize();
+    const marked = () => {
+        const check = createQuickmodeModificationCheck(app, history);
+        return app.dataObject.children.filter(check).map(node => node.attributes.id);
+    };
+    const move = (from, to) => {
+        const children = app.dataObject.children;
+        const [node] = children.splice(from, 1);
+        children.splice(to, 0, node);
+        history.recordMove(node.attributes.id);
+        history.capture();
+    };
+    move(1, 0);
+    assert.deepEqual(marked(), ['b'], 'B before A must mark B');
+    history.undo();
+    assert.deepEqual(marked(), []);
+    history.redo();
+    assert.deepEqual(marked(), ['b']);
+    move(0, 1);
+    assert.deepEqual(marked(), [], 'restoring the baseline order clears the marker');
+    assert.equal(history.movedIds.size, 0);
+    history.undo();
+    assert.deepEqual(marked(), ['b']);
+    history.undo();
+    move(0, 1);
+    assert.deepEqual(marked(), ['a'], 'the new branch must forget the undone B move');
+    history.redo();
+    assert.deepEqual(marked(), ['a']);
+    history.initialize();
+    assert.deepEqual(marked(), []);
+    assert.equal(history.movedIds.size, 0);
+});
+
+test('keeps moved IDs aligned when old undo steps are discarded', () => {
+    const root = tree();
+    root.children.push({ attributes: { id: 'field-2' }, properties: {}, children: [] });
+    const app = appWith(root);
+    const history = createQuickmodeHistory(app);
+    history.limit = 2;
+    history.initialize();
+    root.children.reverse();
+    history.recordMove('field-1');
+    history.capture();
+    root.properties.title = 'Second';
+    history.capture();
+    history.undo();
+    assert.deepEqual([...history.movedIds], ['field-1']);
+    history.redo();
+    assert.deepEqual([...history.movedIds], ['field-1']);
+});
+
+test('inserting and deleting siblings leaves surviving neighbours unchanged', () => {
+    const root = tree();
+    const app = appWith(root);
+    const history = createQuickmodeHistory(app);
+    history.initialize();
+    const added = { attributes: { id: 'new' }, properties: {}, children: [] };
+    root.children.unshift(added);
+    let check = createQuickmodeModificationCheck(app, history);
+    assert.equal(check(added), true);
+    assert.equal(check(root.children[1]), false);
+    root.children.shift();
+    check = createQuickmodeModificationCheck(app, history);
+    assert.equal(check(root.children[0]), false);
+});
+
+test('a shared checker indexes a large sibling list once for the complete render', () => {
+    const root = { attributes: { id: 'root' }, children: Array.from({ length: 1000 }, (_, i) => ({ attributes: { id: `field-${i}` } })) };
+    const baseline = structuredClone(root);
+    let reads = 0;
+    const children = root.children;
+    Object.defineProperty(root, 'children', { get() { reads++; return children; } });
+    const check = createQuickmodeModificationCheck({ dataObject: root }, { baseline });
+    const indexedReads = reads;
+    assert.ok(indexedReads <= 3, 'the sibling list must not be rescanned for every node');
+    children.forEach(node => assert.equal(check(node), false));
+    assert.equal(reads, indexedReads);
+});
+
+
+test('a no-op move does not later mark its node as a displaced neighbour', () => {
+    const child = id => ({ attributes: { id }, properties: {}, children: [] });
+    const app = appWith({ attributes: { id: 'root' }, properties: {}, children: ['a', 'b', 'c'].map(child) });
+    const history = createQuickmodeHistory(app);
+    history.initialize();
+    history.recordMove('b');
+    history.capture();
+    assert.equal(history.movedIds.size, 0);
+    const [a] = app.dataObject.children.splice(0, 1);
+    app.dataObject.children.splice(1, 0, a);
+    history.recordMove('a');
+    history.capture();
+    const check = createQuickmodeModificationCheck(app, history);
+    assert.deepEqual(app.dataObject.children.filter(check).map(node => node.attributes.id), ['a']);
 });

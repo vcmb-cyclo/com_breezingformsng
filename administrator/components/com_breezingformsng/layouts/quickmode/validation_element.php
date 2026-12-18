@@ -90,6 +90,10 @@ use Joomla\CMS\Language\Text;
                                                             <?php echo Text::_('COM_BREEZINGFORMSNG_SCRIPT') ?>
                                                             :
                                                         </span><br /> <select id="bfValidationScriptSelection"></select>
+                                                        <div class="form-check mt-2">
+                                                            <input class="form-check-input" type="checkbox" id="bfValidationScriptExtended">
+                                                            <label class="form-check-label" for="bfValidationScriptExtended"><?php echo Text::_('COM_BREEZINGFORMSNG_QM_VALIDATION_EXTENDED_MODE'); ?></label>
+                                                        </div>
                                                     </div>
                                                     <div id="bfValidationScriptSelectionDescription" class="bf-library-description"></div>
                                                 </div>

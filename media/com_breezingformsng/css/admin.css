@@ -533,3 +533,22 @@ joomla-toolbar-button[data-bf-save-count="true"] { position: relative; overflow:
     margin-left: .35rem;
     vertical-align: middle;
 }
+
+/* Count after a tab name: a small figure in the blue of the selected language button. */
+.bfng-tab-count {
+    background: var(--bfng-accent-500, #2f70b9);
+    border-radius: 999px;
+    color: #fff;
+    display: inline-block;
+    font-size: .75em;
+    font-variant-numeric: tabular-nums;
+    font-weight: 500;
+    line-height: 1.5;
+    margin-inline-start: .35em;
+    min-width: 1.5em;
+    padding: 0 .45em;
+    text-align: center;
+}
+.bfng-tab-count[hidden] {
+    display: none;
+}
