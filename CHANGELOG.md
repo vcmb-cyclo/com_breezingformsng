@@ -7,12 +7,12 @@ Historical GitHub prerelease notes: [6.1.0 RCs](docs/release-archive/6.1.0-RC.md
 ### Added
 
 - Add a "V" marker in the form tree for fields with a validation, next to the "S" script marker, each with a tooltip.
-- Add an "Extended mode" checkbox to the validation list: the four most common validations by default, the whole library when checked.
+- Add an "Extended scenario choice" checkbox to the validation list: the four most common validations by default, the whole library when checked.
 - Show the number of rules on the Validation tab.
 
 ### Changed
 
-- Show custom fields in the value picker on 4 columns, without splitting a group.
+- Show custom fields in the value picker in columns of at most 12 lines, without empty columns or split groups.
 - Show the counts on the tabs as small blue pills and remove the icons from the editor tabs.
 
 ### Fixed
