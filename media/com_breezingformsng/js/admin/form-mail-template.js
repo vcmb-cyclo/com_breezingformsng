@@ -1,4 +1,15 @@
 import { JoomlaEditor } from 'editor-api';
+import { readEditorValue } from 'com_breezingformsng.editor-value';
+
+document.addEventListener('input', (event) => {
+	if (!event.target.matches('[data-bf-mail-filter]')) {
+		return;
+	}
+	const term = event.target.value.trim().toLocaleLowerCase();
+	for (const row of event.target.closest('[data-bf-mail-fields]').querySelectorAll('[data-bf-mail-name]')) {
+		row.hidden = !row.dataset.bfMailName.toLocaleLowerCase().includes(term);
+	}
+});
 
 document.addEventListener('change', (event) => {
 	const toggle = event.target.closest('[data-bf-mail-template-toggle]');
@@ -23,7 +34,7 @@ document.addEventListener('breezingformsng:form-submit', (event) => {
 		const editor = JoomlaEditor.get(field.id);
 
 		if (editor) {
-			field.value = editor.getValue();
+			field.value = readEditorValue(editor, field);
 		}
 	});
 }, true);

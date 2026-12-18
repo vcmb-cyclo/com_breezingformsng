@@ -399,6 +399,11 @@ import { installQuickmodeElementController, registerQuickmodeElementCode } from 
                     }
                 }
                 app.history.initialize();
+                // Options can only be restored after the application exists.
+                // DOM ready may precede window.load while mail editors load.
+                if (location.hash === '#fragment-3') {
+                    app.showOptionsTab();
+                }
                 window.dispatchEvent(new CustomEvent('bfqm:ready'));
             });
 
@@ -479,27 +484,28 @@ import { installQuickmodeElementController, registerQuickmodeElementCode } from 
                 makeModalDraggable('bfPreviewModal');
                 makeModalDraggable('bfPreviewModal2');
 
-                // After a redirect from the options' own save (bfOptionsForm ->
-                // forms.save -> back here with #fragment-3), reopen that tab instead of
-                // the default one.
-                if (location.hash === '#fragment-3') {
-                    appScope.showOptionsTab();
-                }
-
                 JQuery('#adminForm').get(0).onsubmit = function () {
                     return false;
                 };
 
-                JQuery('joomla-toolbar-button').click(function (e) {
+                JQuery('joomla-toolbar-button').each(function () {
+                    // Own these actions before Joomla's child button submits adminForm.
+                    // Cancelling a bubbling click is too late: form.submit() already ran.
+                    this.addEventListener('click', function (e) {
 
                     let pressbutton = JQuery(this).attr('task');
 
-                    // Buttons without a task, such as Versions, keep their native behaviour.
-                    if (!pressbutton) {
+                    // Other toolbar actions keep their native behaviour.
+                    if (!['save', 'close', 'preview', 'preview_site'].includes(pressbutton)) {
                         return;
                     }
 
                     e.preventDefault();
+                    e.stopImmediatePropagation();
+
+                    if (this.disabled) {
+                        return;
+                    }
 
                     // A keyboard shortcut still reaches the toolbar of a locked editor.
                     if (document.getElementById('bfQuickModeWrapper').inert) {
@@ -578,6 +584,7 @@ import { installQuickmodeElementController, registerQuickmodeElementCode } from 
                     }
 
                     return false;
+                    }, true);
                 });
 
             });

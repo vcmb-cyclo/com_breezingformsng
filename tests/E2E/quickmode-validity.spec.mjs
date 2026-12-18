@@ -22,7 +22,7 @@ function ready(page) {
 
 async function save(page) {
     const reload = page.waitForEvent('load', { timeout: 45000 });
-    await page.locator('#toolbar-apply').click();
+    await page.locator('#toolbar-apply button').click();
     await reload;
     await ready(page);
 }

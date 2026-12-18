@@ -17,6 +17,7 @@
  */
 
 import { JoomlaEditor } from 'editor-api';
+import { readEditorValue } from 'com_breezingformsng.editor-value';
 
 document.addEventListener('DOMContentLoaded', function () {
     var form = document.forms.bfForm;
@@ -54,6 +55,7 @@ document.addEventListener('DOMContentLoaded', function () {
         // FormData misses edits to element labels, Stripe settings, etc.
         var fields = Array.from(form.querySelectorAll('input, select, textarea')).filter(function (field) {
             return Boolean(field.closest('#fragment-3')) === options
+                && !field.hasAttribute?.('data-bf-mail-filter')
                 && !['button', 'submit', 'reset'].includes(field.type);
         }).map(function (field) {
             var value = field.value;
@@ -65,7 +67,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 try {
                     var editor = JoomlaEditor.get(field.id);
                     if (editor && typeof editor.getValue === 'function') {
-                        value = editor.getValue();
+                        value = readEditorValue(editor, field);
                     }
                 } catch (e) {
                     value = field.value;
@@ -274,7 +276,7 @@ document.addEventListener('DOMContentLoaded', function () {
         // Programmatic population while browsing nodes must stay clean: reading
         // the panel while it is being filled would take it, half empty, as its
         // clean state. The next tick reads it once filled.
-        if (event.isTrusted === false) {
+        if (event.isTrusted === false || event.target?.hasAttribute?.('data-bf-mail-filter')) {
             return;
         }
         // A real field edit must still warn even during baseline settling.

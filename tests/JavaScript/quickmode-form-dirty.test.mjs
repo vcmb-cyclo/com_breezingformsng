@@ -1,9 +1,11 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { runInNewContext } from 'node:vm';
+import { readEditorValue } from '../../media/com_breezingformsng/js/admin/editor-value.js';
 
 const source = readFileSync(new URL('../../media/com_breezingformsng/js/admin/quickmode-form-dirty.js', import.meta.url), 'utf8')
-    .replace("import { JoomlaEditor } from 'editor-api';", '');
+    .replace("import { JoomlaEditor } from 'editor-api';", '')
+    .replace("import { readEditorValue } from 'com_breezingformsng.editor-value';", '');
 const option = { id: 'subject', type: 'text', value: 'Original', closest: () => ({}) };
 const nodeField = { id: 'actionType', type: 'text', value: 'none', closest: () => null };
 const stripeField = { id: 'bfElementTypeStripeAmount', type: 'text', value: '12.00', closest: () => null };
@@ -27,6 +29,7 @@ let ready;
 const windowEvents = new Map();
 const editorInstances = new Map();
 const context = {
+    readEditorValue,
     JoomlaEditor: { get: (id) => editorInstances.get(id) },
     Set,
     URLSearchParams,

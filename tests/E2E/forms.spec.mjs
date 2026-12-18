@@ -20,9 +20,18 @@ test.describe.configure({ mode: 'serial' });
 test.describe('forms', () => {
     let page;
     let formId;
+    let statisticsPluginWasEnabled = null;
     const problems = [];
 
     test.beforeAll(async ({ browser }) => {
+        const statisticsPlugin = JSON.parse(db('plugin', 'system', 'stats'));
+        if (statisticsPlugin) {
+            statisticsPluginWasEnabled = Number(statisticsPlugin.enabled);
+            if (statisticsPluginWasEnabled) {
+                db('plugin', 'system', 'stats', '0');
+            }
+        }
+
         page = await browser.newPage();
         // The tour of a new account takes the browser back to the dashboard.
         await page.route('**/plg_system_guidedtours/**', (route) => route.abort());
@@ -47,6 +56,10 @@ test.describe('forms', () => {
     });
 
     test.afterAll(async () => {
+        if (statisticsPluginWasEnabled !== null) {
+            db('plugin', 'system', 'stats', String(statisticsPluginWasEnabled));
+        }
+
         await page.close();
     });
 
@@ -57,7 +70,7 @@ test.describe('forms', () => {
 
     const saveQuickMode = async () => {
         const reloaded = page.waitForEvent('load', { timeout: 45000 });
-        await page.locator('#toolbar-apply').click();
+        await page.locator('#toolbar-apply button').click();
         await reloaded;
         await page.waitForFunction(() => window.BFQMApp && window.BFQMApp.selectedTreeElement);
     };
@@ -308,6 +321,7 @@ test.describe('forms', () => {
 
     test('a QuickMode save keeps the email settings', async () => {
         await openQuickMode();
+        await page.locator('#bfFormDescription').fill('Save while preserving email settings');
         await saveQuickMode();
 
         const row = formRow(formId);
@@ -319,6 +333,7 @@ test.describe('forms', () => {
 
     test('a QuickMode save shows its message on the page', async () => {
         await openQuickMode();
+        await page.locator('#bfFormDescription').fill('Save success message check');
         await saveQuickMode();
 
         await expect(page.locator('joomla-alert[type="success"]')).toContainText(formRow(formId).title);
@@ -350,8 +365,9 @@ test.describe('forms', () => {
         expect(Number(row.pages)).toBe(pages);
         expect(row.emailadr).toBe('tree@example.invalid');
 
-        // Edited on the Options tab, the recipient stays too.
-        await page.evaluate(() => { document.getElementById('jf_emailadr').value = 'options@example.invalid'; });
+        // Edited on the Emails tab, the recipient stays too.
+        await page.locator('#tab-email').click();
+        await page.fill('#jf_emailadr', 'options@example.invalid');
         await saveQuickMode();
         row = formRow(formId);
         expect(row.emailadr).toBe('options@example.invalid');
@@ -360,6 +376,7 @@ test.describe('forms', () => {
 
     test('a failed Options save says so, stays on the page and can be tried again', async () => {
         await openQuickMode();
+        await page.locator('#bfFormDescription').fill('Retry an options save with pending changes');
         const before = Number(formRow(formId).version);
         const token = await page.evaluate(() => {
             const field = [...document.querySelectorAll('#bfOptionsFieldsWrap input[type=hidden]')]
@@ -369,7 +386,7 @@ test.describe('forms', () => {
             return name;
         });
 
-        await page.locator('#toolbar-apply').click();
+        await page.locator('#toolbar-apply button').click();
         await expect(page.locator('joomla-alert[type="danger"], joomla-alert[type="error"]').first()).toBeVisible();
         expect(Number(formRow(formId).version)).toBe(before);
 
@@ -395,6 +412,7 @@ test.describe('forms', () => {
     test('a save from another tab reloads the page too', async () => {
         await openQuickMode();
         const before = Number(formRow(formId).version);
+        await page.locator('#bfFormDescription').fill('Save from another tab');
         await page.locator('#fragment-2-tab').click();
         await saveQuickMode();
 
@@ -403,6 +421,7 @@ test.describe('forms', () => {
 
         // Back on the first tab, the Save button still answers.
         await page.locator('#fragment-1-tab').click();
+        await page.locator('#bfFormDescription').fill('Second save from another tab');
         await saveQuickMode();
         expect(Number(formRow(formId).version)).toBe(before + 2);
     });
