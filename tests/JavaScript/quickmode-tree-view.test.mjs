@@ -32,6 +32,7 @@ test('projects the canonical tree to jsTree labels, validation state and icons',
         dataObject: root,
         history: { capture() {} },
         nodeIsModified: () => false,
+        nodeShowsScriptMark: () => false,
         treeModel: new QuickmodeTreeModel(root),
     };
     const view = createQuickmodeTreeView(app);
@@ -63,6 +64,7 @@ test('keeps refresh and selection methods available on the editor app', () => {
         dataObject: root,
         history: { capture() {} },
         nodeIsModified: () => false,
+        nodeShowsScriptMark: () => false,
         treeModel: new QuickmodeTreeModel(root),
     };
     createQuickmodeTreeView(app);

@@ -70,6 +70,14 @@ import { installQuickmodeElementController, registerQuickmodeElementCode } from 
                 this.elementScripts = BFQMConfig.elementScripts;
                 this.dataObject = BFQMConfig.dataObject;
 
+                // Legacy theme settings are dropped when the form properties panel is
+                // committed and again on save. Drop them here so that merely leaving
+                // the form panel does not count as an unsaved change.
+                ['themebootstrapUse3', 'themebootstrap3builtin', 'themebootstrap3classpfx', 'themeusebootstraplegacy']
+                    .forEach(function (key) {
+                        delete this.dataObject?.properties?.[key];
+                    }, this);
+
                 // Sofort was discontinued by Klarna and removed: drop the elements
                 // still stored in the form; saving the form removes them for good.
                 var removedSofortElements = 0;
@@ -227,6 +235,27 @@ import { installQuickmodeElementController, registerQuickmodeElementCode } from 
                     }
 
                     var visible = panel.querySelector('input, select, textarea, button') !== null;
+
+                    if (!visible && tab.classList.contains('active')) {
+                        bootstrap.Tab.getOrCreateInstance(document.getElementById('fragment-1-tab')).show();
+                    }
+
+                    tab.parentElement.classList.toggle('d-none', !visible);
+                };
+
+                // Only a field has initialisation and action scripts; any other
+                // node has no Scripts tab.
+                this.toggleScripts = function (isElement) {
+                    var tab = document.getElementById('fragment-5-tab');
+
+                    if (!tab) {
+                        return;
+                    }
+
+                    var visible = isElement === true
+                        && ['bfInitScript', 'bfActionScript'].some(function (id) {
+                            return document.getElementById(id).style.display !== 'none';
+                        });
 
                     if (!visible && tab.classList.contains('active')) {
                         bootstrap.Tab.getOrCreateInstance(document.getElementById('fragment-1-tab')).show();

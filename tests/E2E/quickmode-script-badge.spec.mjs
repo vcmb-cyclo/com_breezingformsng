@@ -12,7 +12,7 @@ async function selectNode(page, nodeId) {
     await page.waitForFunction((id) => window.BFQMApp.selectedTreeElement.attributes.id === id, nodeId);
 }
 
-test('the Advanced tab is marked while the element has an initialisation or action script', async ({ page }, testInfo) => {
+test('the Scripts tab shows the number of scripts while the element has an initialisation or action script', async ({ page }, testInfo) => {
     test.setTimeout(120000);
     await page.setViewportSize({ width: 1280, height: 720 });
     await page.route('**/plg_system_guidedtours/**', (route) => route.abort());
@@ -34,11 +34,13 @@ test('the Advanced tab is marked while the element has an initialisation or acti
     const badge = page.locator('#bfScriptBadge');
     await expect(badge).toBeHidden();
 
-    await page.locator('#fragment-2-tab').click();
+    await page.locator('#fragment-5-tab').click();
     await page.locator('#bfInitTypeCustom').check();
     await expect(badge).toBeVisible();
+    await expect(badge).toHaveText('1');
     await expect(badge).toHaveAttribute('title', /\S/);
     await page.locator('#bfActionTypeCustom').check();
+    await expect(badge).toHaveText('2');
     await expect(badge).toHaveAttribute('title', /.+, .+/);
     await page.locator('#menutab .bfng-tabs').screenshot({ path: testInfo.outputPath('badge-light.png') });
     await page.evaluate(() => document.documentElement.setAttribute('data-bs-theme', 'dark'));
@@ -49,7 +51,7 @@ test('the Advanced tab is marked while the element has an initialisation or acti
     await selectNode(page, elementId);
     await expect(badge).toBeVisible();
 
-    await page.locator('#fragment-2-tab').click();
+    await page.locator('#fragment-5-tab').click();
     await page.locator('#bfInitTypeNone').check();
     await page.locator('#bfActionTypeNone').check();
     await expect(badge).toBeHidden();
