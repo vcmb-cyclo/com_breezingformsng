@@ -164,7 +164,15 @@ function enhancePanel(select) {
 				subheading.className = 'bfng-type-panel__subgroup';
 				subheading.setAttribute('role', 'presentation');
 				subheading.textContent = own;
-				group.appendChild(subheading);
+				if (columns) {
+					// Heading and fields stay together: a group never starts at the foot of a column.
+					block = document.createElement('div');
+					block.className = 'bfng-type-panel__block';
+					group.appendChild(block);
+					block.appendChild(subheading);
+				} else {
+					group.appendChild(subheading);
+				}
 			}
 			var matchesCurrentUserValue = currentUserValueKey !== '' && option.value === currentUserValueKey;
 
@@ -334,13 +342,14 @@ function enhancePanel(select) {
 		}
 
 		var groups = Array.prototype.slice.call(list.querySelectorAll('.bfng-type-panel__family'));
-		var group = groups[groups.indexOf(item.parentElement) + step];
+		var own = item.closest('.bfng-type-panel__family');
+		var group = groups[groups.indexOf(own) + step];
 
 		if (!group) {
 			return;
 		}
 
-		var row = Array.prototype.indexOf.call(item.parentElement.querySelectorAll('[role="option"]'), item);
+		var row = Array.prototype.indexOf.call(own.querySelectorAll('[role="option"]'), item);
 		var targets = group.querySelectorAll('[role="option"]');
 		var target = targets[Math.min(row, targets.length - 1)];
 
@@ -357,7 +366,7 @@ function enhancePanel(select) {
 	// Fixed to the viewport, wider than the button, never outside the window.
 	function place() {
 		var rect = anchor().getBoundingClientRect();
-		var width = Math.min(760, window.innerWidth - 16);
+		var width = Math.min(select.hasAttribute('data-bfng-type-user-values') ? 1120 : 760, window.innerWidth - 16);
 		var below = window.innerHeight - rect.bottom;
 		var above = below < 320 && rect.top > below;
 

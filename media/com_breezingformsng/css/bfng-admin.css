@@ -945,7 +945,7 @@ main .bfng-html-modal.modal-dialog {
 }
 .bfng-type-panel__list--user-values {
   align-items: start;
-  grid-template-columns: minmax(0, .75fr) minmax(0, 1.25fr);
+  grid-template-columns: minmax(11rem, .6fr) minmax(0, 2.4fr);
 }
 .bfng-type-panel__column {
   display: flex;
@@ -967,15 +967,15 @@ main .bfng-html-modal.modal-dialog {
 }
 /* Custom fields: one block per field group, flowing over 2 or 3 columns. */
 .bfng-type-panel__list--user-values > .bfng-type-panel__family {
+  column-count: 4;
   column-gap: .75rem;
-  column-width: 12rem;
 }
 .bfng-type-panel__list--user-values > .bfng-type-panel__family > .bfng-type-menu__group {
   column-span: all;
 }
 .bfng-type-panel__block {
   break-inside: avoid;
-  padding-bottom: .25rem;
+  padding-bottom: .5rem;
 }
 .bfng-type-panel__column > .bfng-type-panel__family + .bfng-type-panel__family {
   margin-top: .5rem;
@@ -1033,7 +1033,14 @@ main .bfng-html-modal.modal-dialog {
     break-inside: avoid;
   }
 }
+@media (max-width: 1199px) {
+  .bfng-type-panel__list--user-values > .bfng-type-panel__family { column-count: 3; }
+}
+@media (max-width: 899px) {
+  .bfng-type-panel__list--user-values > .bfng-type-panel__family { column-count: 2; }
+}
 @media (max-width: 599px) {
+  .bfng-type-panel__list--user-values > .bfng-type-panel__family { column-count: 1; }
   .bfng-type-panel__list--user-values { grid-template-columns: 1fr; }
 }
 .bfng-type-panel .bfng-type-menu__option {
