@@ -124,10 +124,75 @@ test('a full or missing storage still allows a paste in the page', () => {
 });
 
 test('unreadable or unexpected content offers nothing to paste', () => {
-    for (const raw of ['not json', '{}', JSON.stringify({ node: { attributes: { id: 'p' }, properties: { type: 'page' } } })]) {
+    for (const raw of ['not json', '{}', JSON.stringify({ node: { attributes: { id: 'p' }, properties: { type: 'unknown' } } })]) {
         const storage = memoryStorage();
         storage.setItem('k', raw);
 
         assert.equal(createQuickmodeClipboard({ storage, key: 'k', formId: 1 }).read(), null);
     }
+});
+
+function fullForm() {
+    return new QuickmodeTreeModel({
+        attributes: { class: 'bfQuickModeRootClass', id: 'bfQuickModeRoot' },
+        properties: { type: 'root' },
+        children: [
+            {
+                attributes: { class: 'bfQuickModePageClass', id: 'page1' },
+                properties: { type: 'page', name: 'Page1' },
+                children: [section('contact', [element('email')])]
+            },
+            {
+                attributes: { class: 'bfQuickModePageClass', id: 'page2' },
+                properties: { type: 'page', name: 'Page2' },
+                children: []
+            }
+        ]
+    });
+}
+
+test('a copied page or form is kept by the clipboard', () => {
+    const storage = memoryStorage();
+    const model = fullForm();
+    const clipboard = createQuickmodeClipboard({ storage, key: 'k', formId: 1 });
+
+    clipboard.copy(model.find('page1'));
+    assert.equal(clipboard.read().node.properties.type, 'page');
+
+    clipboard.copy(model.root);
+    assert.equal(clipboard.read().node.properties.type, 'root');
+});
+
+test('a copied page goes to the form level only, a copied form adds its pages there', () => {
+    const model = fullForm();
+    const page = model.find('page1');
+    const root = model.root;
+    const sectionNode = model.find('bfQuickModeSectioncontact');
+
+    assert.deepEqual(model.getPasteParts(root, page), [page]);
+    assert.deepEqual(model.getPasteParts(model.find('page2'), page), [], 'not into a page');
+    assert.deepEqual(model.getPasteParts(sectionNode, page), [], 'not into a section');
+
+    assert.deepEqual(model.getPasteParts(root, root).map((node) => node.attributes.id), ['page1', 'page2']);
+    assert.deepEqual(model.getPasteParts(page, root), [], 'a form is not pasted into a page');
+    assert.deepEqual(model.getPasteParts(root, sectionNode), [], 'a section is not pasted into the form level');
+    assert.deepEqual(model.getPasteParts(page, sectionNode), [sectionNode]);
+});
+
+test('pasting a copied form duplicates its pages with identifiers of their own', () => {
+    const storage = memoryStorage();
+    const model = fullForm();
+    const clipboard = createQuickmodeClipboard({ storage, key: 'k', formId: 1 });
+
+    clipboard.copy(model.root);
+    const copy = clipboard.read();
+
+    model.getPasteParts(model.root, copy.node).forEach((part) => {
+        model.insert('bfQuickModeRoot', model.recreateIds(part, !copy.sameForm));
+    });
+
+    const pages = model.getChildren(model.root);
+    assert.equal(pages.length, 4);
+    assert.equal(new Set(pages.map((node) => node.attributes.id)).size, 4);
+    assert.equal(model.getChildren(pages[2]).length, 1, 'the copied page keeps its section');
 });
