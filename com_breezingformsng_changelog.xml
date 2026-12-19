@@ -3,6 +3,27 @@
     <changelog>
         <element>com_breezingformsng</element>
         <type>component</type>
+        <version>6.1.5-RC6</version>
+        <add>
+            <item>Add a "Decimals" option and a "Percentage" checkbox to the Number field.</item>
+            <item>Copy and paste a page or a whole form from the form tree context menu.</item>
+            <item>Add a "Show names" option to the form tree.</item>
+            <item>Show how many forms use a piece or a script on its edit screen.</item>
+        </add>
+        <change>
+            <item>Show the new current element in the right panel after a deletion in the tree.</item>
+            <item>Remove the arrow at form level in the tree and bring the next levels closer.</item>
+            <item>Space radio buttons and checkboxes like the standard on the Scripts tab and similar screens.</item>
+            <item>Hide the undo and redo buttons when they have nothing to do.</item>
+        </change>
+        <fix>
+            <item>Keep nullable templates when repairing hidden input validations.</item>
+            <item>Read the percentage unit aloud in screen readers.</item>
+        </fix>
+    </changelog>
+    <changelog>
+        <element>com_breezingformsng</element>
+        <type>component</type>
         <version>6.1.5-RC5</version>
         <change>
             <item>Replace element Validation and Scripts tab counts with V/S indicators, highlight retained inactive custom code with orange V!/S! badges, and explain mixed active/inactive states in tooltips.</item>

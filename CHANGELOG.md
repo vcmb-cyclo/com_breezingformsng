@@ -2,6 +2,27 @@
 
 Historical GitHub prerelease notes: [6.1.0 RCs](docs/release-archive/6.1.0-RC.md) and [6.1.1 RCs](docs/release-archive/6.1.1-RC.md). The Git tags remain available for code comparisons.
 
+## 6.1.5-RC6
+
+### Added
+
+- Add a "Decimals" option and a "Percentage" checkbox to the Number field.
+- Copy and paste a page or a whole form from the form tree context menu.
+- Add a "Show names" option to the form tree.
+- Show how many forms use a piece or a script on its edit screen.
+
+### Changed
+
+- Show the new current element in the right panel after a deletion in the tree.
+- Remove the arrow at form level in the tree and bring the next levels closer.
+- Space radio buttons and checkboxes like the standard on the Scripts tab and similar screens.
+- Hide the undo and redo buttons when they have nothing to do.
+
+### Fixed
+
+- Keep nullable templates when repairing hidden input validations.
+- Read the percentage unit aloud in screen readers.
+
 ## 6.1.5-RC5
 
 ### Changed
