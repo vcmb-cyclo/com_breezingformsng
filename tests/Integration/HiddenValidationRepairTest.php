@@ -6,6 +6,8 @@ use Joomla\Database\DatabaseInterface;
 use PHPUnit\Framework\TestCase;
 use Vcmb\Component\BreezingformsNG\Administrator\Service\HiddenValidationRepair;
 
+#[\PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses]
+#[\PHPUnit\Framework\Attributes\PreserveGlobalState(false)]
 final class HiddenValidationRepairTest extends TestCase
 {
     protected function setUp(): void

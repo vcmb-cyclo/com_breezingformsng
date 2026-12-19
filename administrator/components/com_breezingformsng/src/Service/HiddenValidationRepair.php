@@ -7,12 +7,17 @@ namespace Vcmb\Component\BreezingformsNG\Administrator\Service;
 use Joomla\Database\DatabaseInterface;
 use Joomla\CMS\Language\Text;
 
+/**
+ * Database drivers can return numeric columns as strings; compare stored rows by value.
+ * @psalm-suppress LooseEqualityComparison
+ */
 final class HiddenValidationRepair
 {
     public function __construct(private DatabaseInterface $db)
     {
     }
 
+    /** @return list<array{form: array<string, mixed>, elements: list<array<string, mixed>>, names: list<string>}> */
     public function preview(bool $lock = false): array
     {
         $forms = $this->db->setQuery(
