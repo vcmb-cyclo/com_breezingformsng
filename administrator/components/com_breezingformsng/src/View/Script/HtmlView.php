@@ -69,6 +69,8 @@ class HtmlView extends BaseHtmlView
     // A saved item is published from its icon, by Ajax, as a form in QuickMode.
     public bool $canEditState = false;
     /** The pages over the list of items, empty for a single one. */
+    /** Number of forms that use the script. */
+    public int $formCount = 0;
     public string $itemPagination = '';
     public string $auditCreatedBy = '';
     public string $auditModifiedBy = '';
@@ -175,6 +177,8 @@ class HtmlView extends BaseHtmlView
         HelpButton::add($toolbar, 'script');
 
         if ($saved) {
+            $model = $this->getModel();
+            $this->formCount = $model instanceof ScriptModel ? $model->countForms((int) $item->id) : 0;
             $this->itemPagination = $this->renderItemPagination('Scripts', (int) $item->id, 'script.navigate');
         }
 

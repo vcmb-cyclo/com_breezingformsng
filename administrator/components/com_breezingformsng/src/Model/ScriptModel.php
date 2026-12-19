@@ -33,4 +33,38 @@ class ScriptModel extends PackageItemModel
         'Form Init' => 'COM_BREEZINGFORMSNG_SCRIPTS_FORMINIT',
         'Form Submitted' => 'COM_BREEZINGFORMSNG_SCRIPTS_FORMSUBMIT',
     ];
+
+    /**
+     * Number of forms that run this script, on the form itself or on one of its elements.
+     */
+    public function countForms(int $scriptId): int
+    {
+        if ($scriptId < 1) {
+            return 0;
+        }
+
+        $db = $this->getDatabase();
+        $formIds = [];
+
+        foreach ([['#__facileforms_forms', 'id', ['script1id', 'script2id']], ['#__facileforms_elements', 'form', ['script1id', 'script2id', 'script3id']]] as [$table, $formColumn, $columns]) {
+            $or = [];
+
+            foreach ($columns as $column) {
+                $or[] = $db->quoteName($column) . ' = :scriptId';
+            }
+
+            $query = $db->getQuery(true)
+                ->select('DISTINCT ' . $db->quoteName($formColumn))
+                ->from($db->quoteName($table))
+                ->where('(' . implode(' OR ', $or) . ')')
+                ->bind(':scriptId', $scriptId, \Joomla\Database\ParameterType::INTEGER);
+            $db->setQuery($query);
+
+            foreach ($db->loadColumn() as $formId) {
+                $formIds[(int) $formId] = true;
+            }
+        }
+
+        return \count($formIds);
+    }
 }

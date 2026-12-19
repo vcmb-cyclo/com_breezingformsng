@@ -138,12 +138,21 @@
             wrapper?.classList.toggle('bfng-edit-field-modified', changed);
         });
 
-        if (undo) {
-            undo.disabled = index <= 0;
-        }
-        if (redo) {
-            redo.disabled = index < 0 || index >= history.length - 1;
-        }
+        // A button with nothing to do is hidden, not greyed out; a focus it held moves to the other one.
+        var setAvailable = function (button, other, available) {
+            if (!button) {
+                return;
+            }
+            button.disabled = !available;
+            button.hidden = !available;
+            if (!available && document.activeElement === button) {
+                (other && !other.hidden ? other : document.body).focus?.();
+            }
+        };
+        var canUndo = index > 0;
+        var canRedo = index >= 0 && index < history.length - 1;
+        setAvailable(undo, redo, canUndo);
+        setAvailable(redo, undo, canRedo);
         if (badge) {
             badge.hidden = count === 0;
             var label = count === 1

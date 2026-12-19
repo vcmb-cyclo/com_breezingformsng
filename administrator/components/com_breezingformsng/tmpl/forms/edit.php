@@ -26,12 +26,12 @@ $tabEntryCounts = FormsAdvancedOptionsHtml::countEntries($f);
       class="bf-forms-edit">
   <div class="bfng-edit-history" aria-label="<?= htmlspecialchars(Text::_('COM_BREEZINGFORMSNG_QM_UNSAVED_CHANGES'), ENT_QUOTES, 'UTF-8'); ?>">
     <span id="bfEditDirtyBadge" class="badge text-bg-warning bfng-edit-history__badge" role="status" hidden></span>
-    <button type="button" id="bfEditUndoButton" class="btn btn-outline-secondary" disabled
+    <button type="button" id="bfEditUndoButton" class="btn btn-outline-secondary" disabled hidden
       title="<?= htmlspecialchars(Text::_('COM_BREEZINGFORMSNG_QM_UNDO'), ENT_QUOTES, 'UTF-8'); ?>">
       <span class="fa-solid fa-rotate-left" aria-hidden="true"></span>
       <span class="visually-hidden"><?= Text::_('COM_BREEZINGFORMSNG_QM_UNDO'); ?></span>
     </button>
-    <button type="button" id="bfEditRedoButton" class="btn btn-outline-secondary" disabled
+    <button type="button" id="bfEditRedoButton" class="btn btn-outline-secondary" disabled hidden
       title="<?= htmlspecialchars(Text::_('COM_BREEZINGFORMSNG_QM_REDO'), ENT_QUOTES, 'UTF-8'); ?>">
       <span class="fa-solid fa-rotate-right" aria-hidden="true"></span>
       <span class="visually-hidden"><?= Text::_('COM_BREEZINGFORMSNG_QM_REDO'); ?></span>
