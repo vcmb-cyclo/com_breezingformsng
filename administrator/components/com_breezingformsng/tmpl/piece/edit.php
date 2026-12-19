@@ -49,9 +49,9 @@ $action = Route::_('index.php?option=com_breezingformsng&view=piece&layout=edit&
             </div>
           <?php endif; ?>
           <?php if ($saved) : ?>
-            <?php $usageLabel = Text::plural('COM_BREEZINGFORMSNG_PIECES_USED_IN_FORMS', $this->formCount); ?>
+                <?php $usageLabel = Text::plural('COM_BREEZINGFORMSNG_PIECES_USED_IN_FORMS', $this->formCount); ?>
             <span class="badge rounded-pill border bg-transparent text-body-secondary fw-normal<?= $this->formCount > 0 ? '' : ' opacity-50'; ?>" title="<?= htmlspecialchars($usageLabel, ENT_QUOTES, 'UTF-8'); ?>">
-              <?= (int) $this->formCount; ?><span class="visually-hidden"> <?= htmlspecialchars($usageLabel, ENT_QUOTES, 'UTF-8'); ?></span>
+                <?= (int) $this->formCount; ?><span class="visually-hidden"> <?= htmlspecialchars($usageLabel, ENT_QUOTES, 'UTF-8'); ?></span>
             </span>
           <?php endif; ?>
           <div class="bfng-edit-history bfng-edit-history--inline" role="toolbar" aria-label="<?= htmlspecialchars(Text::_('COM_BREEZINGFORMSNG_QM_UNSAVED_CHANGES'), ENT_QUOTES, 'UTF-8'); ?>">
