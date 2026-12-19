@@ -32,4 +32,30 @@ class PieceModel extends PackageItemModel
         'Begin Submit' => 'COM_BREEZINGFORMSNG_PIECES_BEGINSUBMIT',
         'End Submit' => 'COM_BREEZINGFORMSNG_PIECES_ENDSUBMIT',
     ];
+
+    /**
+     * Number of forms that run this piece, whichever of the four piece slots holds it.
+     */
+    public function countForms(int $pieceId): int
+    {
+        if ($pieceId < 1) {
+            return 0;
+        }
+
+        $db = $this->getDatabase();
+        $query = $db->getQuery(true)
+            ->select('COUNT(*)')
+            ->from($db->quoteName('#__facileforms_forms'));
+        $or = [];
+
+        foreach (['piece1id', 'piece2id', 'piece3id', 'piece4id'] as $column) {
+            $or[] = $db->quoteName($column) . ' = :pieceId';
+        }
+
+        $query->where('(' . implode(' OR ', $or) . ')')
+            ->bind(':pieceId', $pieceId, \Joomla\Database\ParameterType::INTEGER);
+        $db->setQuery($query);
+
+        return (int) $db->loadResult();
+    }
 }

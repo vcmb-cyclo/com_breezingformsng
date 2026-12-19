@@ -85,11 +85,11 @@ $typeLabelOf = static fn(string $type): string => isset($elementIcons[$type])
   <div class="card-header d-flex flex-wrap align-items-center gap-2">
     <strong><?= Text::_('COM_BREEZINGFORMSNG_INTEGRATOR_BASE_DATA'); ?></strong>
     <div class="bfng-edit-history bfng-edit-history--inline" role="toolbar" aria-label="<?= htmlspecialchars(Text::_('COM_BREEZINGFORMSNG_QM_UNDO'), ENT_QUOTES, 'UTF-8'); ?>">
-      <button type="button" class="btn btn-outline-secondary btn-sm" id="bfEditUndoButton" disabled title="<?= htmlspecialchars(Text::_('COM_BREEZINGFORMSNG_QM_UNDO'), ENT_QUOTES, 'UTF-8'); ?>">
+      <button type="button" class="btn btn-outline-secondary btn-sm" id="bfEditUndoButton" disabled hidden title="<?= htmlspecialchars(Text::_('COM_BREEZINGFORMSNG_QM_UNDO'), ENT_QUOTES, 'UTF-8'); ?>">
         <span class="fa-solid fa-rotate-left" aria-hidden="true"></span>
         <span class="visually-hidden"><?= Text::_('COM_BREEZINGFORMSNG_QM_UNDO'); ?></span>
       </button>
-      <button type="button" class="btn btn-outline-secondary btn-sm" id="bfEditRedoButton" disabled title="<?= htmlspecialchars(Text::_('COM_BREEZINGFORMSNG_QM_REDO'), ENT_QUOTES, 'UTF-8'); ?>">
+      <button type="button" class="btn btn-outline-secondary btn-sm" id="bfEditRedoButton" disabled hidden title="<?= htmlspecialchars(Text::_('COM_BREEZINGFORMSNG_QM_REDO'), ENT_QUOTES, 'UTF-8'); ?>">
         <span class="fa-solid fa-rotate-right" aria-hidden="true"></span>
         <span class="visually-hidden"><?= Text::_('COM_BREEZINGFORMSNG_QM_REDO'); ?></span>
       </button>

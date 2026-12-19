@@ -48,11 +48,17 @@ $action = Route::_('index.php?option=com_breezingformsng&view=piece&layout=edit&
               </button>
             </div>
           <?php endif; ?>
+          <?php if ($saved) : ?>
+                <?php $usageLabel = Text::plural('COM_BREEZINGFORMSNG_PIECES_USED_IN_FORMS', $this->formCount); ?>
+            <span class="badge rounded-pill border bg-transparent text-body-secondary fw-normal<?= $this->formCount > 0 ? '' : ' opacity-50'; ?>" title="<?= htmlspecialchars($usageLabel, ENT_QUOTES, 'UTF-8'); ?>">
+                <?= (int) $this->formCount; ?><span class="visually-hidden"> <?= htmlspecialchars($usageLabel, ENT_QUOTES, 'UTF-8'); ?></span>
+            </span>
+          <?php endif; ?>
           <div class="bfng-edit-history bfng-edit-history--inline" role="toolbar" aria-label="<?= htmlspecialchars(Text::_('COM_BREEZINGFORMSNG_QM_UNSAVED_CHANGES'), ENT_QUOTES, 'UTF-8'); ?>">
-            <button type="button" id="bfEditUndoButton" class="btn btn-outline-secondary btn-sm" disabled title="<?= htmlspecialchars(Text::_('COM_BREEZINGFORMSNG_QM_UNDO'), ENT_QUOTES, 'UTF-8'); ?>">
+            <button type="button" id="bfEditUndoButton" class="btn btn-outline-secondary btn-sm" disabled hidden title="<?= htmlspecialchars(Text::_('COM_BREEZINGFORMSNG_QM_UNDO'), ENT_QUOTES, 'UTF-8'); ?>">
               <span class="fa-solid fa-rotate-left" aria-hidden="true"></span><span class="visually-hidden"><?= Text::_('COM_BREEZINGFORMSNG_QM_UNDO'); ?></span>
             </button>
-            <button type="button" id="bfEditRedoButton" class="btn btn-outline-secondary btn-sm" disabled title="<?= htmlspecialchars(Text::_('COM_BREEZINGFORMSNG_QM_REDO'), ENT_QUOTES, 'UTF-8'); ?>">
+            <button type="button" id="bfEditRedoButton" class="btn btn-outline-secondary btn-sm" disabled hidden title="<?= htmlspecialchars(Text::_('COM_BREEZINGFORMSNG_QM_REDO'), ENT_QUOTES, 'UTF-8'); ?>">
               <span class="fa-solid fa-rotate-right" aria-hidden="true"></span><span class="visually-hidden"><?= Text::_('COM_BREEZINGFORMSNG_QM_REDO'); ?></span>
             </button>
             <span id="bf-edit-piece-dirty-badge" class="bfng-edit-history__badge badge text-bg-warning" role="status" hidden></span>

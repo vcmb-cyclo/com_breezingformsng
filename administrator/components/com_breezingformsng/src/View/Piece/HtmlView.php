@@ -55,6 +55,8 @@ class HtmlView extends BaseHtmlView
     public bool $canEditState = false;
     /** The pages over the list of items, empty for a single one. */
     public string $itemPagination = '';
+    /** Number of forms that use the piece. */
+    public int $formCount = 0;
     public string $auditCreatedBy = '';
     public string $auditModifiedBy = '';
     /** @var array<string, int> */
@@ -207,6 +209,8 @@ class HtmlView extends BaseHtmlView
         HelpButton::add($toolbar, 'piece');
 
         if ($saved) {
+            $model = $this->getModel();
+            $this->formCount = $model instanceof PieceModel ? $model->countForms((int) $item->id) : 0;
             $this->itemPagination = $this->renderItemPagination('Pieces', (int) $item->id, 'piece.navigate');
         }
 
