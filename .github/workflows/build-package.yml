@@ -87,6 +87,9 @@ jobs:
         run: git ls-files -z '*.xml' | xargs -0 xmllint --noout
 
       - name: Check version consistency
+        # Development branches may retain an earlier package version while
+        # main's update stream tracks releases published from versioned tags.
+        if: startsWith(github.ref, 'refs/tags/v')
         run: |
           manifest_version="$(grep -oPm1 '(?<=<version>)[^<]+' breezingformsng.xml)"
           update_version="$(grep -oPm1 '(?<=<version>)[^<]+' com_breezingformsng_update.xml)"
