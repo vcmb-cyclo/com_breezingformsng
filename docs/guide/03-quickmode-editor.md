@@ -324,6 +324,7 @@ Both fields sit in one row, in two equal columns. To go back to one field per li
 
 ## See also
 
+- [Current editor indicators and dashboard requirements (French)](../charte-graphique-breezingformsng.md)
 - [Installation](01-installation.md)
 - [Field types](04-field-types.md)
 - [Form modes (technical notes)](../maintenance/form-modes.md)
