@@ -2,6 +2,18 @@
 
 Historical GitHub prerelease notes: [6.1.0 RCs](docs/release-archive/6.1.0-RC.md) and [6.1.1 RCs](docs/release-archive/6.1.1-RC.md). The Git tags remain available for code comparisons.
 
+## 6.1.5-RC3
+
+### Added
+
+- Add a hidden input validation repair tool with an affected-field preview, private backup and restore action.
+
+### Fixed
+
+- Ignore obsolete validations retained by hidden inputs, preventing invisible fields from blocking form submission.
+- Clear inaccessible hidden input validation settings when saving forms or importing packages, preserving field values and initialization scripts.
+- Preserve required and custom validations for visible input types when conditionally shown or hidden.
+
 ## 6.1.5-RC2
 
 ### Added

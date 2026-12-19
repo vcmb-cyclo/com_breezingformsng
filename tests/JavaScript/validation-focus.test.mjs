@@ -50,6 +50,9 @@ namespace {
             'script3cond' => 2, 'script3msg' => ''],
     ];
     $processor->rowcount = count($processor->rows);
+    if (($argv[1] ?? '') === 'hidden-validation') {
+        $processor->rows[1]->type = 'Hidden Input';
+    }
     if (($argv[1] ?? '') === 'thank-you') {
         $processor->formrow->template_code = base64_encode(json_encode([
             'properties' => ['lastPageThankYou' => true],
@@ -170,4 +173,28 @@ test('a completion page in the middle is skipped by navigation and aggregate val
     assert.equal(context.bfInputPage(1, 1), 3);
     assert.equal(context.bfInputPage(3, -1), 1);
     assert.equal(context.ff_validation(0), '');
+});
+
+test('hidden inputs with retained custom validation do not block submission', () => {
+    const generated = execFileSync('php', ['-r', php, 'hidden-validation'], { encoding: 'utf8' });
+    const { context } = formContext(1, generated);
+    context.ff_Email_validation = () => 'Visible field is required';
+    context.ff_Choice_validation = () => { throw new Error('Hidden field validation must not run'); };
+    assert.equal(context.ff_validation(0), 'Visible field is required\n');
+    context.ff_Email_validation = () => '';
+    assert.equal(context.ff_validation(0), '');
+});
+
+test('custom validation of a text field follows repeated activation changes', () => {
+    const { context } = formContext();
+    let calls = 0;
+    context.ff_Email_validation = () => { calls++; return 'Required'; };
+    context.ff_Choice_validation = () => '';
+    context.bfDeactivateField = {};
+    for (const inactive of [false, true, false, true]) {
+        const before = calls;
+        context.bfDeactivateField['ff_nm_Email[]'] = inactive;
+        assert.equal(context.ff_validation(0), inactive ? '' : 'Required\n');
+        assert.equal(calls - before, inactive ? 0 : 1);
+    }
 });

@@ -3,6 +3,19 @@
     <changelog>
         <element>com_breezingformsng</element>
         <type>component</type>
+        <version>6.1.5-RC3</version>
+        <addition>
+            <item>Add a hidden input validation repair tool with an affected-field preview, private backup and restore action.</item>
+        </addition>
+        <fix>
+            <item>Ignore obsolete validations retained by hidden inputs, preventing invisible fields from blocking form submission.</item>
+            <item>Clear inaccessible hidden input validation settings when saving forms or importing packages, preserving field values and initialization scripts.</item>
+            <item>Preserve required and custom validations for visible input types when conditionally shown or hidden.</item>
+        </fix>
+    </changelog>
+    <changelog>
+        <element>com_breezingformsng</element>
+        <type>component</type>
         <version>6.1.5-RC2</version>
         <add>
             <item>Add a "V" marker in the form tree for fields with a validation, next to the "S" script marker, each with a tooltip.</item>
