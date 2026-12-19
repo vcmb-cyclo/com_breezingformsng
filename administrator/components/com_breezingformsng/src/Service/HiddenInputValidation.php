@@ -13,7 +13,10 @@ namespace Vcmb\Component\BreezingformsNG\Administrator\Service;
 /** Removes inaccessible validation settings while preserving hidden field values and scripts. */
 final class HiddenInputValidation
 {
-    /** @param array<string, mixed> $element @return array<string, mixed> */
+    /**
+     * @param array<string, mixed> $element
+     * @return array<string, mixed>
+     */
     public static function element(array $element): array
     {
         if (($element['type'] ?? $element['bfType'] ?? '') === 'Hidden Input') {
@@ -34,7 +37,10 @@ final class HiddenInputValidation
         return $element;
     }
 
-    /** @param array<string, mixed> $node @return array<string, mixed> */
+    /**
+     * @param array<string, mixed> $node
+     * @return array<string, mixed>
+     */
     public static function tree(array $node): array
     {
         if (($node['properties']['bfType'] ?? '') === 'bfHidden') {

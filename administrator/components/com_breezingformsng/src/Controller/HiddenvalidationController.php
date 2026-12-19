@@ -10,8 +10,11 @@ use Joomla\CMS\MVC\Controller\BaseController;
 use Joomla\Database\DatabaseInterface;
 use Vcmb\Component\BreezingformsNG\Administrator\Service\HiddenValidationRepair;
 
+/** @psalm-suppress PropertyNotSetInConstructor Joomla initializes dispatch properties when executing a task. */
 final class HiddenvalidationController extends BaseController
 {
+    /** @param array<string, mixed> $urlparams */
+    #[\Override]
     public function display($cachable = false, $urlparams = []): static
     {
         $this->authorize();
@@ -27,12 +30,13 @@ final class HiddenvalidationController extends BaseController
             throw new \RuntimeException(Text::_('JINVALID_TOKEN'), 400);
         }
         $repair = new HiddenValidationRepair(Factory::getContainer()->get(DatabaseInterface::class));
-        $expected = $this->app->getSession()->get('bfng.hidden.validation.preview', '');
+        $session = Factory::getContainer()->get(\Joomla\Session\SessionInterface::class);
+        $expected = $session->get('bfng.hidden.validation.preview', '');
         if ($expected === '' || !hash_equals($expected, hash('sha256', serialize($repair->preview())))) {
             throw new \RuntimeException(Text::_('JLIB_APPLICATION_ERROR_RECORD_LOAD'), 409);
         }
         $backup = $repair->clean((string) $this->app->get('log_path'), $expected);
-        $this->app->getSession()->set('bfng.hidden.validation.backup', $backup);
+        $session->set('bfng.hidden.validation.backup', $backup);
         $this->app->enqueueMessage(Text::_('COM_BREEZINGFORMSNG_HIDDEN_VALIDATION_DONE'));
         if ($backup !== '') {
             $this->app->enqueueMessage(Text::sprintf('COM_BREEZINGFORMSNG_HIDDEN_VALIDATION_BACKUP', $backup));
@@ -44,17 +48,18 @@ final class HiddenvalidationController extends BaseController
     {
         $this->authorize();
         $this->checkToken();
-        $backup = (string) $this->app->getSession()->get('bfng.hidden.validation.backup', '');
+        $session = Factory::getContainer()->get(\Joomla\Session\SessionInterface::class);
+        $backup = (string) $session->get('bfng.hidden.validation.backup', '');
         (new HiddenValidationRepair(Factory::getContainer()->get(DatabaseInterface::class)))
             ->restore((string) $this->app->get('log_path'), $backup);
-        $this->app->getSession()->set('bfng.hidden.validation.backup', '');
+        $session->set('bfng.hidden.validation.backup', '');
         $this->app->enqueueMessage(Text::_('COM_BREEZINGFORMSNG_HIDDEN_VALIDATION_RESTORED'));
         $this->setRedirect('index.php?option=com_breezingformsng&task=hiddenvalidation.display');
     }
 
     private function authorize(): void
     {
-        if (!$this->app->getIdentity()->authorise('core.admin', 'com_breezingformsng')) {
+        if (!$this->app->getIdentity()?->authorise('core.admin', 'com_breezingformsng')) {
             throw new \RuntimeException(Text::_('JERROR_ALERTNOAUTHOR'), 403);
         }
     }

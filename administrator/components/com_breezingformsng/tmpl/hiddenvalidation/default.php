@@ -2,6 +2,8 @@
 defined('_JEXEC') or die;
 use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
+/** @var \Vcmb\Component\BreezingformsNG\Administrator\View\Hiddenvalidation\HtmlView $this */
+/** @psalm-suppress InvalidScope */
 ?>
 <h1><?= Text::_('COM_BREEZINGFORMSNG_HIDDEN_VALIDATION_TITLE') ?></h1>
 <p><?= Text::_('COM_BREEZINGFORMSNG_HIDDEN_VALIDATION_DESC') ?></p>
