@@ -97,9 +97,13 @@ final class QuickModeTextFieldStrategy
         );
 
         // A percentage is only shown as such: the value typed is the value kept.
-        return empty($field['percent'])
-            ? $input
-            : rtrim($input, "\n") . '<span class="bfng-number-percent" style="margin-inline-start:.35em" aria-hidden="true">%</span>' . "\n";
+        if (empty($field['percent'])) {
+            return $input;
+        }
+
+        return rtrim($input, "\n")
+            . '<span class="bfng-number-percent" style="margin-inline-start:.35em" aria-hidden="true">%</span>'
+            . "\n";
     }
 
     /**
