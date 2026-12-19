@@ -93,7 +93,7 @@ final class QuickModeTextFieldStrategy
                 $attributes,
                 1,
                 $descriptionCount
-            );
+            ) ?? throw new \LogicException('Unable to attach the percentage description.');
             if ($descriptionCount === 0) {
                 $attributes .= ' aria-describedby="' . $percentId . '" ';
             }
