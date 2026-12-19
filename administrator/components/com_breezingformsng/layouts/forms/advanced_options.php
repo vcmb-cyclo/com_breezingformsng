@@ -10,6 +10,8 @@
  * SPDX-License-Identifier: GPL-2.0-or-later
  **/
 
+namespace Vcmb\Component\BreezingformsNG\Administrator\Layout\Forms;
+
 /**
  * @package BreezingFormsNG
  * @copyright Copyright (C) 2024-2026 by XDA+GIL

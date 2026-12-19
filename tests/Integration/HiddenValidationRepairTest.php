@@ -3,6 +3,7 @@
 namespace Vcmb\Component\BreezingformsNG\Tests\Administrator\Service;
 
 use Joomla\Database\DatabaseInterface;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Vcmb\Component\BreezingformsNG\Administrator\Service\HiddenValidationRepair;
 
@@ -18,10 +19,42 @@ final class HiddenValidationRepairTest extends TestCase
         }
         require_once $libraries . '/vendor/autoload.php';
     }
-    public function testBackupCleanAndRestorePreserveFieldValues(): void
+    /** @return array<string, array{?string, ?string}> */
+    public static function templateValues(): array
+    {
+        return [
+            'strings' => ['', '[]'],
+            'null template' => [null, '[]'],
+            'null areas' => ['', null],
+            'null template and areas' => [null, null],
+        ];
+    }
+
+    #[DataProvider('templateValues')]
+    public function testPreviewIgnoresUnchangedTemplates(?string $template, ?string $areas): void
+    {
+        $forms = [['id' => 1, 'checked_out' => 0, 'title' => 'Unchanged',
+            'template_code' => $template, 'template_areas' => $areas]];
+        $query = '';
+        $db = $this->createMock(DatabaseInterface::class);
+        $db->method('setQuery')->willReturnCallback(function ($sql) use ($db, &$query) {
+            $query = (string) $sql;
+            return $db;
+        });
+        $db->method('loadAssocList')->willReturnCallback(function () use (&$query, $forms) {
+            return str_contains($query, 'facileforms_forms') ? $forms : [];
+        });
+        $db->expects(self::never())->method('updateObject');
+
+        self::assertSame([], (new HiddenValidationRepair($db))->preview());
+    }
+
+    #[DataProvider('templateValues')]
+    public function testBackupCleanAndRestorePreserveFieldValues(?string $template, ?string $areas): void
     {
         $forms = [['id' => 1, 'checked_out' => 0, 'title' => 'Membership',
-            'template_code' => '', 'template_areas' => '[]']];
+            'template_code' => $template, 'template_areas' => $areas]];
+        $originalForms = $forms;
         $elements = [['id' => 10, 'form' => 1, 'name' => 'Age', 'type' => 'Hidden Input', 'data1' => 'preserved',
             'script3cond' => 1, 'script3id' => 13, 'script3code' => '', 'script3msg' => 'Stale message']];
         $original = $elements;
@@ -55,9 +88,11 @@ final class HiddenValidationRepairTest extends TestCase
             self::assertStringStartsWith("<?php die; ?>\n", file_get_contents($directory . '/' . $backup));
             self::assertSame(0, $elements[0]['script3cond']);
             self::assertSame('preserved', $elements[0]['data1']);
+            self::assertSame($originalForms, $forms);
             self::assertSame([], $service->preview());
             $service->restore($directory, $backup);
             self::assertSame($original, $elements);
+            self::assertSame($originalForms, $forms);
         } finally {
             unlink($directory . '/' . $backup);
         }

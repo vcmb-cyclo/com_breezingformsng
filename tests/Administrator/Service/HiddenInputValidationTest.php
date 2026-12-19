@@ -9,6 +9,12 @@ use Vcmb\Component\BreezingformsNG\Administrator\Service\HiddenInputValidation;
 
 final class HiddenInputValidationTest extends TestCase
 {
+    public function testNullableTemplatesRemainNull(): void
+    {
+        self::assertNull(HiddenInputValidation::storedTemplate(null));
+        self::assertNull(HiddenInputValidation::areas(null));
+    }
+
     public function testHiddenRowLosesOnlyValidationAndCleanupIsIdempotent(): void
     {
         $row = ['type' => 'Hidden Input', 'name' => 'Age', 'data1' => '42', 'script1code' => 'initialize()',

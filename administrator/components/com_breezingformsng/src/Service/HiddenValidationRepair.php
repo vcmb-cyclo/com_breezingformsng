@@ -37,7 +37,7 @@ final class HiddenValidationRepair
                     $names[] = $element['name'];
                 }
             }
-            $tree = json_decode(base64_decode($form['template_code']), true);
+            $tree = json_decode(base64_decode($form['template_code'] ?? ''), true);
             if (is_array($tree)) {
                 $collect = static function (array $node) use (&$collect, &$names): void {
                     if (
@@ -54,7 +54,7 @@ final class HiddenValidationRepair
                 };
                 $collect($tree);
             }
-            foreach (json_decode($form['template_areas'], true) ?? [] as $area) {
+            foreach (json_decode($form['template_areas'] ?? '', true) ?? [] as $area) {
                 foreach ($area['elements'] ?? [] as $element) {
                     if (is_array($element) && HiddenInputValidation::element($element) != $element) {
                         $names[] = (string) ($element['name'] ?? '');

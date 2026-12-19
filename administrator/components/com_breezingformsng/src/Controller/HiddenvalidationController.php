@@ -13,7 +13,7 @@ use Vcmb\Component\BreezingformsNG\Administrator\Service\HiddenValidationRepair;
 /** @psalm-suppress PropertyNotSetInConstructor Joomla initializes dispatch properties when executing a task. */
 final class HiddenvalidationController extends BaseController
 {
-    /** @param array<string, mixed> $urlparams */
+    /** @param array<array-key, mixed> $urlparams */
     #[\Override]
     public function display($cachable = false, $urlparams = []): static
     {

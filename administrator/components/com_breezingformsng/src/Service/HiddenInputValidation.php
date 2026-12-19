@@ -66,8 +66,12 @@ final class HiddenInputValidation
         return $node;
     }
 
-    public static function storedTemplate(string $stored): string
+    public static function storedTemplate(?string $stored): ?string
     {
+        if ($stored === null) {
+            return null;
+        }
+
         $decoded = base64_decode($stored, true);
         $tree = $decoded === false ? null : json_decode($decoded, true);
         if (!is_array($tree)) {
@@ -78,8 +82,12 @@ final class HiddenInputValidation
         return $clean === $tree ? $stored : base64_encode(json_encode($clean, JSON_THROW_ON_ERROR));
     }
 
-    public static function areas(string $stored): string
+    public static function areas(?string $stored): ?string
     {
+        if ($stored === null) {
+            return null;
+        }
+
         $areas = json_decode($stored, true);
         if (!is_array($areas)) {
             return $stored;

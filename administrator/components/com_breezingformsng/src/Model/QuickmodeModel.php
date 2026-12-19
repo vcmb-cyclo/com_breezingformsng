@@ -1035,7 +1035,7 @@ class QuickmodeModel extends BaseDatabaseModel
 
                 $query = $this->db->createQuery()->update($this->db->quoteName('#__facileforms_elements'));
                 foreach (array_keys($fields) as $col) {
-                    $query->set($this->db->quoteName((string) $col) . ' = :' . $col);
+                    $query->set($this->db->quoteName($col) . ' = :' . $col);
                 }
                 $query->where($this->db->quoteName('id') . ' = :dbId')
                     ->where($this->db->quoteName('form') . ' = :ownerForm')
