@@ -107,6 +107,7 @@ class QuickmodeModel extends BaseDatabaseModel
         }
 
         $this->guardCode($form, $dataObject);
+        $dataObject = \Vcmb\Component\BreezingformsNG\Administrator\Service\HiddenInputValidation::tree($dataObject);
 
         $areas = new \stdClass();
         $areas->container    = [];
@@ -1030,6 +1031,7 @@ class QuickmodeModel extends BaseDatabaseModel
                     // The element found by its name may differ from the one of the tree: it keeps its own code.
                     $fields = (new FormCodeGuard())->applyToElement($fields, $this->storedElementCode[$dbId] ?? null, false)['data'];
                 }
+                $fields = \Vcmb\Component\BreezingformsNG\Administrator\Service\HiddenInputValidation::element($fields);
 
                 $query = $this->db->createQuery()->update($this->db->quoteName('#__facileforms_elements'));
                 foreach (array_keys($fields) as $col) {
