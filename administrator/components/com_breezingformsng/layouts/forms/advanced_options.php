@@ -10,6 +10,8 @@
  * SPDX-License-Identifier: GPL-2.0-or-later
  **/
 
+namespace Vcmb\Component\BreezingformsNG\Administrator\Layout\Forms;
+
 /**
  * @package BreezingFormsNG
  * @copyright Copyright (C) 2024-2026 by XDA+GIL
@@ -163,6 +165,10 @@ $missingPieces = FormsAdvancedOptionsHtml::missingPieces(
     [1 => $piecesBefore, 2 => $piecesAfter, 3 => $piecesBeginSubmit, 4 => $piecesEndSubmit]
 );
 $paneErrors = ['php-pieces' => $missingPieces !== []];
+$scriptIndicator = FormsAdvancedOptionsHtml::executionIndicator($formOptions, 'S');
+$pieceIndicator = FormsAdvancedOptionsHtml::executionIndicator($formOptions, 'P');
+$indicatorTip = static fn (string $details): string => ' title="' . htmlspecialchars($details, ENT_QUOTES, 'UTF-8')
+    . '" data-bf-indicator-tooltip="' . htmlspecialchars($details, ENT_QUOTES, 'UTF-8') . '"';
 ?>
   <ul class="nav nav-tabs bfng-tabs" id="<?= $tabIdentifier; ?>" role="tablist">
     <li class="nav-item" role="presentation">
@@ -175,12 +181,12 @@ $paneErrors = ['php-pieces' => $missingPieces !== []];
     </li>
     <li class="nav-item" role="presentation">
       <button class="nav-link" id="tab-scripts" data-bs-toggle="tab" data-bs-target="#pane-scripts"
-              type="button" role="tab"><?= Text::_('COM_BREEZINGFORMSNG_FORMS_TAB_SCRIPTS'); ?><?php if ($entryCounts['scripts'] > 0): ?> <span class="bfng-tab-count"><?= $entryCounts['scripts']; ?></span><?php endif; ?></button>
+              type="button" role="tab"<?= $indicatorTip($scriptIndicator['details']); ?>><?= Text::_('COM_BREEZINGFORMSNG_FORMS_TAB_SCRIPTS'); ?><?= FormsAdvancedOptionsHtml::executionBadge($formOptions, 'S'); ?></button>
     </li>
     <?php foreach ($optionTabs as $pane => $label): ?>
     <li class="nav-item" role="presentation">
       <button class="nav-link" id="tab-<?= $pane; ?>" data-bs-toggle="tab" data-bs-target="#pane-<?= $pane; ?>"
-              type="button" role="tab"><?= $label; ?><?php if (($entryCounts[$pane] ?? 0) > 0): ?> <span class="bfng-tab-count"><?= $entryCounts[$pane] ?? 0; ?></span><?php endif; ?><?php if (!empty($paneErrors[$pane])): ?> <span class="icon-warning text-danger" title="<?= htmlspecialchars(Text::_('COM_BREEZINGFORMSNG_FORMS_PIECE_MISSING'), ENT_QUOTES, 'UTF-8'); ?>" aria-hidden="true"></span><span class="visually-hidden"><?= Text::_('COM_BREEZINGFORMSNG_FORMS_PIECE_MISSING'); ?></span><?php endif; ?></button>
+              type="button" role="tab"<?= $pane === 'php-pieces' ? $indicatorTip($pieceIndicator['details']) : ''; ?>><?= $label; ?><?php if ($pane === 'php-pieces'): ?><?= FormsAdvancedOptionsHtml::executionBadge($formOptions, 'P'); ?><?php elseif (($entryCounts[$pane] ?? 0) > 0): ?> <span class="bfng-tab-count"><?= $entryCounts[$pane] ?? 0; ?></span><?php endif; ?><?php if (!empty($paneErrors[$pane])): ?> <span class="icon-warning text-danger" title="<?= htmlspecialchars(Text::_('COM_BREEZINGFORMSNG_FORMS_PIECE_MISSING'), ENT_QUOTES, 'UTF-8'); ?>" aria-hidden="true"></span><span class="visually-hidden"><?= Text::_('COM_BREEZINGFORMSNG_FORMS_PIECE_MISSING'); ?></span><?php endif; ?></button>
     </li>
     <?php endforeach; ?>
   </ul>

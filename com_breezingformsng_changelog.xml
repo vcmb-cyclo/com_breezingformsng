@@ -3,6 +3,44 @@
     <changelog>
         <element>com_breezingformsng</element>
         <type>component</type>
+        <version>6.1.5-RC5</version>
+        <change>
+            <item>Replace element Validation and Scripts tab counts with V/S indicators, highlight retained inactive custom code with orange V!/S! badges, and explain mixed active/inactive states in tooltips.</item>
+            <item>Keep tree indicators in debug mode only, add a database-storage marker, and clarify solid/hollow unsaved-change dot tooltips.</item>
+            <item>Use regular lettering for warning indicators and white database-storage markers on a distinct raspberry background in the debug tree.</item>
+            <item>Replace form Scripts and Pieces tab counts with S/P indicators and detailed tooltips for each configured execution stage.</item>
+            <item>Highlight retained inactive custom scripts and pieces with orange S!/P! indicators, including when a library entry is active.</item>
+            <item>Show form script and piece indicators in the debug tree while keeping the normal tree uncluttered.</item>
+        </change>
+    </changelog>
+    <changelog>
+        <element>com_breezingformsng</element>
+        <type>component</type>
+        <version>6.1.5-RC4</version>
+        <change>
+            <item>Improve warning badge readability with bold white lettering on strong orange, distinguish database-storage markers with light turquoise, and clarify unsaved-change dot tooltips.</item>
+            <item>Replace element Validation and Scripts tab counts with V/S indicators and explanatory tooltips.</item>
+            <item>Highlight retained inactive custom validation and script code with a single orange V!/S! indicator, including when a library script is active.</item>
+            <item>Keep tree indicators in debug mode only, with distinct validation, script and database-storage markers; show a storage indicator on the Advanced tab when enabled.</item>
+            <item>Preserve custom code and database-storage settings when switching script modes.</item>
+        </change>
+    </changelog>
+    <changelog>
+        <element>com_breezingformsng</element>
+        <type>component</type>
+        <version>6.1.5-RC3</version>
+        <addition>
+            <item>Add a hidden input validation repair tool with an affected-field preview, private backup and restore action.</item>
+        </addition>
+        <fix>
+            <item>Ignore obsolete validations retained by hidden inputs, preventing invisible fields from blocking form submission.</item>
+            <item>Clear inaccessible hidden input validation settings when saving forms or importing packages, preserving field values and initialization scripts.</item>
+            <item>Preserve required and custom validations for visible input types when conditionally shown or hidden.</item>
+        </fix>
+    </changelog>
+    <changelog>
+        <element>com_breezingformsng</element>
+        <type>component</type>
         <version>6.1.5-RC2</version>
         <add>
             <item>Add a "V" marker in the form tree for fields with a validation, next to the "S" script marker, each with a tooltip.</item>

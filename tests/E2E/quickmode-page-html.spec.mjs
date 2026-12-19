@@ -86,6 +86,7 @@ test('a fifth page keeps its HTML after a failed save and a successful retry', a
     // The button is enabled once the editor is initialized and its HTML loaded.
     await expect(frame.locator('input[type=submit]').first()).toBeEnabled();
     const reopened = page.frames().find((candidate) => /quickmode\.editor/.test(candidate.url()));
+    await expect(frame.locator('input[type=submit]').first()).toBeEnabled();
     await expect.poll(() => reopened.evaluate(async () => {
         const { JoomlaEditor } = await import('editor-api');
         return JoomlaEditor.get('bfEditor')?.getValue() ?? '';

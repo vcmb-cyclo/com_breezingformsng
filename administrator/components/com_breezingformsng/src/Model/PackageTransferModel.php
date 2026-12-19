@@ -1709,6 +1709,9 @@ final class PackageTransferModel extends BaseDatabaseModel
 
         foreach ($forms as $position => $form) {
             [$data, $backendOnly, $packagePublished] = $this->prepareFormData($form['data'], $package, $scriptIds, $pieceIds);
+            if (isset($data['template_areas'])) {
+                $data['template_areas'] = \Vcmb\Component\BreezingformsNG\Administrator\Service\HiddenInputValidation::areas((string) $data['template_areas']);
+            }
             $name = $data['name'];
             $id = $this->findId('#__facileforms_forms', $package, $name);
             $this->assertNotWrittenTwice('#__facileforms_forms', $written, $id, $name);
@@ -1782,6 +1785,7 @@ final class PackageTransferModel extends BaseDatabaseModel
                     }
                     $elementData = (new FormCodeGuard())->applyToElement($elementData, $twin, false)['data'];
                 }
+                $elementData = \Vcmb\Component\BreezingformsNG\Administrator\Service\HiddenInputValidation::element($elementData);
                 $elementObject = (object) $elementData;
                 $db->insertObject('#__facileforms_elements', $elementObject, 'id');
                 $elementId = (int) $db->insertid();
@@ -1793,7 +1797,9 @@ final class PackageTransferModel extends BaseDatabaseModel
                 }
             }
             // QuickMode writes the ids of its template code back into the elements at each save.
-            $templateCode = PackageTemplateCode::remapIds((string) ($data['template_code'] ?? ''), $elementIds, $scriptIds, $elementByName);
+            $templateCode = \Vcmb\Component\BreezingformsNG\Administrator\Service\HiddenInputValidation::storedTemplate(
+                PackageTemplateCode::remapIds((string) ($data['template_code'] ?? ''), $elementIds, $scriptIds, $elementByName)
+            );
             if ($templateCode !== (string) ($data['template_code'] ?? '')) {
                 $object = (object) ['id' => $id, 'template_code' => $templateCode];
                 $db->updateObject('#__facileforms_forms', $object, 'id');

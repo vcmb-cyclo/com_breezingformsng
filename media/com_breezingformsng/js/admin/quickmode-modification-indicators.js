@@ -1,8 +1,48 @@
 import { indexQuickmodeTree, quickmodeNodeIsModified, createQuickmodeModificationCheck } from 'com_breezingformsng.quickmode-history';
+import { JoomlaEditor } from 'editor-api';
 
 /** Attach the editor's property and tree change indicators to its app instance. */
 export function installQuickmodeModificationIndicators(appScope, history) {
     var originalPropertyFields = new Map();
+    // CodeMirror edits do not dispatch native input events on the textarea.
+    // Compare the six live slots before refreshing the tree and root tabs.
+    if (typeof window !== 'undefined' && typeof window.setInterval === 'function') {
+        var previousFormState = '';
+        window.setInterval(function () {
+            var state = JSON.stringify([appScope.formIndicator('S'), appScope.formIndicator('P')]);
+            if (state !== previousFormState) {
+                previousFormState = state;
+                appScope.refreshModificationIndicators();
+            }
+        }, 500);
+    }
+
+    appScope.formIndicator = function (type) {
+        if (typeof document === 'undefined' || !document.querySelector) { return null; }
+        var slots = type === 'P'
+            ? [['piece1', 'PIECE_BEFORE'], ['piece2', 'PIECE_AFTER'], ['piece3', 'PIECE_BEGIN_SUBMIT'], ['piece4', 'PIECE_END_SUBMIT']]
+            : [['script1', 'SCRIPT_INIT'], ['script2', 'SCRIPT_SUBMITTED']];
+        var states = slots.map(function (slot) {
+            var radio = document.querySelector('[name="' + slot[0] + 'cond"]:checked');
+            var saved = window.BFQMConfig?.formIndicators || {};
+            if (!radio && !Object.hasOwn(saved, slot[0] + 'cond')) { return null; }
+            var condition = Number(radio ? radio.value : saved[slot[0] + 'cond'] || 0);
+            var field = document.querySelector('[name="' + slot[0] + 'code"]');
+            var editor = field?.id ? JoomlaEditor.get(field.id) : null;
+            var code = editor ? editor.getValue() : field ? field.value : saved[slot[0] + 'code'] || '';
+            var warning = condition !== 2 && String(code).trim() !== '';
+            var details = [];
+            if (condition > 0) {
+                details.push(label(condition === 1 ? (type === 'P' ? 'LIBRARY_PIECE_ACTIVE' : 'LIBRARY_ACTIVE') : (type === 'P' ? 'CUSTOM_PIECE_ACTIVE' : 'CUSTOM_ACTIVE')));
+            }
+            if (warning) { details.push(label('CUSTOM_INACTIVE')); }
+            return { visible: condition > 0 || warning, warning: warning,
+                details: details.length ? Joomla.Text._('COM_BREEZINGFORMSNG_FORMS_' + slot[1]) + ': ' + details.join('; ') : '' };
+        }).filter(Boolean);
+        if (!states.length) { return null; }
+        return { visible: states.some(state => state.visible), warning: states.some(state => state.warning),
+            details: states.map(state => state.details).filter(Boolean).join('; ') };
+    };
 
     function propertyValue(target) {
         if (target.type === 'checkbox' || target.type === 'radio') {
@@ -109,9 +149,13 @@ export function installQuickmodeModificationIndicators(appScope, history) {
 
         switch (appScope.getNodeClass(node)) {
             case 'bfQuickModeRootClass':
-                return Number(properties.submittedScriptCondidtion) > 0;
+                return Number(properties.submittedScriptCondidtion) > 0
+                    || (Number(properties.submittedScriptCondidtion) !== 2 && String(properties.submittedScriptCode || '').trim() !== '');
             case 'bfQuickModeElementClass':
-                return Number(properties.initCondition) > 0 || Number(properties.actionCondition) > 0;
+                return Number(properties.initCondition) > 0 || Number(properties.actionCondition) > 0
+                    || ['init', 'action'].some(function (prefix) {
+                        return Number(properties[prefix + 'Condition']) !== 2 && String(properties[prefix + 'Code'] || '').trim() !== '';
+                    });
             default:
                 return false;
         }
@@ -123,97 +167,165 @@ export function installQuickmodeModificationIndicators(appScope, history) {
 
         return Boolean(window.BFQMConfig && window.BFQMConfig.debugMode)
             && appScope.getNodeClass(node) === 'bfQuickModeElementClass'
-            && Number(properties.validationCondition) > 0;
+            && (properties.required || Number(properties.validationCondition) > 0
+                || String(properties.validationCode || '').trim() !== '');
     };
 
-    // The marks are real elements, not a pseudo-element, so each can carry its tooltip.
-    appScope.syncTreeMarks = function (anchor, node) {
+    function label(key) {
+        return Joomla.Text._('COM_BREEZINGFORMSNG_QM_INDICATOR_' + key);
+    }
+
+    function scriptState(properties, prefix, conditionKey, codeKey) {
+        var condition = Number(properties[conditionKey]);
+        var hidden = condition !== 2 && String(properties[codeKey] || '').trim() !== '';
+        var details = [];
+
+        if (condition === 1) {
+            var script = ((appScope.elementScripts || {})[prefix] || []).find(function (candidate) {
+                return String(candidate.id) === String(properties[prefix === 'submitted' ? 'submittedScriptId' : prefix + 'Id']);
+            });
+            details.push(label('LIBRARY_ACTIVE') + (script ? ': ' + String(script.title || script.name) : ''));
+        } else if (condition === 2) {
+            details.push(label('CUSTOM_ACTIVE'));
+        }
+
+        if (hidden) {
+            details.push(label('CUSTOM_INACTIVE'));
+        }
+
+        return { visible: condition > 0 || hidden, warning: hidden, details: details.join('; ') };
+    }
+
+    appScope.nodeIndicator = function (node, type) {
+        var properties = node?.properties || {};
+        var nodeClass = node ? appScope.getNodeClass(node) : '';
+        var element = nodeClass === 'bfQuickModeElementClass';
+
+        if (nodeClass === 'bfQuickModeRootClass' && (type === 'S' || type === 'P')) {
+            var formState = appScope.formIndicator(type);
+            if (formState) { return formState; }
+        }
+        if (type === 'P') { return { visible: false, warning: false, details: '' }; }
+
+        if (type === 'L') {
+            return { visible: element && Boolean(properties.logging), warning: false, details: label('STORAGE_ACTIVE') };
+        }
+        if (type === 'V') {
+            var validation = scriptState(element ? properties : {}, 'validation', 'validationCondition', 'validationCode');
+            if (element && properties.required) {
+                validation.visible = true;
+                validation.details = [Joomla.Text._('COM_BREEZINGFORMSNG_ELEMENT_VALIDATION_REQUIRED'), validation.details].filter(Boolean).join('; ');
+            }
+            validation.details = label('VALIDATION_ACTIVE') + ': ' + validation.details;
+            // A disabled custom validation alone is not an active validation.
+            if (validation.warning && !properties.required && !(Number(properties.validationCondition) > 0)) {
+                validation.details = label('CUSTOM_INACTIVE');
+            }
+            return validation;
+        }
+        var definitions = element
+            ? [['init', 'initCondition', 'initCode', 'INIT_SCRIPT'], ['action', 'actionCondition', 'actionCode', 'ACTION_SCRIPT']]
+            : nodeClass === 'bfQuickModeRootClass'
+                ? [['submitted', 'submittedScriptCondidtion', 'submittedScriptCode', 'SUBMITTED_SCRIPT']] : [];
+        var states = definitions.map(function (definition) {
+            var state = scriptState(properties, definition[0], definition[1], definition[2]);
+            state.details = state.visible ? label(definition[3]) + ': ' + state.details : '';
+            return state;
+        });
+        return {
+            visible: states.some(function (state) { return state.visible; }),
+            warning: states.some(function (state) { return state.warning; }),
+            details: states.map(function (state) { return state.details; }).filter(Boolean).join('; ')
+        };
+    };
+
+    // The parent tree item / tab button owns keyboard focus; badges are not nested controls.
+    function tooltip(host, text) {
+        if (!host) {
+            return;
+        }
+        host.title = text;
+        host.setAttribute('data-bf-indicator-tooltip', text);
+    }
+
+    // Real spans expose each state to assistive technology and mouse users.
+    appScope.syncTreeMarks = function (anchor, node, changeState) {
         if (!anchor) {
             return;
         }
 
         anchor.querySelectorAll('.bfng-tree-mark').forEach(function (mark) { mark.remove(); });
-        [
-            ['V', 'validation', appScope.nodeShowsValidationMark(node), 'COM_BREEZINGFORMSNG_QM_TREE_MARK_VALIDATION'],
-            ['S', 'script', appScope.nodeShowsScriptMark(node), 'COM_BREEZINGFORMSNG_QM_TREE_MARK_SCRIPT']
-        ].forEach(function (definition) {
-            if (!definition[2]) {
+        var descriptions = [];
+        var changed = changeState?.modified ?? anchor.classList?.contains('bfng-tree-modified');
+        var parentChanged = changeState?.parent ?? anchor.classList?.contains('bfng-tree-modified-parent');
+        if (changed || parentChanged) {
+            descriptions.push(Joomla.Text._(changed
+                ? 'COM_BREEZINGFORMSNG_QM_UNSAVED_CHANGES'
+                : 'COM_BREEZINGFORMSNG_QM_CONTAINS_UNSAVED_CHANGES'));
+        }
+        if (Number(node.properties?.validationCondition) === 2
+            && String(node.properties?.validationCode || '').trim() === '') {
+            descriptions.push(Joomla.Text._('COM_BREEZINGFORMSNG_QM_EMPTY_CUSTOM_VALIDATION'));
+        }
+        if (!(window.BFQMConfig && window.BFQMConfig.debugMode)) {
+            tooltip(anchor, descriptions.join('; '));
+            return;
+        }
+        [['V', 'validation'], ['S', 'script'], ['P', 'piece'], ['L', 'storage']].forEach(function (definition) {
+            var state = appScope.nodeIndicator(node, definition[0]);
+            if (!state.visible) {
                 return;
             }
 
             var mark = document.createElement('span');
-            var label = Joomla.Text._(definition[3]);
-
-            mark.className = 'bfng-tree-mark bfng-tree-mark--' + definition[1];
-            mark.textContent = definition[0];
-            mark.title = label;
-            mark.setAttribute('aria-label', label);
+            mark.className = 'bfng-tree-mark bfng-tree-mark--' + definition[1] + (state.warning ? ' bfng-indicator-warning' : '');
+            mark.textContent = definition[0] + (state.warning ? '!' : '');
+            mark.title = state.details;
+            mark.setAttribute('aria-label', state.details);
+            descriptions.push(state.details);
             anchor.appendChild(mark);
         });
+        tooltip(anchor, descriptions.join('; '));
     };
 
-    appScope.refreshScriptBadge = function () {
-        var badge = document.getElementById('bfScriptBadge');
-        var selected = appScope.selectedTreeElement;
-
+    function refreshBadge(id, type) {
+        var badge = document.getElementById(id);
         if (!badge) {
             return;
         }
-
-        var properties = selected && appScope.getNodeClass(selected) === 'bfQuickModeElementClass'
-            ? selected.properties || {}
-            : {};
-        var names = [['initCondition', 'bfInitScript'], ['actionCondition', 'bfActionScript']]
-            .filter(function (script) { return Number(properties[script[0]]) > 0; })
-            .map(function (script) {
-                return document.querySelector('#' + script[1] + ' legend').textContent.trim();
-            });
-
-        badge.hidden = names.length === 0;
-        badge.textContent = String(names.length);
-        badge.title = names.join(', ');
-        badge.setAttribute('aria-label', names.join(', '));
-    };
-
-    // The number of rules of the selected field (required, library or custom validation)
-    // on the Validation tab; the tooltip names them.
-    appScope.refreshValidationBadge = function () {
-        var badge = document.getElementById('bfValidationBadge');
         var selected = appScope.selectedTreeElement;
+        var state = appScope.nodeIndicator(selected && appScope.getNodeClass(selected) === 'bfQuickModeElementClass' ? selected : null, type);
+        badge.hidden = !state.visible;
+        badge.textContent = type + (state.warning ? '!' : '');
+        badge.classList.toggle('bfng-indicator-warning', state.warning);
+        badge.title = state.details;
+        badge.setAttribute('aria-label', state.details);
+        tooltip(badge.parentElement, state.visible ? state.details : '');
+    }
 
-        if (!badge) {
-            return;
-        }
+    appScope.refreshScriptBadge = function () { refreshBadge('bfScriptBadge', 'S'); };
+    appScope.refreshValidationBadge = function () { refreshBadge('bfValidationBadge', 'V'); };
+    appScope.refreshStorageBadge = function () { refreshBadge('bfStorageBadge', 'L'); };
 
-        var properties = selected && appScope.getNodeClass(selected) === 'bfQuickModeElementClass'
-            ? selected.properties || {}
-            : {};
-        var names = [];
-
-        if (properties.required) {
-            names.push(Joomla.Text._('COM_BREEZINGFORMSNG_ELEMENT_VALIDATION_REQUIRED'));
-        }
-
-        if (Number(properties.validationCondition) === 1) {
-            var script = ((appScope.elementScripts || {}).validation || []).find(function (candidate) {
-                return String(candidate.id) === String(properties.validationId);
-            });
-
-            names.push(script ? String(script.title || script.name) : Joomla.Text._('COM_BREEZINGFORMSNG_LIBRARY'));
-        } else if (Number(properties.validationCondition) === 2) {
-            names.push(Joomla.Text._('COM_BREEZINGFORMSNG_CUSTOM'));
-        }
-
-        badge.hidden = names.length === 0;
-        badge.textContent = String(names.length);
-        badge.title = names.join(', ');
-        badge.setAttribute('aria-label', names.join(', '));
+    appScope.refreshFormBadges = function () {
+        ['S', 'P'].forEach(function (type) {
+            var badge = document.getElementById(type === 'S' ? 'bfFormScriptBadge' : 'bfFormPieceBadge');
+            var state = appScope.formIndicator(type);
+            if (!badge || !state) { return; }
+            badge.hidden = !state.visible;
+            badge.textContent = type + (state.warning ? '!' : '');
+            badge.classList.toggle('bfng-indicator-warning', state.warning);
+            badge.title = state.details;
+            tooltip(badge.parentElement, state.visible ? state.details : '');
+        });
     };
 
     appScope.refreshModificationIndicators = function () {
         appScope.refreshHtmlModificationIndicators();
         appScope.refreshScriptBadge();
         appScope.refreshValidationBadge();
+        appScope.refreshStorageBadge();
+        appScope.refreshFormBadges();
         var instance = JQuery('#bfElementExplorer').jstree(true);
 
         if (!instance) {
@@ -239,11 +351,13 @@ export function installQuickmodeModificationIndicators(appScope, history) {
             if (element && element.children) {
                 var anchors = element.children('.jstree-anchor');
 
-                appScope.syncTreeMarks(anchors.get(0), node);
+                var modified = appScope.nodeIsModified(node, check)
+                    || (node === appScope.selectedTreeElement && history.isPanelEdited());
+                var parentModified = holdsChange(node);
+                appScope.syncTreeMarks(anchors.get(0), node, { modified: modified, parent: parentModified });
                 anchors
-                    .toggleClass('bfng-tree-modified', appScope.nodeIsModified(node, check)
-                        || (node === appScope.selectedTreeElement && history.isPanelEdited()))
-                    .toggleClass('bfng-tree-modified-parent', holdsChange(node))
+                    .toggleClass('bfng-tree-modified', modified)
+                    .toggleClass('bfng-tree-modified-parent', parentModified)
                     .toggleClass('bfng-tree-script', appScope.nodeShowsScriptMark(node));
             }
         });

@@ -37,6 +37,8 @@ $dashboardUrl = static fn (string $layout): string => Route::_(
 
 // Quick-access tiles: id, icon, title key, description key, target (a link, or the audit form).
 $maintenanceTiles = [
+    ['id' => 'bf-tools-hidden-validation', 'icon' => 'fa-wrench', 'title' => 'COM_BREEZINGFORMSNG_HIDDEN_VALIDATION_TITLE',
+        'desc' => 'COM_BREEZINGFORMSNG_HIDDEN_VALIDATION_DESC', 'url' => Route::_('index.php?option=com_breezingformsng&task=hiddenvalidation.display')],
     ['id' => 'bf-tools-audit', 'icon' => 'fa-wave-square', 'title' => 'COM_BREEZINGFORMSNG_ABOUT_AUDIT',
         'desc' => 'COM_BREEZINGFORMSNG_TOOLS_TILE_AUDIT_DESC', 'form' => 'bf-tools-audit-form', 'async' => true],
     ['id' => 'bf-tools-trash', 'icon' => 'fa-trash-can', 'title' => 'COM_BREEZINGFORMSNG_TOOLS_TRASH_TITLE',
