@@ -380,3 +380,46 @@ media/com_breezingformsng/css/
 ---
 
 *BreezingFormsNG — charte graphique v1.0 · `vcmb-cyclo/com_breezingformsng` · `main`*
+## Contrat fonctionnel consolidé — cycle 6.1.5 RC5 à RC8
+
+Ces exigences précisent les états de l'éditeur et la composition du tableau de bord. Elles prévalent sur les exemples visuels antérieurs pour ces écrans.
+
+### Indicateurs et conservation du code
+
+- Les onglets Validation et Scripts d'un élément affichent respectivement `V` et `S`, sans compteur numérique. Les onglets Scripts et Pièces du formulaire affichent `S` et `P`.
+- Une seule pastille est affichée par catégorie. Du code personnalisé conservé mais inactif donne priorité à `V!`, `S!` ou `P!`, même lorsqu'une fonction de bibliothèque est active. Choisir « Aucun » désactive l'exécution sans supprimer automatiquement le code saisi ; la conservation doit être vérifiée après enregistrement et rechargement.
+- Dans le panneau de droite, les pastilles ordinaires restent bleues dans tous les modes ; les avertissements sont orange à texte blanc. Les lettres utilisent une graisse normale et la même taille de police, y compris avec le point d'exclamation.
+- Dans l'arbre, les pastilles apparaissent uniquement en mode débogage : `V` vert, `S` bleu, `P` violet, `L` framboise à lettre blanche. L'arbre normal reste sans ces pastilles. `L` représente la case de stockage de la valeur en base de données, pas une connexion utilisateur ni un journal de diagnostic.
+- Les infobulles sont accessibles au survol et au focus clavier. Elles détaillent les fonctions et étapes configurées, actives comme inactives, y compris les états mixtes bibliothèque/code personnalisé.
+- Les points bruns de modification non enregistrée distinguent le nœud modifié lui-même (plein) de ses descendants modifiés (creux) ; leurs infobulles expliquent cette différence.
+
+### Interactions de l'éditeur
+
+- Après suppression dans l'arbre, le panneau de droite affiche la nouvelle sélection courante. La racine du formulaire n'affiche pas de flèche ; les niveaux suivants sont rapprochés.
+- Le menu contextuel permet de copier et coller une page ou un formulaire entier. L'option « Afficher les noms » reste disponible dans l'arbre.
+- Le champ Nombre propose les options Décimales et Pourcentage ; l'unité de pourcentage est annoncée aux lecteurs d'écran.
+- Les boutons radio et cases à cocher des scripts et écrans similaires suivent l'espacement des contrôles standard. Annuler et Rétablir sont masqués lorsqu'aucune action correspondante n'est disponible.
+- L'édition d'un script ou d'une pièce indique le nombre de formulaires utilisateurs. La réparation des validations de champs cachés conserve les modèles dont la valeur est nulle.
+
+### Tableau de bord et informations de version
+
+| Ordre | Catégorie | Ordre des tuiles |
+|---|---|---|
+| 1 | Paquets | Exporter, Importer, Gérer |
+| 2 | Développement | Scripts, Pièces, Intégrateur |
+| 3 | Maintenance | Audit, Corbeille, Journal |
+| 4 | Informations | Statistiques, Bibliothèques, MCP |
+| 5 | Outils | Validations de champs cachés, Exemples |
+
+- Les catégories utilisent une grille adaptative à trois colonnes sur grand écran. La hauteur des cartes suit leur contenu et s'uniformise dans chaque rangée ; aucune hauteur minimale globale démesurée ne doit créer de grands espaces vides. Les liens, compteurs et contrôles ACL de toutes les tuiles sont conservés.
+- Une fois dépliées, les informations de version occupent toute la largeur sous l'en-tête contenant le logo. Les quatre cartes Version, Création, Auteurs et Licence forment une seule rangée horizontale sur ordinateur, puis deux et une colonnes selon la largeur disponible.
+- Le bouton de repli, ses états ARIA et son utilisation au clavier sont conservés, de même que les informations de compilation UTC et les liens des auteurs et licences.
+- Le badge « Changed » de l'installateur utilise du texte blanc sur le bleu standard `#2f70b9`.
+- Les dates DOS des entrées ZIP suivent l'heure locale `Europe/Paris` ; les dates techniques du manifeste restent en UTC.
+- L'animation WebP Piranha reste déclenchée par cinq clics sur le logo. Chaque lecture repart du début, conserve la dernière image et se ferme à la demande par X ou Échap.
+
+### Recette à conserver
+
+La livraison suit le processus de pull request jusqu'à la fusion : CI verte obligatoire avant fusion ou publication stable. Après intégration dans `main`, supprimer les branches intégrées seulement après vérification de leur ascendance ou de l'équivalence de leurs changements. Conserver les tags, les fichiers et worktrees, ainsi que tout travail distinct non intégré ; la simple présence d'un commit ne justifie pas une suppression.
+
+Vérifier les états actifs/inactifs et leur persistance après enregistrement/rechargement, les droits autorisés/refusés, le clavier et les infobulles, les modes clair/sombre et la disposition mobile. Contrôler les deux références Windows (1920 × 1080 physiques, échelles 150 % et 125 %, en tenant compte du navigateur et de la barre des tâches). Cette liste est un contrat de recette, pas une déclaration de tests exécutés.

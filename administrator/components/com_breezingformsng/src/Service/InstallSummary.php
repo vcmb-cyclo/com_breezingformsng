@@ -22,7 +22,7 @@ final class InstallSummary
     private const CATEGORIES = [
         'security' => 'bg-danger',
         'addition' => 'bg-success',
-        'change' => 'bg-info text-dark',
+        'change' => 'bg-primary text-white',
         'fix' => 'bg-warning text-dark',
     ];
 
@@ -100,7 +100,8 @@ final class InstallSummary
 
             foreach (self::CATEGORIES as $category => $colour) {
                 foreach ($notes[$category] ?? [] as $item) {
-                    $html .= '<li class="mb-1"><span class="badge ' . $colour . ' me-2">'
+                    $html .= '<li class="mb-1"><span class="badge ' . $colour . ' me-2"'
+                        . ($category === 'change' ? ' style="color:#fff!important;background-color:#2f70b9!important"' : '') . '>'
                         . $t(strtoupper($category)) . '</span><span lang="en">' . $escape($item) . '</span></li>';
                 }
             }

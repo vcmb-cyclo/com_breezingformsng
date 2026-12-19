@@ -2,6 +2,21 @@
 
 Historical GitHub prerelease notes: [6.1.0 RCs](docs/release-archive/6.1.0-RC.md) and [6.1.1 RCs](docs/release-archive/6.1.1-RC.md). The Git tags remain available for code comparisons.
 
+## 6.1.5-RC8
+
+### Changed
+
+- Display expanded release information in a full-width row below the dashboard header.
+- Reorder dashboard sections and tiles, with Packages first and Tools last, and use compact cards that fit their content.
+- Show the installer Changed badge with white text on the standard blue background.
+
+## 6.1.5-RC7
+
+### Changed
+
+- Reorder dashboard sections and tiles, with Packages first and Tools last, and use compact cards that fit their content.
+- Show the installer Changed badge with white text on the standard blue background.
+
 ## 6.1.5-RC6
 
 ### Added

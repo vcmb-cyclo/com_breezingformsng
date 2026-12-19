@@ -22,16 +22,17 @@
    Only Atum variables, so both color schemes follow the template. */
 .bf-tiles {
     display: grid;
-    gap: 1rem;
-    grid-template-columns: repeat(auto-fit, minmax(min(12rem, 100%), 1fr));
+    gap: .65rem;
+    grid-template-columns: repeat(auto-fill, minmax(max(min(14rem, 100%), calc((100% - 1.3rem) / 3)), 1fr));
 }
 
-/* Information: at most four columns, so that its boxes are as wide as those of the packages.
+/* Information: at most three columns, so that its boxes are as wide as those of the packages.
    The libraries lists unfold under the boxes, across the whole width. */
 #bf-tools-information .bf-tiles {
-    grid-template-columns: repeat(auto-fill, minmax(max(min(12rem, 100%), calc((100% - 3rem) / 4)), 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(max(min(14rem, 100%), calc((100% - 1.3rem) / 3)), 1fr));
 }
-#bf-tools-information .bf-libraries {
+#bf-tools-information .bf-libraries,
+#bf-tools-utilities .bf-libraries {
     display: contents;
 }
 #bf-libraries-collapse {
@@ -42,7 +43,7 @@
    on a narrow screen the text goes under the title. */
 .bf-section-head {
     align-items: baseline;
-    column-gap: 1rem;
+    column-gap: .65rem;
     display: flex;
     flex-wrap: wrap;
     justify-content: space-between;
@@ -67,10 +68,6 @@
 .row.g-3:has(#bf-tools-maintenance) > [class*="col-"] {
     display: contents !important;
 }
-.row.g-3:has(#bf-tools-maintenance) #bf-tools-maintenance { order: 1; }
-.row.g-3:has(#bf-tools-maintenance) #bf-tools-development { order: 2; }
-.row.g-3:has(#bf-tools-maintenance) #bf-tools-packages { order: 3; }
-.row.g-3:has(#bf-tools-maintenance) #bf-tools-information { order: 4; }
 
 .bf-tile {
     background: var(--template-bg-light);
@@ -83,10 +80,11 @@
     font: inherit;
     gap: 0.35rem 0.6rem;
     grid-template-columns: auto minmax(0, 1fr) auto; /* icon, title, badge on one line */
-    padding: 1rem;
+    padding: .7rem;
     text-align: start;
     text-decoration: none;
     width: 100%;
+    box-sizing: border-box;
 }
 
 [data-bs-theme="dark"] .bf-tile {
@@ -102,7 +100,7 @@
 
 .bf-tile__icon {
     color: var(--template-link-hover-color);
-    font-size: 1.5rem;
+    font-size: 1.25rem;
     grid-area: 1 / 1;
 }
 

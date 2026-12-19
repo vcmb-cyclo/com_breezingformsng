@@ -663,6 +663,7 @@ HTMLHelper::_('bootstrap.collapse');
             </span>
         </div>
 
+    </div>
         <div id="bf-about-version-collapse" class="collapse">
             <div class="bf-about-version-accordion-body">
                 <div class="bf-about-version-card">
@@ -689,7 +690,6 @@ HTMLHelper::_('bootstrap.collapse');
                     </div>
                 </div>
         </div>
-    </div>
     </div>
     </div>
 
