@@ -49,6 +49,7 @@ export default [
             'media/com_breezingformsng/js/admin/quickmode-tree-model.js',
             'media/com_breezingformsng/js/admin/quickmode-history.js',
             'media/com_breezingformsng/js/admin/quickmode-clipboard.js',
+            'media/com_breezingformsng/js/admin/quickmode-fragment-transfer.js',
             'media/com_breezingformsng/js/admin/quickmode-modification-indicators.js',
             'media/com_breezingformsng/js/admin/quickmode-tree-view.js',
             'media/com_breezingformsng/js/admin/quickmode-search.js',

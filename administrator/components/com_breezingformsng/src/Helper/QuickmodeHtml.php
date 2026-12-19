@@ -22,6 +22,7 @@ use Joomla\CMS\Component\ComponentHelper;
 use Joomla\CMS\Language\LanguageHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Session\Session;
+use Vcmb\Component\BreezingformsNG\Administrator\Service\AreaAccess;
 use Vcmb\Component\BreezingformsNG\Administrator\Service\FormVersioning;
 
 require_once JPATH_SITE . '/administrator/components/com_breezingformsng/libraries/crosstec/functions/helpers.php';
@@ -103,6 +104,7 @@ final class QuickmodeHtml
             'lang' => $languageCode,
             'formId' => $formId,
             'debugMode' => $debugMode,
+            'canEditCode' => AreaAccess::isAllowed(Factory::getApplication()->getIdentity(), AreaAccess::CODE),
             'formIndicators' => $optionsForm === null ? [] : FormsAdvancedOptionsHtml::indicatorValues($optionsForm),
             'formName' => $formName,
             'formTitle' => $formTitle,
