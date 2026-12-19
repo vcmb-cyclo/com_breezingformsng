@@ -519,6 +519,10 @@ export function initializeQuickmodeTreeController(appScope) {
             return false;
         }
 
+        // The tree is drawn again after a paste, which takes the focus away: give it back, so
+        // that Ctrl+V can be pressed again.
+        var hadFocus = document.getElementById('bfElementExplorer').contains(document.activeElement);
+
         appScope.history.commitCurrent();
         parts.forEach(function (part) {
             appScope.insertElementInto(part, target, keepNames);
@@ -529,51 +533,63 @@ export function initializeQuickmodeTreeController(appScope) {
             appScope.treeModel.renumberPages(BFQMConfig.labels['COM_BREEZINGFORMSNG_PAGE']);
         }
 
-        appScope.refreshTree();
+        appScope.refreshTree(function () {
+            var anchor = hadFocus && document.getElementById(target.attributes.id + '_anchor');
+
+            if (anchor) {
+                anchor.focus();
+            }
+        });
 
         return true;
     }
 
     // Paste: the fragment in the system clipboard (copied on this site or another), else the
     // copy kept by this site, else a window with a field when the browser does not let the
-    // page read the clipboard.
+    // page read the clipboard. The menu reads the clipboard, which some browsers confirm with a
+    // small button; Ctrl+V on the tree is given the text without it.
     function pasteFromMenu(target) {
         readSystemClipboard().then(function (text) {
-            var local = clipboard.read();
-
-            if (text === null) {
-                // The page cannot read the clipboard: the copy of this site, else the field.
-                if (!local) {
-                    openPasteField(target);
-                } else if (!pasteNode(target, local.node, !local.sameForm)) {
-                    showPasteError('ERROR_HERE');
-                }
-
-                return;
-            }
-
-            var result = parseFragment(text, { canEditCode: Boolean(BFQMConfig.canEditCode) });
-
-            if (!result.error && !(systemCopyFailed && local)) {
-                pasteFragment(target, result);
-
-                return;
-            }
-
-            if (local) {
-                if (!pasteNode(target, local.node, !local.sameForm)) {
-                    showPasteError('ERROR_HERE');
-                }
-
-                return;
-            }
-
-            if (result.error === 'empty-fragment') {
-                showPasteReport(result.report);
-            } else {
-                showPasteError(String(text).trim() === '' ? 'NOTHING' : 'ERROR_' + errorCode(result.error));
-            }
+            pasteText(target, text);
         });
+    }
+
+    // text is null when the clipboard could not be read.
+    function pasteText(target, text) {
+        var local = clipboard.read();
+
+        if (text === null) {
+            // The page cannot read the clipboard: the copy of this site, else the field.
+            if (!local) {
+                openPasteField(target);
+            } else if (!pasteNode(target, local.node, !local.sameForm)) {
+                showPasteError('ERROR_HERE');
+            }
+
+            return;
+        }
+
+        var result = parseFragment(text, { canEditCode: Boolean(BFQMConfig.canEditCode) });
+
+        if (!result.error && !(systemCopyFailed && local)) {
+            pasteFragment(target, result);
+
+            return;
+        }
+
+        if (local) {
+            if (!pasteNode(target, local.node, !local.sameForm)) {
+                showPasteError('ERROR_HERE');
+            }
+
+            return;
+        }
+
+        if (result.error === 'empty-fragment') {
+            showPasteReport(result.report);
+        } else {
+            showPasteError(String(text).trim() === '' ? 'NOTHING' : 'ERROR_' + errorCode(result.error));
+        }
     }
 
     function pasteFragment(target, result) {
@@ -741,6 +757,20 @@ export function initializeQuickmodeTreeController(appScope) {
         appScope.refreshModificationIndicators();
     });
     JQuery('#bfUndoButton').on('click', function () { history.undo(); });
+    // Ctrl+V with the focus in the tree pastes where the selection is; the browser hands the
+    // text over without asking. Outside a text field the browser aims the event at the page, not
+    // at the focused element, so it is listened to on the document and the focus decides.
+    document.addEventListener('paste', function (event) {
+        var explorer = document.getElementById('bfElementExplorer');
+
+        if (!appScope.selectedTreeElement || document.getElementById('bfQuickModeWrapper').inert
+            || !explorer.contains(document.activeElement)) {
+            return;
+        }
+
+        event.preventDefault();
+        pasteText(appScope.selectedTreeElement, event.clipboardData.getData('text/plain'));
+    });
     // A text field the history does not record keeps the undo of the
     // browser, so do the dialogs and the Options tab.
     var historyOwnsShortcut = function (target) {
