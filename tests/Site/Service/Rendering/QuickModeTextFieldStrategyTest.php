@@ -94,6 +94,33 @@ final class QuickModeTextFieldStrategyTest extends TestCase
 
         self::assertStringNotContainsString('%', $plain);
         self::assertStringContainsString('value="25"', $percent);
-        self::assertMatchesRegularExpression('#/><span class="bfng-number-percent"[^>]*>%</span>#', $percent);
+        self::assertStringNotContainsString('aria-describedby', $plain);
+        self::assertStringContainsString('aria-describedby="ff_elem16_percent"', $percent);
+        self::assertMatchesRegularExpression(
+            '#/><span id="ff_elem16_percent" class="bfng-number-percent"[^>]*>%</span>#',
+            $percent
+        );
+        self::assertStringNotContainsString('aria-hidden', $percent);
+    }
+
+    public function testPercentagePreservesExistingDescriptionsInEitherAttributeFragment(): void
+    {
+        $strategy = new QuickModeTextFieldStrategy();
+        $field = ['bfName' => 'rate', 'dbId' => 17, 'value' => '25', 'percent' => true];
+
+        foreach (['"', "'"] as $quote) {
+            $description = 'aria-describedby=' . $quote . 'help error' . $quote . ' ';
+            foreach ([[$description, ''], ['', $description]] as [$before, $after]) {
+                $html = $strategy->numberInput($field, 'en-GB', 'ff_elem', $before, $after);
+
+                self::assertSame(1, substr_count($html, 'aria-describedby='));
+                self::assertStringContainsString(
+                    'aria-describedby=' . $quote . 'help error ff_elem17_percent' . $quote,
+                    $html
+                );
+                self::assertStringContainsString('id="ff_elem17_percent"', $html);
+                self::assertStringNotContainsString('aria-hidden', $html);
+            }
+        }
     }
 }

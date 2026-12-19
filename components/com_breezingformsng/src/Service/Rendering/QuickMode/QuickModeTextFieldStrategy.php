@@ -82,13 +82,30 @@ final class QuickModeTextFieldStrategy
             ? $lengthAttribute . '="' . intval($field['maxLength']) . '" '
             : '';
 
+        $attributes = $attributesBeforeLength . $length . $attributesAfterLength;
+        $percentId = 'ff_elem' . (int) $field['dbId'] . '_percent';
+        if (!empty($field['percent'])) {
+            // Keep any help/error descriptions already attached by the renderer.
+            $attributes = preg_replace_callback(
+                '/\baria-describedby\s*=\s*([\'"])(.*?)\1/i',
+                static fn (array $match): string => 'aria-describedby=' . $match[1]
+                    . trim($match[2] . ' ' . $percentId) . $match[1],
+                $attributes,
+                1,
+                $descriptionCount
+            );
+            if ($descriptionCount === 0) {
+                $attributes .= ' aria-describedby="' . $percentId . '" ';
+            }
+        }
+
         $input = (new QuickModeInputBuilder())->build(
             $class,
             !empty($field['range']) ? 'range' : 'number',
             (string) $field['bfName'],
             (string) ($field['value'] ?? ''),
             (int) $field['dbId'],
-            $attributesBeforeLength . $length . $attributesAfterLength,
+            $attributes,
             (string) ($field['placeholder'] ?? ''),
             $includeBounds
                 ? ' step="' . $this->step($field) . '" max="' . ($field['max'] ?? '')
@@ -102,7 +119,7 @@ final class QuickModeTextFieldStrategy
         }
 
         return rtrim($input, "\n")
-            . '<span class="bfng-number-percent" style="margin-inline-start:.35em" aria-hidden="true">%</span>'
+            . '<span id="' . $percentId . '" class="bfng-number-percent" style="margin-inline-start:.35em">%</span>'
             . "\n";
     }
 
