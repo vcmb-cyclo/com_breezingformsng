@@ -2,6 +2,27 @@
 
 Historical GitHub prerelease notes: [6.1.0 RCs](docs/release-archive/6.1.0-RC.md) and [6.1.1 RCs](docs/release-archive/6.1.1-RC.md). The Git tags remain available for code comparisons.
 
+## 6.1.5-RC5
+
+### Changed
+
+- Replace element Validation and Scripts tab counts with V/S indicators, highlight retained inactive custom code with orange V!/S! badges, and explain mixed active/inactive states in tooltips.
+- Keep tree indicators in debug mode only, add a database-storage marker, and clarify solid/hollow unsaved-change dot tooltips.
+- Use regular lettering for warning indicators and white database-storage markers on a distinct raspberry background in the debug tree.
+- Replace form Scripts and Pieces tab counts with S/P indicators and detailed tooltips for each configured execution stage.
+- Highlight retained inactive custom scripts and pieces with orange S!/P! indicators, including when a library entry is active.
+- Show form script and piece indicators in the debug tree while keeping the normal tree uncluttered.
+
+## 6.1.5-RC4
+
+### Changed
+
+- Improve warning badge readability with bold white lettering on strong orange, distinguish database-storage markers with light turquoise, and clarify unsaved-change dot tooltips.
+- Replace element Validation and Scripts tab counts with V/S indicators and explanatory tooltips.
+- Highlight retained inactive custom validation and script code with a single orange V!/S! indicator, including when a library script is active.
+- Keep tree indicators in debug mode only, with distinct validation, script and database-storage markers; show a storage indicator on the Advanced tab when enabled.
+- Preserve custom code and database-storage settings when switching script modes.
+
 ## 6.1.5-RC3
 
 ### Added

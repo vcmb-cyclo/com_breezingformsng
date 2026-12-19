@@ -31,6 +31,61 @@ use Vcmb\Component\BreezingformsNG\Site\Service\Notification\MailTemplateResolve
  */
 final class FormsAdvancedOptionsHtml
 {
+    /** @return array<string, int|string> */
+    public static function indicatorValues(\stdClass $form): array
+    {
+        $values = [];
+        foreach (['script1', 'script2', 'piece1', 'piece2', 'piece3', 'piece4'] as $slot) {
+            $values[$slot . 'cond'] = (int) ($form->{$slot . 'cond'} ?? 0);
+            $values[$slot . 'code'] = (string) ($form->{$slot . 'code'} ?? '');
+        }
+
+        return $values;
+    }
+
+    /** @return array{visible: bool, warning: bool, details: string} */
+    public static function executionIndicator(\stdClass $form, string $type): array
+    {
+        $slots = $type === 'P'
+            ? ['piece1' => 'PIECE_BEFORE', 'piece2' => 'PIECE_AFTER', 'piece3' => 'PIECE_BEGIN_SUBMIT', 'piece4' => 'PIECE_END_SUBMIT']
+            : ['script1' => 'SCRIPT_INIT', 'script2' => 'SCRIPT_SUBMITTED'];
+        $visible = false;
+        $warning = false;
+        $details = [];
+        foreach ($slots as $slot => $label) {
+            $condition = (int) ($form->{$slot . 'cond'} ?? 0);
+            $hidden = $condition !== 2 && trim((string) ($form->{$slot . 'code'} ?? '')) !== '';
+            $states = [];
+            if ($condition > 0) {
+                $key = $condition === 1
+                    ? ($type === 'P' ? 'LIBRARY_PIECE_ACTIVE' : 'LIBRARY_ACTIVE')
+                    : ($type === 'P' ? 'CUSTOM_PIECE_ACTIVE' : 'CUSTOM_ACTIVE');
+                $states[] = Text::_('COM_BREEZINGFORMSNG_QM_INDICATOR_' . $key);
+            }
+            if ($hidden) {
+                $states[] = Text::_('COM_BREEZINGFORMSNG_QM_INDICATOR_CUSTOM_INACTIVE');
+            }
+            if ($states !== []) {
+                $details[] = Text::_('COM_BREEZINGFORMSNG_FORMS_' . $label) . ': ' . implode('; ', $states);
+            }
+            $visible = $visible || $condition > 0 || $hidden;
+            $warning = $warning || $hidden;
+        }
+
+        return ['visible' => $visible, 'warning' => $warning, 'details' => implode('; ', $details)];
+    }
+
+    /** Render one state badge, retaining an empty hidden span for live updates. */
+    public static function executionBadge(\stdClass $form, string $type): string
+    {
+        $state = self::executionIndicator($form, $type);
+        $id = $type === 'P' ? 'bfFormPieceBadge' : 'bfFormScriptBadge';
+
+        return ' <span id="' . $id . '" class="bfng-tab-count' . ($state['warning'] ? ' bfng-indicator-warning' : '')
+            . '" title="' . htmlspecialchars($state['details'], ENT_QUOTES, 'UTF-8') . '"'
+            . ($state['visible'] ? '' : ' hidden') . '>' . $type . ($state['warning'] ? '!' : '') . '</span>';
+    }
+
     /**
      * @return array<string, int>
      */
