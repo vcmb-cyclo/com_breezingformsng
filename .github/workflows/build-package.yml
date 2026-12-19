@@ -87,6 +87,9 @@ jobs:
         run: git ls-files -z '*.xml' | xargs -0 xmllint --noout
 
       - name: Check version consistency
+        # Development branches may retain an earlier package version while
+        # main's update stream tracks releases published from versioned tags.
+        if: startsWith(github.ref, 'refs/tags/v')
         run: |
           manifest_version="$(grep -oPm1 '(?<=<version>)[^<]+' breezingformsng.xml)"
           update_version="$(grep -oPm1 '(?<=<version>)[^<]+' com_breezingformsng_update.xml)"
@@ -390,14 +393,14 @@ jobs:
           fi
 
   e2e:
-    name: Browser journeys (shard ${{ matrix.shard }}/4)
+    name: Browser journeys (shard ${{ matrix.shard }}/6)
     needs: package
     runs-on: ubuntu-latest
     timeout-minutes: 20
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3, 4]
+        shard: [1, 2, 3, 4, 5, 6]
 
     steps:
       - name: Checkout repository
@@ -427,7 +430,7 @@ jobs:
           npx playwright install --with-deps chromium
 
       - name: Run the browser journeys
-        run: scripts/joomla-e2e.sh "$(ls build/*.zip)" --shard=${{ matrix.shard }}/4
+        run: scripts/joomla-e2e.sh "$(ls build/*.zip)" --shard=${{ matrix.shard }}/6
 
       - name: Upload the journey traces
         if: failure()

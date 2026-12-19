@@ -112,11 +112,15 @@ $debugMode = (bool) ($debugMode ?? false);
                                                     for="bfSubmitIncludeYes">
                                                     <?php echo Text::_('COM_BREEZINGFORMSNG_FORM_SUBMIT_INCLUDE'); ?>
                                                 </label>
-                                                <input checked="checked" type="radio" name="bfSubmitInclude" value=""
+                                                <span class="form-check form-check-inline">
+                                                    <input class="form-check-input" checked="checked" type="radio" name="bfSubmitInclude" value=""
                                                     id="bfSubmitIncludeYes" />
-                                                <?php echo Text::_('COM_BREEZINGFORMSNG_YES'); ?>
-                                                <input type="radio" name="bfSubmitInclude" value="" id="bfSubmitIncludeNo" />
-                                                <?php echo Text::_('COM_BREEZINGFORMSNG_NO'); ?>
+                                                    <label class="form-check-label" for="bfSubmitIncludeYes"><?php echo Text::_('COM_BREEZINGFORMSNG_YES'); ?></label>
+                                                </span>
+                                                <span class="form-check form-check-inline">
+                                                    <input class="form-check-input" type="radio" name="bfSubmitInclude" value="" id="bfSubmitIncludeNo" />
+                                                    <label class="form-check-label" for="bfSubmitIncludeNo"><?php echo Text::_('COM_BREEZINGFORMSNG_NO'); ?></label>
+                                                </span>
                                             </div>
                                             <div class="bfPropertyWrap bfng-field">
                                                 <label class="bfPropertyLabel bfng-field__label"
@@ -145,11 +149,15 @@ $debugMode = (bool) ($debugMode ?? false);
                                                     for="bfPagingIncludeYes">
                                                     <?php echo Text::_('COM_BREEZINGFORMSNG_FORM_PAGING_INCLUDE'); ?>
                                                 </label>
-                                                <input checked="checked" type="radio" name="bfPagingInclude" value=""
+                                                <span class="form-check form-check-inline">
+                                                    <input class="form-check-input" checked="checked" type="radio" name="bfPagingInclude" value=""
                                                     id="bfPagingIncludeYes" />
-                                                <?php echo Text::_('COM_BREEZINGFORMSNG_YES'); ?>
-                                                <input type="radio" name="bfPagingInclude" value="" id="bfPagingIncludeNo" />
-                                                <?php echo Text::_('COM_BREEZINGFORMSNG_NO'); ?>
+                                                    <label class="form-check-label" for="bfPagingIncludeYes"><?php echo Text::_('COM_BREEZINGFORMSNG_YES'); ?></label>
+                                                </span>
+                                                <span class="form-check form-check-inline">
+                                                    <input class="form-check-input" type="radio" name="bfPagingInclude" value="" id="bfPagingIncludeNo" />
+                                                    <label class="form-check-label" for="bfPagingIncludeNo"><?php echo Text::_('COM_BREEZINGFORMSNG_NO'); ?></label>
+                                                </span>
                                             </div>
                                             <div class="bfPropertyWrap bfng-field">
                                                 <label class="bfPropertyLabel bfng-field__label"
@@ -199,11 +207,15 @@ $debugMode = (bool) ($debugMode ?? false);
                                                     for="bfCancelIncludeYes">
                                                     <?php echo Text::_('COM_BREEZINGFORMSNG_FORM_CANCEL_INCLUDE'); ?>
                                                 </label>
-                                                <input checked="checked" type="radio" name="bfCancelInclude" value=""
+                                                <span class="form-check form-check-inline">
+                                                    <input class="form-check-input" checked="checked" type="radio" name="bfCancelInclude" value=""
                                                     id="bfCancelIncludeYes" />
-                                                <?php echo Text::_('COM_BREEZINGFORMSNG_YES'); ?>
-                                                <input type="radio" name="bfCancelInclude" value="" id="bfCancelIncludeNo" />
-                                                <?php echo Text::_('COM_BREEZINGFORMSNG_NO'); ?>
+                                                    <label class="form-check-label" for="bfCancelIncludeYes"><?php echo Text::_('COM_BREEZINGFORMSNG_YES'); ?></label>
+                                                </span>
+                                                <span class="form-check form-check-inline">
+                                                    <input class="form-check-input" type="radio" name="bfCancelInclude" value="" id="bfCancelIncludeNo" />
+                                                    <label class="form-check-label" for="bfCancelIncludeNo"><?php echo Text::_('COM_BREEZINGFORMSNG_NO'); ?></label>
+                                                </span>
                                             </div>
                                             <div class="bfPropertyWrap bfng-field">
                                                 <label class="bfPropertyLabel bfng-field__label"

@@ -36,24 +36,30 @@ use Joomla\CMS\Language\Text;
                                                         <?php echo Text::_('COM_BREEZINGFORMSNG_ELEMENT_VALIDATION_LABEL'); ?>
                                                     </label>
                                                     <?php echo Text::_('COM_BREEZINGFORMSNG_TYPE') ?>:
-                                                    <input
+                                                    <span class="form-check form-check-inline">
+                                                        <input
                                                         onclick="JQuery('#bfValidationScriptFlags').css('display', 'none');
                                                                             JQuery('#bfValidationScriptLibrary').css('display', 'none');JQuery('#bfValidationScriptCustom').css('display', 'none');"
                                                         type="radio" name="validationType" id="bfValidationTypeNone"
-                                                        class="bfValidationType" value="0" />
-                                                    <?php echo Text::_('COM_BREEZINGFORMSNG_NONE') ?>
-                                                    <input
+                                                        class="form-check-input bfValidationType" value="0" />
+                                                        <label class="form-check-label" for="bfValidationTypeNone"><?php echo Text::_('COM_BREEZINGFORMSNG_NONE') ?></label>
+                                                    </span>
+                                                    <span class="form-check form-check-inline">
+                                                        <input
                                                         onclick="JQuery('#bfValidationScriptFlags').css('display', '');
                                                                             JQuery('#bfValidationScriptLibrary').css('display', '');JQuery('#bfValidationScriptCustom').css('display', 'none');"
                                                         type="radio" name="validationType" id="bfValidationTypeLibrary"
-                                                        class="bfValidationType" value="1" />
-                                                    <?php echo Text::_('COM_BREEZINGFORMSNG_LIBRARY') ?>
-                                                    <input
+                                                        class="form-check-input bfValidationType" value="1" />
+                                                        <label class="form-check-label" for="bfValidationTypeLibrary"><?php echo Text::_('COM_BREEZINGFORMSNG_LIBRARY') ?></label>
+                                                    </span>
+                                                    <span class="form-check form-check-inline">
+                                                        <input
                                                         onclick="JQuery('#bfValidationScriptFlags').css('display', '');JQuery('#bfValidationScriptLibrary').css('display', 'none');
                                                                             JQuery('#bfValidationScriptCustom').css('display', '');"
                                                         type="radio" name="validationType" id="bfValidationTypeCustom"
-                                                        class="bfValidationType" value="2" />
-                                                    <?php echo Text::_('COM_BREEZINGFORMSNG_CUSTOM') ?>
+                                                        class="form-check-input bfValidationType" value="2" />
+                                                        <label class="form-check-label" for="bfValidationTypeCustom"><?php echo Text::_('COM_BREEZINGFORMSNG_CUSTOM') ?></label>
+                                                    </span>
                                                 </div>
 
                                                 <div id="bfValidationScriptFlags" style="display:none">
@@ -90,7 +96,8 @@ use Joomla\CMS\Language\Text;
                                                             <?php echo Text::_('COM_BREEZINGFORMSNG_SCRIPT') ?>
                                                             :
                                                         </span><br /> <select id="bfValidationScriptSelection"></select>
-                                                        <div class="form-check mt-2">
+                                                        <div class="form-check mt-2"
+                                                            title="<?php echo bf_tooltipText(Text::_('COM_BREEZINGFORMSNG_QM_VALIDATION_EXTENDED_MODE_DESC')); ?>">
                                                             <input class="form-check-input" type="checkbox" id="bfValidationScriptExtended">
                                                             <label class="form-check-label" for="bfValidationScriptExtended"><?php echo Text::_('COM_BREEZINGFORMSNG_QM_VALIDATION_EXTENDED_MODE'); ?></label>
                                                         </div>

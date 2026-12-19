@@ -309,6 +309,8 @@ import { JoomlaEditor } from 'editor-api';
             mdata.required = JQuery('#bfElementValidationRequired').prop('checked');
 
             mdata.step = JQuery('#bfElementNumberInputAdvancedStep').val();
+            mdata.decimals = JQuery('#bfElementNumberInputAdvancedDecimals').val();
+            mdata.percent = JQuery('#bfElementNumberInputAdvancedPercent').prop('checked');
             mdata.min = JQuery('#bfElementNumberInputAdvancedMin').val();
             mdata.max = JQuery('#bfElementNumberInputAdvancedMax').val();
 
@@ -357,6 +359,8 @@ import { JoomlaEditor } from 'editor-api';
             JQuery('#bfElementTypeNumberInputIcon').val(mdata.icon);
 
             JQuery('#bfElementNumberInputAdvancedStep').val(mdata.step);
+            JQuery('#bfElementNumberInputAdvancedDecimals').val(mdata.decimals);
+            JQuery('#bfElementNumberInputAdvancedPercent').prop('checked', Boolean(mdata.percent));
             JQuery('#bfElementNumberInputAdvancedMin').val(mdata.min);
             JQuery('#bfElementNumberInputAdvancedMax').val(mdata.max);
         };

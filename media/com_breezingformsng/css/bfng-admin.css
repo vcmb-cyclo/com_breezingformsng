@@ -309,6 +309,16 @@ joomla-toolbar-button[task="save"] { position: relative; overflow: visible; }
   color: var(--bfng-accent-700);
   font-weight: 600;
 }
+/* The form level is always open: its expand/collapse arrow and connector add
+   nothing and cost a column of width. */
+#bfElementExplorer > .jstree-container-ul > .jstree-node > .jstree-ocl {
+  display: none;
+}
+/* The levels below start where the form's icon does: take back the indent
+   the hidden arrow used to justify (one jsTree node step, 24px). */
+#bfElementExplorer > .jstree-container-ul > .jstree-node > .jstree-children {
+  margin-left: -24px;
+}
 /* Unsaved change: a dot right after the name (and after the debug "S"), drawn
    as a background so the row keeps its own colours. A parent of a changed
    node gets a lighter, hollow dot. */
@@ -1410,4 +1420,10 @@ body:has(#bfQuickModeWrapper) > .tooltip { pointer-events: none; }
     min-width: 0;
     vertical-align: middle;
   }
+}
+
+/* Scripts tab: the entry and action checkboxes sat glued to their label and to
+   the next choice, unlike the radio choices (form-check-inline). */
+#fragment-5 :is(.bfInitFormEntryLabel, .bfActionLabel) {
+  margin-inline: .35em 1.25em;
 }

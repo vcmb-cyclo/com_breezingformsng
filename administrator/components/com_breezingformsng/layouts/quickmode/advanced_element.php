@@ -91,6 +91,22 @@ use Joomla\CMS\Language\Text;
                                                 </div>
                                                 <div class="bfPropertyWrap bfng-field">
                                                     <label class="bfPropertyLabel bfng-field__label"
+                                                        title="<?php echo bf_tooltipText(Text::_('COM_BREEZINGFORMSNG_QM_NUMBER_INPUT_DECIMALS_TOOLTIP')); ?>"
+                                                        for="bfElementNumberInputAdvancedDecimals">
+                                                        <?php echo Text::_('COM_BREEZINGFORMSNG_QM_NUMBER_INPUT_DECIMALS'); ?>
+                                                    </label>
+                                                    <input type="text" value="" id="bfElementNumberInputAdvancedDecimals" />
+                                                </div>
+                                                <div class="bfPropertyWrap bfng-field">
+                                                    <label class="bfPropertyLabel bfng-field__label"
+                                                        title="<?php echo bf_tooltipText(Text::_('COM_BREEZINGFORMSNG_QM_NUMBER_INPUT_PERCENT_TOOLTIP')); ?>"
+                                                        for="bfElementNumberInputAdvancedPercent">
+                                                        <?php echo Text::_('COM_BREEZINGFORMSNG_QM_NUMBER_INPUT_PERCENT'); ?>
+                                                    </label>
+                                                    <input type="checkbox" value="" id="bfElementNumberInputAdvancedPercent" />
+                                                </div>
+                                                <div class="bfPropertyWrap bfng-field">
+                                                    <label class="bfPropertyLabel bfng-field__label"
                                                         title="<?php echo bf_tooltipText(Text::_('COM_BREEZINGFORMSNG_QM_NUMBER_INPUT_MIN_TOOLTIP')); ?>"
                                                         for="bfElementNumberInputAdvancedMin">
                                                         <?php echo Text::_('COM_BREEZINGFORMSNG_QM_NUMBER_INPUT_MIN'); ?>

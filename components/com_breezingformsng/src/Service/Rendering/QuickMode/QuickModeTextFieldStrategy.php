@@ -82,19 +82,64 @@ final class QuickModeTextFieldStrategy
             ? $lengthAttribute . '="' . intval($field['maxLength']) . '" '
             : '';
 
-        return (new QuickModeInputBuilder())->build(
+        $attributes = $attributesBeforeLength . $length . $attributesAfterLength;
+        $percentId = 'ff_elem' . (int) $field['dbId'] . '_percent';
+        if (!empty($field['percent'])) {
+            // Keep any help/error descriptions already attached by the renderer.
+            $attributes = preg_replace_callback(
+                '/\baria-describedby\s*=\s*([\'"])(.*?)\1/i',
+                static fn (array $match): string => 'aria-describedby=' . $match[1]
+                    . trim($match[2] . ' ' . $percentId) . $match[1],
+                $attributes,
+                1,
+                $descriptionCount
+            ) ?? throw new \LogicException('Unable to attach the percentage description.');
+            if ($descriptionCount === 0) {
+                $attributes .= ' aria-describedby="' . $percentId . '" ';
+            }
+        }
+
+        $input = (new QuickModeInputBuilder())->build(
             $class,
             !empty($field['range']) ? 'range' : 'number',
             (string) $field['bfName'],
             (string) ($field['value'] ?? ''),
             (int) $field['dbId'],
-            $attributesBeforeLength . $length . $attributesAfterLength,
+            $attributes,
             (string) ($field['placeholder'] ?? ''),
             $includeBounds
-                ? ' step="' . ($field['step'] ?? '') . '" max="' . ($field['max'] ?? '')
+                ? ' step="' . $this->step($field) . '" max="' . ($field['max'] ?? '')
                     . '" min="' . ($field['min'] ?? '') . '"'
                 : ''
         );
+
+        // A percentage is only shown as such: the value typed is the value kept.
+        if (empty($field['percent'])) {
+            return $input;
+        }
+
+        return rtrim($input, "\n")
+            . '<span id="' . $percentId . '" class="bfng-number-percent" style="margin-inline-start:.35em">%</span>'
+            . "\n";
+    }
+
+    /**
+     * The step given, else the one the decimals allow: 2 decimals step by 0.01.
+     *
+     * @param array<string, mixed> $field
+     */
+    private function step(array $field): string
+    {
+        $step = (string) ($field['step'] ?? '');
+        $decimals = $field['decimals'] ?? '';
+
+        if ($step !== '' || !is_numeric($decimals) || (int) $decimals < 0 || (int) $decimals > 10) {
+            return $step;
+        }
+
+        $digits = (int) $decimals;
+
+        return $digits === 0 ? '1' : '0.' . str_repeat('0', $digits - 1) . '1';
     }
 
     /**

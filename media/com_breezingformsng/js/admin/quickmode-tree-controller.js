@@ -258,28 +258,39 @@ export function initializeQuickmodeTreeController(appScope) {
                     };
                 }
 
-                if (itemType === 'section' || itemType === 'element') {
-                    menuItems.copy = {
-                        label: Joomla.Text._('COM_BREEZINGFORMSNG_QM_TREE_COPY'),
-                        icon: 'icon-copy',
-                        action: function () {
-                            appScope.history.commitCurrent();
-                            clipboard.copy(item);
-                        }
-                    };
-                }
+                menuItems.copy = {
+                    label: Joomla.Text._('COM_BREEZINGFORMSNG_QM_TREE_COPY'),
+                    icon: 'icon-copy',
+                    action: function () {
+                        appScope.history.commitCurrent();
+                        clipboard.copy(item);
+                    }
+                };
 
-                if (clipboard.read() && (itemType === 'section' || itemType === 'page')) {
+                var copiedNow = clipboard.read();
+
+                if (copiedNow && appScope.treeModel.getPasteParts(item, copiedNow.node).length > 0) {
                     menuItems.paste = {
                         label: Joomla.Text._('COM_BREEZINGFORMSNG_QM_TREE_PASTE'),
                         icon: 'icon-clipboard',
                         action: function () {
                             var copied = clipboard.read();
 
-                            if (copied) {
-                                appScope.insertElementInto(copied.node, item, !copied.sameForm);
-                                appScope.refreshTree();
+                            if (!copied) {
+                                return;
                             }
+
+                            // A copied form adds its pages to this form; a page, section or
+                            // element goes where it fits.
+                            appScope.treeModel.getPasteParts(item, copied.node).forEach(function (part) {
+                                appScope.insertElementInto(part, item, !copied.sameForm);
+                            });
+
+                            if (itemType === 'root') {
+                                appScope.treeModel.renumberPages(BFQMConfig.labels['COM_BREEZINGFORMSNG_PAGE']);
+                            }
+
+                            appScope.refreshTree();
                         }
                     };
                 }
@@ -289,10 +300,29 @@ export function initializeQuickmodeTreeController(appScope) {
                         label: Joomla.Text._('COM_BREEZINGFORMSNG_QM_TREE_DELETE'),
                         icon: 'icon-trash',
                         action: function () {
+                            var formerSelectedId = appScope.selectedTreeElement
+                                && appScope.selectedTreeElement.attributes.id;
+                            var parentNode = appScope.treeModel.getParent(node.id);
+                            var siblings = parentNode ? parentNode.children : [];
+                            var position = siblings.findIndex(function (child) {
+                                return child.attributes.id === node.id;
+                            });
+
                             appScope.selectedTreeElement = null;
                             appScope.deleteDataObjectItem(node.id, appScope.dataObject);
                             appScope.treeModel.renumberPages(BFQMConfig.labels['COM_BREEZINGFORMSNG_PAGE']);
-                            appScope.refreshTree();
+
+                            // The right-hand panel must show the new current element, not
+                            // the deleted one: keep the previous selection when it survived,
+                            // otherwise the next sibling, the previous one, then the parent.
+                            var neighbour = siblings[position] || siblings[position - 1] || parentNode;
+                            var nextId = formerSelectedId && appScope.treeModel.find(formerSelectedId)
+                                ? formerSelectedId
+                                : neighbour.attributes.id;
+
+                            appScope.refreshTree(function () {
+                                appScope.selectTreeBranch(nextId);
+                            });
                         }
                     };
                 }

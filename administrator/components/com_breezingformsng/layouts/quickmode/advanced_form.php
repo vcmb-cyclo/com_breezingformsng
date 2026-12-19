@@ -103,12 +103,16 @@ use Joomla\CMS\Language\Text;
                                                             <?php echo Text::_('COM_BREEZINGFORMSNG_QM_THEME_BOOTSTRAP_MODE'); ?>
                                                         </label>
 
-                                                        <input type="radio" name="bfThemeBootstrapMode" value=""
+                                                        <span class="form-check form-check-inline">
+                                                            <input class="form-check-input" type="radio" name="bfThemeBootstrapMode" value=""
                                                             id="bfThemeBootstrapModeYes" />
-                                                        <?php echo Text::_('COM_BREEZINGFORMSNG_YES'); ?>
-                                                        <input checked="checked" type="radio" name="bfThemeBootstrapMode" value=""
+                                                            <label class="form-check-label" for="bfThemeBootstrapModeYes"><?php echo Text::_('COM_BREEZINGFORMSNG_YES'); ?></label>
+                                                        </span>
+                                                        <span class="form-check form-check-inline">
+                                                            <input class="form-check-input" checked="checked" type="radio" name="bfThemeBootstrapMode" value=""
                                                             id="bfThemeBootstrapModeNo" />
-                                                        <?php echo Text::_('COM_BREEZINGFORMSNG_NO'); ?>
+                                                            <label class="form-check-label" for="bfThemeBootstrapModeNo"><?php echo Text::_('COM_BREEZINGFORMSNG_NO'); ?></label>
+                                                        </span>
                                                     </div>
                                                     <div class="bfPropertyWrap bfng-theme-option">
                                                         <label class="bfPropertyLabel bfng-theme-option__label"
@@ -117,12 +121,16 @@ use Joomla\CMS\Language\Text;
                                                             <?php echo Text::_('COM_BREEZINGFORMSNG_THEME_BOOTSTRAP_LABELTOP'); ?>
                                                         </label>
 
-                                                        <input type="radio" name="bfThemeBootstrapLabelTop" value=""
+                                                        <span class="form-check form-check-inline">
+                                                            <input class="form-check-input" type="radio" name="bfThemeBootstrapLabelTop" value=""
                                                             id="bfThemeBootstrapLabelTopYes" />
-                                                        <?php echo Text::_('COM_BREEZINGFORMSNG_YES'); ?>
-                                                        <input checked="checked" type="radio" name="bfThemeBootstrapLabelTop"
+                                                            <label class="form-check-label" for="bfThemeBootstrapLabelTopYes"><?php echo Text::_('COM_BREEZINGFORMSNG_YES'); ?></label>
+                                                        </span>
+                                                        <span class="form-check form-check-inline">
+                                                            <input class="form-check-input" checked="checked" type="radio" name="bfThemeBootstrapLabelTop"
                                                             value="" id="bfThemeBootstrapLabelTopNo" />
-                                                        <?php echo Text::_('COM_BREEZINGFORMSNG_NO'); ?>
+                                                            <label class="form-check-label" for="bfThemeBootstrapLabelTopNo"><?php echo Text::_('COM_BREEZINGFORMSNG_NO'); ?></label>
+                                                        </span>
                                                     </div>
                                                     <div class="bfPropertyWrap bfng-theme-option">
                                                         <label class="bfPropertyLabel bfng-theme-option__label"
@@ -131,12 +139,16 @@ use Joomla\CMS\Language\Text;
                                                             <?php echo Text::_('COM_BREEZINGFORMSNG_THEME_BOOTSTRAP_USE_PROGRESS'); ?>
                                                         </label>
 
-                                                        <input type="radio" name="bfThemeBootstrapUseProgress" value=""
+                                                        <span class="form-check form-check-inline">
+                                                            <input class="form-check-input" type="radio" name="bfThemeBootstrapUseProgress" value=""
                                                             id="bfThemeBootstrapUseProgressYes" />
-                                                        <?php echo Text::_('COM_BREEZINGFORMSNG_YES'); ?>
-                                                        <input checked="checked" type="radio" name="bfThemeBootstrapUseProgress"
+                                                            <label class="form-check-label" for="bfThemeBootstrapUseProgressYes"><?php echo Text::_('COM_BREEZINGFORMSNG_YES'); ?></label>
+                                                        </span>
+                                                        <span class="form-check form-check-inline">
+                                                            <input class="form-check-input" checked="checked" type="radio" name="bfThemeBootstrapUseProgress"
                                                             value="" id="bfThemeBootstrapUseProgressNo" />
-                                                        <?php echo Text::_('COM_BREEZINGFORMSNG_NO'); ?>
+                                                            <label class="form-check-label" for="bfThemeBootstrapUseProgressNo"><?php echo Text::_('COM_BREEZINGFORMSNG_NO'); ?></label>
+                                                        </span>
                                                     </div>
                                                 </div>
                                                 <div class="bfng-theme-options" role="group" aria-labelledby="bfThemeGroupHighlight">
@@ -150,12 +162,16 @@ use Joomla\CMS\Language\Text;
                                                             <?php echo Text::_('COM_BREEZINGFORMSNG_THEME_BOOTSTRAP_USE_HERO_UNIT'); ?>
                                                         </label>
 
-                                                        <input type="radio" name="bfThemeBootstrapUseHeroUnit" value=""
+                                                        <span class="form-check form-check-inline">
+                                                            <input class="form-check-input" type="radio" name="bfThemeBootstrapUseHeroUnit" value=""
                                                             id="bfThemeBootstrapUseHeroUnitYes" />
-                                                        <?php echo Text::_('COM_BREEZINGFORMSNG_YES'); ?>
-                                                        <input checked="checked" type="radio" name="bfThemeBootstrapUseHeroUnit"
+                                                            <label class="form-check-label" for="bfThemeBootstrapUseHeroUnitYes"><?php echo Text::_('COM_BREEZINGFORMSNG_YES'); ?></label>
+                                                        </span>
+                                                        <span class="form-check form-check-inline">
+                                                            <input class="form-check-input" checked="checked" type="radio" name="bfThemeBootstrapUseHeroUnit"
                                                             value="" id="bfThemeBootstrapUseHeroUnitNo" />
-                                                        <?php echo Text::_('COM_BREEZINGFORMSNG_NO'); ?>
+                                                            <label class="form-check-label" for="bfThemeBootstrapUseHeroUnitNo"><?php echo Text::_('COM_BREEZINGFORMSNG_NO'); ?></label>
+                                                        </span>
                                                     </div>
                                                     <div class="bfPropertyWrap bfng-theme-option">
                                                         <label class="bfPropertyLabel bfng-theme-option__label"
@@ -164,12 +180,16 @@ use Joomla\CMS\Language\Text;
                                                             <?php echo Text::_('COM_BREEZINGFORMSNG_THEME_BOOTSTRAP_USE_WELL'); ?>
                                                         </label>
 
-                                                        <input type="radio" name="bfThemeBootstrapUseWell" value=""
+                                                        <span class="form-check form-check-inline">
+                                                            <input class="form-check-input" type="radio" name="bfThemeBootstrapUseWell" value=""
                                                             id="bfThemeBootstrapUseWellYes" />
-                                                        <?php echo Text::_('COM_BREEZINGFORMSNG_YES'); ?>
-                                                        <input checked="checked" type="radio" name="bfThemeBootstrapUseWell"
+                                                            <label class="form-check-label" for="bfThemeBootstrapUseWellYes"><?php echo Text::_('COM_BREEZINGFORMSNG_YES'); ?></label>
+                                                        </span>
+                                                        <span class="form-check form-check-inline">
+                                                            <input class="form-check-input" checked="checked" type="radio" name="bfThemeBootstrapUseWell"
                                                             value="" id="bfThemeBootstrapUseWellNo" />
-                                                        <?php echo Text::_('COM_BREEZINGFORMSNG_NO'); ?>
+                                                            <label class="form-check-label" for="bfThemeBootstrapUseWellNo"><?php echo Text::_('COM_BREEZINGFORMSNG_NO'); ?></label>
+                                                        </span>
                                                     </div>
                                                 </div>
 
