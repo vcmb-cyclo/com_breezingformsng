@@ -5,7 +5,29 @@ import { runInNewContext } from 'node:vm';
 import { indexQuickmodeTree, quickmodeNodeIsModified, createQuickmodeModificationCheck } from '../../media/com_breezingformsng/js/admin/quickmode-history.js';
 
 const source = readFileSync(new URL('../../media/com_breezingformsng/js/admin/quickmode-modification-indicators.js', import.meta.url), 'utf8')
-    .replace(/^import .*;\r?\n/, '').replace('export function ', 'function ');
+    .replace(/^import .*;\r?\n/gm, '').replace('export function ', 'function ');
+
+test('form indicators use persisted slots before lazy controls load and live editor values afterwards', () => {
+    let loaded = false;
+    let code = '  ';
+    const app = { getNodeClass: node => node.kind };
+    const context = {
+        window: { BFQMConfig: { formIndicators: { script1cond: 1, script1code: 'hidden', piece4cond: 2 } } },
+        document: { querySelector: selector => loaded && selector.includes('script1')
+            ? selector.includes(':checked') ? { value: '1' } : { id: 'editor', value: 'stale' } : null },
+        JoomlaEditor: { get: () => ({ getValue: () => code }) },
+        Joomla: { Text: { _: key => key } },
+    };
+    runInNewContext(source, context);
+    context.installQuickmodeModificationIndicators(app, {});
+    assert.equal(app.formIndicator('S').warning, true);
+    assert.equal(app.formIndicator('P').visible, true);
+    assert.equal(app.nodeIndicator({ kind: 'bfQuickModeElementClass' }, 'P').visible, false);
+    loaded = true;
+    assert.equal(app.formIndicator('S').warning, false);
+    code = 'hidden editor code';
+    assert.equal(app.formIndicator('S').warning, true);
+});
 
 test('HTML edit links track page, section and translated content, including restoring the saved value', () => {
     const keys = ['pageIntro', 'pageIntro_translationfr-FR', 'description', 'description_translationfr-FR'];
@@ -141,8 +163,8 @@ test('in debug mode only a field with a library or custom validation gets the "V
     assert.equal(on.nodeShowsValidationMark({ page: true, properties: { validationCondition: 1 } }), false);
 });
 
-test('the Validation tab counts the rules of the selected field and names them in a tooltip', () => {
-    const badge = { hidden: true, textContent: '', title: '', setAttribute(name, value) { this[name] = value; } };
+test('the Validation tab shows one letter and describes the active rules', () => {
+    const badge = { classList: { toggle() {} }, hidden: true, textContent: '', title: '', setAttribute(name, value) { this[name] = value; } };
     const node = { attributes: { id: 'e1' }, properties: {} };
     const app = {
         selectedTreeElement: node,
@@ -161,9 +183,77 @@ test('the Validation tab counts the rules of the selected field and names them i
     node.properties = { required: true, validationCondition: 1, validationId: 7 };
     app.refreshValidationBadge();
     assert.deepEqual([badge.hidden, badge.textContent, badge.title],
-        [false, '2', 'COM_BREEZINGFORMSNG_ELEMENT_VALIDATION_REQUIRED, Value not empty']);
+        [false, 'V', 'COM_BREEZINGFORMSNG_QM_INDICATOR_VALIDATION_ACTIVE: COM_BREEZINGFORMSNG_ELEMENT_VALIDATION_REQUIRED; COM_BREEZINGFORMSNG_QM_INDICATOR_LIBRARY_ACTIVE: Value not empty']);
 
     node.properties = { required: false, validationCondition: 2 };
     app.refreshValidationBadge();
-    assert.deepEqual([badge.textContent, badge.title], ['1', 'COM_BREEZINGFORMSNG_CUSTOM']);
+    assert.deepEqual([badge.textContent, badge.title], ['V', 'COM_BREEZINGFORMSNG_QM_INDICATOR_VALIDATION_ACTIVE: COM_BREEZINGFORMSNG_QM_INDICATOR_CUSTOM_ACTIVE']);
+});
+
+test('hidden custom code takes warning precedence without losing active library details or changing data', () => {
+    const app = {
+        getNodeClass: node => node.root ? 'bfQuickModeRootClass' : 'bfQuickModeElementClass',
+        elementScripts: { init: [{ id: 8, title: 'Initial library' }] },
+    };
+    const context = { Joomla: { Text: { _: key => key } } };
+    runInNewContext(source, context);
+    context.installQuickmodeModificationIndicators(app, {});
+    const node = { properties: { initCondition: 1, initId: 8, initCode: 'old custom', actionCondition: 2, actionCode: 'active', logging: true } };
+    const before = structuredClone(node);
+    const state = app.nodeIndicator(node, 'S');
+    assert.equal(state.visible, true);
+    assert.equal(state.warning, true);
+    assert.match(state.details, /Initial library/);
+    assert.match(state.details, /CUSTOM_INACTIVE/);
+    assert.match(state.details, /CUSTOM_ACTIVE/);
+    assert.equal(app.nodeIndicator(node, 'L').visible, true);
+    assert.deepEqual(node, before);
+    node.properties.initCode = '  \n ';
+    assert.equal(app.nodeIndicator(node, 'S').warning, false);
+    node.properties = { validationCondition: 0, validationCode: 'old validation' };
+    assert.equal(app.nodeIndicator(node, 'V').warning, true);
+    assert.doesNotMatch(app.nodeIndicator(node, 'V').details, /VALIDATION_ACTIVE/);
+    node.properties = { required: true };
+    assert.equal(app.nodeIndicator(node, 'V').visible, true);
+    assert.equal(app.nodeIndicator(node, 'L').visible, false);
+    const root = { root: true, properties: { submittedScriptCondidtion: 0, submittedScriptCode: 'old submitted' } };
+    assert.equal(app.nodeIndicator(root, 'S').warning, true);
+    assert.match(app.nodeIndicator(root, 'S').details, /SUBMITTED_SCRIPT/);
+    assert.equal(app.nodeIndicator(root, 'L').visible, false);
+});
+
+test('turning debug off clears indicator tooltips while preserving the empty validation warning', () => {
+    const config = { debugMode: true };
+    const app = { getNodeClass: () => 'bfQuickModeElementClass' };
+    const context = {
+        window: { BFQMConfig: config },
+        Joomla: { Text: { _: key => key } },
+        document: { createElement: () => ({ setAttribute() {} }) },
+    };
+    runInNewContext(source, context);
+    context.installQuickmodeModificationIndicators(app, {});
+    const anchor = { title: '', querySelectorAll: () => [], appendChild() {},
+        setAttribute(name, value) { this[name] = value; } };
+    const node = { properties: { initCondition: 1, logging: true } };
+    app.syncTreeMarks(anchor, node);
+    assert.match(anchor.title, /LIBRARY_ACTIVE/);
+    config.debugMode = false;
+    app.syncTreeMarks(anchor, node);
+    assert.equal(anchor.title, '');
+    assert.equal(anchor['data-bf-indicator-tooltip'], '');
+    node.properties = { validationCondition: 2, validationCode: '' };
+    config.debugMode = true;
+    app.syncTreeMarks(anchor, node);
+    assert.match(anchor.title, /EMPTY_CUSTOM_VALIDATION/);
+    config.debugMode = false;
+    app.syncTreeMarks(anchor, node);
+    assert.equal(anchor.title, 'COM_BREEZINGFORMSNG_QM_EMPTY_CUSTOM_VALIDATION');
+    assert.equal(anchor['data-bf-indicator-tooltip'], anchor.title);
+    node.properties = {};
+    app.syncTreeMarks(anchor, node, { modified: true, parent: true });
+    assert.equal(anchor.title, 'COM_BREEZINGFORMSNG_QM_UNSAVED_CHANGES');
+    app.syncTreeMarks(anchor, node, { modified: false, parent: true });
+    assert.equal(anchor.title, 'COM_BREEZINGFORMSNG_QM_CONTAINS_UNSAVED_CHANGES');
+    app.syncTreeMarks(anchor, node, { modified: false, parent: false });
+    assert.equal(anchor.title, '');
 });

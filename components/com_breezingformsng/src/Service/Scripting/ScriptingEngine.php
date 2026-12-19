@@ -562,6 +562,11 @@ final class ScriptingEngine
         for ($i = 0; $i < $this->processor->rowcount; $i++) {
             $row = $elementRows[$i];
             $funcname = '';
+            // Hidden inputs can retain validation settings after a type change,
+            // although the editor provides no validation controls for them.
+            if ($row->type === 'Hidden Input') {
+                continue;
+            }
             if ($this->thankYouPageNumber !== null && (int) $row->page === $this->thankYouPageNumber) {
                 continue;
             }

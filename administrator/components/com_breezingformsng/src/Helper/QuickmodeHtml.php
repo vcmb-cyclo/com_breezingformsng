@@ -56,7 +56,8 @@ final class QuickmodeHtml
         int $formEmailntf,
         array $elementScripts,
         string $dataObjectString,
-        bool $debugMode = false
+        bool $debugMode = false,
+        ?\stdClass $optionsForm = null
     ): string {
         $labelKeys = [
             'COM_BREEZINGFORMSNG_CHOOSE_ONE',
@@ -102,6 +103,7 @@ final class QuickmodeHtml
             'lang' => $languageCode,
             'formId' => $formId,
             'debugMode' => $debugMode,
+            'formIndicators' => $optionsForm === null ? [] : FormsAdvancedOptionsHtml::indicatorValues($optionsForm),
             'formName' => $formName,
             'formTitle' => $formTitle,
             'formDesc' => str_replace(["\n", "\r"], '', $formDesc),
@@ -230,7 +232,8 @@ final class QuickmodeHtml
             $formEmailntf,
             $elementScripts,
             $dataObjectString,
-            $debugMode === 1
+            $debugMode === 1,
+            $optionsForm
         ));
         ?>
 
@@ -412,7 +415,7 @@ final class QuickmodeHtml
                                     aria-controls="fragment-4" aria-selected="false"
                                     onclick="JQuery('.bfFadingMessage').css('display', 'none')">
                                     <span id="bfValidationTabLabel"><?php echo Text::_('COM_BREEZINGFORMSNG_AVAILABILITY') ?></span>
-                                    <span id="bfValidationBadge" class="bfng-tab-count" hidden>0</span>
+                                    <span id="bfValidationBadge" class="bfng-tab-count" hidden>V</span>
                                 </button>
                             </li>
                             <li class="nav-item" role="presentation">
@@ -421,6 +424,7 @@ final class QuickmodeHtml
                                     aria-controls="fragment-2" aria-selected="false"
                                     onclick="JQuery('.bfFadingMessage').css('display', 'none')">
                                     <?php echo Text::_('COM_BREEZINGFORMSNG_ADVANCED') ?>
+                                    <span id="bfStorageBadge" class="bfng-tab-count" hidden>L</span>
                                 </button>
                             </li>
                             <li class="nav-item d-none" role="presentation">
@@ -429,7 +433,7 @@ final class QuickmodeHtml
                                     aria-controls="fragment-5" aria-selected="false"
                                     onclick="JQuery('.bfFadingMessage').css('display', 'none')">
                                     <?php echo Text::_('COM_BREEZINGFORMSNG_FORMS_TAB_SCRIPTS') ?>
-                                    <span id="bfScriptBadge" class="bfng-tab-count" hidden>0</span>
+                                    <span id="bfScriptBadge" class="bfng-tab-count" hidden>S</span>
                                 </button>
                             </li>
                             <li class="nav-item" role="presentation">
