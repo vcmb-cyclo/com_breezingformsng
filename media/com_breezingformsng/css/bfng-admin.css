@@ -366,6 +366,24 @@ joomla-toolbar-button[task="save"] { position: relative; overflow: visible; }
 #bfElementExplorer .jstree-anchor .bfng-tree-mark--validation {
   background: var(--bfng-success, #198754);
 }
+#bfElementExplorer .jstree-anchor .bfng-tree-mark--piece {
+  background: #7e3fb2;
+  color: #fff;
+}
+#bfElementExplorer .jstree-anchor .bfng-tree-mark--storage {
+  background: #a43665;
+  color: #fff;
+}
+#bfElementExplorer .jstree-anchor .bfng-tree-mark.bfng-indicator-warning {
+  background: #c05600;
+  color: #fff;
+  font-family: inherit;
+  font-weight: 400;
+  border-radius: 999px;
+  max-width: none;
+  width: auto;
+  padding-inline: .25em;
+}
 /* Keep the change marker on the property that was edited, rather than on the
    whole panel.  This also covers the classic form fields in the Options tab. */
 #bfQuickModeRight .bfng-field-modified,

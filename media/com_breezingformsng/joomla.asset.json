@@ -61,7 +61,7 @@
       "name": "com_breezingformsng.quickmode-modification-indicators",
       "type": "script",
       "uri": "media/com_breezingformsng/js/admin/quickmode-modification-indicators.js",
-      "dependencies": ["com_breezingformsng.quickmode-history"],
+      "dependencies": ["com_breezingformsng.quickmode-history", "editor-api"],
       "importmap": true,
       "attributes": {"type": "module"},
       "version": "auto"

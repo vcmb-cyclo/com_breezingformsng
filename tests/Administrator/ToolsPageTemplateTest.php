@@ -36,12 +36,12 @@ final class ToolsPageTemplateTest extends TestCase
         );
     }
 
-    public function testFourCardsAndTwelveQuickAccessTiles(): void
+    public function testFourCardsAndThirteenQuickAccessTiles(): void
     {
         $template = $this->template();
 
         self::assertSame(4, substr_count($template, '<section class="card"'));
-        self::assertSame(12, substr_count($template, "['id' => 'bf-tools-"));
+        self::assertSame(13, substr_count($template, "['id' => 'bf-tools-"));
         // The sample data are not on this page: a box opens their own screen.
         self::assertStringNotContainsString('bf-tools-sample', str_replace('bf-tools-samples', '', $template));
         self::assertStringContainsString("'layout' => 'samples'", $template);

@@ -552,3 +552,30 @@ joomla-toolbar-button[data-bf-save-count="true"] { position: relative; overflow:
 .bfng-tab-count[hidden] {
     display: none;
 }
+.bfng-tab-count.bfng-indicator-warning {
+    background: #c05600;
+    color: #fff;
+    font-family: inherit;
+    font-weight: 400;
+    min-width: 1.9em;
+}
+/* Keyboard focus belongs to the existing tab / tree anchor, never a nested badge. */
+[data-bf-indicator-tooltip]:focus-visible::after {
+    content: attr(data-bf-indicator-tooltip);
+    position: fixed;
+    inset-inline-start: 1rem;
+    inset-block-end: 1rem;
+    z-index: 1080;
+    max-width: min(42rem, calc(100vw - 2rem));
+    padding: .5rem .75rem;
+    white-space: normal;
+    font-size: .875rem;
+    line-height: 1.5;
+    color: #fff;
+    background: #242424;
+    border-radius: .25rem;
+    pointer-events: none;
+}
+[data-bf-indicator-tooltip=""]:focus-visible::after {
+    display: none;
+}
