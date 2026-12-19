@@ -39,7 +39,7 @@ final class DashboardDevelopmentSectionTest extends TestCase
         ], $links);
     }
 
-    public function testDevelopmentSectionSitsBetweenMaintenanceAndPackagesAndFollowsTheCodeRight(): void
+    public function testDevelopmentSectionSitsBetweenPackagesAndMaintenanceAndFollowsTheCodeRight(): void
     {
         $tools = (string) file_get_contents(self::COMPONENT . '/tmpl/dashboard/tools.php');
         $view = (string) file_get_contents(self::COMPONENT . '/src/View/Dashboard/HtmlView.php');
@@ -51,7 +51,7 @@ final class DashboardDevelopmentSectionTest extends TestCase
         self::assertNotFalse($maintenance);
         self::assertNotFalse($development);
         self::assertNotFalse($packages);
-        self::assertTrue($maintenance < $development && $development < $packages);
+        self::assertTrue($packages < $development && $development < $maintenance);
         self::assertStringContainsString('if ($canUseCode)', $tools);
         // The section title stands alone: no introduction text under or beside it.
         self::assertStringNotContainsString('TOOLS_DEVELOPMENT_DESC', $tools);
