@@ -19,6 +19,12 @@ use Vcmb\Component\BreezingformsNG\Administrator\Service\InstallSummary;
  */
 final class InstallSummaryTest extends TestCase
 {
+    public function testChangedBadgeKeepsWhiteTextOnNavyInInstallerMessages(): void
+    {
+        $html = InstallSummary::render('1.0.0', [], ['change' => ['Updated.']], static fn (string $key): string => $key, self::LINKS);
+        self::assertStringContainsString('style="color:#fff!important;background-color:#2f70b9!important"', $html);
+    }
+
     private const ROOT = __DIR__ . '/../../';
 
     private const LINKS = [

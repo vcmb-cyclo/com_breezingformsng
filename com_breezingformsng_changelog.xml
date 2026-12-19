@@ -3,6 +3,25 @@
     <changelog>
         <element>com_breezingformsng</element>
         <type>component</type>
+        <version>6.1.5-RC8</version>
+        <change>
+            <item>Display expanded release information in a full-width row below the dashboard header.</item>
+            <item>Reorder dashboard sections and tiles, with Packages first and Tools last, and use compact cards that fit their content.</item>
+            <item>Show the installer Changed badge with white text on the standard blue background.</item>
+        </change>
+    </changelog>
+    <changelog>
+        <element>com_breezingformsng</element>
+        <type>component</type>
+        <version>6.1.5-RC7</version>
+        <change>
+            <item>Reorder dashboard sections and tiles, with Packages first and Tools last, and use compact cards that fit their content.</item>
+            <item>Show the installer Changed badge with white text on the standard blue background.</item>
+        </change>
+    </changelog>
+    <changelog>
+        <element>com_breezingformsng</element>
+        <type>component</type>
         <version>6.1.5-RC6</version>
         <add>
             <item>Add a "Decimals" option and a "Percentage" checkbox to the Number field.</item>
