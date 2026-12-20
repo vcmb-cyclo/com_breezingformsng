@@ -32,14 +32,11 @@ To build the form yourself, continue with the next section.
 ### 1. Create the empty form
 
 1. Go to **Components > BreezingForms NG > Forms**.
-2. Click **New** in the toolbar.
-3. On the **General** tab fill in:
+2. Click **New** in the toolbar. The editor opens.
+3. On the **Properties** tab of the form fill in:
    - **Title**: `Contact us`. The title is required.
    - **Name**: `Contact`. Use letters and digits only, with no spaces. The name must be unique. It is the name you will use to show the form on the site. If the name is not valid you see "Please enter a valid identifier for name."
-   - **Pages**: leave `1` for now. You add the thank-you page later.
-   - **Published**: leave **Yes**.
-   - **Log submissions to database**: leave **Yes**. This stores every submission so that you can read it under Records.
-4. Click **Save** in the toolbar. BreezingForms NG opens the form in QuickMode.
+4. Click **Save** in the toolbar. The form is created. It is published if you have the permission to publish, and it stores every submission so that you can read it under Records.
 
 ### 2. Add the page, the section and the first element
 
@@ -141,7 +138,7 @@ What happens:
 
 ### 7. Set the confirmation e-mail to the visitor
 
-1. Open the **Options** tab of the editor. It shows the same options as the form edit screen. If you see "Save the form first to access these options", click **Save** and come back.
+1. Open the **Options** tab of the editor. It holds the settings of the form. If you see "Save the form first to access these options", click **Save** and come back.
 2. Open **Email Notifications**, then the sub-tab **User Confirmation**.
 3. **User Email Notification**: **Yes**. This is the default. **None** turns the confirmation off.
 4. **User Mail Subject**: `We received your message`.
@@ -154,7 +151,7 @@ On the sub-tab **Administrator Notification** you can also set **Custom Mail Sub
 
 ### 8. Store submissions in the database
 
-On the **Options** tab, **General** tab, **Log submissions to database** must be **Yes**. The tip says: "Saves each submission as a record in the database." It is **Yes** by default.
+On the **Options** tab, **General** tab, **Save to database** must be **Yes**. The tip says: "Saves each submission as a record in the database." It is **Yes** by default.
 
 ### 9. Save
 
@@ -226,7 +223,7 @@ Replace `ID` with the number of the form in the form list (column **ID**). You c
 - **The visitor gets no confirmation.** Check that **User Email Notification** is **Yes**, and that the e-mail element has **Mailback?** ticked.
 - **The form can be sent with an empty field.** **Required** only shows the asterisk. Set **Validation** to **Library** and choose **Value not empty** (or **Valid email**).
 - **The record is empty or a value is missing.** The element needs **Logging** on (Advanced tab).
-- **No record appears.** **Log submissions to database** is set to **No**.
+- **No record appears.** **Save to database** is set to **No**.
 - **"You cannot create a page here!" or "You cannot create this here!"** Select the right item in the tree first (see step 2).
 - **Another user has the form open.** Forms are locked while someone edits them. Click **Close** in the editor, or ask the other user to.
 

@@ -50,6 +50,48 @@ final class NewFormOpensEditorTest extends TestCase
         self::assertSame([['redirect' => 'index.php?option=com_breezingformsng&' . $target]], $result['events']);
     }
 
+    public function testOnlyASavedFormShowsThePublishedAndDebugIcons(): void
+    {
+        $new = $this->runFixture('form-state-actions', ['0']);
+        self::assertStringContainsString('id="bfFormStateActions"', $new);
+        self::assertStringNotContainsString('js-bf-form-state', $new);
+
+        $saved = $this->runFixture('form-state-actions', ['5']);
+        self::assertStringContainsString('id="bfFormPublishedToggle"', $saved);
+        self::assertStringContainsString('id="bfFormDebugToggle"', $saved);
+    }
+
+    public function testANewFormGetsTheDefaultCssClass(): void
+    {
+        [$operation, $bindings] = json_decode(
+            $this->runFixture('quickmode-initial-package', ['0', '']),
+            true,
+            512,
+            JSON_THROW_ON_ERROR
+        );
+        self::assertSame('insert', $operation);
+        self::assertSame('content_outline', $bindings[':class1']);
+    }
+
+    /** @param list<string> $arguments */
+    private function runFixture(string $fixture, array $arguments): string
+    {
+        $process = proc_open(
+            [PHP_BINARY, __DIR__ . '/fixtures/' . $fixture . '.php', ...$arguments],
+            [1 => ['pipe', 'w'], 2 => ['pipe', 'w']],
+            $pipes
+        );
+        self::assertIsResource($process);
+        $output = (string) stream_get_contents($pipes[1]);
+        $error = (string) stream_get_contents($pipes[2]);
+        fclose($pipes[1]);
+        fclose($pipes[2]);
+        self::assertSame(0, proc_close($process), $error . $output);
+        self::assertSame('', $error);
+
+        return $output;
+    }
+
     public static function requests(): iterable
     {
         yield 'new form' => [[], 'task=quickmode.display&form=0&pkg='];

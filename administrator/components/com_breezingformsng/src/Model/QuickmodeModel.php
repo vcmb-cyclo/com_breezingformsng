@@ -848,7 +848,7 @@ class QuickmodeModel extends BaseDatabaseModel
 
             // The package selected when opening the editor applies only to the initial insert.
             $package    = $initialPackage;
-            $class1     = '';
+            $class1     = 'content_outline';
             $width      = 400;
             $height     = 500;
 

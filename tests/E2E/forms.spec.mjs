@@ -110,6 +110,8 @@ test.describe('forms', () => {
             const opened = new URL(page.url()).searchParams;
             expect(opened.get('task')).toBe('quickmode.display');
             expect(opened.get('form')).toBe('0');
+            // Nothing to publish or to debug before the first save.
+            await expect(page.locator('#bfFormPublishedToggle, #bfFormDebugToggle')).toHaveCount(0);
         }
     });
 

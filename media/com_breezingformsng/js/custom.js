@@ -9,7 +9,7 @@ jQuery(document).ready(function () {
     toggle fullscreen
     */
 
-    var $formStateRow = jQuery('#bfFormPublishedToggle').closest('.d-flex.ms-auto');
+    var $formStateRow = jQuery('#bfFormStateActions');
     if ($formStateRow.length) {
         $formStateRow.append('<a href="#" id="toggle_fullscreen"><i class="fa-solid fa-up-down-left-right fa-rotate-by fa-lg" style="--fa-rotate-angle: 45deg" aria-hidden="true"></i></a>');
     } else {

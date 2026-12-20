@@ -12,7 +12,8 @@ defined('_JEXEC') or die;
 /** @var int $published */
 use Joomla\CMS\Language\Text;
 ?>
-<div class="d-flex align-items-center gap-3 ms-auto">
+<div id="bfFormStateActions" class="d-flex align-items-center gap-3 ms-auto">
+    <?php if ($formId > 0) : // A form that is not saved yet has no state to change. ?>
     <div class="d-inline-flex align-items-center gap-2">
         <span id="bfFormNotPublishedNotice" class="bfng-badge bfng-badge--unpublished" role="status"<?php echo $debugMode && !$published ? '' : ' hidden'; ?>>
             <?php echo Text::_('COM_BREEZINGFORMSNG_FORM_NOT_PUBLISHED'); ?>
@@ -48,4 +49,5 @@ use Joomla\CMS\Language\Text;
         </a>
         <input type="checkbox" name="cid[]" id="bfdebugstate<?php echo (int) $formId; ?>" value="<?php echo (int) $formId; ?>" hidden />
     </div>
+    <?php endif; ?>
 </div>
