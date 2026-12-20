@@ -36,7 +36,7 @@
         }
 
         if (field.type === 'checkbox' || field.type === 'radio') {
-            return field.checked;
+            return field.type === 'radio' ? (field.checked ? field.value : null) : field.checked;
         }
 
         return field.value;
@@ -61,6 +61,9 @@
             var key = field.name.replace(/^jform\[|\]$/g, '');
 
             if (field.type === 'radio' && !field.checked) {
+                if (!Object.prototype.hasOwnProperty.call(result, key)) {
+                    result[key] = null;
+                }
                 return;
             }
 
@@ -193,7 +196,9 @@
 
         if (editor && typeof editor.setValue === 'function') {
             editor.setValue(value == null ? '' : String(value));
-        } else if (field.type === 'checkbox' || field.type === 'radio') {
+        } else if (field.type === 'radio') {
+            field.checked = value !== null && field.value === value;
+        } else if (field.type === 'checkbox') {
             field.checked = Boolean(value);
         } else {
             field.value = value == null ? '' : value;
@@ -213,10 +218,18 @@
             var key = field.name.replace(/^jform\[|\]$/g, '');
 
             if (Object.prototype.hasOwnProperty.call(snapshot, key)) {
-                if (field.type !== 'radio' && valueOf(field) !== snapshot[key]) {
+                if (field.type === 'radio'
+                    ? field.checked !== (snapshot[key] !== null && field.value === snapshot[key])
+                    : valueOf(field) !== snapshot[key]) {
                     changed.push(field);
                 }
+            }
+        });
 
+        // Detect all changed radios before selecting one unchecks its siblings.
+        fields().forEach(function (field) {
+            var key = field.name.replace(/^jform\[|\]$/g, '');
+            if (Object.prototype.hasOwnProperty.call(snapshot, key)) {
                 setValue(field, snapshot[key]);
             }
         });
