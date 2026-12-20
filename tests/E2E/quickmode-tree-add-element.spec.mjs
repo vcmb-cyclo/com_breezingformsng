@@ -87,9 +87,12 @@ test('the page and section menus add the chosen element type to that page or sec
 
     // Keyboard only: Shift+F10, arrows to the entry, type a search, Enter.
     await anchor(page, second).click();
+    // The menu can open upwards under the pointer near the viewport bottom.
+    // Keep hover from changing the active entry during the keyboard-only journey.
+    await page.mouse.move(0, 0);
     await anchor(page, second).focus();
     await page.keyboard.press('Shift+F10');
-    await expect(entry(page)).toBeVisible();
+    await expect(page.locator('.vakata-context a').first()).toBeFocused();
     await page.keyboard.press('ArrowDown');
     await expect(page.locator('.vakata-context li.vakata-context-hover > a')).toContainText('Add an element');
     await page.keyboard.press('Enter');
@@ -99,6 +102,7 @@ test('the page and section menus add the chosen element type to that page or sec
     await expect(panel(page)).toBeHidden();
     await expect(anchor(page, second)).toBeFocused();
     await page.keyboard.press('Shift+F10');
+    await expect(page.locator('.vakata-context a').first()).toBeFocused();
     await page.keyboard.press('ArrowDown');
     await page.keyboard.press('Enter');
     await expect(panel(page).getByRole('combobox')).toBeFocused();
