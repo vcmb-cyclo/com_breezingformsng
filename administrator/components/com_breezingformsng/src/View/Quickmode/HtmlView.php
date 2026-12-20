@@ -56,11 +56,9 @@ class HtmlView extends BaseHtmlView
     public array $userValueOptions = [];
 
     /**
-     * Backing data for the "Options" tab (fragment-3), which reuses the
-     * classic forms.edit&advanced=1 settings block. Null when the form has
-     * not been saved yet (formId === 0): that screen has no
-     * #__facileforms_forms row to read or write until the first QuickMode
-     * save creates one.
+     * Backing data for the form options tabs (fragment-3). Null when the form
+     * has not been saved yet (formId === 0): there is no #__facileforms_forms
+     * row to read or write until the first save creates one.
      */
     public ?\stdClass $advancedOptionsForm = null;
     public ?Editor $advancedOptionsEditor = null;
@@ -104,6 +102,11 @@ class HtmlView extends BaseHtmlView
         $formId = $input->getInt('form', 0);
 
         $options = $formId > 0 ? $this->getFormModel()->getForm($formId) : null;
+
+        // Direct view URLs must not initialise an empty editor for a legacy form either.
+        if ($options !== null && trim((string) $options->template_code_processed) !== 'QuickMode') {
+            throw new NotAllowed(Text::_('COM_BREEZINGFORMSNG_QUICKMODE_ONLY'), 403);
+        }
 
         if ($options === null) {
             $this->formName  = 'QuickForm' . mt_rand(0, mt_getrandmax());
@@ -250,6 +253,7 @@ class HtmlView extends BaseHtmlView
         ]);
         $doc->addScriptOptions('com_breezingformsng.quickmode-save', [
             'revision' => $options === null ? '' : FormOptionsModel::quickmodeRevision($options),
+            'initialPackage' => $formId === 0 ? $input->getString('pkg', '') : '',
         ]);
         Text::script('COM_BREEZINGFORMSNG_QM_SAVE_CONFLICT');
         Text::script('JPUBLISHED');
@@ -264,6 +268,18 @@ class HtmlView extends BaseHtmlView
         Text::script('COM_BREEZINGFORMSNG_QM_TREE_COPY');
         Text::script('COM_BREEZINGFORMSNG_QM_TREE_RENAME');
         Text::script('COM_BREEZINGFORMSNG_QM_TREE_PASTE');
+        Text::script('COM_BREEZINGFORMSNG_QM_TREE_PASTE_NOTHING');
+        Text::script('COM_BREEZINGFORMSNG_QM_TREE_PASTE_TITLE');
+        Text::script('COM_BREEZINGFORMSNG_QM_TREE_PASTE_HELP');
+        Text::script('COM_BREEZINGFORMSNG_QM_TREE_PASTE_ERROR_EMPTY');
+        Text::script('COM_BREEZINGFORMSNG_QM_TREE_PASTE_ERROR_TOO_LARGE');
+        Text::script('COM_BREEZINGFORMSNG_QM_TREE_PASTE_ERROR_NOT_FRAGMENT');
+        Text::script('COM_BREEZINGFORMSNG_QM_TREE_PASTE_ERROR_VERSION');
+        Text::script('COM_BREEZINGFORMSNG_QM_TREE_PASTE_ERROR_HERE');
+        Text::script('COM_BREEZINGFORMSNG_QM_TREE_PASTE_REPORT_UNKNOWN');
+        Text::script('COM_BREEZINGFORMSNG_QM_TREE_PASTE_REPORT_LIBRARY');
+        Text::script('COM_BREEZINGFORMSNG_QM_TREE_PASTE_REPORT_CODE');
+        Text::script('JCANCEL');
         Text::script('COM_BREEZINGFORMSNG_QM_TREE_DELETE');
         Text::script('COM_BREEZINGFORMSNG_QM_UNTITLED_ELEMENT');
         Text::script('COM_BREEZINGFORMSNG_QM_TREE_MOVED');
@@ -285,8 +301,7 @@ class HtmlView extends BaseHtmlView
     }
 
     /**
-     * Loads the "Options" tab's backing row - same model the classic
-     * forms.edit&advanced=1 screen uses (View\Forms\HtmlView::display()).
+     * Loads the backing row of the form options tabs.
      */
     private function getFormModel(): FormOptionsModel
     {

@@ -160,6 +160,40 @@ switch ($argv[1] ?? '') {
             throw new RuntimeException('Could not remove test template');
         }
         break;
+    case 'access-profiles':
+        // On disposable or development installations: give three core groups one access profile each, on top of
+        // "Access Administration Interface" and the right to open the component. Author: nothing more; Editor
+        // (its child): the code right; Manager (another branch): the configuration right. Returns the exact rules.
+        $original = [];
+        foreach (['root.1', 'com_breezingformsng'] as $name) {
+            $original[$name] = $db->query("SELECT rules FROM {$config->dbprefix}assets WHERE name = '{$name}'")->fetch_assoc()['rules'];
+        }
+        $root = json_decode($original['root.1'], true, 512, JSON_THROW_ON_ERROR);
+        $component = json_decode($original['com_breezingformsng'], true, 512, JSON_THROW_ON_ERROR);
+        foreach (['Author', 'Editor', 'Manager'] as $title) {
+            $group = (string) $db->query("SELECT id FROM {$config->dbprefix}usergroups WHERE title = '{$title}'")->fetch_assoc()['id'];
+            $root['core.login.admin'][$group] = 1;
+            $component['core.manage'][$group] = 1;
+            if ($title === 'Editor') {
+                $component['breezingformsng.code'][$group] = 1;
+            }
+            if ($title === 'Manager') {
+                $component['breezingformsng.configuration'][$group] = 1;
+            }
+        }
+        foreach (['root.1' => $root, 'com_breezingformsng' => $component] as $name => $rules) {
+            $json = $db->real_escape_string(json_encode($rules, JSON_THROW_ON_ERROR));
+            $db->query("UPDATE {$config->dbprefix}assets SET rules = '{$json}' WHERE name = '{$name}'");
+        }
+        echo base64_encode(json_encode($original, JSON_THROW_ON_ERROR));
+        break;
+    case 'access-profiles-restore':
+        $original = json_decode((string) base64_decode((string) ($argv[2] ?? ''), true), true, 512, JSON_THROW_ON_ERROR);
+        foreach (['root.1', 'com_breezingformsng'] as $name) {
+            $json = $db->real_escape_string($original[$name]);
+            $db->query("UPDATE {$config->dbprefix}assets SET rules = '{$json}' WHERE name = '{$name}'");
+        }
+        break;
     case 'legacy-manager-deny':
         // On disposable test installations only, deny create to the Manager
         // group while keeping access to the component. Return the exact rules

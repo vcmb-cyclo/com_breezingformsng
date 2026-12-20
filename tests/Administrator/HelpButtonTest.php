@@ -24,7 +24,6 @@ final class HelpButtonTest extends TestCase
     private const SCREENS = [
         'forms' => ['src/View/Forms/HtmlView.php'],
         'editor' => ['src/Helper/QuickmodeHtml.php'],
-        'options' => ['src/View/Forms/HtmlView.php'],
         'record' => ['src/View/Record/HtmlView.php'],
         'menus' => ['src/View/Menus/HtmlView.php'],
         'menu' => ['src/View/Menu/HtmlView.php'],

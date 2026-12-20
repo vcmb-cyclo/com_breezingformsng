@@ -61,8 +61,9 @@ class QuickmodeModel extends BaseDatabaseModel
      * @param array<string, mixed> $dataObject
      * @param int                  $published Initial state for a new form; existing-form state follows QuickMode's normal rules.
      * @param bool                 $writeThemeFiles Whether to apply theme variable changes to theme files.
+     * @param string               $initialPackage Package for a new form only; existing assignments are preserved.
      */
-    public function save(int $form, array $dataObject, int $published = 1, bool $writeThemeFiles = true): int
+    public function save(int $form, array $dataObject, int $published = 1, bool $writeThemeFiles = true, string $initialPackage = ''): int
     {
         $this->assertQuickModeTreeNode($dataObject);
 
@@ -147,7 +148,8 @@ class QuickmodeModel extends BaseDatabaseModel
             base64_encode((string) json_encode($dataObject)),
             $areas->container,
             count($dataObject['children'] ?? []),
-            $published
+            $published,
+            $initialPackage
         );
     }
 
@@ -794,7 +796,7 @@ class QuickmodeModel extends BaseDatabaseModel
     /**
      * @param array<int, array<string, mixed>> $areas
      */
-    private function save2(int $form, string $formName, string $formTitle, string $formDesc, string $templateCode, array $areas, int $pages = 1, int $published = 1): int
+    private function save2(int $form, string $formName, string $formTitle, string $formDesc, string $templateCode, array $areas, int $pages = 1, int $published = 1, string $initialPackage = ''): int
     {
         $dataObject = json_decode(base64_decode($templateCode), true);
         $mdata      = is_array($dataObject) && is_array($dataObject['properties'] ?? null)
@@ -846,9 +848,9 @@ class QuickmodeModel extends BaseDatabaseModel
             $placeholders[] = ':modified';
             $placeholders[] = ':modifiedBy';
 
-            // A new form belongs to no package until its administrator gives it one.
-            $package    = '';
-            $class1     = '';
+            // The package selected when opening the editor applies only to the initial insert.
+            $package    = $initialPackage;
+            $class1     = 'content_outline';
             $width      = 400;
             $height     = 500;
 

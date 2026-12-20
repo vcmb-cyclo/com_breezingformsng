@@ -22,6 +22,7 @@ use Joomla\CMS\Component\ComponentHelper;
 use Joomla\CMS\Language\LanguageHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Session\Session;
+use Vcmb\Component\BreezingformsNG\Administrator\Service\AreaAccess;
 use Vcmb\Component\BreezingformsNG\Administrator\Service\FormVersioning;
 
 require_once JPATH_SITE . '/administrator/components/com_breezingformsng/libraries/crosstec/functions/helpers.php';
@@ -96,6 +97,8 @@ final class QuickmodeHtml
             $labels[$key] = Text::_($key);
         }
 
+        $user = Factory::getApplication()->getIdentity();
+
         $config = [
             'iconBase' => $iconBase,
             'siteRoot' => Uri::root(),
@@ -103,6 +106,7 @@ final class QuickmodeHtml
             'lang' => $languageCode,
             'formId' => $formId,
             'debugMode' => $debugMode,
+            'canEditCode' => $user !== null && AreaAccess::isAllowed($user, AreaAccess::CODE),
             'formIndicators' => $optionsForm === null ? [] : FormsAdvancedOptionsHtml::indicatorValues($optionsForm),
             'formName' => $formName,
             'formTitle' => $formTitle,
@@ -502,6 +506,10 @@ final class QuickmodeHtml
                             <div id="fragment-3" class="tab-pane fade" role="tabpanel" aria-labelledby="fragment-3-tab">
                                 <div>
                                     <?php if ($optionsForm === null): ?>
+                                        <div class="row mb-3">
+                                            <label class="col-sm-3 col-form-label" for="jf_version_note"><?php echo Text::_('JGLOBAL_FIELD_VERSION_NOTE_LABEL'); ?></label>
+                                            <div class="col-sm-9"><input type="text" class="form-control" id="jf_version_note" maxlength="255" value="<?php echo htmlspecialchars(Text::_('COM_BREEZINGFORMSNG_FORM_VERSION_NOTE_CREATION'), ENT_QUOTES, 'UTF-8'); ?>"></div>
+                                        </div>
                                         <div class="alert alert-info">
                                             <?php echo Text::_('COM_BREEZINGFORMSNG_QM_OPTIONS_SAVE_FIRST'); ?>
                                         </div>
@@ -523,7 +531,6 @@ final class QuickmodeHtml
                                                 'pkg' => (string) ($optionsForm->package ?? ''),
                                                 'editor' => $optionsEditor,
                                                 'tabId' => 'bfOptionsFormTabs',
-                                                'quickMode' => true,
                                                 'tabEntryCounts' => $optionsTabEntryCounts,
                                                 'initScripts' => $optionsInitScripts,
                                                 'submittedScripts' => $optionsSubmittedScripts,

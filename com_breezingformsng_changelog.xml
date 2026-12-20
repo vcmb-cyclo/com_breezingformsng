@@ -18,11 +18,20 @@
             <item>Count and highlight changes to choice default values, including values selected from the picker.</item>
             <item>Return profile birth dates without the stored time component.</item>
         </fix>
+        <security>
+            <item>Require the configuration permission for every dashboard screen and its actions: Statistics, Trash, Installation log, MCP, Extensions, Audit and Libraries no longer open by their address without it.</item>
+        </security>
     </changelog>
     <changelog>
         <element>com_breezingformsng</element>
         <type>component</type>
         <version>6.1.5-RC9</version>
+        <addition>
+            <item>Add "+" shortcuts on the dashboard to create a script, piece or integration rule.</item>
+        </addition>
+        <change>
+            <item>Show Maintenance first on the dashboard, with MCP among its tiles.</item>
+        </change>
         <fix>
             <item>Keep the form introduction visible when the initial field receives focus.</item>
         </fix>

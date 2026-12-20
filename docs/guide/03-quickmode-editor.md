@@ -206,7 +206,7 @@ The **Options** tab shows only for the form item, and only for a form that has b
 
 It contains its own tabs:
 
-- **General**: Title, Name, Package, Description, Pages, CSS Class, Width, Height, **Log submissions to database**.
+- **General**: Version Note, Package, Published, Width, CSS Class, Height, **Save to database**.
 - **Email Notifications**, with two sub-tabs:
   - **Administrator Notification**: Admin Email Notification, Admin Email Address(es), Custom Mail Subject, Alt. Mail From, Alt. From Name, Report, Attachment, and an e-mail body with a preview of the default mail. Tick **Send as HTML** to write an HTML body. Click a field name to insert it.
   - **User Confirmation**: User Email Notification, User Mail Subject, Alt. Mail From (User), Alt. From Name (User), and its own e-mail body.

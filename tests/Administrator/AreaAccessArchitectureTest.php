@@ -55,8 +55,8 @@ final class AreaAccessArchitectureTest extends TestCase
         self::assertIsString($source);
         self::assertIsString($about);
         self::assertStringContainsString('AreaAccess::assert($user, AreaAccess::CONFIGURATION);', $source);
-        // The raw configuration export and import are gone: no task is left unguarded in About.
-        self::assertSame(0, substr_count($about, 'AreaAccess::CONFIGURATION);'));
+        // Every task of the dashboard goes through one guard, which asserts the right once.
+        self::assertSame(1, substr_count($about, 'AreaAccess::assert($user, AreaAccess::CONFIGURATION);'));
     }
 
     public function testPiecesAndScriptsAreNotReadableWithoutTheCodePermission(): void

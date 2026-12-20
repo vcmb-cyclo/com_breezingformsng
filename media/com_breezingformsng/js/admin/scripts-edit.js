@@ -36,6 +36,7 @@ function checkIdentifier(value, name)
 					if (getFieldValue('title') == '') error += Joomla.Text._('COM_BREEZINGFORMSNG_SCRIPTS_ENTTITLE') + "\n";
 				} // if
 				if (error != '') {
+					if (window.bfngShowEditField) window.bfngShowEditField(getFieldValue('title') == '' ? 'jform_title' : 'jform_name');
 					Joomla.removeMessages();
 					Joomla.renderMessages({ error: error.split("\n").filter(Boolean) });
 					return;

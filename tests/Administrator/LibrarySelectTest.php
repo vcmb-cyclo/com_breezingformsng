@@ -90,17 +90,15 @@ final class LibrarySelectTest extends TestCase
         );
     }
 
-    public function testTheElementListsAndBothScreensUseTheSameList(): void
+    public function testTheElementListsAndTheEditorUseTheSameList(): void
     {
         $script = file_get_contents(self::ROOT . 'media/com_breezingformsng/js/admin/quickmode-app-properties.js');
         self::assertIsString($script);
         self::assertSame(3, substr_count($script, 'window.bfLibrarySelect.fill('));
 
-        foreach (['Forms', 'Quickmode'] as $view) {
-            $source = file_get_contents(self::ADMIN . 'src/View/' . $view . '/HtmlView.php');
-            self::assertIsString($source);
-            self::assertStringContainsString("useScript('com_breezingformsng.library-select')", $source, $view);
-        }
+        $source = file_get_contents(self::ADMIN . 'src/View/Quickmode/HtmlView.php');
+        self::assertIsString($source);
+        self::assertStringContainsString("useScript('com_breezingformsng.library-select')", $source);
     }
 
     public function testTheElementListsAreSortedByPackageThenName(): void

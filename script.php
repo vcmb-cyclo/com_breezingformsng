@@ -3797,6 +3797,9 @@ class com_breezingformsngInstallerScript implements InstallerScriptInterface
             JPATH_ADMINISTRATOR . '/components/com_breezingformsng/src/View/Pieces/Renderer.php',
             JPATH_ADMINISTRATOR . '/components/com_breezingformsng/src/View/Scripts/Renderer.php',
             JPATH_ADMINISTRATOR . '/components/com_breezingformsng/tmpl/menus/edit.php',
+            // The options screen of a form, replaced by the "General" tab and its neighbours in the editor.
+            JPATH_ADMINISTRATOR . '/components/com_breezingformsng/tmpl/forms/edit.php',
+            JPATH_SITE . '/media/com_breezingformsng/css/admin/forms-edit.css',
             // Renamed package-management layout. Joomla leaves the old file in
             // place during updates although the replacement is shipped as update.php.
             JPATH_ADMINISTRATOR . '/components/com_breezingformsng/tmpl/packages/delete.php',

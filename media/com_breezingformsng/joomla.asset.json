@@ -49,6 +49,15 @@
     },
 
     {
+      "name": "com_breezingformsng.quickmode-fragment-transfer",
+      "type": "script",
+      "uri": "media/com_breezingformsng/js/admin/quickmode-fragment-transfer.js",
+      "importmap": true,
+      "attributes": {"type": "module"},
+      "version": "auto"
+    },
+
+    {
       "name": "com_breezingformsng.quickmode-history",
       "type": "script",
       "uri": "media/com_breezingformsng/js/admin/quickmode-history.js",
@@ -158,7 +167,7 @@
       "name": "com_breezingformsng.quickmode-tree-controller",
       "type": "script",
       "uri": "media/com_breezingformsng/js/admin/quickmode-tree-controller.js",
-      "dependencies": ["editor-api", "com_breezingformsng.quickmode-tree-model", "com_breezingformsng.quickmode-tree-view", "com_breezingformsng.quickmode-search", "com_breezingformsng.quickmode-clipboard"],
+      "dependencies": ["editor-api", "com_breezingformsng.quickmode-tree-model", "com_breezingformsng.quickmode-tree-view", "com_breezingformsng.quickmode-search", "com_breezingformsng.quickmode-clipboard", "com_breezingformsng.quickmode-fragment-transfer"],
       "importmap": true,
       "attributes": {"type": "module"},
       "version": "auto"
@@ -188,6 +197,7 @@
         "com_breezingformsng.quickmode-tree-controller",
         "com_breezingformsng.quickmode-element-controller",
         "com_breezingformsng.quickmode-clipboard",
+        "com_breezingformsng.quickmode-fragment-transfer",
         "com_breezingformsng.quickmode-tree-model",
         "com_breezingformsng.quickmode-history",
         "com_breezingformsng.quickmode-modification-indicators",
@@ -390,6 +400,15 @@
       "type": "script",
       "uri": "media/com_breezingformsng/js/admin/admin-edit-history.js",
       "dependencies": ["core"],
+      "version": "auto"
+    },
+
+    {
+      "name": "com_breezingformsng.admin-edit-tabs",
+      "type": "script",
+      "uri": "media/com_breezingformsng/js/admin/admin-edit-tabs.js",
+      "dependencies": ["core"],
+      "attributes": {"defer": true},
       "version": "auto"
     },
 

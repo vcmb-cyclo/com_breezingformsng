@@ -23,11 +23,11 @@ test('hides the Package and audit columns by default', () => {
 	assert.equal(storage.data[KEY], '4,9,10,12');
 });
 
-test('hides the Package and audit columns of the other lists by default', () => {
+test('hides Description, Package and audit columns of scripts and pieces by default', () => {
 	const storage = memoryStorage();
 	run(storage);
-	assert.equal(storage.data['joomla-tablecolumns-bfng-scripts'], '5,8,9,11');
-	assert.equal(storage.data['joomla-tablecolumns-bfng-pieces'], '5,8,9,11');
+	assert.equal(storage.data['joomla-tablecolumns-bfng-scripts'], '5,7,8,9,11');
+	assert.equal(storage.data['joomla-tablecolumns-bfng-pieces'], '5,7,8,9,11');
 	assert.equal(storage.data['joomla-tablecolumns-bfng-integrator'], '7,8,10');
 	assert.equal(storage.data['joomla-tablecolumns-bfng-menus'], '5');
 });
@@ -66,4 +66,15 @@ test('does not throw when storage access is blocked', () => {
 	assert.doesNotThrow(() => run(undefined));
 	const noWrite = { getItem: () => null, setItem() { throw new Error('quota'); } };
 	assert.doesNotThrow(() => run(noWrite));
+});
+
+test('preserves scripts and pieces column choices on reload', () => {
+	for (const table of ['scripts', 'pieces']) {
+		const key = `joomla-tablecolumns-bfng-${table}`;
+		const storage = memoryStorage();
+		run(storage);
+		storage.data[key] = '5,8,9,11';
+		run(storage);
+		assert.equal(storage.data[key], '5,8,9,11');
+	}
 });

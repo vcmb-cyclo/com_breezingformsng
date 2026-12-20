@@ -39,30 +39,31 @@ test('the Dashboard combines About before the former Tools content', async ({ br
         await expect(versionContent).toBeHidden();
         await versionToggle.click();
         await expect(versionToggle).toHaveAttribute('aria-expanded', 'true');
-        await expect(versionContent.locator('#bf-libraries')).toHaveCount(0);
+        await expect(versionContent.locator('#bf-tools-libraries')).toHaveCount(0);
 
         const information = page.locator('#bf-tools-information');
         const utilities = page.locator('#bf-tools-utilities');
-        await expect(information.locator('#bf-libraries')).toBeVisible();
+        await expect(information.locator('#bf-tools-libraries')).toBeVisible();
         expect(await page.locator('[id^="bf-tools-"] > .card-body > h2, #bf-tools-packages .bf-section-head > h2').evaluateAll(
             elements => elements.map(element => element.closest('section').id)
-        )).toEqual(['bf-tools-packages', 'bf-tools-development', 'bf-tools-maintenance', 'bf-tools-information', 'bf-tools-utilities']);
+        )).toEqual(['bf-tools-maintenance', 'bf-tools-packages', 'bf-tools-development', 'bf-tools-information', 'bf-tools-utilities']);
         expect(await utilities.locator('.bf-tile').evaluateAll(elements => elements.map(element => element.id)))
             .toEqual(['bf-tools-hidden-validation', 'bf-tools-samples']);
         expect(await information.locator('.bf-tile').evaluateAll(elements => elements.map(element => element.id)))
-            .toEqual(['bf-tools-statistics', 'bf-libraries-toggle', 'bf-tools-mcp']);
+            .toEqual(['bf-tools-statistics', 'bf-tools-libraries']);
+        expect(await page.locator('#bf-tools-maintenance .bf-tile').evaluateAll(elements => elements.map(element => element.id)))
+            .toEqual(['bf-tools-audit', 'bf-tools-trash', 'bf-tools-log', 'bf-tools-mcp']);
         await expect(information.locator('#bf-tools-statistics')).toHaveAttribute('href', /layout=statistics/);
         await expect(page.locator('#bf-tools-maintenance #bf-tools-statistics')).toHaveCount(0);
         const packagesBox = await page.locator('#bf-tools-packages').boundingBox();
         expect((await information.boundingBox()).y).toBeGreaterThan(packagesBox.y + packagesBox.height - 1);
 
-        await expect(page.locator('#bf-about-php-libraries-toggle')).toBeHidden();
-        await page.locator('#bf-libraries-toggle').click();
-        await expect(page.locator('#bf-about-php-libraries-toggle')).toBeVisible();
-        await expect(page.locator('#bf-about-js-libraries-toggle')).toBeVisible();
-        await expect(page.locator('#bf-about-php-libraries-collapse')).toBeHidden();
-        await page.locator('#bf-about-php-libraries-toggle').click();
-        await expect(page.locator('#bf-about-php-libraries-collapse')).toBeVisible();
+        await page.locator('#bf-tools-libraries').click();
+        await expect(page).toHaveURL(/layout=libraries/);
+        await expect(page.locator('#bf-about-php-libraries table')).toBeVisible();
+        await expect(page.locator('#bf-about-js-libraries table')).toBeVisible();
+        await page.locator('#toolbar a', { has: page.locator('.fa-arrow-left') }).click();
+        await expect(page).toHaveURL(/view=dashboard$/);
         await expect(tools).toBeVisible();
         expect(await about.evaluate((element, other) => (
             Boolean(other) && (element.compareDocumentPosition(other) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0

@@ -27,6 +27,8 @@ $mcpActive = $view->mcpEnabled && $view->mcpRouted;
 $canUseCode = $view->canUseCode;
 /** @psalm-suppress InternalProperty The view is a class of this component, read by its own template. */
 $canUseAdminTools = $view->canUseAdminTools;
+/** @psalm-suppress InternalProperty The view is a class of this component, read by its own template. */
+$canCreate = $view->canCreate;
 $mcpLogo = Uri::root(true) . '/media/com_breezingformsng/images/mcp/';
 $layoutUrl = static fn (string $layout): string => Route::_(
     'index.php?option=com_breezingformsng&view=packages&layout=' . $layout
@@ -43,14 +45,19 @@ $maintenanceTiles = [
         'desc' => 'COM_BREEZINGFORMSNG_TOOLS_TILE_TRASH_DESC', 'url' => $dashboardUrl('trash'), 'badge' => $view->trashedTotal],
     ['id' => 'bf-tools-log', 'icon' => 'fa-file-lines', 'title' => 'COM_BREEZINGFORMSNG_TOOLS_LOG_TITLE',
         'desc' => 'COM_BREEZINGFORMSNG_TOOLS_TILE_LOG_DESC', 'url' => $dashboardUrl('log')],
+    ['id' => 'bf-tools-mcp', 'logo' => true, 'title' => 'COM_BREEZINGFORMSNG_TOOLS_MCP_TITLE',
+        'desc' => 'COM_BREEZINGFORMSNG_TOOLS_TILE_MCP_DESC', 'url' => $dashboardUrl('mcp'), 'state' => $mcpActive],
 ];
 $developmentTiles = [
     ['id' => 'bf-tools-scripts', 'icon' => 'fa-file-code', 'title' => 'COM_BREEZINGFORMSNG_TOOLS_TILE_SCRIPTS',
-        'desc' => 'COM_BREEZINGFORMSNG_TOOLS_TILE_SCRIPTS_DESC', 'url' => Route::_('index.php?option=com_breezingformsng&view=scripts')],
+        'desc' => 'COM_BREEZINGFORMSNG_TOOLS_TILE_SCRIPTS_DESC', 'url' => Route::_('index.php?option=com_breezingformsng&view=scripts'),
+        'add' => ['url' => Route::_('index.php?option=com_breezingformsng&task=script.add'), 'label' => 'COM_BREEZINGFORMSNG_MENUS_NEW_SCRIPT']],
     ['id' => 'bf-tools-pieces', 'icon' => 'fa-puzzle-piece', 'title' => 'COM_BREEZINGFORMSNG_TOOLS_TILE_PIECES',
-        'desc' => 'COM_BREEZINGFORMSNG_TOOLS_TILE_PIECES_DESC', 'url' => Route::_('index.php?option=com_breezingformsng&view=pieces')],
+        'desc' => 'COM_BREEZINGFORMSNG_TOOLS_TILE_PIECES_DESC', 'url' => Route::_('index.php?option=com_breezingformsng&view=pieces'),
+        'add' => ['url' => Route::_('index.php?option=com_breezingformsng&task=piece.add'), 'label' => 'COM_BREEZINGFORMSNG_MENUS_NEW_PIECE']],
     ['id' => 'bf-tools-integrator', 'icon' => 'fa-plug', 'title' => 'COM_BREEZINGFORMSNG_INTEGRATOR',
-        'desc' => 'COM_BREEZINGFORMSNG_TOOLS_TILE_INTEGRATOR_DESC', 'url' => Route::_('index.php?option=com_breezingformsng&view=integrator')],
+        'desc' => 'COM_BREEZINGFORMSNG_TOOLS_TILE_INTEGRATOR_DESC', 'url' => Route::_('index.php?option=com_breezingformsng&view=integrator'),
+        'add' => ['url' => Route::_('index.php?option=com_breezingformsng&task=integrator.edit'), 'label' => 'COM_BREEZINGFORMSNG_MENUS_NEW_INTEGRATION']],
 ];
 $informationTiles = [
     ['id' => 'bf-tools-statistics', 'icon' => 'fa-chart-column', 'title' => 'COM_BREEZINGFORMSNG_TOOLS_STATISTICS_TITLE',
@@ -70,8 +77,6 @@ $utilityTiles = [
         'desc' => 'COM_BREEZINGFORMSNG_HIDDEN_VALIDATION_DESC', 'url' => Route::_('index.php?option=com_breezingformsng&task=hiddenvalidation.display')],
     ['id' => 'bf-tools-samples', 'layout' => 'samples', 'label' => 'COM_BREEZINGFORMSNG_TOOLS_TILE_SAMPLES',
         'icon' => 'fa-lightbulb', 'desc' => 'COM_BREEZINGFORMSNG_TOOLS_TILE_SAMPLES_DESC'],
-    ['id' => 'bf-tools-mcp', 'logo' => true, 'title' => 'COM_BREEZINGFORMSNG_TOOLS_MCP_TITLE',
-        'desc' => 'COM_BREEZINGFORMSNG_TOOLS_TILE_MCP_DESC', 'url' => $dashboardUrl('mcp'), 'state' => $mcpActive],
 ];
 
 /** One tile: a link, or a submit button of a form when the action needs a POST. */
@@ -128,6 +133,23 @@ $renderTile = static function (array $tile) use ($layoutUrl, $mcpLogo): string {
 <div class="row g-3">
     <div class="col-lg-6 d-flex flex-column gap-3">
         <?php if ($canUseAdminTools) : ?>
+        <section class="card" id="bf-tools-maintenance" aria-labelledby="bf-tools-maintenance-title">
+            <div class="card-body">
+                <h2 class="h5" id="bf-tools-maintenance-title"><?= Text::_('COM_BREEZINGFORMSNG_TOOLS_MAINTENANCE_TITLE'); ?></h2>
+                <form action="<?= Route::_('index.php?option=com_breezingformsng&task=dashboard.runAudit'); ?>" method="post" id="bf-tools-audit-form" class="d-none"
+                    data-bf-summary-url="<?= Route::_('index.php?option=com_breezingformsng&task=dashboard.auditSummary&format=json', false); ?>">
+                    <?= HTMLHelper::_('form.token'); ?>
+                </form>
+                <div class="bf-tiles">
+                    <?php foreach ($maintenanceTiles as $tile) : ?>
+                        <?= $renderTile($tile); ?>
+                    <?php endforeach; ?>
+                </div>
+            </div>
+        </section>
+        <?php endif; ?>
+
+        <?php if ($canUseAdminTools) : ?>
         <section class="card" id="bf-tools-packages" aria-labelledby="bf-tools-packages-title">
             <div class="card-body">
                 <div class="bf-section-head">
@@ -149,24 +171,17 @@ $renderTile = static function (array $tile) use ($layoutUrl, $mcpLogo): string {
                 <h2 class="h5" id="bf-tools-development-title"><?= htmlspecialchars(Text::_('COM_BREEZINGFORMSNG_TOOLS_DEVELOPMENT_TITLE'), ENT_QUOTES, 'UTF-8'); ?></h2>
                 <div class="bf-tiles">
                     <?php foreach ($developmentTiles as $tile) : ?>
-                        <?= $renderTile($tile); ?>
-                    <?php endforeach; ?>
-                </div>
-            </div>
-        </section>
-        <?php endif; ?>
-
-        <?php if ($canUseAdminTools) : ?>
-        <section class="card" id="bf-tools-maintenance" aria-labelledby="bf-tools-maintenance-title">
-            <div class="card-body">
-                <h2 class="h5" id="bf-tools-maintenance-title"><?= Text::_('COM_BREEZINGFORMSNG_TOOLS_MAINTENANCE_TITLE'); ?></h2>
-                <form action="<?= Route::_('index.php?option=com_breezingformsng&task=dashboard.runAudit'); ?>" method="post" id="bf-tools-audit-form" class="d-none"
-                    data-bf-summary-url="<?= Route::_('index.php?option=com_breezingformsng&task=dashboard.auditSummary&format=json', false); ?>">
-                    <?= HTMLHelper::_('form.token'); ?>
-                </form>
-                <div class="bf-tiles">
-                    <?php foreach ($maintenanceTiles as $tile) : ?>
-                        <?= $renderTile($tile); ?>
+                        <?php if (!$canCreate) : ?>
+                            <?= $renderTile($tile); ?>
+                        <?php else : ?>
+                            <?php $addLabel = htmlspecialchars(Text::_($tile['add']['label']), ENT_QUOTES, 'UTF-8'); ?>
+                            <div class="bf-tile-wrap">
+                                <?= $renderTile($tile); ?>
+                                <a id="<?= $tile['id']; ?>-add" class="bf-tile-add" href="<?= $tile['add']['url']; ?>" title="<?= $addLabel; ?>" aria-label="<?= $addLabel; ?>">
+                                    <span class="fa-solid fa-plus" aria-hidden="true"></span>
+                                </a>
+                            </div>
+                        <?php endif; ?>
                     <?php endforeach; ?>
                 </div>
             </div>
@@ -185,7 +200,6 @@ $renderTile = static function (array $tile) use ($layoutUrl, $mcpLogo): string {
                     /** @psalm-suppress MissingFile Joomla resolves this administrator component path at runtime. */
                     require JPATH_COMPONENT_ADMINISTRATOR . '/tmpl/dashboard/default_libraries.php';
                     ?>
-                    <?= $renderTile($utilityTiles[2]); ?>
                 </div>
             </div>
         </section>

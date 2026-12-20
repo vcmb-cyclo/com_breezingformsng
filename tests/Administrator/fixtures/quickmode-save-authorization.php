@@ -35,7 +35,7 @@ namespace Vcmb\Component\BreezingformsNG\Administrator\Model {
     {
         public function getForm(int $id): object
         {
-            return (object) ['id' => $id, 'published' => 1];
+            return (object) ['id' => $id, 'published' => 1, 'template_code_processed' => $GLOBALS['formMode']];
         }
     }
 
@@ -50,6 +50,7 @@ namespace Vcmb\Component\BreezingformsNG\Administrator\Model {
 
 namespace {
     define('_JEXEC', 1);
+    $GLOBALS['formMode'] = $argv[3] ?? 'QuickMode';
 
     final class TestInput
     {

@@ -67,6 +67,9 @@ class HtmlView extends BaseHtmlView
     /** Who may open Scripts, Pieces and Integrator, shown in the Development section. */
     public bool $canUseCode = false;
 
+    /** Whether the Development tiles offer their shortcut to a new entry. */
+    public bool $canCreate = false;
+
     /** Who may use the maintenance, package and information tools of the dashboard. */
     public bool $canUseAdminTools = false;
 
@@ -80,9 +83,17 @@ class HtmlView extends BaseHtmlView
         /** @var CMSApplication $app */
         $app = Factory::getApplication();
         $user = $this->getCurrentUser();
+
+        // Only the landing page is shared with the code tools; every other screen belongs to the configuration area.
+        // Any layout but the landing page, so that a screen added later, or a partial template, is closed too.
+        if ($this->getLayout() !== 'default') {
+            AreaAccess::assert($user, AreaAccess::CONFIGURATION);
+        }
+
         $this->canRepair = AreaAccess::canRepair($user);
         $this->canDeleteOrphans = AreaAccess::canDeleteOrphans($user);
         $this->canUseCode = AreaAccess::isAllowed($user, AreaAccess::CODE);
+        $this->canCreate = $user->authorise('core.create', 'com_breezingformsng');
         $this->canEditPluginState = $user->authorise('core.edit.state', 'com_plugins');
         $this->canViewChangelog = $user->authorise('core.manage', 'com_installer');
         $this->canEditModuleState = $this->canViewChangelog
@@ -130,7 +141,7 @@ class HtmlView extends BaseHtmlView
         /** @var Toolbar $toolbar */
         $toolbar = $document->getToolbar('toolbar');
 
-        if (in_array($layout, ['statistics', 'trash', 'log', 'mcp'], true)) {
+        if (in_array($layout, ['statistics', 'libraries', 'trash', 'log', 'mcp'], true)) {
             $toolbar->linkButton('about_back')
                 ->url(Route::_('index.php?option=com_breezingformsng&view=dashboard', false))
                 ->text('JTOOLBAR_BACK')
@@ -168,7 +179,7 @@ class HtmlView extends BaseHtmlView
                 ->listCheck(false);
         }
 
-        if ($layout === 'default') {
+        if ($layout === 'default' && $this->canUseAdminTools) {
             $toolbar->linkButton('dashboard_extensions')
                 ->url(Route::_('index.php?option=com_breezingformsng&task=dashboard.display&view=dashboard&layout=extensions', false))
                 ->text('COM_BREEZINGFORMSNG_ABOUT_EXTENSIONS')
@@ -356,6 +367,7 @@ class HtmlView extends BaseHtmlView
             'extensions' => Text::_('COM_BREEZINGFORMSNG_ABOUT_EXTENSIONS'),
             'audit' => Text::_('COM_BREEZINGFORMSNG_ABOUT_AUDIT'),
             'statistics' => Text::_('COM_BREEZINGFORMSNG_TOOLS_STATISTICS_TITLE'),
+            'libraries' => Text::_('COM_BREEZINGFORMSNG_TOOLS_LIBRARIES_TITLE'),
             'trash' => Text::_('COM_BREEZINGFORMSNG_TOOLS_TRASH_TITLE'),
             'log' => Text::_('COM_BREEZINGFORMSNG_TOOLS_LOG_TITLE'),
             'mcp' => Text::_('COM_BREEZINGFORMSNG_TOOLS_MCP_TITLE'),

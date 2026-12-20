@@ -83,6 +83,23 @@ function bfRequestFormState(id, task, state, stateType, link) {
 		}
 
 		bfSetToggleIcon(link, Number(data.State), stateType);
+		if (stateType === 'published') {
+			// The editor shows the publication of its form twice and saves it again with the options.
+			document.querySelectorAll('.js-bf-form-state[data-state-type="published"][data-item-form-id="' + Number(id) + '"]')
+				.forEach(function (other) {
+					if (other !== link) {
+						bfSetToggleIcon(other, Number(data.State), stateType);
+					}
+				});
+
+			const field = document.getElementById('jf_published');
+
+			if (field) {
+				field.value = String(Number(data.State));
+			}
+
+			window.dispatchEvent(new CustomEvent('bfqm:published', { detail: { revision: data.Revision } }));
+		}
 		if (stateType === 'debug') {
 			// The editor shows the numbers of the form and elements in debug mode.
 			if (window.BFQMConfig) {

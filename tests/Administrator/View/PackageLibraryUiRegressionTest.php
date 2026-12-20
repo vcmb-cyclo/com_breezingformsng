@@ -45,7 +45,7 @@ final class PackageLibraryUiRegressionTest extends TestCase
         self::assertStringContainsString('$this->pagination->getListFooter()', $list);
         self::assertStringContainsString("task={$view}.edit&id=", $list);
         self::assertStringContainsString("\$this->form->renderFieldset('details')", $edit);
-        self::assertStringContainsString("\$this->form->renderField('code')", $edit);
+        self::assertStringContainsString("\$this->form->renderField('code', null, null, ['hiddenLabel' => true])", $edit);
         self::assertFileDoesNotExist(self::ROOT . "/{$admin}/src/View/{$name}s/Renderer.php");
         self::assertFileDoesNotExist(self::ROOT . "/media/com_breezingformsng/js/admin/{$view}s-list.js");
     }

@@ -22,10 +22,7 @@ use Joomla\CMS\Session\Session;
 use Joomla\CMS\Toolbar\Button\DropdownButton;
 use Joomla\CMS\Toolbar\ToolbarHelper;
 use Joomla\Database\DatabaseInterface;
-use Vcmb\Component\BreezingformsNG\Administrator\Helper\FormsAdvancedOptionsHtml;
 use Vcmb\Component\BreezingformsNG\Administrator\Helper\HelpButton;
-use Vcmb\Component\BreezingformsNG\Administrator\Helper\UnsavedChanges;
-use Vcmb\Component\BreezingformsNG\Administrator\Model\FormOptionsModel;
 use Vcmb\Component\BreezingformsNG\Administrator\Model\FormsModel;
 use Vcmb\Component\BreezingformsNG\Administrator\Model\LegacyConversionModel;
 use Vcmb\Component\BreezingformsNG\Administrator\Model\PackageFilter;
@@ -45,19 +42,6 @@ class HtmlView extends \Vcmb\Component\BreezingformsNG\Administrator\View\Breezi
     public ?array $conversionReport = null;
     /** @var array<string, string> Names of the creators and last editors, by stored value */
     public array $authorNames = [];
-    public ?\stdClass $form     = null;
-    /** @var list<\stdClass> */
-    public array      $initScripts = [];
-    /** @var list<\stdClass> */
-    public array      $submittedScripts = [];
-    /** @var list<\stdClass> */
-    public array      $pieceBefore = [];
-    /** @var list<\stdClass> */
-    public array      $pieceAfter  = [];
-    /** @var list<\stdClass> */
-    public array      $pieceBeginSubmit = [];
-    /** @var list<\stdClass> */
-    public array      $pieceEndSubmit   = [];
 
     public function display($tpl = null): void
     {
@@ -99,195 +83,105 @@ class HtmlView extends \Vcmb\Component\BreezingformsNG\Administrator\View\Breezi
             return;
         }
 
-        /** @var FormsModel $listModel */
-        $listModel = $factory->createModel('Forms', 'Administrator', ['ignore_request' => true]);
-        /** @var FormOptionsModel $formModel */
-        $formModel = $factory->createModel('FormOptions', 'Administrator', ['ignore_request' => true]);
+        $document = $this->getDocument();
+        $wa       = $document->getWebAssetManager();
+        // Not deferred: it must run before the table.columns module reads the state.
+        $wa->registerAndUseScript(
+            'com_breezingformsng.forms-columns',
+            'media/com_breezingformsng/js/admin/forms-columns.js',
+            ['version' => 'auto']
+        );
+        $wa->useScript('table.columns')->useScript('multiselect');
+        $wa->registerAndUseScript(
+            'com_breezingformsng.admin-form',
+            'media/com_breezingformsng/js/admin/admin-form.js',
+            ['version' => 'auto'],
+            ['defer' => true],
+            ['core']
+        );
 
-        if ($layout === 'edit') {
-            // The options show the code and the settings of the form: opening
-            // them takes the right that saving them takes.
-            $action = $input->getInt('id', 0) > 0 ? 'core.edit' : 'core.create';
+        $wa->registerAndUseScript(
+            'com_breezingformsng.admin-toggle-published',
+            'media/com_breezingformsng/js/admin/admin-toggle-published.js',
+            ['version' => 'auto'],
+            ['defer' => true],
+            ['core']
+        );
+        $document->addScriptOptions(
+            'com_breezingformsng.admin-toggle-published',
+            ['csrfToken' => Session::getFormToken()]
+        );
+        Text::script('JPUBLISHED');
+        Text::script('JUNPUBLISHED');
+        Text::script('COM_BREEZINGFORMSNG_DEBUG_MODE_ENABLED');
+        Text::script('COM_BREEZINGFORMSNG_DEBUG_MODE_DISABLED');
+        Text::script('COM_BREEZINGFORMSNG_AJAX_STATE_ERROR');
 
-            if (!$this->getCurrentUser()->authorise($action, 'com_breezingformsng')) {
-                throw new NotAllowed(Text::_('JERROR_ALERTNOAUTHOR'), 403);
-            }
+        $model = $this->getModel();
 
-            $input->set('hidemainmenu', 1);
+        if (!$model instanceof FormsModel) {
+            throw new \RuntimeException(Text::_('JERROR_AN_ERROR_HAS_OCCURRED'));
         }
 
-        if ($layout === 'edit') {
-            // edit.php's Init/Submitted script and Before/After/Begin/End
-            // Submit piece pickers call bfToggle() inline via onchange to
-            // swap which code editor is visible - defined here, not in the
-            // list-only branch below.
-            $document = $this->getDocument();
-            $wa = $document->getWebAssetManager();
-            $wa->registerAndUseStyle(
-                'com_breezingformsng.forms-edit',
-                'media/com_breezingformsng/css/admin/forms-edit.css',
-                ['version' => 'auto']
-            );
-            $wa->registerAndUseScript(
-                'com_breezingformsng.admin-form',
-                'media/com_breezingformsng/js/admin/admin-form.js',
-                ['version' => 'auto'],
-                ['defer' => true],
-                ['core']
-            );
-            $wa->registerAndUseScript(
-                'com_breezingformsng.admin-form-dirty',
-                'media/com_breezingformsng/js/admin/admin-form-dirty.js',
-                ['version' => 'auto'],
-                ['defer' => true],
-                ['com_breezingformsng.admin-form', 'com_breezingformsng.admin-confirm-discard']
-            );
-            UnsavedChanges::useConfirmation($document);
-            $wa->useScript('com_breezingformsng.admin-edit-history');
-            Text::script('COM_BREEZINGFORMSNG_QM_UNSAVED_CHANGES_ONE');
-            Text::script('COM_BREEZINGFORMSNG_QM_UNSAVED_CHANGES_COUNT');
-            $wa->useStyle('com_breezingformsng.admin-style');
-            $document->addScriptOptions('com_breezingformsng.admin-edit-history', ['saveTask' => 'forms.save']);
+        $this->items = $model->getItems() ?: [];
+        $this->pagination = $model->getPagination();
+        $authors = [];
+
+        foreach ($this->items as $item) {
+            $authors[] = (string) ($item->created_by ?? '');
+            $authors[] = (string) ($item->modified_by ?? '');
         }
 
-        if ($layout === 'edit') {
-            $id         = $input->getInt('id', 0);
-            $this->pkg  = $input->getString('pkg', '');
-            $this->form = $id > 0 ? $formModel->getForm($id) : $formModel->getDefaultForm($this->pkg);
+        $this->authorNames = AuditUserNames::resolve(
+            Factory::getContainer()->get(DatabaseInterface::class),
+            $authors,
+            true
+        );
+        $this->state = $model->getState();
+        $this->filterForm = $model->getFilterForm();
+        $this->activeFilters = $model->getActiveFilters();
+        $filterPackage = (string) $this->state->get('filter.package');
+        $this->pkg = PackageFilter::selectedPackage($filterPackage);
 
-            if ($this->form === null) {
-                $app->enqueueMessage(Text::_('JERROR_AN_ERROR_HAS_OCCURRED'), 'error');
-                $app->redirect('index.php?option=com_breezingformsng&view=forms');
-                return;
-            }
+        ToolbarHelper::addNew('forms.edit');
+        ToolbarHelper::custom('forms.copy', 'copy', '', 'JLIB_HTML_BATCH_COPY', true);
+        // Only a form that is not in QuickMode format can be converted.
+        $hasLegacyForms = array_filter($this->items, static fn (\stdClass $item): bool => !(int) ($item->is_quickmode ?? 0)) !== [];
 
-            $this->initScripts       = $listModel->getScripts('Form Init');
-            $this->submittedScripts  = $listModel->getScripts('Form Submitted');
-            $this->pieceBefore       = $listModel->getPieces('Before Form');
-            $this->pieceAfter        = $listModel->getPieces('After Form');
-            $this->pieceBeginSubmit  = $listModel->getPieces('Begin Submit');
-            $this->pieceEndSubmit    = $listModel->getPieces('End Submit');
-            $this->getDocument()->getWebAssetManager()
-                ->usePreset('choicesjs')
-                ->useScript('com_breezingformsng.library-select');
-            Text::script('COM_BREEZINGFORMSNG_LIBRARY_SEARCH');
-            Text::script('JGLOBAL_SELECT_NO_RESULTS_MATCH');
-
-            if (FormsAdvancedOptionsHtml::missingPieces($this->form, [
-                1 => $this->pieceBefore, 2 => $this->pieceAfter, 3 => $this->pieceBeginSubmit, 4 => $this->pieceEndSubmit,
-            ]) !== []) {
-                $app->enqueueMessage(Text::_('COM_BREEZINGFORMSNG_FORMS_PIECE_MISSING_MESSAGE'), 'error');
-            }
-
-            ToolbarHelper::apply('forms.save');
-            ToolbarHelper::cancel('forms.cancel', $id > 0 ? 'JTOOLBAR_CLOSE' : 'JTOOLBAR_CANCEL');
-            /** @var HtmlDocument $htmlDocument */
-            $htmlDocument = $this->getDocument();
-            HelpButton::add(
-                $htmlDocument->getToolbar() ?? throw new \RuntimeException('The toolbar is not available.'),
-                'options'
-            );
-        } else {
-            $document = $this->getDocument();
-            $wa       = $document->getWebAssetManager();
-            // Not deferred: it must run before the table.columns module reads the state.
-            $wa->registerAndUseScript(
-                'com_breezingformsng.forms-columns',
-                'media/com_breezingformsng/js/admin/forms-columns.js',
-                ['version' => 'auto']
-            );
-            $wa->useScript('table.columns')->useScript('multiselect');
-            $wa->registerAndUseScript(
-                'com_breezingformsng.admin-form',
-                'media/com_breezingformsng/js/admin/admin-form.js',
-                ['version' => 'auto'],
-                ['defer' => true],
-                ['core']
-            );
-
-            $wa->registerAndUseScript(
-                'com_breezingformsng.admin-toggle-published',
-                'media/com_breezingformsng/js/admin/admin-toggle-published.js',
-                ['version' => 'auto'],
-                ['defer' => true],
-                ['core']
-            );
-            $document->addScriptOptions(
-                'com_breezingformsng.admin-toggle-published',
-                ['csrfToken' => Session::getFormToken()]
-            );
-            Text::script('JPUBLISHED');
-            Text::script('JUNPUBLISHED');
-            Text::script('COM_BREEZINGFORMSNG_DEBUG_MODE_ENABLED');
-            Text::script('COM_BREEZINGFORMSNG_DEBUG_MODE_DISABLED');
-            Text::script('COM_BREEZINGFORMSNG_AJAX_STATE_ERROR');
-
-            $model = $this->getModel();
-
-            if (!$model instanceof FormsModel) {
-                throw new \RuntimeException(Text::_('JERROR_AN_ERROR_HAS_OCCURRED'));
-            }
-
-            $this->items = $model->getItems() ?: [];
-            $this->pagination = $model->getPagination();
-            $authors = [];
-
-            foreach ($this->items as $item) {
-                $authors[] = (string) ($item->created_by ?? '');
-                $authors[] = (string) ($item->modified_by ?? '');
-            }
-
-            $this->authorNames = AuditUserNames::resolve(
-                Factory::getContainer()->get(DatabaseInterface::class),
-                $authors,
-                true
-            );
-            $this->state = $model->getState();
-            $this->filterForm = $model->getFilterForm();
-            $this->activeFilters = $model->getActiveFilters();
-            $filterPackage = (string) $this->state->get('filter.package');
-            $this->pkg = PackageFilter::selectedPackage($filterPackage);
-
-            ToolbarHelper::addNew('forms.edit');
-            ToolbarHelper::custom('forms.copy', 'copy', '', 'JLIB_HTML_BATCH_COPY', true);
-            // Only a form that is not in QuickMode format can be converted.
-            $hasLegacyForms = array_filter($this->items, static fn (\stdClass $item): bool => !(int) ($item->is_quickmode ?? 0)) !== [];
-
-            if (
-                $hasLegacyForms
-                && $this->getCurrentUser()->authorise('core.create', 'com_breezingformsng')
-                && $this->getCurrentUser()->authorise('core.edit', 'com_breezingformsng')
-            ) {
-                ToolbarHelper::custom('forms.convertLegacy', 'copy', '', 'COM_BREEZINGFORMSNG_FORMS_CONVERT_LEGACY', true);
-            }
-            $user = $this->getCurrentUser();
-
-            $this->addActionsDropdown(
-                $user->authorise('core.edit.state', 'com_breezingformsng'),
-                $user->authorise('core.edit', 'com_breezingformsng')
-            );
-            ToolbarHelper::checkin('forms.checkin');
-
-            if ((string) $this->state->get('filter.published') === '-2') {
-                // In the trash, Publish and Unpublish restore.
-                if ($user->authorise('core.delete', 'com_breezingformsng')) {
-                    ToolbarHelper::deleteList('JGLOBAL_CONFIRM_DELETE', 'forms.delete', 'JTOOLBAR_EMPTY_TRASH');
-                }
-            } elseif ($user->authorise('core.edit.state', 'com_breezingformsng')) {
-                ToolbarHelper::trash('forms.trash');
-            }
-
-            if ($user->authorise('core.admin', 'com_breezingformsng') || $user->authorise('core.options', 'com_breezingformsng')) {
-                ToolbarHelper::preferences('com_breezingformsng');
-            }
-
-            /** @var HtmlDocument $htmlDocument */
-            $htmlDocument = $this->getDocument();
-            HelpButton::add(
-                $htmlDocument->getToolbar() ?? throw new \RuntimeException('The toolbar is not available.'),
-                'forms'
-            );
+        if (
+            $hasLegacyForms
+            && $this->getCurrentUser()->authorise('core.create', 'com_breezingformsng')
+            && $this->getCurrentUser()->authorise('core.edit', 'com_breezingformsng')
+        ) {
+            ToolbarHelper::custom('forms.convertLegacy', 'copy', '', 'COM_BREEZINGFORMSNG_FORMS_CONVERT_LEGACY', true);
         }
+        $user = $this->getCurrentUser();
+
+        $this->addActionsDropdown(
+            $user->authorise('core.edit.state', 'com_breezingformsng'),
+            $user->authorise('core.edit', 'com_breezingformsng')
+        );
+        ToolbarHelper::checkin('forms.checkin');
+
+        if ((string) $this->state->get('filter.published') === '-2') {
+            // In the trash, Publish and Unpublish restore.
+            if ($user->authorise('core.delete', 'com_breezingformsng')) {
+                ToolbarHelper::deleteList('JGLOBAL_CONFIRM_DELETE', 'forms.delete', 'JTOOLBAR_EMPTY_TRASH');
+            }
+        } elseif ($user->authorise('core.edit.state', 'com_breezingformsng')) {
+            ToolbarHelper::trash('forms.trash');
+        }
+
+        if ($user->authorise('core.admin', 'com_breezingformsng') || $user->authorise('core.options', 'com_breezingformsng')) {
+            ToolbarHelper::preferences('com_breezingformsng');
+        }
+
+        /** @var HtmlDocument $htmlDocument */
+        $htmlDocument = $this->getDocument();
+        HelpButton::add(
+            $htmlDocument->getToolbar() ?? throw new \RuntimeException('The toolbar is not available.'),
+            'forms'
+        );
 
         parent::display($tpl);
     }
@@ -328,16 +222,5 @@ class HtmlView extends \Vcmb\Component\BreezingformsNG\Administrator\View\Breezi
                 ->icon('fa-solid fa-bug text-danger')
                 ->listCheck(true);
         }
-    }
-
-    protected function getDetailLabel(): ?string
-    {
-        if ($this->form === null) {
-            return null;
-        }
-
-        $title = trim((string) $this->form->title);
-
-        return $title !== '' ? $title : Text::_('COM_BREEZINGFORMSNG_INSTALLER_UNKNOWN');
     }
 }

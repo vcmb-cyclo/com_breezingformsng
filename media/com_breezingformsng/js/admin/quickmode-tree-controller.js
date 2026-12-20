@@ -5,6 +5,7 @@ import { getTreeKeyCommand } from 'com_breezingformsng.quickmode-tree-model';
 import { createQuickmodeTreeView } from 'com_breezingformsng.quickmode-tree-view';
 import { initializeQuickmodeSearch } from 'com_breezingformsng.quickmode-search';
 import { createQuickmodeClipboard } from 'com_breezingformsng.quickmode-clipboard';
+import { parseFragment, serializeFragment } from 'com_breezingformsng.quickmode-fragment-transfer';
 
 export function installQuickmodeTreeMethods(appScope) {
     // Polite announcement for assistive technology (#bfTreeLiveRegion).
@@ -264,36 +265,17 @@ export function initializeQuickmodeTreeController(appScope) {
                     action: function () {
                         appScope.history.commitCurrent();
                         clipboard.copy(item);
+                        copyToSystemClipboard(serializeFragment(item));
                     }
                 };
 
-                var copiedNow = clipboard.read();
-
-                if (copiedNow && appScope.treeModel.getPasteParts(item, copiedNow.node).length > 0) {
-                    menuItems.paste = {
-                        label: Joomla.Text._('COM_BREEZINGFORMSNG_QM_TREE_PASTE'),
-                        icon: 'icon-clipboard',
-                        action: function () {
-                            var copied = clipboard.read();
-
-                            if (!copied) {
-                                return;
-                            }
-
-                            // A copied form adds its pages to this form; a page, section or
-                            // element goes where it fits.
-                            appScope.treeModel.getPasteParts(item, copied.node).forEach(function (part) {
-                                appScope.insertElementInto(part, item, !copied.sameForm);
-                            });
-
-                            if (itemType === 'root') {
-                                appScope.treeModel.renumberPages(BFQMConfig.labels['COM_BREEZINGFORMSNG_PAGE']);
-                            }
-
-                            appScope.refreshTree();
-                        }
-                    };
-                }
+                menuItems.paste = {
+                    label: Joomla.Text._('COM_BREEZINGFORMSNG_QM_TREE_PASTE'),
+                    icon: 'icon-clipboard',
+                    action: function () {
+                        pasteFromMenu(item, itemType);
+                    }
+                };
 
                 if (itemType !== 'root') {
                     menuItems.remove = {
@@ -493,6 +475,227 @@ export function initializeQuickmodeTreeController(appScope) {
         }, 50);
     }
 
+    // The copy also goes to the system clipboard, as text, to be pasted on another site. When
+    // the browser refuses (no secure page, no permission), the copy of this site is the one to
+    // paste, not what an earlier copy left in the system clipboard.
+    var systemCopyFailed = false;
+
+    function copyToSystemClipboard(text) {
+        systemCopyFailed = true;
+
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).then(function () {
+                systemCopyFailed = false;
+            }, function () {});
+        }
+    }
+
+    // The text of the system clipboard, or null when the browser does not let the page read it.
+    function readSystemClipboard() {
+        if (!navigator.clipboard || !navigator.clipboard.readText) {
+            return Promise.resolve(null);
+        }
+
+        return navigator.clipboard.readText().catch(function () { return null; });
+    }
+
+    function showPasteError(code) {
+        var key = 'COM_BREEZINGFORMSNG_QM_TREE_PASTE_' + code;
+
+        if (Joomla.renderMessages) {
+            Joomla.renderMessages({ error: [Joomla.Text._(key)] });
+        }
+    }
+
+    function errorCode(error) {
+        return error.replace(/-/g, '_').toUpperCase();
+    }
+
+    // Puts a copied node where it fits. Returns false when it does not fit here.
+    function pasteNode(target, node, keepNames) {
+        var parts = appScope.treeModel.getPasteParts(target, node);
+
+        if (parts.length === 0) {
+            return false;
+        }
+
+        // The tree is drawn again after a paste, which takes the focus away: give it back, so
+        // that Ctrl+V can be pressed again.
+        var hadFocus = document.getElementById('bfElementExplorer').contains(document.activeElement);
+
+        appScope.history.commitCurrent();
+        parts.forEach(function (part) {
+            appScope.insertElementInto(part, target, keepNames);
+        });
+
+        // A copied form adds its pages to this form.
+        if (appScope.treeModel.getNodeType(target) === 'root') {
+            appScope.treeModel.renumberPages(BFQMConfig.labels['COM_BREEZINGFORMSNG_PAGE']);
+        }
+
+        appScope.refreshTree(function () {
+            var anchor = hadFocus && document.getElementById(target.attributes.id + '_anchor');
+
+            if (anchor) {
+                anchor.focus();
+            }
+        });
+
+        return true;
+    }
+
+    // Paste: the fragment in the system clipboard (copied on this site or another), else the
+    // copy kept by this site, else a window with a field when the browser does not let the
+    // page read the clipboard. The menu reads the clipboard, which some browsers confirm with a
+    // small button; Ctrl+V on the tree is given the text without it.
+    function pasteFromMenu(target) {
+        readSystemClipboard().then(function (text) {
+            pasteText(target, text);
+        });
+    }
+
+    // text is null when the clipboard could not be read.
+    function pasteText(target, text) {
+        var local = clipboard.read();
+
+        if (text === null) {
+            // The page cannot read the clipboard: the copy of this site, else the field.
+            if (!local) {
+                openPasteField(target);
+            } else if (!pasteNode(target, local.node, !local.sameForm)) {
+                showPasteError('ERROR_HERE');
+            }
+
+            return;
+        }
+
+        var result = parseFragment(text, { canEditCode: Boolean(BFQMConfig.canEditCode) });
+
+        if (!result.error && !(systemCopyFailed && local)) {
+            pasteFragment(target, result);
+
+            return;
+        }
+
+        if (local) {
+            if (!pasteNode(target, local.node, !local.sameForm)) {
+                showPasteError('ERROR_HERE');
+            }
+
+            return;
+        }
+
+        if (result.error === 'empty-fragment') {
+            showPasteReport(result.report);
+        } else {
+            showPasteError(String(text).trim() === '' ? 'NOTHING' : 'ERROR_' + errorCode(result.error));
+        }
+    }
+
+    function pasteFragment(target, result) {
+        if (!pasteNode(target, result.node, true)) {
+            showPasteError('ERROR_HERE');
+
+            return false;
+        }
+
+        showPasteReport(result.report);
+
+        return true;
+    }
+
+    // A window with a field to paste the copied text into, for a browser that does not let the
+    // page read the clipboard.
+    function openPasteField(target) {
+        var text = function (key) { return Joomla.Text._('COM_BREEZINGFORMSNG_QM_TREE_PASTE_' + key); };
+        var dialog = document.createElement('dialog');
+        dialog.className = 'bfng-paste-site p-3';
+        dialog.setAttribute('aria-labelledby', 'bfPasteSiteTitle');
+
+        var title = document.createElement('h2');
+        title.id = 'bfPasteSiteTitle';
+        title.className = 'h5';
+        title.textContent = text('TITLE');
+
+        var help = document.createElement('p');
+        help.id = 'bfPasteSiteHelp';
+        help.textContent = text('HELP');
+
+        var field = document.createElement('textarea');
+        field.className = 'form-control';
+        field.rows = 8;
+        field.cols = 60;
+        field.setAttribute('aria-describedby', 'bfPasteSiteHelp bfPasteSiteError');
+        field.setAttribute('aria-label', text('TITLE'));
+
+        var error = document.createElement('div');
+        error.id = 'bfPasteSiteError';
+        error.className = 'text-danger mt-2';
+        error.setAttribute('role', 'alert');
+
+        var buttons = document.createElement('div');
+        buttons.className = 'mt-3 d-flex gap-2 justify-content-end';
+
+        var cancel = document.createElement('button');
+        cancel.type = 'button';
+        cancel.className = 'btn btn-secondary';
+        cancel.textContent = Joomla.Text._('JCANCEL');
+        cancel.addEventListener('click', function () { dialog.close(); });
+
+        var paste = document.createElement('button');
+        paste.type = 'button';
+        paste.className = 'btn btn-primary';
+        paste.textContent = Joomla.Text._('COM_BREEZINGFORMSNG_QM_TREE_PASTE');
+        paste.addEventListener('click', function () {
+            var result = parseFragment(field.value, { canEditCode: Boolean(BFQMConfig.canEditCode) });
+
+            if (result.error === 'empty-fragment') {
+                error.textContent = unknownTypesMessage(result.report);
+            } else if (result.error) {
+                error.textContent = text('ERROR_' + errorCode(result.error));
+            } else if (pasteFragment(target, result)) {
+                dialog.close();
+            } else {
+                error.textContent = text('ERROR_HERE');
+            }
+        });
+
+        buttons.append(cancel, paste);
+        dialog.append(title, help, field, error, buttons);
+        dialog.addEventListener('close', function () { dialog.remove(); });
+        document.body.appendChild(dialog);
+        dialog.showModal();
+        field.focus();
+    }
+
+    function unknownTypesMessage(report) {
+        return Joomla.Text._('COM_BREEZINGFORMSNG_QM_TREE_PASTE_REPORT_UNKNOWN')
+            .replace('%s', report.unknownTypes.join(', '));
+    }
+
+    // What the paste could not bring along, told once after the paste.
+    function showPasteReport(report) {
+        var notes = [];
+
+        if (report.unknownTypes.length > 0) {
+            notes.push(unknownTypesMessage(report));
+        }
+
+        if (report.libraryLinks > 0) {
+            notes.push(Joomla.Text._('COM_BREEZINGFORMSNG_QM_TREE_PASTE_REPORT_LIBRARY')
+                .replace('%d', report.libraryLinks));
+        }
+
+        if (report.removedCode > 0) {
+            notes.push(Joomla.Text._('COM_BREEZINGFORMSNG_QM_TREE_PASTE_REPORT_CODE')
+                .replace('%d', report.removedCode));
+        }
+
+        if (notes.length > 0 && Joomla.renderMessages) {
+            Joomla.renderMessages({ warning: notes });
+        }
+    }
+
     // Opens the node and puts the cursor in its name, ready to be replaced.
     function renameFromMenu(id) {
         var instance = JQuery('#bfElementExplorer').jstree(true);
@@ -554,6 +757,20 @@ export function initializeQuickmodeTreeController(appScope) {
         appScope.refreshModificationIndicators();
     });
     JQuery('#bfUndoButton').on('click', function () { history.undo(); });
+    // Ctrl+V with the focus in the tree pastes where the selection is; the browser hands the
+    // text over without asking. Outside a text field the browser aims the event at the page, not
+    // at the focused element, so it is listened to on the document and the focus decides.
+    document.addEventListener('paste', function (event) {
+        var explorer = document.getElementById('bfElementExplorer');
+
+        if (!appScope.selectedTreeElement || document.getElementById('bfQuickModeWrapper').inert
+            || !explorer.contains(document.activeElement)) {
+            return;
+        }
+
+        event.preventDefault();
+        pasteText(appScope.selectedTreeElement, event.clipboardData.getData('text/plain'));
+    });
     // A text field the history does not record keeps the undo of the
     // browser, so do the dialogs and the Options tab.
     var historyOwnsShortcut = function (target) {

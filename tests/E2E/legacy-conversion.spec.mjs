@@ -70,6 +70,45 @@ test.describe('legacy form conversion', () => {
     });
 
     for (const mode of ['easy', 'classic']) {
+        test(`refuses to open or overwrite a ${mode} form in the editor`, async () => {
+            const form = fixture(mode);
+            const before = snapshot(form.id);
+
+            for (const route of [
+                `view=forms&layout=edit&id=${form.id}&advanced=1`,
+                `task=forms.edit&id=${form.id}&advanced=1`,
+                `task=quickmode.display&form=${form.id}`,
+            ]) {
+                await page.goto(`${admin}?option=com_breezingformsng&${route}`);
+                await expect(page).toHaveURL(/view=forms/);
+                await expect(page.locator('#bfQuickModeWrapper')).toHaveCount(0);
+            }
+
+            const token = await page.locator('#adminForm input[type="hidden"]').evaluateAll((inputs) =>
+                inputs.find((input) => /^[a-f0-9]{32}$/.test(input.name))?.name);
+            expect(token).toBeTruthy();
+            const response = await page.request.post(`${admin}?option=com_breezingformsng&task=quickmode.doAjaxSave`, {
+                form: {
+                    [token]: '1',
+                    form: String(form.id),
+                    chunksLength: '1',
+                    chunkIdx: '0',
+                    rndAdd: 'legacyguard',
+                    chunk: Buffer.from(JSON.stringify({
+                        properties: { type: 'root', name: form.name, title: form.name },
+                        children: [],
+                    })).toString('base64'),
+                },
+            });
+            expect(response.status()).toBe(403);
+            expect(snapshot(form.id)).toEqual(before);
+
+            // An inherited display task reaches the view without QuickmodeController's guard.
+            const directView = await page.request.get(`${admin}?option=com_breezingformsng&task=menus.display&view=quickmode&form=${form.id}`);
+            expect(directView.status()).toBe(403);
+            expect(snapshot(form.id)).toEqual(before);
+        });
+
         test(`converts a simple ${mode} form as a separate unpublished copy`, async () => {
             const form = fixture(mode);
             const before = snapshot(form.id);

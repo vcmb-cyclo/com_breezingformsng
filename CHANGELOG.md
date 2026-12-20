@@ -21,7 +21,19 @@ Historical GitHub prerelease notes: [6.1.0 RCs](docs/release-archive/6.1.0-RC.md
 - Count and highlight changes to choice default values, including values selected from the picker.
 - Return profile birth dates without the stored time component.
 
+### Security
+
+- Require the configuration permission for every dashboard screen and its actions: Statistics, Trash, Installation log, MCP, Extensions, Audit and Libraries no longer open by their address without it.
+
 ## 6.1.5-RC9
+
+### Added
+
+- Add "+" shortcuts on the dashboard to create a script, piece or integration rule.
+
+### Changed
+
+- Show Maintenance first on the dashboard, with MCP among its tiles.
 
 ### Fixed
 

@@ -60,6 +60,17 @@ final class ToolsPageTemplateTest extends TestCase
         }
     }
 
+    public function testMaintenanceComesFirstWithAuditTrashLogAndMcp(): void
+    {
+        $template = $this->template();
+        $maintenance = explode("\n];", explode('$maintenanceTiles = [', $template)[1])[0];
+
+        self::assertLessThan(strpos($template, 'id="bf-tools-packages"'), strpos($template, 'id="bf-tools-maintenance"'));
+        preg_match_all("/\\['id' => '(bf-tools-[a-z-]+)'/", $maintenance, $matches);
+        self::assertSame(['bf-tools-audit', 'bf-tools-trash', 'bf-tools-log', 'bf-tools-mcp'], $matches[1]);
+        self::assertStringNotContainsString('bf-tools-mcp', explode('$utilityTiles = [', $template)[1]);
+    }
+
     public function testInformationFollowsThePackagesWithTheLibrariesAndTheStatistics(): void
     {
         $template = $this->template();
