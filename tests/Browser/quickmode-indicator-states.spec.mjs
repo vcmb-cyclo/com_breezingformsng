@@ -4,7 +4,7 @@ import { test, expect } from '@playwright/test';
 const root = new URL('../../', import.meta.url);
 const read = path => readFileSync(new URL(path, root), 'utf8');
 
-for (const viewport of [{ width: 1260, height: 620 }, { width: 1490, height: 764 }, { width: 390, height: 700 }]) {
+for (const viewport of [{ width: 1280, height: 600 }, { width: 1536, height: 744 }, { width: 390, height: 700 }]) {
     test(`indicator states and hidden custom code at ${viewport.width}px`, async ({ page }, testInfo) => {
         const errors = [];
         page.on('pageerror', error => errors.push(error.message));
@@ -55,14 +55,14 @@ for (const viewport of [{ width: 1260, height: 620 }, { width: 1490, height: 764
         await expect(page.locator('#tree .bfng-tree-mark')).toHaveCount(0);
         expect(errors).toEqual([]);
         await page.evaluate(() => { window.BFQMConfig.debugMode = true; window.update(window.app.selectedTreeElement.properties); });
-        await expect(page.locator('#tree .bfng-tree-mark')).toHaveText(['V!', 'S!', 'L']);
+        await expect(page.locator('#tree .bfng-tree-mark')).toHaveText(['V!', 'S!']);
+        await expect(page.locator('#bfStorageBadge')).toBeHidden();
         for (const selector of ['#bfScriptBadge', '#bfValidationBadge', '#tree .bfng-tree-mark--script', '#tree .bfng-tree-mark--validation']) {
             await expect(page.locator(selector)).toHaveCSS('background-color', 'rgb(192, 86, 0)');
             await expect(page.locator(selector)).toHaveCSS('color', 'rgb(255, 255, 255)');
             await expect(page.locator(selector)).toHaveCSS('font-weight', '400');
         }
-        await expect(page.locator('#tree .bfng-tree-mark--storage')).toHaveCSS('background-color', 'rgb(164, 54, 101)');
-        await expect(page.locator('#tree .bfng-tree-mark--storage')).toHaveCSS('color', 'rgb(255, 255, 255)');
+        await expect(page.locator('#tree .bfng-tree-mark--storage')).toHaveCount(0);
         await expect(page.locator('#tree .bfng-tree-mark--script')).toHaveAttribute('title', /LIBRARY_ACTIVE.*CUSTOM_INACTIVE/);
         await page.locator('#tree').focus();
         await expect(page.locator('#tree')).toBeFocused();
@@ -73,7 +73,6 @@ for (const viewport of [{ width: 1260, height: 620 }, { width: 1490, height: 764
         await expect(page.locator('#bfScriptBadge')).toHaveAttribute('title', /CUSTOM_INACTIVE/);
         await page.evaluate(() => document.documentElement.setAttribute('data-bs-theme', 'dark'));
         await expect(page.locator('#bfScriptBadge')).toBeVisible();
-        await expect(page.locator('#tree .bfng-tree-mark--storage')).toHaveCSS('color', 'rgb(255, 255, 255)');
         await expect(page.locator('#bfScriptBadge')).toHaveCSS('background-color', 'rgb(192, 86, 0)');
         await page.locator('#bfScriptBadge').locator('..').focus();
         expect(await page.locator('#bfScriptBadge').locator('..').evaluate(el => getComputedStyle(el, '::after').content)).toContain('CUSTOM_INACTIVE');
@@ -82,12 +81,20 @@ for (const viewport of [{ width: 1260, height: 620 }, { width: 1490, height: 764
         await expect(page.locator('#bfScriptBadge')).toHaveText('S');
         await expect(page.locator('#bfValidationBadge')).toHaveText('V');
         await expect(page.locator('#bfScriptBadge')).not.toHaveClass(/bfng-indicator-warning/);
-        await expect(page.locator('#tree .bfng-tree-mark--storage')).toHaveCount(0);
+        await expect(page.locator('#tree .bfng-tree-mark--storage')).toHaveText('L!');
+        await expect(page.locator('#bfStorageBadge')).toHaveText('L!');
+        for (const selector of ['#tree .bfng-tree-mark--storage', '#bfStorageBadge']) {
+            await expect(page.locator(selector)).toHaveCSS('background-color', 'rgb(192, 86, 0)');
+            await expect(page.locator(selector)).toHaveCSS('text-decoration-line', 'none');
+            await expect(page.locator(selector)).toHaveClass(/bfng-indicator-warning/);
+            await expect(page.locator(selector)).toHaveAttribute('aria-label', /STORAGE_INACTIVE/);
+        }
         await expect(page.locator('#tree .bfng-tree-mark--validation')).toHaveCSS('background-color', 'rgb(79, 184, 136)');
         await expect(page.locator('#tree .bfng-tree-mark--script')).toHaveCSS('background-color', 'rgb(110, 168, 226)');
         await page.evaluate(() => document.documentElement.setAttribute('data-bs-theme', 'light'));
         await expect(page.locator('#tree .bfng-tree-mark--validation')).toHaveCSS('background-color', 'rgb(31, 122, 82)');
         await expect(page.locator('#tree .bfng-tree-mark--script')).toHaveCSS('background-color', 'rgb(47, 112, 185)');
+        await expect(page.locator('#tree .bfng-tree-mark--storage')).toHaveCSS('background-color', 'rgb(192, 86, 0)');
         await page.evaluate(() => {
             const explorer = document.querySelector('#bfElementExplorer');
             for (const [title, properties, marker] of [
@@ -105,6 +112,7 @@ for (const viewport of [{ width: 1260, height: 620 }, { width: 1490, height: 764
         await page.screenshot({ path: testInfo.outputPath('indicators-mixed-states-light.png') });
         await page.evaluate(() => { window.BFQMConfig.debugMode = false; window.update(window.app.selectedTreeElement.properties); });
         await expect(page.locator('#tree .bfng-tree-mark')).toHaveCount(0);
+        await expect(page.locator('#bfStorageBadge')).toBeHidden();
         await expect(page.locator('#tree')).toHaveAttribute('data-bf-indicator-tooltip', '');
         await expect(page.locator('#tree')).toHaveAttribute('title', '');
         await page.locator('#tree').focus();

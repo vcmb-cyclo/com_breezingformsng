@@ -44,6 +44,94 @@ final class QuickModeSubmittedValueHydratorProcessorDouble extends HTML_facileFo
 
 final class QuickModeSubmittedValueHydratorTest extends TestCase
 {
+    public function testExplicitDefaultsAndTranslationsUseOneEvaluatedValue(): void
+    {
+        foreach (['0', 'B;C', '', 'missing', 'B;missing'] as $value) {
+            foreach (['bfRadioGroup', 'bfCheckboxGroup', 'bfSelect'] as $type) {
+                $processor = $this->choiceProcessor($value);
+                $key = $type === 'bfSelect' ? 'list' : 'group';
+                $metadata = [
+                    'bfName' => 'choices', 'bfType' => $type, 'dbId' => 1,
+                    'choiceDefaultValue' => '<?php return profile(); ?>', 'multiple' => true,
+                    $key => '', $key . '_translation-fr-FR' => "1;Zéro;0\n0;Deux;B\n0;Trois;C",
+                ];
+                $result = QuickModeSubmittedValueHydrator::hydrate($processor, $metadata, '-fr-FR');
+                $multiple = $type !== 'bfRadioGroup';
+                $expected = \Vcmb\Component\BreezingformsNG\Site\Service\Rendering\QuickMode\ChoiceDefaultValue::apply(
+                    "1;Zero;0\n0;Second;B\n0;Third;C",
+                    $value,
+                    $multiple
+                );
+                self::assertSame($expected, $result[$key]);
+                self::assertSame(
+                    str_replace(['Zero', 'Second', 'Third'], ['Zéro', 'Deux', 'Trois'], $expected),
+                    $result[$key . '_translation-fr-FR']
+                );
+                self::assertSame(1, $processor->defaultEvaluations);
+            }
+        }
+    }
+
+    public function testLiteralZeroDefaultAndStoredRecordGuards(): void
+    {
+        foreach ([[], ['ff_form_submitted' => 1], ['cb_record_id' => '12'], ['record_id' => 12]] as $input) {
+            $processor = $this->choiceProcessor('0', $input);
+            $processor->rows[0]->data2 = "0;Zero;0\n1;Second;B";
+            $result = QuickModeSubmittedValueHydrator::hydrate(
+                $processor,
+                [
+                    'bfName' => 'choices', 'bfType' => 'bfRadioGroup', 'dbId' => 1,
+                    'choiceDefaultValue' => '0', 'group' => '',
+                ],
+                ''
+            );
+            self::assertSame($input === [] ? "1;Zero;0\n0;Second;B" : "0;Zero;0\n1;Second;B", $result['group']);
+            self::assertSame($input === [] ? 1 : 0, $processor->defaultEvaluations);
+        }
+    }
+
+    private function choiceProcessor(string $value, array $input = []): HTML_facileFormsProcessor
+    {
+        $processor = new class ($value) extends HTML_facileFormsProcessor {
+            public int $defaultEvaluations = 0;
+            public function __construct(private string $profileValue)
+            {
+            }
+            public function replaceCode($code, $name, $type, $id, $pane)
+            {
+                if (str_starts_with($name, 'choice default')) {
+                    $this->defaultEvaluations++;
+                    return $this->profileValue;
+                }
+                return $code;
+            }
+        };
+        $processor->rows = [(object) ['name' => 'choices', 'data2' => "1;Zero;0\n0;Second;B\n0;Third;C"]];
+        $processor->rowcount = 1;
+        $processor->record_id = $input['record_id'] ?? null;
+        $processor->app = new class ($input) {
+            public function __construct(private array $values)
+            {
+            }
+
+            public function getInput(): object
+            {
+                return $this;
+            }
+
+            public function getInt(string $key, int $default): int
+            {
+                return (int) ($this->values[$key] ?? $default);
+            }
+
+            public function getCmd(string $key, string $default): string
+            {
+                return (string) ($this->values[$key] ?? $default);
+            }
+        };
+        return $processor;
+    }
+
     public function testHydratesScalarValuesAndTranslations(): void
     {
         $processor = $this->processor([

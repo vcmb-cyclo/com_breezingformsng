@@ -206,7 +206,10 @@ test('hidden custom code takes warning precedence without losing active library 
     assert.match(state.details, /Initial library/);
     assert.match(state.details, /CUSTOM_INACTIVE/);
     assert.match(state.details, /CUSTOM_ACTIVE/);
-    assert.equal(app.nodeIndicator(node, 'L').visible, true);
+    assert.equal(app.nodeIndicator(node, 'L').visible, false);
+    const notLogged = app.nodeIndicator({ properties: { logging: false } }, 'L');
+    assert.equal(notLogged.visible, true);
+    assert.equal(notLogged.warning, true);
     assert.deepEqual(node, before);
     node.properties.initCode = '  \n ';
     assert.equal(app.nodeIndicator(node, 'S').warning, false);

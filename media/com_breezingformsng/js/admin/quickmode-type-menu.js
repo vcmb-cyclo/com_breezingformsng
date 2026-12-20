@@ -137,42 +137,94 @@ function enhancePanel(select) {
 		}
 	}
 
-	// A column of the custom fields holds at most this many lines, the group title included.
-	var MAX_COLUMN_LINES = 12;
-
-	// Cuts the options into blocks of one field group, each at most one column tall (a long group
-	// repeats its title), then fills the columns in order: a block is never split between two
-	// columns, so a title never ends a column and no column stays empty.
-	function layoutColumns(options) {
+	function customFieldGroups(options) {
 		var blocks = [];
+		var collator = new Intl.Collator(document.documentElement.lang || undefined, { sensitivity: 'base', numeric: true });
+		options = options.slice().sort(function (a, b) {
+			return collator.compare(a.dataset.bfngSubgroup || '', b.dataset.bfngSubgroup || '')
+				|| collator.compare(a.textContent, b.textContent);
+		});
 
 		options.forEach(function (option) {
 			var own = option.dataset.bfngSubgroup || '';
 			var last = blocks[blocks.length - 1];
-			var room = MAX_COLUMN_LINES - (own === '' ? 0 : 1);
 
-			if (!last || last.own !== own || last.options.length >= room) {
+			if (!last || last.own !== own) {
 				last = { own: own, options: [] };
 				blocks.push(last);
 			}
 			last.options.push(option);
 		});
 
-		var columnsOfBlocks = [];
-		var lines = MAX_COLUMN_LINES;
+		return blocks;
+	}
 
-		blocks.forEach(function (block) {
-			var height = block.options.length + (block.own === '' ? 0 : 1);
+	// Measure the rendered rows, including wrapped labels, against the space below
+	// the custom-fields heading. Fill downward before starting the next column.
+	function packCustomFields() {
+		Array.prototype.forEach.call(list.querySelectorAll('.bfng-type-panel__cols'), function (grid) {
+			var fields = Array.prototype.slice.call(grid.querySelectorAll('[role="option"]'));
+			var gap = parseFloat(window.getComputedStyle(grid).columnGap) || 0;
+			var minWidth = 11 * parseFloat(window.getComputedStyle(document.documentElement).fontSize);
+			var count = Math.max(1, Math.floor((grid.getBoundingClientRect().width + gap) / (minWidth + gap)));
+			var panelStyle = window.getComputedStyle(panel);
+			var available = Math.max(40, window.innerHeight - 8 - grid.getBoundingClientRect().top
+				- parseFloat(panelStyle.paddingBottom) - parseFloat(panelStyle.borderBottomWidth));
+			var column;
+			var holder;
+			var subgroup;
+			var used = 0;
+			var headingIndex = 0;
 
-			if (lines + height > MAX_COLUMN_LINES) {
-				columnsOfBlocks.push([]);
-				lines = 0;
+			grid.textContent = '';
+			grid.style.gridTemplateColumns = 'repeat(' + count + ', minmax(0, 1fr))';
+
+			function addColumn() {
+				column = document.createElement('div');
+				column.className = 'bfng-type-panel__col';
+				grid.appendChild(column);
+				holder = null;
+				used = 0;
 			}
-			columnsOfBlocks[columnsOfBlocks.length - 1].push(block);
-			lines += height;
-		});
 
-		return columnsOfBlocks;
+			function addBlock(own) {
+				holder = document.createElement('div');
+				holder.className = 'bfng-type-panel__block';
+				subgroup = own;
+				if (own !== '') {
+					var heading = document.createElement('div');
+					heading.id = grid.id + 'Sub' + headingIndex++;
+					heading.className = 'bfng-type-panel__subgroup';
+					heading.setAttribute('role', 'presentation');
+					heading.textContent = own;
+					holder.appendChild(heading);
+				}
+				column.appendChild(holder);
+			}
+
+			addColumn();
+			fields.forEach(function (field) {
+				var own = field.dataset.bfngSubgroup || '';
+
+				if (!holder || subgroup !== own) {
+					addBlock(own);
+				}
+				holder.appendChild(field);
+				if (used > 0 && grid.children.length < count && column.getBoundingClientRect().height > available) {
+					holder.removeChild(field);
+					if (!holder.querySelector('[role="option"]')) {
+						holder.remove();
+					}
+					addColumn();
+					addBlock(own);
+					holder.appendChild(field);
+				}
+				if (own !== '') {
+					field.setAttribute('aria-describedby', holder.firstElementChild.id);
+				}
+				used++;
+			});
+		});
 	}
 
 	function addGroup(title, options, className, parent, columns) {
@@ -204,6 +256,7 @@ function enhancePanel(select) {
 			item.setAttribute('aria-selected', (!pick && option.value === select.value) || matchesCurrentUserValue ? 'true' : 'false');
 			item.textContent = option.textContent.trim();
 			item.dataset.value = option.value;
+			item.dataset.bfngSubgroup = own;
 			if (matchesCurrentUserValue) {
 				item.classList.add('bfng-type-menu__option--current-user-value');
 				item.title = select.dataset.currentValueLabel || '';
@@ -234,21 +287,20 @@ function enhancePanel(select) {
 			var grid = document.createElement('div');
 
 			grid.className = 'bfng-type-panel__cols';
+			grid.id = heading.id + 'Columns';
 			group.appendChild(grid);
-			layoutColumns(options).forEach(function (blocks) {
-				var column = document.createElement('div');
+			var column = document.createElement('div');
 
-				column.className = 'bfng-type-panel__col';
-				grid.appendChild(column);
-				blocks.forEach(function (block) {
-					var holder = document.createElement('div');
-					var subheading = block.own === '' ? null : addSubheading(block.own, holder);
+			column.className = 'bfng-type-panel__col';
+			grid.appendChild(column);
+			customFieldGroups(options).forEach(function (block) {
+				var holder = document.createElement('div');
+				var subheading = block.own === '' ? null : addSubheading(block.own, holder);
 
-					holder.className = 'bfng-type-panel__block';
-					column.appendChild(holder);
-					block.options.forEach(function (option) {
-						addOption(option, block.own, subheading, holder);
-					});
+				holder.className = 'bfng-type-panel__block';
+				column.appendChild(holder);
+				block.options.forEach(function (option) {
+					addOption(option, block.own, subheading, holder);
 				});
 			});
 		} else {
@@ -278,7 +330,7 @@ function enhancePanel(select) {
 		var targetSelector = select.dataset.bfngUserValueTarget;
 		var target = targetSelector ? document.querySelector(targetSelector) : null;
 		var value = target && typeof target.value === 'string' ? target.value : '';
-		var match = value.match(/UserValueResolver::current\s*\(\s*(['"])([^'"]+)\1\s*\)/);
+		var match = value.match(/UserValueResolver::current\s*\(\s*(['"])([^'"]+)\1\s*(?:,\s*true\s*)?\)/);
 		var key = match ? match[2] : '';
 
 		return key && Array.prototype.some.call(select.options, function (option) {
@@ -345,6 +397,9 @@ function enhancePanel(select) {
 		}
 
 		empty.textContent = items.length === 0 ? select.dataset.emptyLabel || '' : '';
+		if (!panel.hidden) {
+			place();
+		}
 	}
 
 	function isEnabled(item) {
@@ -437,6 +492,10 @@ function enhancePanel(select) {
 		panel.style.width = width + 'px';
 		panel.style.left = Math.max(8, Math.min(rect.left, window.innerWidth - width - 8)) + 'px';
 		panel.style.maxHeight = window.innerHeight - 16 + 'px';
+		panel.style.top = '8px';
+		panel.style.bottom = 'auto';
+		panel.scrollTop = 0;
+		packCustomFields();
 		if (panel.scrollHeight > (above ? rect.top : below) - 8) {
 			panel.style.bottom = 'auto';
 			panel.style.top = Math.max(8, Math.min(rect.top - panel.scrollHeight, window.innerHeight - panel.scrollHeight - 8)) + 'px';

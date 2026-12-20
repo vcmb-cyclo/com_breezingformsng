@@ -208,7 +208,8 @@ export function installQuickmodeModificationIndicators(appScope, history) {
         if (type === 'P') { return { visible: false, warning: false, details: '' }; }
 
         if (type === 'L') {
-            return { visible: element && Boolean(properties.logging), warning: false, details: label('STORAGE_ACTIVE') };
+            var notLogged = element && Object.hasOwn(properties, 'logging') && !properties.logging;
+            return { visible: notLogged, warning: notLogged, details: label('STORAGE_INACTIVE') };
         }
         if (type === 'V') {
             var validation = scriptState(element ? properties : {}, 'validation', 'validationCondition', 'validationCode');
@@ -295,12 +296,12 @@ export function installQuickmodeModificationIndicators(appScope, history) {
         }
         var selected = appScope.selectedTreeElement;
         var state = appScope.nodeIndicator(selected && appScope.getNodeClass(selected) === 'bfQuickModeElementClass' ? selected : null, type);
-        badge.hidden = !state.visible;
+        badge.hidden = !state.visible || (type === 'L' && !window.BFQMConfig?.debugMode);
         badge.textContent = type + (state.warning ? '!' : '');
         badge.classList.toggle('bfng-indicator-warning', state.warning);
         badge.title = state.details;
         badge.setAttribute('aria-label', state.details);
-        tooltip(badge.parentElement, state.visible ? state.details : '');
+        tooltip(badge.parentElement, !badge.hidden ? state.details : '');
     }
 
     appScope.refreshScriptBadge = function () { refreshBadge('bfScriptBadge', 'S'); };

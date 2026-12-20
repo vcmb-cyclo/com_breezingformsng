@@ -249,9 +249,9 @@ test('sets the fields of a field group back under its name', async ({ page }) =>
             <option value="">Available values</option>
             <optgroup label="Custom fields" data-bfng-user-custom-fields>
                 <option value="field.free">Free field</option>
-                <option value="field.name" data-bfng-subgroup="Club" data-keywords="Club">Name</option>
-                <option value="field.town" data-bfng-subgroup="Club" data-keywords="Club">Town</option>
                 <option value="field.bike" data-bfng-subgroup="Rides" data-keywords="Rides">Bike</option>
+                <option value="field.town" data-bfng-subgroup="Club" data-keywords="Club">Town</option>
+                <option value="field.name" data-bfng-subgroup="Club" data-keywords="Club">Name</option>
             </optgroup>
         </select></span></body></html>`);
     await page.addStyleTag({ path: 'media/com_breezingformsng/css/bfng-admin.css' });
@@ -270,7 +270,7 @@ test('sets the fields of a field group back under its name', async ({ page }) =>
     await expect(rows).toHaveText(['Rides', 'Bike']);
 });
 
-test('fills the custom field columns with at most 12 lines each and no empty column', async ({ page }) => {
+test('fills custom columns to the usable height instead of cutting at twelve lines', async ({ page }) => {
     const group = (name, count) => Array.from({ length: count }, (_, index) =>
         `<option value="${name}.${index}" data-bfng-subgroup="${name}" data-keywords="${name}">${name} ${index}</option>`).join('');
 
@@ -297,14 +297,84 @@ test('fills the custom field columns with at most 12 lines each and no empty col
     expect(columns.length).toBeGreaterThan(1);
     for (const column of columns) {
         expect(column.lines).toBeGreaterThan(0);
-        expect(column.lines).toBeLessThanOrEqual(12);
         expect(column.firstIsTitle).toBe(true);
         expect(column.lastIsTitle).toBe(false);
         expect(column.width).toBeGreaterThan(100);
     }
+    expect(columns[0].lines).toBeGreaterThan(12);
     // 27 fields in all: every field is listed once, the long group repeating its own title.
     await expect(page.locator('#userValuesPanel [role="option"]')).toHaveCount(27);
 });
+
+for (const viewport of [{ width: 1280, height: 600 }, { width: 1536, height: 744 }, { width: 390, height: 700 }]) {
+    for (const theme of ['light', 'dark']) {
+        test(`dense custom groups ${viewport.width} ${theme}`, async ({ page }) => {
+            await page.setViewportSize(viewport);
+            const fields = (name, count) => Array.from({ length: count }, (_, index) =>
+                `<option value="${name}.${index}" data-bfng-subgroup="${name}">${name} ${index}${index % 3 === 0 ? ' — Parent contact and postal address' : ''}</option>`).join('');
+            const markup = `<html lang="fr" data-bs-theme="${theme}"><body><span class="bfng-type-select"><select id="userValues" data-bfng-type-panel data-bfng-type-user-values><option value="">Available values</option><optgroup label="User information"><option value="user.id">ID</option><option value="user.name">Name</option><option value="user.username">Login (username)</option><option value="user.email">Email</option></optgroup><optgroup label="User profile"><option value="profile.address1">Address</option><option value="profile.city">City</option><option value="profile.postal_code">Postal code</option><option value="profile.phone">Phone</option><option value="profile.dob">Birth date</option></optgroup><optgroup label="Date and time"><option value="date.datetime">Current date and time</option></optgroup><optgroup label="Custom fields" data-bfng-user-custom-fields>${fields('VCMB', 8)}${fields('Urgence', 2)}${fields('Jeune', 14)}${fields('Admin', 2)}</optgroup></select></span></body></html>`;
+            await page.route('http://panel.test/', (route) => route.fulfill({ contentType: 'text/html; charset=utf-8', body: markup }));
+            await page.goto('http://panel.test/');
+            await page.evaluate(() => localStorage.setItem('bfng-type-recent', JSON.stringify(['VCMB.0', 'Jeune.4', 'Urgence.1'])));
+            await page.addStyleTag({ path: 'media/com_breezingformsng/css/bfng-admin.css' });
+            await page.addStyleTag({ content: `html { color-scheme: ${theme}; } body { font: 16px Arial; background: Canvas; color: CanvasText; }` });
+            await page.addScriptTag({ path: 'media/com_breezingformsng/js/admin/quickmode-type-menu.js' });
+            await page.locator('#userValuesButton').click();
+            const blocks = page.locator('.bfng-type-panel__block');
+            expect(await blocks.count()).toBeGreaterThan(3);
+            for (const block of await blocks.all()) {
+                expect(await block.locator('[role="option"]').count()).toBeGreaterThan(0);
+                const heading = await block.locator('.bfng-type-panel__subgroup').boundingBox();
+                const first = await block.locator('[role="option"]').first().boundingBox();
+                expect(first.y - heading.y).toBeLessThan(80);
+            }
+            await expect(page.locator('.bfng-type-panel__cols [role="option"]')).toHaveCount(26);
+            await expect(page.locator('.bfng-type-panel__column [role="option"]')).toHaveText([
+                'ID', 'Name', 'Login (username)', 'Email', 'Address', 'City', 'Postal code', 'Phone', 'Birth date', 'Current date and time',
+            ]);
+            for (const key of ['user.username', 'profile.dob']) {
+                expect(await page.locator(`.bfng-type-panel__column [data-value="${key}"]`)
+                    .evaluate((node) => getComputedStyle(node, '::before').content)).not.toBe('none');
+            }
+            const packing = await page.locator('.bfng-type-panel__cols').evaluate((grid) => {
+                const panel = grid.closest('.bfng-type-panel');
+                const style = getComputedStyle(panel);
+                return [...grid.children].map((column) => {
+                    const fields = column.querySelectorAll('[role="option"]');
+                    return {
+                        count: fields.length,
+                        lastBottom: fields[fields.length - 1].getBoundingClientRect().bottom,
+                        firstHeight: fields[0].getBoundingClientRect().height,
+                        bottomLimit: innerHeight - 8 - parseFloat(style.paddingBottom) - parseFloat(style.borderBottomWidth),
+                    };
+                });
+            });
+            if (viewport.width < 600) {
+                expect(packing).toHaveLength(1);
+            } else {
+                expect(packing.length).toBeGreaterThan(1);
+                for (let index = 0; index < packing.length - 1; index++) {
+                    const remaining = packing[index].bottomLimit - packing[index].lastBottom;
+                    expect(remaining).toBeGreaterThanOrEqual(0);
+                    // A following wrapped field and its optional repeated heading did not fit.
+                    expect(remaining).toBeLessThan(packing[index + 1].firstHeight + 55);
+                }
+            }
+            expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(viewport.width);
+            await page.screenshot({ path: `build/picker-rc10-${viewport.width}-${theme}.png`, fullPage: true });
+            if (viewport.width >= 600) {
+                await page.setViewportSize({ width: viewport.width, height: viewport.height - 100 });
+                await expect(page.locator('#userValuesPanel')).toBeVisible();
+                await expect.poll(() => page.locator('.bfng-type-panel__col').first().locator('[role="option"]').count())
+                    .toBeLessThan(packing[0].count);
+                await expect(page.locator('.bfng-type-panel__cols [role="option"]')).toHaveCount(26);
+            }
+            await page.locator('.bfng-type-panel__search').fill('Urgence');
+            await expect(page.locator('.bfng-type-panel__cols [role="option"]')).toHaveCount(2);
+            await expect(page.locator('.bfng-type-panel__subgroup')).toHaveText(['Urgence']);
+        });
+    }
+}
 
 test('reads the select again at each opening and closes outside', async ({ page }) => {
     await open(page);
