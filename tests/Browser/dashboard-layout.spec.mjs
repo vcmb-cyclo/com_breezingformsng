@@ -41,7 +41,15 @@ const names = ['maintenance', 'packages', 'development', 'information', 'utiliti
 const tile = (title, desc) => `<a class="bf-tile"><span class="bf-tile__icon">◆</span><span class="bf-tile__title">${strings[title] || title}</span><span class="bf-tile__desc">${strings[desc] || desc}</span></a>`;
 const sections = groups.map((group, i) => {
     const block = source.split(`$${group}Tiles = [`)[1].split('\n];')[0];
-    const cards = [...block.matchAll(/'(?:title|label)' => '([^']+)'[^]*?'desc' => '([^']+)'/g)].map(m => tile(m[1], m[2]));
+    const cards = block.trim().split(/\n {4}(?=\['id' =>)/).map(entry => {
+        const title = entry.match(/'(?:title|label)' => '([^']+)'/)[1];
+        const desc = entry.match(/'desc' => '([^']+)'/)[1];
+        const card = tile(title, desc);
+        if (group !== 'development') return card;
+        const id = entry.match(/'id' => '([^']+)'/)[1];
+        const addLabel = entry.match(/'add' => \[[^\n]*'label' => '([^']+)'/)[1];
+        return `<div class="bf-tile-wrap">${card}<a id="${id}-add" class="bf-tile-add" href="#" title="${strings[addLabel]}" aria-label="${strings[addLabel]}"><span class="fa-solid fa-plus" aria-hidden="true"></span></a></div>`;
+    });
     if (group === 'information') cards.push( `<form class="bf-libraries">${tile('Libraries', 'Runtime libraries used by BreezingForms NG.')}</form>`);
     return `<section class="card" id="bf-tools-${names[i]}"><div class="card-body"><h2>${names[i]}</h2><div class="bf-tiles">${cards.join('')}</div></div></section>`;
 }).join('');
@@ -51,6 +59,23 @@ for (const fontSize of [16,18]) for (const [width, height] of [[1260,620],[1490,
         await page.setContent(`<html data-bs-theme="${theme}"><style>*{box-sizing:border-box}body{margin:16px;font:16px Arial;--template-bg-light:#fff;--body-color:#222;--secondary-color:#666;--border-color:#ccc;--border-radius:4px;--template-link-hover-color:#1760a0}.card{border:1px solid #ccc}.card-body{padding:16px}h2{font-size:20px;margin:0 0 16px}.row{gap:16px}</style><div class="row g-3"><div class="col-lg-6">${sections}</div></div></html>`);
         await page.addStyleTag({content:`html{font-size:${fontSize}px}body{font-size:${fontSize}px}`});
         for (const file of ['dashboard.css','admin/mcp-status.css']) await page.addStyleTag({path:`media/com_breezingformsng/css/${file}`});
+        await expect(page.locator('#bf-tools-development .bf-tile__title')).toHaveText([
+            strings.COM_BREEZINGFORMSNG_TOOLS_TILE_SCRIPTS,
+            strings.COM_BREEZINGFORMSNG_TOOLS_TILE_PIECES,
+            strings.COM_BREEZINGFORMSNG_INTEGRATOR,
+        ]);
+        for (const [id, label] of [
+            ['scripts', 'COM_BREEZINGFORMSNG_MENUS_NEW_SCRIPT'],
+            ['pieces', 'COM_BREEZINGFORMSNG_MENUS_NEW_PIECE'],
+            ['integrator', 'COM_BREEZINGFORMSNG_MENUS_NEW_INTEGRATION'],
+        ]) {
+            const add = page.locator(`#bf-tools-${id}-add`);
+            await expect(add).toBeVisible();
+            await expect(add).toHaveAccessibleName(strings[label]);
+            const buttonBox = await add.boundingBox();
+            const titleBox = await add.locator('..').locator('.bf-tile__title').boundingBox();
+            expect(titleBox.x + titleBox.width).toBeLessThanOrEqual(buttonBox.x);
+        }
         const sizes = await page.locator('.bf-tile').evaluateAll(nodes => nodes.map(n => ({w:n.getBoundingClientRect().width,h:n.getBoundingClientRect().height,y:n.getBoundingClientRect().top,overflow:n.scrollHeight > n.clientHeight})));
         expect(sizes).toHaveLength(14);
         // Same width everywhere, except Maintenance, whose four boxes share one line.
