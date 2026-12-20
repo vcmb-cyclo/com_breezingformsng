@@ -89,7 +89,7 @@ final class FormsAdvancedOptionsHtml
     /**
      * @return array<string, int>
      */
-    public static function countEntries(\stdClass $f): array
+    public static function countEntries(\stdClass $f, bool $quickMode = false): array
     {
         $countConfigured = static function (array $values): int {
             return count(array_filter($values, static fn ($value): bool => $value !== null && $value !== '' && $value !== 0 && $value !== '0'));
@@ -106,8 +106,14 @@ final class FormsAdvancedOptionsHtml
             $f->mb_alt_fromname ?? '', $f->mb_emailxml ?? 0, $f->mb_email_type ?? 0,
         ]);
 
+        // In the editor, the title, name and description are in "Properties", not on this tab.
+        $general = [$f->package ?? '', $f->class1 ?? ''];
+        if (!$quickMode) {
+            array_push($general, $f->title ?? '', $f->name ?? '', $f->description ?? '');
+        }
+
         return [
-            'general' => $countConfigured([$f->title ?? '', $f->name ?? '', $f->package ?? '', $f->description ?? '', $f->class1 ?? '']),
+            'general' => $countConfigured($general),
             'email' => $emailAdmin + $emailUser,
             'email-admin' => $emailAdmin,
             'email-user' => $emailUser,
