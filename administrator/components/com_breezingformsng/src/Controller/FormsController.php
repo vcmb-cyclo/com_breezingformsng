@@ -59,7 +59,8 @@ class FormsController extends AdminController
         $pkg      = $input->getString('pkg', '');
         $advanced = $input->getBool('advanced', false);
 
-        if ($id > 0 && !$advanced) {
+        // A new form opens in the editor too: its row is only created by the first save.
+        if ($id <= 0 || !$advanced) {
             $this->app->redirect(Route::_(
                 'index.php?option=com_breezingformsng&task=quickmode.display&form=' . $id . '&pkg=' . rawurlencode($pkg),
                 false
@@ -69,7 +70,7 @@ class FormsController extends AdminController
 
         $this->app->redirect(Route::_(
             'index.php?option=com_breezingformsng&view=forms&layout=edit&id=' . $id . '&pkg=' . rawurlencode($pkg)
-                . ($advanced ? '&advanced=1' : ''),
+                . '&advanced=1',
             false
         ));
     }

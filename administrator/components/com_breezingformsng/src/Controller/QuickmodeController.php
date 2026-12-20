@@ -268,7 +268,9 @@ class QuickmodeController extends BaseController
                         }
 
                         $quickmode = $this->getQuickmodeModel();
-                        $formId    = $quickmode->save($form, $dataObject);
+                        // A form editor without the permission to publish creates an unpublished form.
+                        $published = $user->authorise('core.edit.state', 'com_breezingformsng') ? 1 : 0;
+                        $formId    = $quickmode->save($form, $dataObject, $published);
                         // Code of the elements left as stored for a user without the code permission.
                         $codeIgnored = $quickmode->getIgnoredCodeColumns() !== [];
 

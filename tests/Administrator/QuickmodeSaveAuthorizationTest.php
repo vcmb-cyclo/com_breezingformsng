@@ -41,6 +41,29 @@ final class QuickmodeSaveAuthorizationTest extends TestCase
         yield 'creation allowed reaches validation' => [0, 'core.create', '400', 'core.create'];
     }
 
+    #[DataProvider('publication')]
+    public function testANewFormIsPublishedOnlyWithThePermissionToPublish(string $rights, string $published): void
+    {
+        $process = proc_open(
+            [PHP_BINARY, __DIR__ . '/fixtures/quickmode-save-new-form.php', $rights],
+            [1 => ['pipe', 'w'], 2 => ['pipe', 'w']],
+            $pipes
+        );
+        self::assertIsResource($process);
+        $output = (string) stream_get_contents($pipes[1]);
+        $error = stream_get_contents($pipes[2]);
+        fclose($pipes[1]);
+        fclose($pipes[2]);
+        self::assertSame(0, proc_close($process), $error . $output);
+        self::assertStringContainsString($published, $output, $error . $output);
+    }
+
+    public static function publication(): iterable
+    {
+        yield 'may publish' => ['core.create,core.edit.state', 'published=1;'];
+        yield 'may not publish' => ['core.create', 'published=0;'];
+    }
+
     public function testMissingExistingFormCannotBeCreatedByEditing(): void
     {
         $process = proc_open(

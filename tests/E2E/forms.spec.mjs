@@ -100,6 +100,19 @@ test.describe('forms', () => {
         JoomlaEditor.get(editorId).setValue(text);
     }, [id, value]);
 
+    test('"New" opens the editor without creating a form', async () => {
+        for (const url of ['view=forms', 'view=forms&layout=edit&id=0&pkg=']) {
+            await page.goto(`${ADMIN}?option=com_breezingformsng&${url}`);
+            if (url === 'view=forms') {
+                await page.locator('#toolbar-new button').click();
+            }
+            await page.waitForFunction(() => window.BFQMApp && window.BFQMApp.selectedTreeElement);
+            const opened = new URL(page.url()).searchParams;
+            expect(opened.get('task')).toBe('quickmode.display');
+            expect(opened.get('form')).toBe('0');
+        }
+    });
+
     test('a new form is created, with an element as old forms store it', async () => {
         await page.goto(`${ADMIN}?option=com_breezingformsng&task=quickmode.display&form=0`);
         await page.waitForFunction(() => window.BFQMApp && window.BFQMApp.selectedTreeElement);
