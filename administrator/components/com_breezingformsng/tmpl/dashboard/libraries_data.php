@@ -59,9 +59,9 @@ if (!function_exists('bf_about_add_php_library')) {
      */
     function bf_about_add_php_library(&$indexedLibraries, $name, $version, $isDev, $released = '', $details = array())
     {
-        $name = trim((string) $name);
-        $version = trim((string) $version);
-        $released = trim((string) $released);
+        $name = trim($name);
+        $version = trim($version);
+        $released = trim($released);
 
         if ($name === '') {
             return;
@@ -72,7 +72,7 @@ if (!function_exists('bf_about_add_php_library')) {
                 'name' => $name,
                 'version' => $version,
                 'released' => $released,
-                'is_dev' => (bool) $isDev,
+                'is_dev' => $isDev,
             ) + $details;
             return;
         }
@@ -82,7 +82,7 @@ if (!function_exists('bf_about_add_php_library')) {
             $indexedLibraries[$name]['released'] = $released;
         }
 
-        $indexedLibraries[$name]['is_dev'] = (bool) $indexedLibraries[$name]['is_dev'] && (bool) $isDev;
+        $indexedLibraries[$name]['is_dev'] = (bool) $indexedLibraries[$name]['is_dev'] && $isDev;
     }
 }
 
@@ -98,13 +98,14 @@ if (!function_exists('bf_about_library_url')) {
     {
         $source = $package['source']['url'] ?? '';
 
+        /** @psalm-suppress MissingExtensionRequirement ext-filter is required by Joomla itself. */
         foreach (array($package['homepage'] ?? '', preg_replace('/\.git$/', '', is_string($source) ? $source : '')) as $url) {
             if (is_string($url) && str_starts_with($url, 'https://') && filter_var($url, FILTER_VALIDATE_URL) !== false) {
                 return $url;
             }
         }
 
-        return 'https://packagist.org/packages/' . implode('/', array_map('rawurlencode', explode('/', (string) $name)));
+        return 'https://packagist.org/packages/' . implode('/', array_map('rawurlencode', explode('/', $name)));
     }
 }
 
@@ -123,7 +124,7 @@ if (!function_exists('bf_about_add_library_use')) {
 
             foreach ($libraries as $other => $candidate) {
                 if (in_array($name, (array) ($candidate['requires'] ?? array()), true)) {
-                    $neededBy[] = (string) $other;
+                    $neededBy[] = $other;
                 }
             }
 
@@ -154,7 +155,7 @@ if (!function_exists('bf_about_collect_php_libraries_from_installed_json')) {
 
         if (isset($installedData['packages']) && is_array($installedData['packages'])) {
             $packages = $installedData['packages'];
-        } elseif (is_array($installedData)) {
+        } else {
             $packages = $installedData;
         }
 
@@ -258,7 +259,7 @@ if (!function_exists('bf_about_extract_version_from_file')) {
 
         foreach ($patterns as $pattern) {
             if (preg_match($pattern, $contents, $matches)) {
-                return trim((string) $matches[1]);
+                return trim($matches[1]);
             }
         }
 
@@ -298,21 +299,24 @@ if (!function_exists('bf_about_format_library_date')) {
      */
     function bf_about_format_library_date($date)
     {
-        $date = trim((string) $date);
+        $date = trim($date);
 
         if ($date === '') {
             return '';
         }
 
         try {
-            return (new \IntlDateFormatter(
+            /** @psalm-suppress MissingExtensionRequirement ext-intl is required by Joomla itself. */
+            $formatted = (new \IntlDateFormatter(
                 str_replace('-', '_', Factory::getApplication()->getLanguage()->getTag()),
                 \IntlDateFormatter::NONE,
                 \IntlDateFormatter::NONE,
                 'UTC',
                 \IntlDateFormatter::GREGORIAN,
                 'd MMM y'
-            ))->format(new \DateTimeImmutable($date, new \DateTimeZone('UTC'))) ?: '';
+            ))->format(new \DateTimeImmutable($date, new \DateTimeZone('UTC')));
+
+            return is_string($formatted) ? $formatted : '';
         } catch (\Throwable) {
             return '';
         }
@@ -321,7 +325,7 @@ if (!function_exists('bf_about_format_library_date')) {
 
 if (!function_exists('bf_about_get_javascript_libraries')) {
     /**
-     * @return list<array{name: string, version: string, released: string, assets: string, source: string}>
+     * @return list<array<string, mixed>>
      */
     function bf_about_get_javascript_libraries()
     {
@@ -356,7 +360,7 @@ if (!function_exists('bf_about_get_javascript_libraries')) {
         );
 
         foreach ($candidates as $candidate) {
-            $scriptPath = (string) $candidate['script_path'];
+            $scriptPath = $candidate['script_path'];
 
             if (!is_file($scriptPath)) {
                 continue;
@@ -366,23 +370,23 @@ if (!function_exists('bf_about_get_javascript_libraries')) {
             $released = bf_about_extract_release_date_from_file($scriptPath);
 
             if ($released === '') {
-                $released = (string) ($knownReleaseDates[(string) $candidate['name']][ltrim($version, 'v')] ?? '');
+                $released = $knownReleaseDates[$candidate['name']][ltrim($version, 'v')] ?? '';
             }
 
             $assets = 'JS';
-            $cssPath = (string) $candidate['css_path'];
+            $cssPath = $candidate['css_path'];
 
             if ($cssPath !== '' && is_file($cssPath)) {
                 $assets = 'JS + CSS';
             }
 
             $libraries[] = array(
-                'name' => (string) $candidate['name'],
+                'name' => $candidate['name'],
                 'version' => $version !== '' ? $version : $notAvailable,
                 'released' => $released,
                 'assets' => $assets,
                 'source' => $bundledSource,
-            ) + $knownProjects[(string) $candidate['name']];
+            ) + $knownProjects[$candidate['name']];
         }
 
         $libraries[] = array(
@@ -398,7 +402,7 @@ if (!function_exists('bf_about_get_javascript_libraries')) {
         );
 
         usort($libraries, function ($a, $b) {
-            return strcasecmp((string) $a['name'], (string) $b['name']);
+            return strcasecmp($a['name'], $b['name']);
         });
 
         return $libraries;
