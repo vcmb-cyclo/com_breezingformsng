@@ -33,19 +33,21 @@ test('a page and a whole form can be copied from the tree menu and pasted into t
     await page.locator('#bfNewSectionButton').click();
     await expect.poll(() => count(page, 'section')).toBe(1);
 
-    // Nothing copied yet: no Paste, and the form level offers Copy but not Delete.
+    // Nothing copied yet: Paste is offered but changes nothing, and the form level offers Copy
+    // but not Delete.
     await rightClick(page, ROOT);
     await expect(entry(page, 'icon-copy')).toBeVisible();
-    await expect(entry(page, 'icon-clipboard')).toHaveCount(0);
+    await expect(entry(page, 'icon-clipboard')).toBeVisible();
     await expect(entry(page, 'icon-trash')).toHaveCount(0);
     await page.keyboard.press('Escape');
 
     // A page: copied, pasted on the form level, it becomes a second page with its section.
     await rightClick(page, 'bfQuickModePage1');
     await entry(page, 'icon-copy').click();
+    // A page does not fit inside a page: Paste changes nothing there.
     await rightClick(page, 'bfQuickModePage1');
-    await expect(entry(page, 'icon-clipboard')).toHaveCount(0);
-    await page.keyboard.press('Escape');
+    await entry(page, 'icon-clipboard').click();
+    await expect.poll(() => count(page, 'page')).toBe(1);
     await rightClick(page, ROOT);
     await entry(page, 'icon-clipboard').click();
     await expect.poll(() => count(page, 'page')).toBe(2);
@@ -54,9 +56,10 @@ test('a page and a whole form can be copied from the tree menu and pasted into t
     // The whole form: pasted on the form level it adds a copy of every page.
     await rightClick(page, ROOT);
     await entry(page, 'icon-copy').click();
+    // A form does not fit inside a page: Paste changes nothing there.
     await rightClick(page, 'bfQuickModePage1');
-    await expect(entry(page, 'icon-clipboard')).toHaveCount(0);
-    await page.keyboard.press('Escape');
+    await entry(page, 'icon-clipboard').click();
+    await expect.poll(() => count(page, 'page')).toBe(2);
     await rightClick(page, ROOT);
     await entry(page, 'icon-clipboard').click();
     await expect.poll(() => count(page, 'page')).toBe(4);
