@@ -18,9 +18,8 @@ namespace Vcmb\Component\BreezingformsNG\Administrator\Layout\Forms;
  * @license GNU General Public License version 2 or later; see LICENSE.txt
  *
  * The "advanced options" settings block (General/Email/Scripts/Pieces/
- * MailChimp/Salesforce/Dropbox). Rendered both by the classic
- * forms.edit&advanced=1 screen and by the QuickMode editor's "Options" tab -
- * see FormsAdvancedOptionsHtml::render(). Expects $f, $pkg, $editor,
+ * MailChimp/Salesforce/Dropbox) of the editor - see
+ * FormsAdvancedOptionsHtml::render(). Expects $f, $pkg, $editor,
  * $tabEntryCounts, $initScripts, $submittedScripts, $pieceBefore,
  * $pieceAfter, $pieceBeginSubmit, $pieceEndSubmit and $tabId in scope.
  */
@@ -138,19 +137,17 @@ $countBadge = static fn (int $count): string => $count > 0
 $labelTip = static fn (string $key): string => ' title="' . htmlspecialchars(Text::_($key), ENT_QUOTES, 'UTF-8') . '"';
 
 $mailEditor = Editor::getInstance(Factory::getApplication()->get('editor'));
-if (!empty($quickMode)) {
-    // Joomla enables TinyMCE's sticky toolbar against the document scroll.
-    // QuickMode's full-page button scrolls <main> instead, so keep these
-    // email toolbars in the editor rather than docking them outside it.
-    /** @var \Joomla\CMS\Application\AdministratorApplication $application */
-    $application = Factory::getApplication();
-    $application->getDocument()?->addScriptOptions('plg_editor_tinymce', [
-        'tinyMCE' => [
-            'email_custom_template' => ['toolbar_sticky' => false],
-            'mb_email_custom_template' => ['toolbar_sticky' => false],
-        ],
-    ]);
-}
+// Joomla enables TinyMCE's sticky toolbar against the document scroll.
+// QuickMode's full-page button scrolls <main> instead, so keep these
+// email toolbars in the editor rather than docking them outside it.
+/** @var \Joomla\CMS\Application\AdministratorApplication $application */
+$application = Factory::getApplication();
+$application->getDocument()?->addScriptOptions('plg_editor_tinymce', [
+    'tinyMCE' => [
+        'email_custom_template' => ['toolbar_sticky' => false],
+        'mb_email_custom_template' => ['toolbar_sticky' => false],
+    ],
+]);
 $mailFieldNames = FormsAdvancedOptionsHtml::mailFieldNames((int) ($formOptions->id ?? 0), (int) ($formOptions->emaillog ?? 1));
 sort($mailFieldNames, SORT_NATURAL | SORT_FLAG_CASE);
 $mbCustomEmail = (int) ($formOptions->mb_email_type ?? 0) === 1;
@@ -201,25 +198,13 @@ $indicatorTip = static fn (string $details): string => ' title="' . htmlspecialc
         <div class="col-sm-9"><input type="text" class="form-control" id="jf_version_note" name="version_note" maxlength="255" value=""></div>
       </div>
 
-      <?php if (!empty($quickMode)) :
-            // The QuickMode properties hold the title, the name and the description, and the tree gives
-            // the pages: the save copies them here. The order is set in the forms list. ?>
-        <input type="hidden" id="jf_title" name="title" value="<?= htmlspecialchars($formOptions->title ?? ''); ?>">
-        <input type="hidden" id="jf_name" name="name" value="<?= htmlspecialchars($formOptions->name ?? ''); ?>">
-        <input type="hidden" id="jf_description" name="description" value="<?= htmlspecialchars($formOptions->description ?? ''); ?>">
-        <input type="hidden" id="jf_pages" name="pages" value="<?= (int) ($formOptions->pages ?? 1); ?>">
-        <input type="hidden" id="jf_ordering" name="ordering" value="<?= (int) ($formOptions->ordering ?? 0); ?>">
-      <?php else : ?>
-      <div class="row mb-3">
-        <label class="col-sm-3 col-form-label" for="jf_title"<?= $labelTip('COM_BREEZINGFORMSNG_QM_FORM_TITLE'); ?>><?= Text::_('COM_BREEZINGFORMSNG_FORMS_TITLE'); ?> <span class="text-danger">*</span></label>
-        <div class="col-sm-9"><input type="text" class="form-control" id="jf_title" name="title" required value="<?= htmlspecialchars($formOptions->title ?? ''); ?>"></div>
-      </div>
-
-      <div class="row mb-3">
-        <label class="col-sm-3 col-form-label" for="jf_name"<?= $labelTip('COM_BREEZINGFORMSNG_QM_FORM_NAME'); ?>><?= Text::_('COM_BREEZINGFORMSNG_FORMS_NAME'); ?> <span class="text-danger">*</span></label>
-        <div class="col-sm-9"><input type="text" class="form-control" id="jf_name" name="name" required<?= (int) ($formOptions->id ?? 0) === 0 ? ' pattern="[A-Za-z0-9_]+" title="' . htmlspecialchars(Text::_('COM_BREEZINGFORMSNG_ERROR_ENTER_NAME_CHARACTERS'), ENT_QUOTES, 'UTF-8') . '"' : ''; ?> value="<?= htmlspecialchars($formOptions->name ?? ''); ?>"></div>
-      </div>
-      <?php endif; ?>
+      <?php // The QuickMode properties hold the title, the name and the description, and the tree gives the pages:
+            // the save copies them here. The order is set in the forms list. ?>
+      <input type="hidden" id="jf_title" name="title" value="<?= htmlspecialchars($formOptions->title ?? ''); ?>">
+      <input type="hidden" id="jf_name" name="name" value="<?= htmlspecialchars($formOptions->name ?? ''); ?>">
+      <input type="hidden" id="jf_description" name="description" value="<?= htmlspecialchars($formOptions->description ?? ''); ?>">
+      <input type="hidden" id="jf_pages" name="pages" value="<?= (int) ($formOptions->pages ?? 1); ?>">
+      <input type="hidden" id="jf_ordering" name="ordering" value="<?= (int) ($formOptions->ordering ?? 0); ?>">
 
       <div class="row mb-3">
         <label class="col-sm-3 col-form-label" for="jf_package"<?= $labelTip('COM_BREEZINGFORMSNG_FORMS_PACKAGE_TIP'); ?>><?= Text::_('COM_BREEZINGFORMSNG_FORMS_PACKAGE'); ?></label>
@@ -234,21 +219,7 @@ $indicatorTip = static fn (string $details): string => ' title="' . htmlspecialc
         </div>
       </div>
 
-      <?php if (empty($quickMode)) : ?>
-      <div class="row mb-3">
-        <label class="col-sm-3 col-form-label" for="jf_description"<?= $labelTip('COM_BREEZINGFORMSNG_QM_FORM_DESCRIPTION'); ?>><?= Text::_('COM_BREEZINGFORMSNG_FORMS_DESCRIPTION'); ?></label>
-        <div class="col-sm-9"><textarea class="form-control" id="jf_description" name="description" rows="3"><?= htmlspecialchars($formOptions->description ?? ''); ?></textarea></div>
-      </div>
-      <?php endif; ?>
-
-      <?php if (empty($quickMode)) : ?>
-      <div class="row mb-3">
-        <label class="col-sm-3 col-form-label" for="jf_pages"<?= $labelTip('COM_BREEZINGFORMSNG_FORMS_PAGES_TIP'); ?>><?= Text::_('COM_BREEZINGFORMSNG_FORMS_PAGES'); ?></label>
-        <div class="col-sm-9"><input type="number" class="form-control w-auto" id="jf_pages" name="pages" min="1" value="<?= (int) ($formOptions->pages ?? 1); ?>"></div>
-      </div>
-      <?php endif; ?>
-
-      <?php if (!empty($quickMode)) :
+      <?php
             // The same icon as above the tabs, saved at once.
             $isPublished = (bool) (int) ($formOptions->published ?? 1); ?>
       <div class="row mb-3">
@@ -264,21 +235,6 @@ $indicatorTip = static fn (string $details): string => ' title="' . htmlspecialc
           <input type="hidden" id="jf_published" name="published" value="<?= (int) $isPublished; ?>">
         </div>
       </div>
-      <?php else : ?>
-      <div class="row mb-3">
-        <label class="col-sm-3 col-form-label"<?= $labelTip('COM_BREEZINGFORMSNG_FORMS_PUBLISHED_TIP'); ?>><?= Text::_('COM_BREEZINGFORMSNG_PUBLISHED'); ?></label>
-        <div class="col-sm-9 d-flex gap-3">
-          <div class="form-check">
-            <input class="form-check-input" type="radio" name="published" id="pub1" value="1"<?= (int) ($formOptions->published ?? 1) ? ' checked' : ''; ?>>
-            <label class="form-check-label" for="pub1"><?= Text::_('JYES'); ?></label>
-          </div>
-          <div class="form-check">
-            <input class="form-check-input" type="radio" name="published" id="pub0" value="0"<?= !(int) ($formOptions->published ?? 1) ? ' checked' : ''; ?>>
-            <label class="form-check-label" for="pub0"><?= Text::_('JNO'); ?></label>
-          </div>
-        </div>
-      </div>
-      <?php endif; ?>
 
       <div class="row mb-3">
         <label class="col-sm-3 col-form-label"<?= $labelTip('COM_BREEZINGFORMSNG_FORMS_WIDTH_TIP'); ?>><?= Text::_('COM_BREEZINGFORMSNG_FORMS_WIDTH'); ?></label>
@@ -314,13 +270,6 @@ $indicatorTip = static fn (string $details): string => ' title="' . htmlspecialc
         <label class="col-sm-3 col-form-label" for="jf_class1"<?= $labelTip('COM_BREEZINGFORMSNG_FORMS_CLASS_TIP'); ?>><?= Text::_('COM_BREEZINGFORMSNG_FORMS_CLASS'); ?></label>
         <div class="col-sm-9"><input type="text" class="form-control" id="jf_class1" name="class1" value="<?= htmlspecialchars($formOptions->class1 ?? 'content_outline'); ?>"></div>
       </div>
-
-      <?php if (empty($quickMode)) : ?>
-      <div class="row mb-3">
-        <label class="col-sm-3 col-form-label" for="jf_ordering"<?= $labelTip('COM_BREEZINGFORMSNG_FORMS_ORDERING_TIP'); ?>><?= Text::_('JFIELD_ORDERING_LABEL'); ?></label>
-        <div class="col-sm-9"><input type="number" class="form-control w-auto" id="jf_ordering" name="ordering" value="<?= (int) ($formOptions->ordering ?? 0); ?>"></div>
-      </div>
-      <?php endif; ?>
 
       <div class="row mb-3 bfng-wide-row bfng-long-label">
         <label class="col-sm-3 col-form-label"<?= $labelTip('COM_BREEZINGFORMSNG_FORMS_DBLOG_TIP'); ?>><?= Text::_('COM_BREEZINGFORMSNG_FORMS_DBLOG'); ?></label>

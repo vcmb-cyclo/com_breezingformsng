@@ -52,63 +52,16 @@ class FormsController extends AdminController
         return parent::display($cachable, $urlparams);
     }
 
+    /** A form opens in the editor; the row of a new one is only created by its first save. */
     public function edit(): void
     {
-        $input    = $this->app->getInput();
-        $id       = $input->getInt('id', 0);
-        $pkg      = $input->getString('pkg', '');
-        $advanced = $input->getBool('advanced', false);
-
-        // A new form opens in the editor too: its row is only created by the first save.
-        if ($id <= 0 || !$advanced) {
-            $this->app->redirect(Route::_(
-                'index.php?option=com_breezingformsng&task=quickmode.display&form=' . $id . '&pkg=' . rawurlencode($pkg),
-                false
-            ));
-            return;
-        }
+        $input = $this->app->getInput();
 
         $this->app->redirect(Route::_(
-            'index.php?option=com_breezingformsng&view=forms&layout=edit&id=' . $id . '&pkg=' . rawurlencode($pkg)
-                . '&advanced=1',
+            'index.php?option=com_breezingformsng&task=quickmode.display&form=' . $input->getInt('id', 0)
+                . '&pkg=' . rawurlencode($input->getString('pkg', '')),
             false
         ));
-    }
-
-    public function save(): void
-    {
-        $app   = $this->app;
-        $input = $app->getInput();
-
-        if (!$this->checkToken()) {
-            $app->enqueueMessage(Text::_('JINVALID_TOKEN'), 'error');
-            $app->redirect(Route::_(self::LIST_URL, false));
-            return;
-        }
-
-        $data = $this->postedOptions();
-
-        try {
-            $id = $this->storeOptions($data);
-            $pkg = (string) ($data['package'] ?? $this->getOptionsModel()->getForm($id)->package ?? '');
-            // Set by the QuickMode "Options" tab's own form (bfOptionsForm) so
-            // the redirect lands back on that tab instead of the default one.
-            $returnTab = $input->post->getCmd('return_tab', '');
-            $app->redirect(Route::_(
-                'index.php?option=com_breezingformsng&task=quickmode.display&form=' . $id
-                . ($pkg !== '' ? '&pkg=' . rawurlencode($pkg) : '')
-                . ($returnTab === 'options' ? '#fragment-3' : ''),
-                false
-            ));
-        } catch (\Throwable $e) {
-            $app->enqueueMessage($e->getMessage(), 'error');
-            $id  = (int) ($data['id'] ?? 0);
-            $pkg = (string) ($data['package'] ?? '');
-            $app->redirect(Route::_(
-                'index.php?option=com_breezingformsng&view=forms&layout=edit&id=' . $id . '&pkg=' . rawurlencode($pkg),
-                false
-            ));
-        }
     }
 
     /**

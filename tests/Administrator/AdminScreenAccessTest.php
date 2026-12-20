@@ -24,7 +24,6 @@ final class AdminScreenAccessTest extends TestCase
     {
         $byId = "\\? 'core\\.edit' : 'core\\.create';";
 
-        yield 'form options' => ['Forms', "getInt\\('id', 0\\) > 0 " . $byId, 'getForm\\(\\$id\\)'];
         yield 'form editor' => ['Quickmode', "getInt\\('form', 0\\) > 0 " . $byId, 'getQuickmodeModel\\(\\)'];
         yield 'menu' => ['Menu', "getInt\\('id', 0\\);\\s+\\\$action = \\\$id > 0 " . $byId, 'getItem\\(\\)'];
         yield 'record' => ['Record', '', 'getItem\\(\\)'];

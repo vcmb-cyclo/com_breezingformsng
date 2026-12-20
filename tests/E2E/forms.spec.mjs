@@ -237,11 +237,11 @@ test.describe('forms', () => {
         });
     }
 
-    test('the classic options save every editor and only what the screen posts', async () => {
-        // A column no option screen shows must survive the save.
+    test('the options of the editor save every editor and only what they post', async () => {
+        // A column no option tab shows must survive the save.
         db('set', String(formId), 'prevwidth', '1234');
 
-        await page.goto(`${ADMIN}?option=com_breezingformsng&view=forms&layout=edit&id=${formId}&advanced=1`);
+        await openQuickMode();
         await page.locator('#tab-scripts').click();
         await page.locator('#s1c2').check();
         await setEditor('jf_script1code', 'function ff_e2eform_init() {}');
@@ -260,10 +260,7 @@ test.describe('forms', () => {
         await page.locator('#mbetype1').check();
         await setEditor('jf_mb_email_custom_template', MAIL_HTML('User'));
 
-        await expect(page.locator('joomla-toolbar-button[task="forms.save"] #bfSaveChangeCount'))
-            .toHaveText(/[1-9]/);
-
-        await Promise.all([page.waitForNavigation(), page.evaluate(() => window.Joomla.submitbutton('forms.save'))]);
+        await saveQuickMode();
 
         const row = formRow(formId);
         expect(row.script1code).toBe('function ff_e2eform_init() {}');
@@ -278,7 +275,7 @@ test.describe('forms', () => {
         expect(row.prevwidth).toBe('1234');
 
         // After the save the Email tab shows its count, split between its two sub-tabs.
-        await page.goto(`${ADMIN}?option=com_breezingformsng&view=forms&layout=edit&id=${formId}&advanced=1`);
+        await openQuickMode();
         const badge = async (id) => Number(await page.locator(`#${id} .bfng-tab-count`).first().textContent({ timeout: 2000 }).catch(() => '0'));
         const total = await badge('tab-email');
         const admin = await badge('tab-email-admin');
@@ -288,7 +285,6 @@ test.describe('forms', () => {
     });
 
     test('the tabs of the add-ons follow their plugin: a disabled plugin has no tab, and its settings are kept', async () => {
-        const optionsUrl = `${ADMIN}?option=com_breezingformsng&view=forms&layout=edit&id=${formId}&advanced=1`;
         const addons = ['mailchimp', 'salesforce', 'dropbox'];
         const enabled = (element) => JSON.parse(db('plugin', 'breezingforms_addons', element)).enabled;
         const before = Object.fromEntries(addons.map((element) => [element, enabled(element)]));
@@ -299,20 +295,21 @@ test.describe('forms', () => {
             }
             db('set', String(formId), 'mailchimp_list_id', 'list-e2e');
 
-            await page.goto(optionsUrl);
+            await openQuickMode();
             for (const element of addons) {
                 await expect(page.locator(`#tab-${element}`)).toHaveCount(1);
             }
 
             db('plugin', 'breezingforms_addons', 'mailchimp', '0');
-            await page.goto(optionsUrl);
+            await openQuickMode();
             await expect(page.locator('#tab-mailchimp')).toHaveCount(0);
             await expect(page.locator('#pane-mailchimp')).toHaveCount(0);
             await expect(page.locator('#tab-salesforce')).toHaveCount(1);
             await expect(page.locator('#tab-dropbox')).toHaveCount(1);
 
             // Saving with the tab hidden must not erase what it holds.
-            await Promise.all([page.waitForNavigation(), page.evaluate(() => window.Joomla.submitbutton('forms.save'))]);
+            await page.locator('#bfFormDescription').fill('Save with a disabled add-on');
+            await saveQuickMode();
             expect(formRow(formId).mailchimp_list_id).toBe('list-e2e');
         } finally {
             for (const element of addons) {
@@ -329,14 +326,6 @@ test.describe('forms', () => {
         await openQuickMode();
         // The Close button of the editor is the toolbar button of the task "close".
         await Promise.all([page.waitForNavigation(), page.locator('joomla-toolbar-button[task="close"]').click()]);
-
-        await expect(page).toHaveURL(/view=forms/);
-        await expect(failureMessages()).toHaveCount(0);
-    });
-
-    test('closing the options page of a form that was not modified shows no error', async () => {
-        await page.goto(`${ADMIN}?option=com_breezingformsng&view=forms&layout=edit&id=${formId}&advanced=1`);
-        await Promise.all([page.waitForNavigation(), page.locator('#toolbar-cancel').click()]);
 
         await expect(page).toHaveURL(/view=forms/);
         await expect(failureMessages()).toHaveCount(0);
@@ -362,17 +351,20 @@ test.describe('forms', () => {
         await expect(page.locator('joomla-alert[type="success"]')).toContainText(formRow(formId).title);
     });
 
-    test('saving the published option then closing returns to the forms list', async () => {
-        await page.goto(`${ADMIN}?option=com_breezingformsng&view=forms&layout=edit&id=${formId}&advanced=1`);
-        await page.locator('#pub0').check();
-        await Promise.all([page.waitForNavigation(), page.locator('#toolbar-apply').click()]);
+    test('publishing from the editor keeps its next save and close possible', async () => {
+        db('set', String(formId), 'published', '1');
+        await openQuickMode();
+        const toggled = page.waitForResponse((response) => response.request().method() === 'POST'
+            && response.url().includes('com_breezingformsng'));
+        await page.locator('#bfFormPublishedToggle').click();
+        await toggled;
+        await expect.poll(() => formRow(formId).published).toBe('0');
 
+        await page.locator('#bfFormDescription').fill('Save after the publication changed');
+        await saveQuickMode();
         expect(formRow(formId).published).toBe('0');
-        await Promise.all([
-            page.waitForNavigation(),
-            page.locator('joomla-toolbar-button[task="close"]').click(),
-        ]);
 
+        await Promise.all([page.waitForNavigation(), page.locator('joomla-toolbar-button[task="close"]').click()]);
         await expect(page).toHaveURL(/view=forms/);
         expect(await page.locator('#toolbar-new').count()).toBe(1);
     });

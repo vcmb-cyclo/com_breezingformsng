@@ -117,10 +117,8 @@ class DisplayController extends BaseController
         if ($act === 'manageforms' || ($task === '' && $view === 'forms')) {
             $input->set('view', 'forms');
             $input->set('act', '');
-            if (
-                $task === '' && $input->getCmd('layout', '') === 'edit'
-                && ($input->getInt('id', 0) <= 0 || !$input->getBool('advanced', false))
-            ) {
+            // Old links to the removed options screen.
+            if ($task === '' && $input->getCmd('layout', '') === 'edit') {
                 $this->app->redirect(
                     'index.php?option=com_breezingformsng&task=quickmode.display'
                     . '&form=' . $input->getInt('id', 0)
@@ -135,7 +133,6 @@ class DisplayController extends BaseController
             $taskMap = [
                 'new'       => 'forms.edit',
                 'edit'      => 'forms.edit',
-                'save'      => 'forms.save',
                 'cancel'    => 'forms.cancel',
                 'copy'      => 'forms.copy',
                 'remove'    => 'forms.delete',

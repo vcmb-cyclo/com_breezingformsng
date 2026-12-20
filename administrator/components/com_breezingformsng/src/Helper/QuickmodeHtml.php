@@ -531,7 +531,6 @@ final class QuickmodeHtml
                                                 'pkg' => (string) ($optionsForm->package ?? ''),
                                                 'editor' => $optionsEditor,
                                                 'tabId' => 'bfOptionsFormTabs',
-                                                'quickMode' => true,
                                                 'tabEntryCounts' => $optionsTabEntryCounts,
                                                 'initScripts' => $optionsInitScripts,
                                                 'submittedScripts' => $optionsSubmittedScripts,

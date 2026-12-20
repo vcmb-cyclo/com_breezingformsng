@@ -55,9 +55,6 @@ final class NewFormOpensEditorTest extends TestCase
         yield 'new form' => [[], 'task=quickmode.display&form=0&pkg='];
         yield 'new form, old options screen asked' => [['advanced' => 1], 'task=quickmode.display&form=0&pkg='];
         yield 'existing form' => [['id' => 5], 'task=quickmode.display&form=5&pkg='];
-        yield 'existing form, options screen' => [
-            ['id' => 5, 'advanced' => 1],
-            'view=forms&layout=edit&id=5&pkg=&advanced=1',
-        ];
+        yield 'existing form, old options screen asked' => [['id' => 5, 'advanced' => 1], 'task=quickmode.display&form=5&pkg='];
     }
 }

@@ -56,11 +56,9 @@ class HtmlView extends BaseHtmlView
     public array $userValueOptions = [];
 
     /**
-     * Backing data for the "Options" tab (fragment-3), which reuses the
-     * classic forms.edit&advanced=1 settings block. Null when the form has
-     * not been saved yet (formId === 0): that screen has no
-     * #__facileforms_forms row to read or write until the first QuickMode
-     * save creates one.
+     * Backing data for the form options tabs (fragment-3). Null when the form
+     * has not been saved yet (formId === 0): there is no #__facileforms_forms
+     * row to read or write until the first save creates one.
      */
     public ?\stdClass $advancedOptionsForm = null;
     public ?Editor $advancedOptionsEditor = null;
@@ -297,8 +295,7 @@ class HtmlView extends BaseHtmlView
     }
 
     /**
-     * Loads the "Options" tab's backing row - same model the classic
-     * forms.edit&advanced=1 screen uses (View\Forms\HtmlView::display()).
+     * Loads the backing row of the form options tabs.
      */
     private function getFormModel(): FormOptionsModel
     {

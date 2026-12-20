@@ -55,8 +55,8 @@ final class VersionNoteFieldTest extends TestCase
     }
 
     /**
-     * The QuickMode properties hold the title, the name and the description; the Options tab of the editor keeps them
-     * only as hidden copies filled at save time, while the standalone options screen still shows them.
+     * The QuickMode properties hold the title, the name and the description; the "General" tab keeps them
+     * only as hidden copies filled at save time.
      */
     public function testTheEditorShowsTheTitleNameAndDescriptionOnlyOnce(): void
     {
@@ -64,14 +64,9 @@ final class VersionNoteFieldTest extends TestCase
 
         self::assertIsString($layout);
 
-        foreach (['title' => 'jf_title', 'name' => 'jf_name', 'description' => 'jf_description'] as $name => $id) {
-            self::assertStringContainsString('<input type="hidden" id="' . $id . '" name="' . $name . '"', $layout);
+        foreach (['title', 'name', 'description', 'pages', 'ordering'] as $name) {
+            self::assertStringContainsString('<input type="hidden" id="jf_' . $name . '" name="' . $name . '"', $layout);
+            self::assertStringNotContainsString('for="jf_' . $name . '"', $layout);
         }
-
-        self::assertStringContainsString('<?php if (!empty($quickMode)) :', $layout);
-        // Three parts are for the standalone screen only: the description, the number of pages and the order.
-        self::assertSame(3, substr_count($layout, '<?php if (empty($quickMode)) : ?>'));
-        self::assertStringContainsString('<label class="col-sm-3 col-form-label" for="jf_description"', $layout);
-        self::assertStringContainsString('<input type="hidden" id="jf_ordering" name="ordering"', $layout);
     }
 }
