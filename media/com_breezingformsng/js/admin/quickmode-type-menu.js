@@ -69,6 +69,24 @@ function enhancePanel(select) {
 	var currentUserValueKey = '';
 	var pick = null;
 	var storageKey = select.dataset.storageKey || 'bfng-type-recent';
+	var userValues = select.hasAttribute('data-bfng-type-user-values');
+
+	function scrollbarPressed(event) {
+		var target = event.target;
+		if (target === document.documentElement) {
+			return event.clientX >= target.clientWidth || event.clientY >= target.clientHeight;
+		}
+		if (!(target instanceof HTMLElement)) {
+			return false;
+		}
+		var rect = target.getBoundingClientRect();
+		return (target.scrollHeight > target.clientHeight
+			&& target.offsetWidth > target.clientWidth + 2 * target.clientLeft
+			&& event.clientX >= rect.left + target.clientLeft + target.clientWidth)
+			|| (target.scrollWidth > target.clientWidth
+				&& target.offsetHeight > target.clientHeight + 2 * target.clientTop
+				&& event.clientY >= rect.top + target.clientTop + target.clientHeight);
+	}
 
 	button.type = 'button';
 	button.id = prefix + 'Button';
@@ -525,8 +543,10 @@ function enhancePanel(select) {
 	function choose(item) {
 		var value = item.dataset.value;
 
-		close();
-		anchor().focus();
+		if (!userValues) {
+			close();
+			anchor().focus();
+		}
 		remember(value);
 
 		if (pick) {
@@ -541,13 +561,20 @@ function enhancePanel(select) {
 		select.value = value;
 		showChoice(select, wrapper, buttonText);
 		select.dispatchEvent(new Event('change', { bubbles: true }));
+		if (userValues) {
+			var scrollTop = panel.scrollTop;
+			render();
+			place();
+			panel.scrollTop = scrollTop;
+			search.focus({ preventScroll: true });
+		}
 	}
 
 	button.addEventListener('click', function () {
 		if (panel.hidden) {
 			pick = null;
 			open();
-		} else {
+		} else if (!userValues) {
 			close();
 		}
 	});
@@ -568,7 +595,7 @@ function enhancePanel(select) {
 	search.addEventListener('keydown', function (event) {
 		var key = event.key;
 
-		if (key === 'Tab') {
+		if (key === 'Tab' && !userValues) {
 			// Back to the button first, so that Tab goes on from there.
 			close();
 			anchor().focus();
@@ -599,7 +626,7 @@ function enhancePanel(select) {
 
 	panel.addEventListener('mousedown', function (event) {
 		// Keeps the focus on the search, which owns the keyboard.
-		if (event.target !== search) {
+		if (event.target !== search && !(userValues && scrollbarPressed(event))) {
 			event.preventDefault();
 		}
 	});
@@ -613,16 +640,27 @@ function enhancePanel(select) {
 	});
 
 	document.addEventListener('mousedown', function (event) {
+		if (userValues && scrollbarPressed(event)) {
+			return;
+		}
 		if (!panel.hidden && !wrapper.contains(event.target) && !panel.contains(event.target)) {
 			close();
 		}
 	});
 
 	window.addEventListener('scroll', function (event) {
-		if (!panel.hidden && !panel.contains(event.target)) {
+		if (!userValues && !panel.hidden && !panel.contains(event.target)) {
 			close();
 		}
 	}, true);
+
+	document.addEventListener('keydown', function (event) {
+		if (userValues && !panel.hidden && event.key === 'Escape') {
+			event.preventDefault();
+			close();
+			anchor().focus();
+		}
+	});
 
 	// A phone keyboard resizes the window: the panel follows instead of closing.
 	window.addEventListener('resize', function () {

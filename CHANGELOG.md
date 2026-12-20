@@ -2,6 +2,12 @@
 
 Historical GitHub prerelease notes: [6.1.0 RCs](docs/release-archive/6.1.0-RC.md) and [6.1.1 RCs](docs/release-archive/6.1.1-RC.md). The Git tags remain available for code comparisons.
 
+## 6.1.5-RC11
+
+### Fixed
+
+- Keep Available values open while scrolling or selecting a value; close it only with X, Escape or an outside click.
+
 ## 6.1.5-RC10
 
 ### Added
