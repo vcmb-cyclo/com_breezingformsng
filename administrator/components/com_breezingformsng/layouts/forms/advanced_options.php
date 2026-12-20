@@ -319,7 +319,7 @@ $indicatorTip = static fn (string $details): string => ' title="' . htmlspecialc
       </div>
       <?php endif; ?>
 
-      <div class="row mb-3 bfng-long-label">
+      <div class="row mb-3 bfng-wide-row bfng-long-label">
         <label class="col-sm-3 col-form-label"<?= $labelTip('COM_BREEZINGFORMSNG_FORMS_DBLOG_TIP'); ?>><?= Text::_('COM_BREEZINGFORMSNG_FORMS_DBLOG'); ?></label>
         <div class="col-sm-9 d-flex gap-3">
           <div class="form-check">

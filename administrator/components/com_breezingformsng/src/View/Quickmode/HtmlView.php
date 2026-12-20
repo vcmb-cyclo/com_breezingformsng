@@ -146,7 +146,7 @@ class HtmlView extends BaseHtmlView
 
             if ($this->advancedOptionsForm !== null) {
                 $this->advancedOptionsEditor           = Editor::getInstance('codemirror');
-                $this->advancedOptionsTabEntryCounts    = FormsAdvancedOptionsHtml::countEntries($this->advancedOptionsForm, true);
+                $this->advancedOptionsTabEntryCounts    = FormsAdvancedOptionsHtml::countEntries($this->advancedOptionsForm);
                 $this->advancedOptionsInitScripts       = $listModel->getScripts('Form Init');
                 $this->advancedOptionsSubmittedScripts  = $listModel->getScripts('Form Submitted');
                 $this->advancedOptionsPieceBefore       = $listModel->getPieces('Before Form');
