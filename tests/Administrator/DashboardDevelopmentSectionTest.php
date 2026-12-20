@@ -39,7 +39,7 @@ final class DashboardDevelopmentSectionTest extends TestCase
         ], $links);
     }
 
-    public function testDevelopmentSectionSitsBetweenPackagesAndMaintenanceAndFollowsTheCodeRight(): void
+    public function testDevelopmentSectionFollowsThePackagesAndTheCodeRight(): void
     {
         $tools = (string) file_get_contents(self::COMPONENT . '/tmpl/dashboard/tools.php');
         $view = (string) file_get_contents(self::COMPONENT . '/src/View/Dashboard/HtmlView.php');
@@ -51,7 +51,7 @@ final class DashboardDevelopmentSectionTest extends TestCase
         self::assertNotFalse($maintenance);
         self::assertNotFalse($development);
         self::assertNotFalse($packages);
-        self::assertTrue($packages < $development && $development < $maintenance);
+        self::assertTrue($maintenance < $packages && $packages < $development);
         self::assertStringContainsString('if ($canUseCode)', $tools);
         // The section title stands alone: no introduction text under or beside it.
         self::assertStringNotContainsString('TOOLS_DEVELOPMENT_DESC', $tools);
@@ -60,6 +60,19 @@ final class DashboardDevelopmentSectionTest extends TestCase
         foreach (['scripts', 'pieces', 'integrator'] as $name) {
             self::assertStringContainsString("view=$name'", $tools);
         }
+    }
+
+    public function testEachDevelopmentTileHasAShortcutToANewEntryForThoseWhoMayCreate(): void
+    {
+        $tools = (string) file_get_contents(self::COMPONENT . '/tmpl/dashboard/tools.php');
+        $view = (string) file_get_contents(self::COMPONENT . '/src/View/Dashboard/HtmlView.php');
+
+        foreach (['script.add', 'piece.add', 'integrator.edit'] as $task) {
+            self::assertStringContainsString("task=$task'", $tools);
+        }
+
+        self::assertStringContainsString('if (!$canCreate)', $tools);
+        self::assertStringContainsString("authorise('core.create', 'com_breezingformsng')", $view);
     }
 
     public function testTheThreeScreensOfferAWayBackToTheDashboard(): void
@@ -111,6 +124,9 @@ final class DashboardDevelopmentSectionTest extends TestCase
             'COM_BREEZINGFORMSNG_TOOLS_TILE_PIECES',
             'COM_BREEZINGFORMSNG_TOOLS_TILE_PIECES_DESC',
             'COM_BREEZINGFORMSNG_TOOLS_TILE_INTEGRATOR_DESC',
+            'COM_BREEZINGFORMSNG_MENUS_NEW_SCRIPT',
+            'COM_BREEZINGFORMSNG_MENUS_NEW_PIECE',
+            'COM_BREEZINGFORMSNG_MENUS_NEW_INTEGRATION',
         ];
 
         foreach (['de-DE', 'en-GB', 'es-ES', 'fr-FR', 'hu-HU', 'it-IT', 'nl-NL', 'tr-TR'] as $locale) {

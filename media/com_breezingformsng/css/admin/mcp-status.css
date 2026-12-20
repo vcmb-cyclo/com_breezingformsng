@@ -31,6 +31,10 @@
 #bf-tools-information .bf-tiles {
     grid-template-columns: repeat(auto-fill, minmax(max(min(14rem, 100%), calc((100% - 1.3rem) / 3)), 1fr));
 }
+/* Maintenance: Audit, Trash, Log and MCP side by side, on one line, as long as the width allows. */
+#bf-tools-maintenance .bf-tiles {
+    grid-template-columns: repeat(auto-fill, minmax(max(min(14rem, 100%), calc((100% - 1.95rem) / 4)), 1fr));
+}
 #bf-tools-information .bf-libraries,
 #bf-tools-utilities .bf-libraries {
     display: contents;

@@ -1,5 +1,6 @@
 // Default of the Columns menu of the lists: Package of the forms, scripts,
-// pieces and menus and the audit columns Created, Created by and Modified by hidden, until
+// pieces and menus, Description of scripts and pieces, and the audit columns
+// Created, Created by and Modified by hidden, until
 // the user makes a choice, which table-columns.js then stores. A forms choice
 // stored before these columns existed is moved once: Modified went from 9 to 11.
 // A scripts or pieces choice stored while Package was shown hides it once.
@@ -9,8 +10,8 @@ try {
 	const keyOf = (table) => `joomla-tablecolumns-bfng-${table}`;
 	const defaults = {
 		forms: ['4', '9', '10', '12'],
-		scripts: ['5', '8', '9', '11'],
-		pieces: ['5', '8', '9', '11'],
+		scripts: ['5', '7', '8', '9', '11'],
+		pieces: ['5', '7', '8', '9', '11'],
 		integrator: ['7', '8', '10'],
 		menus: ['5'],
 	};

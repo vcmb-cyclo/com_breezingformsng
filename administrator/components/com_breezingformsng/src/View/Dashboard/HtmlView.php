@@ -67,6 +67,9 @@ class HtmlView extends BaseHtmlView
     /** Who may open Scripts, Pieces and Integrator, shown in the Development section. */
     public bool $canUseCode = false;
 
+    /** Whether the Development tiles offer their shortcut to a new entry. */
+    public bool $canCreate = false;
+
     /** Who may use the maintenance, package and information tools of the dashboard. */
     public bool $canUseAdminTools = false;
 
@@ -83,6 +86,7 @@ class HtmlView extends BaseHtmlView
         $this->canRepair = AreaAccess::canRepair($user);
         $this->canDeleteOrphans = AreaAccess::canDeleteOrphans($user);
         $this->canUseCode = AreaAccess::isAllowed($user, AreaAccess::CODE);
+        $this->canCreate = $user->authorise('core.create', 'com_breezingformsng');
         $this->canEditPluginState = $user->authorise('core.edit.state', 'com_plugins');
         $this->canViewChangelog = $user->authorise('core.manage', 'com_installer');
         $this->canEditModuleState = $this->canViewChangelog

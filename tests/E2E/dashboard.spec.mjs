@@ -46,11 +46,13 @@ test('the Dashboard combines About before the former Tools content', async ({ br
         await expect(information.locator('#bf-libraries')).toBeVisible();
         expect(await page.locator('[id^="bf-tools-"] > .card-body > h2, #bf-tools-packages .bf-section-head > h2').evaluateAll(
             elements => elements.map(element => element.closest('section').id)
-        )).toEqual(['bf-tools-packages', 'bf-tools-development', 'bf-tools-maintenance', 'bf-tools-information', 'bf-tools-utilities']);
+        )).toEqual(['bf-tools-maintenance', 'bf-tools-packages', 'bf-tools-development', 'bf-tools-information', 'bf-tools-utilities']);
         expect(await utilities.locator('.bf-tile').evaluateAll(elements => elements.map(element => element.id)))
             .toEqual(['bf-tools-hidden-validation', 'bf-tools-samples']);
         expect(await information.locator('.bf-tile').evaluateAll(elements => elements.map(element => element.id)))
-            .toEqual(['bf-tools-statistics', 'bf-libraries-toggle', 'bf-tools-mcp']);
+            .toEqual(['bf-tools-statistics', 'bf-libraries-toggle']);
+        expect(await page.locator('#bf-tools-maintenance .bf-tile').evaluateAll(elements => elements.map(element => element.id)))
+            .toEqual(['bf-tools-audit', 'bf-tools-trash', 'bf-tools-log', 'bf-tools-mcp']);
         await expect(information.locator('#bf-tools-statistics')).toHaveAttribute('href', /layout=statistics/);
         await expect(page.locator('#bf-tools-maintenance #bf-tools-statistics')).toHaveCount(0);
         const packagesBox = await page.locator('#bf-tools-packages').boundingBox();
