@@ -365,7 +365,7 @@ for (const viewport of [{ width: 1280, height: 600 }, { width: 1536, height: 744
             if (viewport.width >= 600) {
                 await page.setViewportSize({ width: viewport.width, height: viewport.height - 100 });
                 await expect(page.locator('#userValuesPanel')).toBeVisible();
-                expect(await page.locator('.bfng-type-panel__col').first().locator('[role="option"]').count())
+                await expect.poll(() => page.locator('.bfng-type-panel__col').first().locator('[role="option"]').count())
                     .toBeLessThan(packing[0].count);
                 await expect(page.locator('.bfng-type-panel__cols [role="option"]')).toHaveCount(26);
             }
