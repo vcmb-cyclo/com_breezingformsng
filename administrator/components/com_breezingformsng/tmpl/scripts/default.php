@@ -56,7 +56,7 @@ $author = static function (mixed $value) use ($authorNames, $view): string {
             <th scope="col"><?= HTMLHelper::_('searchtools.sort', 'COM_BREEZINGFORMSNG_SCRIPTS_NAME', 'name', $listDirn, $listOrder); ?></th>
             <th scope="col" class="d-none"><?= HTMLHelper::_('searchtools.sort', 'COM_BREEZINGFORMSNG_SCRIPTS_PACKAGE', 'package', $listDirn, $listOrder); ?></th>
             <th scope="col"><?= HTMLHelper::_('searchtools.sort', 'COM_BREEZINGFORMSNG_SCRIPTS_TYPE', 'type', $listDirn, $listOrder); ?></th>
-            <th scope="col"><?= HTMLHelper::_('searchtools.sort', 'COM_BREEZINGFORMSNG_SCRIPTS_DESCRIPTION', 'description', $listDirn, $listOrder); ?></th>
+            <th scope="col" class="d-none"><?= HTMLHelper::_('searchtools.sort', 'COM_BREEZINGFORMSNG_SCRIPTS_DESCRIPTION', 'description', $listDirn, $listOrder); ?></th>
             <th scope="col" class="d-none text-nowrap"><?= HTMLHelper::_('searchtools.sort', 'COM_BREEZINGFORMSNG_FORMS_CREATED', 'created', $listDirn, $listOrder); ?></th>
             <th scope="col" class="d-none"><?= HTMLHelper::_('searchtools.sort', 'COM_BREEZINGFORMSNG_FORMS_CREATED_BY', 'created_by', $listDirn, $listOrder); ?></th>
             <th scope="col" class="text-nowrap"><?= HTMLHelper::_('searchtools.sort', 'JGLOBAL_MODIFIED', 'modified', $listDirn, $listOrder); ?></th>
@@ -110,7 +110,7 @@ $author = static function (mixed $value) use ($authorNames, $view): string {
               <?php endif; ?>
               <td class="d-none"><?= $this->escape((string) $row->package); ?></td>
               <td><?= isset(ScriptModel::TYPES[$row->type]) ? Text::_(ScriptModel::TYPES[$row->type]) : '???'; ?></td>
-              <td><?= $this->escape(mb_strimwidth((string) $row->description, 0, 100, '...')); ?></td>
+              <td class="d-none"><?= $this->escape(mb_strimwidth((string) $row->description, 0, 100, '...')); ?></td>
               <td class="d-none text-nowrap"><?= $row->created ? HTMLHelper::_('date', $row->created, 'Y-m-d H:i') : '-'; ?></td>
               <td class="d-none"><?= $author($row->created_by); ?></td>
               <td class="text-nowrap">
