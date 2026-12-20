@@ -89,6 +89,12 @@ $action = Route::_('index.php?option=com_breezingformsng&view=piece&layout=edit&
         <?php endif; ?>
         <?= HTMLHelper::_('uitab.endTab'); ?>
 
+        <?= HTMLHelper::_('uitab.addTab', 'bf-edit-tabs', 'bf-tab-description', Text::_('COM_BREEZINGFORMSNG_PIECES_DESCRIPTION')); ?>
+        <fieldset class="border-0 p-0 m-0 bfng-stacked-field"<?= $this->canEdit ? '' : ' disabled'; ?>>
+          <?= $this->form->renderField('description', null, null, ['hiddenLabel' => true]); ?>
+        </fieldset>
+        <?= HTMLHelper::_('uitab.endTab'); ?>
+
         <?= HTMLHelper::_('uitab.addTab', 'bf-edit-tabs', 'bf-tab-code', Text::_('COM_BREEZINGFORMSNG_CODE')); ?>
         <fieldset class="border-0 p-0 m-0 bfng-code-field"<?= $this->canEdit ? '' : ' disabled'; ?>>
           <?= $this->form->renderField('code', null, null, ['hiddenLabel' => true]); ?>
@@ -98,7 +104,7 @@ $action = Route::_('index.php?option=com_breezingformsng&view=piece&layout=edit&
         <?= HTMLHelper::_('uitab.addTab', 'bf-edit-tabs', 'bf-tab-tests', Text::_('COM_BREEZINGFORMSNG_TESTS')); ?>
         <fieldset class="border-0 p-0 m-0"<?= $this->canEdit ? '' : ' disabled'; ?>>
           <div class="row g-4">
-            <div class="col-lg-6 bfng-tests-field">
+            <div class="col-lg-6 bfng-stacked-field">
               <?= $this->form->renderField('unit_tests'); ?>
 
               <div class="text-muted">

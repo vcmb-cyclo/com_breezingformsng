@@ -28,12 +28,13 @@ final class EditTabsTest extends TestCase
     }
 
     #[DataProvider('screens')]
-    public function testEditScreenHasTheThreeTabs(string $screen): void
+    public function testEditScreenHasTheFourTabs(string $screen): void
     {
         $template = (string) file_get_contents(self::ADMIN . '/tmpl/' . $screen . '/edit.php');
 
-        self::assertMatchesRegularExpression('/bf-tab-details.*bf-tab-code.*bf-tab-tests/s', $template);
+        self::assertMatchesRegularExpression('/bf-tab-details.*bf-tab-description.*bf-tab-code.*bf-tab-tests/s', $template);
         self::assertStringContainsString("'active' => \$saved ? 'bf-tab-code' : 'bf-tab-details'", $template);
+        self::assertStringContainsString("renderField('description', null, null, ['hiddenLabel' => true])", $template);
         self::assertStringContainsString("renderField('code', null, null, ['hiddenLabel' => true])", $template);
     }
 

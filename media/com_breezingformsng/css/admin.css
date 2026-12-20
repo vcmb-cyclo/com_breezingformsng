@@ -589,12 +589,12 @@ joomla-toolbar-button[data-bf-save-count="true"] { position: relative; overflow:
   overflow: auto;
 }
 
-/* Tests tab: the label sits above the test cases, which take the width of their column. */
-.bfng-tests-field .control-group {
+/* Description and Tests tabs: the field takes the width, its label above when shown. */
+.bfng-stacked-field .control-group {
   flex-direction: column;
 }
 
-.bfng-tests-field .control-group .control-label,
-.bfng-tests-field .control-group .controls {
+.bfng-stacked-field .control-group .control-label,
+.bfng-stacked-field .control-group .controls {
   width: 100%;
 }
