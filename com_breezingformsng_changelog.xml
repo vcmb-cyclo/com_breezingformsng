@@ -7,6 +7,7 @@
         <addition>
             <item>Prefill radio groups, checkbox lists and select lists from a default value or a user custom field, with semicolon-separated values for multiple selections.</item>
             <item>Offer username and profile birth date in the available values picker.</item>
+            <item>Manage scripts, pieces and integration rules from the dedicated Libraries screen.</item>
         </addition>
         <change>
             <item>In debug mode, mark only elements whose values are not logged with an orange L! warning.</item>
