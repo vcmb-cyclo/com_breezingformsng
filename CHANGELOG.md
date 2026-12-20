@@ -9,11 +9,13 @@ Historical GitHub prerelease notes: [6.1.0 RCs](docs/release-archive/6.1.0-RC.md
 - Prefill radio groups, checkbox lists and select lists from a default value or a user custom field, with semicolon-separated values for multiple selections.
 - Offer username and profile birth date in the available values picker.
 - Manage scripts, pieces and integration rules from the dedicated Libraries screen.
+- Add "+" shortcuts on the dashboard to create a script, piece or integration rule.
 
 ### Changed
 
 - In debug mode, mark only elements whose values are not logged with an orange L! warning.
 - Sort custom field groups and fields alphabetically and fill picker columns to the available height without isolated group headings.
+- Show Maintenance first on the dashboard, with MCP among its tiles.
 
 ### Fixed
 
@@ -21,6 +23,7 @@ Historical GitHub prerelease notes: [6.1.0 RCs](docs/release-archive/6.1.0-RC.md
 - Keep value controls compact when the editor stacks them on mobile screens.
 - Count and highlight changes to choice default values, including values selected from the picker.
 - Return profile birth dates without the stored time component.
+- Keep the form introduction visible when the initial field receives focus.
 
 ### Security
 
