@@ -246,7 +246,7 @@ test('Available values stays open on scroll and selection, closing only explicit
     await page.setViewportSize({ width: 1280, height: 600 });
     await page.setContent(`<body style="height:1600px"><span class="bfng-type-select">
         <select id="userValues" data-bfng-type-panel data-bfng-type-user-values data-search-label="Search values">
-        <option value="">Available values</option><option value="user.name">Name</option></select></span>
+        <option value="">Available values</option><optgroup label="User information"><option value="user.name">Name</option></optgroup></select></span>
         <button id="outside">Outside</button></body>`);
     await page.addStyleTag({ path: 'media/com_breezingformsng/css/bfng-admin.css' });
     await page.addScriptTag({ path: 'media/com_breezingformsng/js/admin/quickmode-type-menu.js' });
