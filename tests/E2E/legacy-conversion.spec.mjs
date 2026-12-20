@@ -103,7 +103,8 @@ test.describe('legacy form conversion', () => {
             expect(response.status()).toBe(403);
             expect(snapshot(form.id)).toEqual(before);
 
-            const directView = await page.request.get(`${admin}?option=com_breezingformsng&view=quickmode&form=${form.id}`);
+            // An inherited display task reaches the view without QuickmodeController's guard.
+            const directView = await page.request.get(`${admin}?option=com_breezingformsng&task=menus.display&view=quickmode&form=${form.id}`);
             expect(directView.status()).toBe(403);
             expect(snapshot(form.id)).toEqual(before);
         });
