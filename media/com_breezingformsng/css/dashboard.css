@@ -715,3 +715,31 @@ details.bf-audit-section-block[open] > :not(summary) + :not(summary) {
     overflow: hidden;
     cursor: help;
 }
+
+/* A tile with a shortcut to a new entry: the "+" is a link of its own, laid over the top right corner. */
+.bf-tile-wrap {
+    display: grid;
+    position: relative;
+}
+
+.bf-tile-wrap > .bf-tile {
+    padding-inline-end: 2.75rem; /* the title never runs under the "+" */
+}
+
+.bf-tile-add {
+    border-radius: var(--border-radius);
+    color: var(--template-link-hover-color);
+    display: grid;
+    height: 2rem;
+    inset-block-start: .4rem;
+    inset-inline-end: .4rem;
+    place-items: center;
+    position: absolute;
+    width: 2rem;
+}
+
+.bf-tile-add:hover,
+.bf-tile-add:focus-visible {
+    background: var(--template-link-hover-color);
+    color: var(--body-bg, #fff);
+}

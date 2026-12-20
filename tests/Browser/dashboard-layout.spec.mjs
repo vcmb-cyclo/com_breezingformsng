@@ -36,15 +36,13 @@ const source = readFileSync('administrator/components/com_breezingformsng/tmpl/d
 for (const language of ['fr-FR','en-GB']) {
 const ini = readFileSync(`administrator/components/com_breezingformsng/language/${language}/com_breezingformsng.ini`, 'utf8');
 const strings = Object.fromEntries([...ini.matchAll(/^([A-Z0-9_]+)="(.*)"\r?$/gm)].map(m => [m[1], m[2]]));
-const groups = ['package', 'development', 'maintenance', 'information', 'utility'];
-const names = ['packages', 'development', 'maintenance', 'information', 'utilities'];
+const groups = ['maintenance', 'package', 'development', 'information', 'utility'];
+const names = ['maintenance', 'packages', 'development', 'information', 'utilities'];
 const tile = (title, desc) => `<a class="bf-tile"><span class="bf-tile__icon">◆</span><span class="bf-tile__title">${strings[title] || title}</span><span class="bf-tile__desc">${strings[desc] || desc}</span></a>`;
 const sections = groups.map((group, i) => {
     const block = source.split(`$${group}Tiles = [`)[1].split('\n];')[0];
     const cards = [...block.matchAll(/'(?:title|label)' => '([^']+)'[^]*?'desc' => '([^']+)'/g)].map(m => tile(m[1], m[2]));
     if (group === 'information') cards.push( `<form class="bf-libraries">${tile('Libraries', 'Runtime libraries used by BreezingForms NG.')}</form>`);
-    if (group === 'information') { const utility = source.split('$utilityTiles = [')[1].split('\n];')[0]; const matches = [...utility.matchAll(/'(?:title|label)' => '([^']+)'[^]*?'desc' => '([^']+)'/g)]; cards.push(tile(matches[2][1], matches[2][2])); }
-    if (group === 'utility') cards.splice(2);
     return `<section class="card" id="bf-tools-${names[i]}"><div class="card-body"><h2>${names[i]}</h2><div class="bf-tiles">${cards.join('')}</div></div></section>`;
 }).join('');
 for (const fontSize of [16,18]) for (const [width, height] of [[1260,620],[1490,764],[390,764]]) for (const theme of ['light','dark']) {
@@ -55,8 +53,17 @@ for (const fontSize of [16,18]) for (const [width, height] of [[1260,620],[1490,
         for (const file of ['dashboard.css','admin/mcp-status.css']) await page.addStyleTag({path:`media/com_breezingformsng/css/${file}`});
         const sizes = await page.locator('.bf-tile').evaluateAll(nodes => nodes.map(n => ({w:n.getBoundingClientRect().width,h:n.getBoundingClientRect().height,y:n.getBoundingClientRect().top,overflow:n.scrollHeight > n.clientHeight})));
         expect(sizes).toHaveLength(14);
-        expect(Math.max(...sizes.map(s=>s.w))-Math.min(...sizes.map(s=>s.w))).toBeLessThan(1);
+        // Same width everywhere, except Maintenance, whose four boxes share one line.
+        const widths = await page.locator('section:not(#bf-tools-maintenance) .bf-tile').evaluateAll(nodes => nodes.map(n => n.getBoundingClientRect().width));
+        expect(Math.max(...widths)-Math.min(...widths)).toBeLessThan(1);
+        const maintenanceWidths = await page.locator('#bf-tools-maintenance .bf-tile').evaluateAll(nodes => nodes.map(n => n.getBoundingClientRect().width));
+        expect(Math.max(...maintenanceWidths)-Math.min(...maintenanceWidths)).toBeLessThan(1);
         for (const row of Map.groupBy(sizes, s => Math.round(s.y)).values()) expect(Math.max(...row.map(s=>s.h))-Math.min(...row.map(s=>s.h))).toBeLessThan(1);
+        if (width >= 1260) {
+            const maintenance = await page.locator('#bf-tools-maintenance .bf-tile').evaluateAll(nodes => nodes.map(n => Math.round(n.getBoundingClientRect().top)));
+            expect(maintenance).toHaveLength(4);
+            expect(new Set(maintenance).size).toBe(1);
+        }
         expect(Math.max(...sizes.map(s=>s.h))).toBeLessThan(fontSize * 12);
         expect(await page.locator(".bf-tile").first().evaluate(n=>getComputedStyle(n).minHeight)).toBe("auto");
         expect(sizes.some(s=>s.overflow)).toBe(false);
