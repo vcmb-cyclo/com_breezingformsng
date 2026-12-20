@@ -25,7 +25,7 @@ use Vcmb\Component\BreezingformsNG\Administrator\Model\PieceModel;
 
 // StringHelper works whether or not the mbstring extension is installed.
 $shorten = static fn (string $text): string => StringHelper::strlen($text) > 100
-    ? StringHelper::substr($text, 0, 97) . '...'
+    ? (string) StringHelper::substr($text, 0, 97) . '...'
     : $text;
 $listOrder = $this->escape((string) $this->state->get('list.ordering'));
 $listDirn  = $this->escape((string) $this->state->get('list.direction'));
