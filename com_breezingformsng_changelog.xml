@@ -3,6 +3,14 @@
     <changelog>
         <element>com_breezingformsng</element>
         <type>component</type>
+        <version>6.1.5-RC11</version>
+        <fix>
+            <item>Keep Available values open while scrolling or selecting a value; close it only with X, Escape or an outside click.</item>
+        </fix>
+    </changelog>
+    <changelog>
+        <element>com_breezingformsng</element>
+        <type>component</type>
         <version>6.1.5-RC10</version>
         <addition>
             <item>Prefill radio groups, checkbox lists and select lists from a default value or a user custom field, with semicolon-separated values for multiple selections.</item>

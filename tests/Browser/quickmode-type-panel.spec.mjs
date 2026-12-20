@@ -232,7 +232,7 @@ test('marks the user value referenced by the PHP default in the enhanced selecto
     await expect(page.locator('#userValuesPanel [role="option"][data-value="field.ville"]'))
         .not.toHaveClass(/bfng-type-menu__option--current-user-value/);
 
-    await page.locator('#userValuesButton').click();
+    await page.keyboard.press('Escape');
     await page.locator('#defaultValue').fill("<?php return UserValueResolver::current('field.ville'); ?>");
     await page.locator('#userValuesButton').click();
     const currentVille = page.locator('#userValuesPanel [role="option"][data-value="field.ville"]');
@@ -240,6 +240,33 @@ test('marks the user value referenced by the PHP default in the enhanced selecto
     await expect(currentVille).toHaveAttribute('aria-label', 'Ville — Current default value');
     await expect(page.locator('#userValuesPanel [role="option"][data-value="field.civilite"]'))
         .not.toHaveClass(/bfng-type-menu__option--current-user-value/);
+});
+
+test('Available values stays open on scroll and selection, closing only explicitly', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 600 });
+    await page.setContent(`<body style="height:1600px"><span class="bfng-type-select">
+        <select id="userValues" data-bfng-type-panel data-bfng-type-user-values data-search-label="Search values">
+        <option value="">Available values</option><option value="user.name">Name</option></select></span>
+        <button id="outside">Outside</button></body>`);
+    await page.addStyleTag({ path: 'media/com_breezingformsng/css/bfng-admin.css' });
+    await page.addScriptTag({ path: 'media/com_breezingformsng/js/admin/quickmode-type-menu.js' });
+    const popup = page.locator('#userValuesPanel');
+    await page.locator('#userValuesButton').click();
+    await page.evaluate(() => window.scrollTo(0, 200));
+    await expect(popup).toBeVisible();
+    await popup.getByRole('option', { name: 'Name', exact: true }).click();
+    await expect(popup).toBeVisible();
+    await expect(page.locator('#userValues')).toHaveValue('user.name');
+    await page.keyboard.press('Tab');
+    await expect(popup).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(popup).toBeHidden();
+    await page.locator('#userValuesButton').click();
+    await popup.locator('.bfng-type-panel__close').click();
+    await expect(popup).toBeHidden();
+    await page.locator('#userValuesButton').click();
+    await page.locator('#outside').click();
+    await expect(popup).toBeHidden();
 });
 
 test('sets the fields of a field group back under its name', async ({ page }) => {
