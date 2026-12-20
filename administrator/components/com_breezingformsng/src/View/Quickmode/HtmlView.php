@@ -103,6 +103,11 @@ class HtmlView extends BaseHtmlView
 
         $options = $formId > 0 ? $this->getFormModel()->getForm($formId) : null;
 
+        // Direct view URLs must not initialise an empty editor for a legacy form either.
+        if ($options !== null && trim((string) $options->template_code_processed) !== 'QuickMode') {
+            throw new NotAllowed(Text::_('COM_BREEZINGFORMSNG_QUICKMODE_ONLY'), 403);
+        }
+
         if ($options === null) {
             $this->formName  = 'QuickForm' . mt_rand(0, mt_getrandmax());
             $this->formTitle = $this->formName;
@@ -248,6 +253,7 @@ class HtmlView extends BaseHtmlView
         ]);
         $doc->addScriptOptions('com_breezingformsng.quickmode-save', [
             'revision' => $options === null ? '' : FormOptionsModel::quickmodeRevision($options),
+            'initialPackage' => $formId === 0 ? $input->getString('pkg', '') : '',
         ]);
         Text::script('COM_BREEZINGFORMSNG_QM_SAVE_CONFLICT');
         Text::script('JPUBLISHED');

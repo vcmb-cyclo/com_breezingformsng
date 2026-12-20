@@ -119,9 +119,9 @@ namespace Joomla\CMS\Log {
 namespace Vcmb\Component\BreezingformsNG\Administrator\Model {
     class QuickmodeModel
     {
-        public function save(int $form, array $dataObject, int $published = 1): int
+        public function save(int $form, array $dataObject, int $published = 1, bool $writeThemeFiles = true, string $initialPackage = ''): int
         {
-            fwrite(STDOUT, 'published=' . $published . ';');
+            fwrite(STDOUT, 'published=' . $published . ';package=' . $initialPackage . ';');
 
             return 42;
         }
@@ -202,6 +202,10 @@ namespace {
 
                 public function getString(string $key, string $default = ''): string
                 {
+                    if ($key === 'initialPackage') {
+                        return $GLOBALS['argv'][2] ?? '';
+                    }
+
                     return $key === 'versionNote' ? $default : base64_encode('{"properties":{}}');
                 }
             };

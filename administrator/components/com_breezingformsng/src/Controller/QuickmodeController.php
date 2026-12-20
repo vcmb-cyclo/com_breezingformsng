@@ -58,6 +58,13 @@ class QuickmodeController extends BaseController
 
                 return $this;
             }
+
+            if (trim((string) $form->template_code_processed) !== 'QuickMode') {
+                $this->setMessage(Text::_('COM_BREEZINGFORMSNG_QUICKMODE_ONLY'), 'warning');
+                $this->setRedirect(Route::_('index.php?option=com_breezingformsng&view=forms', false));
+
+                return $this;
+            }
         }
 
         $this->app->getInput()->set('view', 'quickmode');
@@ -162,7 +169,10 @@ class QuickmodeController extends BaseController
         if ($form > 0) {
             $existingForm = $this->getOptionsModel()->getForm($form);
 
-            if ($existingForm === null || (int) $existingForm->published === -2) {
+            if (
+                $existingForm === null || (int) $existingForm->published === -2
+                || trim((string) $existingForm->template_code_processed) !== 'QuickMode'
+            ) {
                 $app->setHeader('status', '403', true);
                 $app->sendHeaders();
                 $app->close();
@@ -248,7 +258,10 @@ class QuickmodeController extends BaseController
                         // Serialize the checkout and save, including simultaneous requests by the same user.
                         $lockedForm = $this->getOptionsModel()->getForm($form, true);
                         $expectedRevision = $input->post->getString('formRevision', '');
-                        if ($lockedForm === null || (int) $lockedForm->published === -2) {
+                        if (
+                            $lockedForm === null || (int) $lockedForm->published === -2
+                            || trim((string) $lockedForm->template_code_processed) !== 'QuickMode'
+                        ) {
                             $status = 403;
                         } elseif (
                             !$this->getFormModel()->checkout($form)
@@ -270,7 +283,13 @@ class QuickmodeController extends BaseController
                         $quickmode = $this->getQuickmodeModel();
                         // A form editor without the permission to publish creates an unpublished form.
                         $published = $user->authorise('core.edit.state', 'com_breezingformsng') ? 1 : 0;
-                        $formId    = $quickmode->save($form, $dataObject, $published);
+                        $formId    = $quickmode->save(
+                            $form,
+                            $dataObject,
+                            $published,
+                            true,
+                            $input->post->getString('initialPackage', '')
+                        );
                         // Code of the elements left as stored for a user without the code permission.
                         $codeIgnored = $quickmode->getIgnoredCodeColumns() !== [];
 

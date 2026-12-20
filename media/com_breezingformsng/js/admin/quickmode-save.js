@@ -23,7 +23,8 @@ export function splitQuickmodeSavePayload(payload, chunkSize = 20000) {
 export function createQuickmodeSave({ getApp, getLoadedSubmittedScript, config, editor }) {
     var Joomla = window.Joomla;
     var JQuery = window.JQuery;
-    var formRevision = Joomla.getOptions('com_breezingformsng.quickmode-save', {}).revision || '';
+    var saveOptions = Joomla.getOptions('com_breezingformsng.quickmode-save', {});
+    var formRevision = saveOptions.revision || '';
     var chunkIndex = 0;
     var randomAdd = Math.random();
     var chunks = [];
@@ -196,6 +197,7 @@ export function createQuickmodeSave({ getApp, getLoadedSubmittedScript, config, 
             chunk: chunks[chunkIndex],
             rndAdd: randomAdd,
             formRevision: formRevision,
+            initialPackage: saveOptions.initialPackage || '',
             versionNote: JQuery('#jf_version_note').val() || '',
             // The Options post records the version if present; otherwise this request does.
             recordVersion: JQuery('#bfOptionsFieldsWrap').length === 0 ? 1 : 0
