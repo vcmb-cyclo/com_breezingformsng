@@ -17,14 +17,14 @@ namespace Vcmb\Component\BreezingformsNG\Tests\Administrator;
 use PHPUnit\Framework\TestCase;
 
 /**
- * Runs the real library helpers of the About template (extracted from the file, not matched as text).
+ * Runs the real library helpers of the Libraries screen (extracted from the file, not matched as text).
  */
 final class DashboardLibraryReleaseDateTest extends TestCase
 {
     public static function setUpBeforeClass(): void
     {
         $template = file_get_contents(
-            __DIR__ . '/../../administrator/components/com_breezingformsng/tmpl/dashboard/default.php'
+            __DIR__ . '/../../administrator/components/com_breezingformsng/tmpl/dashboard/libraries_data.php'
         );
         self::assertIsString($template);
 
@@ -44,7 +44,7 @@ final class DashboardLibraryReleaseDateTest extends TestCase
             }
 
             $start = strpos($template, "if (!function_exists('" . $function . "')) {");
-            self::assertNotFalse($start, $function . ' is missing from the About template');
+            self::assertNotFalse($start, $function . ' is missing from the library helpers');
 
             $depth = 0;
             $end = $start;
@@ -98,10 +98,24 @@ final class DashboardLibraryReleaseDateTest extends TestCase
         self::assertSame('', bf_about_format_library_date(''));
     }
 
+    public function testTheTileOpensALibrariesScreenReservedForConfiguration(): void
+    {
+        $base = __DIR__ . '/../../administrator/components/com_breezingformsng';
+        $tile = (string) file_get_contents($base . '/tmpl/dashboard/default_libraries.php');
+        $view = (string) file_get_contents($base . '/src/View/Dashboard/HtmlView.php');
+
+        self::assertStringContainsString('view=dashboard&layout=libraries', $tile);
+        self::assertStringNotContainsString('<table', $tile);
+        self::assertMatchesRegularExpression(
+            '/layout === \'libraries\'\) \{\s*AreaAccess::assert\(\$user, AreaAccess::CONFIGURATION\);/',
+            $view
+        );
+    }
+
     public function testLibraryTablesAreSortableOnEveryColumn(): void
     {
         $template = file_get_contents(
-            __DIR__ . '/../../administrator/components/com_breezingformsng/tmpl/dashboard/default_libraries.php'
+            __DIR__ . '/../../administrator/components/com_breezingformsng/tmpl/dashboard/libraries.php'
         );
         self::assertIsString($template);
 

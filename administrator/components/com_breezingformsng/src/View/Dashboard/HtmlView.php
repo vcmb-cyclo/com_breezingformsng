@@ -134,7 +134,7 @@ class HtmlView extends BaseHtmlView
         /** @var Toolbar $toolbar */
         $toolbar = $document->getToolbar('toolbar');
 
-        if (in_array($layout, ['statistics', 'trash', 'log', 'mcp'], true)) {
+        if (in_array($layout, ['statistics', 'libraries', 'trash', 'log', 'mcp'], true)) {
             $toolbar->linkButton('about_back')
                 ->url(Route::_('index.php?option=com_breezingformsng&view=dashboard', false))
                 ->text('JTOOLBAR_BACK')
@@ -213,6 +213,8 @@ class HtmlView extends BaseHtmlView
                 Text::script('JUNPUBLISHED');
                 Text::script('COM_BREEZINGFORMSNG_AJAX_STATE_ERROR');
             }
+        } elseif ($layout === 'libraries') {
+            AreaAccess::assert($user, AreaAccess::CONFIGURATION);
         } elseif ($layout === 'statistics') {
             // Read-only: the table inventory of the audit, without its repair actions.
             $this->auditReport = (new DatabaseAuditService(
@@ -360,6 +362,7 @@ class HtmlView extends BaseHtmlView
             'extensions' => Text::_('COM_BREEZINGFORMSNG_ABOUT_EXTENSIONS'),
             'audit' => Text::_('COM_BREEZINGFORMSNG_ABOUT_AUDIT'),
             'statistics' => Text::_('COM_BREEZINGFORMSNG_TOOLS_STATISTICS_TITLE'),
+            'libraries' => Text::_('COM_BREEZINGFORMSNG_TOOLS_LIBRARIES_TITLE'),
             'trash' => Text::_('COM_BREEZINGFORMSNG_TOOLS_TRASH_TITLE'),
             'log' => Text::_('COM_BREEZINGFORMSNG_TOOLS_LOG_TITLE'),
             'mcp' => Text::_('COM_BREEZINGFORMSNG_TOOLS_MCP_TITLE'),
