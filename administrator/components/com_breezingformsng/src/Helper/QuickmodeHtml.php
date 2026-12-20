@@ -97,6 +97,8 @@ final class QuickmodeHtml
             $labels[$key] = Text::_($key);
         }
 
+        $user = Factory::getApplication()->getIdentity();
+
         $config = [
             'iconBase' => $iconBase,
             'siteRoot' => Uri::root(),
@@ -104,7 +106,7 @@ final class QuickmodeHtml
             'lang' => $languageCode,
             'formId' => $formId,
             'debugMode' => $debugMode,
-            'canEditCode' => AreaAccess::isAllowed(Factory::getApplication()->getIdentity(), AreaAccess::CODE),
+            'canEditCode' => $user !== null && AreaAccess::isAllowed($user, AreaAccess::CODE),
             'formIndicators' => $optionsForm === null ? [] : FormsAdvancedOptionsHtml::indicatorValues($optionsForm),
             'formName' => $formName,
             'formTitle' => $formTitle,
