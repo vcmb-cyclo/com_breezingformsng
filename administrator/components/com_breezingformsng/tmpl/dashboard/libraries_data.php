@@ -10,6 +10,7 @@
  * SPDX-License-Identifier: GPL-2.0-or-later
  **/
 
+/** @psalm-suppress ParadoxicalCondition The including Joomla template already checked _JEXEC; keep this file guarded too. */
 defined('_JEXEC') or die;
 
 use Joomla\CMS\Factory;

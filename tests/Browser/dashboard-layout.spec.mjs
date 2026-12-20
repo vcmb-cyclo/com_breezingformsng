@@ -50,7 +50,7 @@ const sections = groups.map((group, i) => {
         const addLabel = entry.match(/'add' => \[[^\n]*'label' => '([^']+)'/)[1];
         return `<div class="bf-tile-wrap">${card}<a id="${id}-add" class="bf-tile-add" href="#" title="${strings[addLabel]}" aria-label="${strings[addLabel]}"><span class="fa-solid fa-plus" aria-hidden="true"></span></a></div>`;
     });
-    if (group === 'information') cards.push( `<form class="bf-libraries">${tile('Libraries', 'Runtime libraries used by BreezingForms NG.')}</form>`);
+    if (group === 'information') cards.push(tile('Libraries', 'Runtime libraries used by BreezingForms NG.'));
     return `<section class="card" id="bf-tools-${names[i]}"><div class="card-body"><h2>${names[i]}</h2><div class="bf-tiles">${cards.join('')}</div></div></section>`;
 }).join('');
 for (const fontSize of [16,18]) for (const [width, height] of [[1260,620],[1490,764],[390,764]]) for (const theme of ['light','dark']) {
