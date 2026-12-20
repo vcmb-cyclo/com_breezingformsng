@@ -1084,6 +1084,7 @@ class DashboardController extends BaseController
         $this->app->setUserState('com_breezingformsng.dashboard.audit_error', $message);
     }
 
+    /** Every task of this controller is an action of a configuration screen. */
     private function getAuthorizedApplication(): CMSApplication
     {
         $application = $this->app;
@@ -1093,6 +1094,8 @@ class DashboardController extends BaseController
         if (!$user->authorise('core.manage', 'com_breezingformsng')) {
             throw new \RuntimeException(Text::_('JERROR_ALERTNOAUTHOR'), 403);
         }
+
+        AreaAccess::assert($user, AreaAccess::CONFIGURATION);
 
         return $application;
     }

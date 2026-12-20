@@ -2,6 +2,12 @@
 
 Historical GitHub prerelease notes: [6.1.0 RCs](docs/release-archive/6.1.0-RC.md) and [6.1.1 RCs](docs/release-archive/6.1.1-RC.md). The Git tags remain available for code comparisons.
 
+## 6.1.5-RC10
+
+### Security
+
+- Require the configuration permission for every dashboard screen and its actions: Statistics, Trash, Installation log, MCP, Extensions, Audit and Libraries no longer open by their address without it.
+
 ## 6.1.5-RC9
 
 ### Added

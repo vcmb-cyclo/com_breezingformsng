@@ -266,6 +266,14 @@ test.describe('security, as the site really answers', () => {
             expect(denied.text).not.toContain('issues_total');
 
             db('component-rules', JSON.stringify({ 'core.manage': { [MANAGER_GROUP]: 1 } }));
+            const manageOnly = await ajax('dashboard.auditSummary', { [csrf]: '1' });
+
+            expect(manageOnly.status).toBe(403);
+
+            db('component-rules', JSON.stringify({
+                'core.manage': { [MANAGER_GROUP]: 1 },
+                'breezingformsng.configuration': { [MANAGER_GROUP]: 1 },
+            }));
             const allowed = await ajax('dashboard.auditSummary', { [csrf]: '1' });
 
             expect(allowed.status).toBe(200);
@@ -368,7 +376,14 @@ test.describe('security, as the site really answers', () => {
             expect(deniedDelete.status).toBe(403);
             expect(db('integrator-rule-state', String(ruleId))).toBe('-2');
 
-            // About's bulk action must enforce the same right as the list.
+            // About's bulk action must enforce the same right as the list, also for who may configure.
+            db('component-rules', JSON.stringify({
+                'core.manage': { [MANAGER_GROUP]: 1 },
+                'breezingformsng.code': { [MANAGER_GROUP]: 1 },
+                'breezingformsng.configuration': { [MANAGER_GROUP]: 1 },
+                'core.edit.state': { [MANAGER_GROUP]: 0 },
+                'core.delete': { [MANAGER_GROUP]: 0 },
+            }));
             await ajax('dashboard.emptyItemsTrash', { trash_type: 'integrator', [csrf]: '1' });
             expect(db('integrator-rule-state', String(ruleId))).toBe('-2');
         });
