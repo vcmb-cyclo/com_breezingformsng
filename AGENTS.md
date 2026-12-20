@@ -1,5 +1,14 @@
 # AGENTS.md
 
+## Development budget and local execution (Gilles, 2026-12-20)
+
+- Default workflow: inspect only relevant code, make the requested changes, review the diff, and stop. Build a local ZIP once only when requested. A local RC/ZIP request does not authorize local testing.
+- Run tests ONLY in GitHub Actions for PRs/RCs. Do not run local PHPUnit, Playwright, browser journeys, linters, static analysis, syntax checks, package-validation scripts or ad hoc test scripts unless Gilles explicitly requests that specific local verification.
+- Do not create/start Docker test environments, background processes, screenshots, PNGs or visual test artifacts without an explicit request. Do not test mobile layouts: this product is used on desktop; mobile testing requires an explicit request.
+- Use one agent by default. Do not spawn subagents or parallel agent work unless Gilles explicitly asks for it. Avoid repeated searches, checks and rebuilds, and keep tool output and reports concise.
+- Existing acceptance checklists and test matrices describe coverage for GitHub CI, not permission to execute locally. Report CI as pending/not run when appropriate; do not block an explicitly requested local ZIP on unrequested local verification.
+- These rules take precedence over conflicting verification, visual-validation and delegation instructions in repository guides or skills. Preserve application security and test coverage; move execution to CI rather than silently dropping it.
+
 ## Scope and sources
 
 - Target Joomla 6.2 and PHP 8.4 in production; code must also be compatible with PHP 8.5. Use native, non-deprecated APIs and modern conventions. No compatibility code for older versions: no fallbacks, polyfills, shims or runtime version checks.
@@ -9,7 +18,7 @@
 ## Changes
 
 - Identify the task boundaries, existing design, persistence effects, security threats and test plan. Change only what the task requires; avoid unrelated formatting, refactoring, dependency upgrades and translation changes.
-- For UI requests, turn every written and annotated requirement into an acceptance checklist before editing. Inventory existing controls and persisted choices first. Preserve them unless removal is explicit, and verify each choice survives save/reload. Do not describe or package the result as complete while any checklist item or required functional test is unresolved.
+- For UI requests, turn every written and annotated requirement into a concise acceptance checklist before editing. Inventory and preserve existing controls and persisted choices unless removal is explicit. Save/reload and functional verification run in GitHub CI; clearly report pending verification when delivering local changes or a requested ZIP.
 - Preserve data, forms, URLs, ACL behavior, translations, public interfaces and migration paths unless the task explicitly changes them.
 - In the administrator forms list, display the modified/created date without a time component; do not restore the time in later UI changes.
 - Use namespaced MVC, the extension service provider / DI and official APIs for new Joomla code. Follow native Joomla 6 administrator patterns; keep custom CSS and JavaScript minimal, separate MVC responsibilities, and preserve a non-AJAX fallback when practical.
@@ -23,24 +32,24 @@
 
 ## Verification and report
 
-- Keep local checks minimal and targeted for release candidates; run the full suite in GitHub Actions and require green CI before merge or stable publication. Report failures and skips.
-- In Codex shell sessions, load the installed Node.js toolchain before frontend checks with `source ~/.nvm/nvm.sh && nvm use 22`; an unqualified `node` lookup may not inherit the interactive shell's NVM environment.
+- Run verification in GitHub Actions only and require green CI before merge or stable publication. Local execution requires an explicit request under the development-budget rules above. Report failures and skips.
+- Only when local frontend verification is explicitly requested, load the installed Node.js toolchain with `source ~/.nvm/nvm.sh && nvm use 22`. Do not launch toolchain discovery or setup for unrequested checks.
 - When a test fails, diagnose its cause before rerunning it. Do not repeat an unchanged failing command. Limit retries to a targeted correction or a materially different approach, and report a persistent blocker promptly instead of looping. Do not declare a required check passed without a successful run.
-- Add or update relevant tests. Run `php -l` on changed PHP files when available; run PHPCS, PHPStan, PHPUnit and functional checks in GitHub Actions.
+- Add or update relevant tests for GitHub CI when necessary. Run PHP syntax checks, PHPCS, PHPStan, PHPUnit and functional checks in GitHub Actions, not locally. Do not generate ad hoc local test scripts or artifacts without an explicit request.
 - Run all tests without the Joomla 6.2 compatibility plugin and without the BreezingForms compatibility plugin for old classes.
-- Every code path that runs only when an optional extension is enabled (add-on plugins Dropbox, Mailchimp, Salesforce, event listeners, integrations) must be executed by at least one test, on the real Joomla classes, with that extension enabled. A test that only matches source text, or a run with the extension disabled, does not cover the path. Restore the previous state after a manual run. (Origin: the event getters of RC23/RC24 recursed forever as soon as an add-on was enabled; every local run had them disabled.)
+- Every code path that runs only when an optional extension is enabled (add-on plugins Dropbox, Mailchimp, Salesforce, event listeners, integrations) must be executed by at least one GitHub CI test, on the real Joomla classes, with that extension enabled. A source-text test or a run with the extension disabled does not cover it. Explicitly requested manual runs must restore the previous state.
 - Put every locally built release ZIP in `build/`.
 - When Gilles requests local Joomla testing, use the Docker environment `joomla6`; its Joomla container is `joomla6-joomla-1` and serves the site on port 9080 (`http://localhost:9080`). Check Docker Desktop first and ask Gilles to start it if its engine is unavailable. Docker is not required for a Git push or pull request.
 - Push an RC branch without waiting for local PHPStan or PHPUnit; let PR CI validate the exact commit and fix failures before merge or stable publication.
 - After copying files into `joomla6-joomla-1`, restore the installed files to `www-data:www-data` with normal file permissions so Joomla updates remain writable.
-- For installer/DB changes, verify fresh install, upgrade from the previous schema and rerun idempotence against disposable database copies. For view/form changes, verify relevant frontend and administrator paths, ACL deny/allow, CSRF, translations and dark/mobile layout.
-- For visual validation, test both Windows reference displays at 1920 × 1080 physical pixels: a 14-inch display at 150% scaling (1280 × 720 logical CSS pixels) and a 15-inch display at 125% scaling (1536 × 864 logical CSS pixels). Account for browser chrome, taskbar and window borders when determining the usable viewport.
+- In GitHub CI, verify installer/DB changes with fresh install, upgrade and idempotence against disposable databases. Verify view/form changes with relevant frontend/administrator paths, ACL, CSRF, translations and light/dark desktop layouts. No local execution or mobile testing is implied.
+- For GitHub CI visual coverage or explicitly requested local desktop validation, use the Windows reference displays: 1920 × 1080 physical pixels at 150% scaling (1280 × 720 logical CSS pixels) and 125% scaling (1536 × 864 logical CSS pixels). Account for browser chrome, taskbar and window borders. Do not produce local captures unless explicitly requested.
 - Report changed files, functional and migration impact, security considerations, checks run with pass/fail/not-run results, and remaining risks. Never claim a check passed unless executed.
 
 ## Agent workflow
 
-- By default, delegate independent, non-overlapping work to as many subagents as the task and available capacity warrant. Give them read-only investigations or ownership of disjoint files; keep ordered or cross-file decisions with one agent.
-- Integrate subagent results and verify the complete change. If a commit is requested, make one coherent commit; do not let subagents commit independently.
+- Work with one agent. Subagents require an explicit request from Gilles; when authorized, assign disjoint ownership and avoid duplicate investigation or checks.
+- If a commit is requested, make one coherent commit; do not let subagents commit independently. Verification remains in GitHub CI unless local execution is explicitly requested.
 
 ## Output
 
@@ -54,4 +63,4 @@
 - Keep the Markdown changelog, XML changelog and GitHub release body semantically aligned. Write concise plain-English entries under public categories such as Added, Changed, Fixed and Security, describing observable behavior or administrator benefit. Exclude internal build logs, release mechanics and development-only dependency changes.
 - In public release notes and installation changelogs, describe the form editor features directly without a “QuickMode” prefix. Name QuickMode, Classic or EasyMode when necessary to explain legacy forms or conversion.
 - Do not claim the public changelog is updated until the change is merged into `main` and the published GitHub release body has been read back and verified.
-- When excluding files shipped by earlier versions, add idempotent installer cleanup for the exact obsolete paths and test that protected assets and user data remain untouched. Report deletion failures; never sweep entire runtime dependency directories.
+- When excluding files shipped by earlier versions, add idempotent installer cleanup for the exact obsolete paths and cover protected assets/user data in GitHub CI. Report deletion failures; never sweep entire runtime dependency directories.

@@ -204,15 +204,17 @@ class QuickmodeModel extends BaseDatabaseModel
         $options = [
             ['key' => 'user.id', 'labelKey' => 'COM_BREEZINGFORMSNG_QM_USER_VALUE_ID', 'groupKey' => 'COM_BREEZINGFORMSNG_QM_USER_VALUE_GROUP_IDENTITY'],
             ['key' => 'user.name', 'labelKey' => 'COM_BREEZINGFORMSNG_QM_USER_VALUE_NAME', 'groupKey' => 'COM_BREEZINGFORMSNG_QM_USER_VALUE_GROUP_IDENTITY'],
+            ['key' => 'user.username', 'labelKey' => 'COM_BREEZINGFORMSNG_QM_USER_VALUE_USERNAME', 'groupKey' => 'COM_BREEZINGFORMSNG_QM_USER_VALUE_GROUP_IDENTITY'],
             ['key' => 'user.email', 'labelKey' => 'COM_BREEZINGFORMSNG_QM_USER_VALUE_EMAIL', 'groupKey' => 'COM_BREEZINGFORMSNG_QM_USER_VALUE_GROUP_IDENTITY'],
             ['key' => 'profile.address1', 'labelKey' => 'COM_BREEZINGFORMSNG_QM_USER_VALUE_PROFILE_ADDRESS', 'groupKey' => 'COM_BREEZINGFORMSNG_QM_USER_VALUE_GROUP_PROFILE'],
             ['key' => 'profile.city', 'labelKey' => 'COM_BREEZINGFORMSNG_QM_USER_VALUE_PROFILE_CITY', 'groupKey' => 'COM_BREEZINGFORMSNG_QM_USER_VALUE_GROUP_PROFILE'],
             ['key' => 'profile.postal_code', 'labelKey' => 'COM_BREEZINGFORMSNG_QM_USER_VALUE_PROFILE_POSTAL_CODE', 'groupKey' => 'COM_BREEZINGFORMSNG_QM_USER_VALUE_GROUP_PROFILE'],
             ['key' => 'profile.phone', 'labelKey' => 'COM_BREEZINGFORMSNG_QM_USER_VALUE_PROFILE_PHONE', 'groupKey' => 'COM_BREEZINGFORMSNG_QM_USER_VALUE_GROUP_PROFILE'],
+            ['key' => 'profile.dob', 'labelKey' => 'COM_BREEZINGFORMSNG_QM_USER_VALUE_PROFILE_DOB', 'groupKey' => 'COM_BREEZINGFORMSNG_QM_USER_VALUE_GROUP_PROFILE'],
             ['key' => 'date.datetime', 'labelKey' => 'COM_BREEZINGFORMSNG_QM_USER_VALUE_CURRENT_DATETIME', 'groupKey' => 'COM_BREEZINGFORMSNG_QM_USER_VALUE_GROUP_DATETIME'],
         ];
 
-        // Fields without a group first: a NULL ordering sorts before the others.
+        // Fields without a group first, then group and field titles alphabetically.
         $query = $this->db->createQuery()
             ->select($this->db->quoteName(['f.name', 'f.title']))
             ->select($this->db->quoteName('g.title', 'group_title'))
@@ -224,7 +226,7 @@ class QuickmodeModel extends BaseDatabaseModel
             )
             ->where($this->db->quoteName('f.context') . ' = :context')
             ->where($this->db->quoteName('f.state') . ' = 1')
-            ->order($this->db->quoteName(['g.ordering', 'g.title', 'f.title']))
+            ->order($this->db->quoteName(['g.title', 'f.title']))
             ->bind(':context', $context, ParameterType::STRING);
 
         foreach ($this->db->setQuery($query)->loadObjectList() ?: [] as $field) {

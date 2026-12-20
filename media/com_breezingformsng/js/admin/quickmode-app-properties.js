@@ -56,7 +56,16 @@ import { JoomlaEditor } from 'editor-api';
                 return;
             }
 
-            target.val('<?php return UserValueResolver::current(' + JSON.stringify(key) + '); ?>').trigger('change');
+            const raw = this.hasAttribute('data-bfng-user-value-raw') ? ', true' : '';
+            target.val('<?php return UserValueResolver::current(' + JSON.stringify(key) + raw + '); ?>').trigger('change');
+            // Picker changes are deliberate edits. The form's native event
+            // handlers ignore synthetic change events used during population.
+            if (appScope.history) {
+                appScope.history.setPanelEdited(true);
+                appScope.rememberModifiedPropertyField(target[0]);
+                appScope.history.commitCurrent();
+                appScope.refreshModificationIndicators();
+            }
             JQuery(this).val('');
             this.dispatchEvent(new Event('bfng:type-sync'));
         });
@@ -369,6 +378,7 @@ import { JoomlaEditor } from 'editor-api';
         appScope.saveRadioGroupProperties = function (mdata, item) {
             // dynamic properties
             mdata.group = JQuery('#bfElementTypeRadioGroupGroups').val();
+            mdata.choiceDefaultValue = JQuery('#bfElementTypeRadioGroupDefaultValue').val();
             mdata['group_translation'+BFQMConfig.lang] = JQuery('#bfElementTypeRadioGroupGroupsTrans').val();
 
             mdata.readonly = JQuery('#bfElementTypeRadioGroupReadonly').prop('checked');
@@ -398,6 +408,7 @@ import { JoomlaEditor } from 'editor-api';
         appScope.populateRadioGroupProperties = function (mdata) {
             // dynamic properties
             JQuery('#bfElementTypeRadioGroupGroups').val(mdata.group);
+            JQuery('#bfElementTypeRadioGroupDefaultValue').val(mdata.choiceDefaultValue || '');
             JQuery('#bfElementTypeRadioGroupGroupsTrans').val(typeof mdata['group_translation'+BFQMConfig.lang] != "undefined" ? mdata['group_translation'+BFQMConfig.lang] : "");
 
             JQuery('#bfElementTypeRadioGroupReadonly').prop('checked', mdata.readonly);
@@ -426,6 +437,7 @@ import { JoomlaEditor } from 'editor-api';
         appScope.saveCheckboxGroupProperties = function (mdata, item) {
             // dynamic properties
             mdata.group = JQuery('#bfElementTypeCheckboxGroupGroups').val();
+            mdata.choiceDefaultValue = JQuery('#bfElementTypeCheckboxGroupDefaultValue').val();
             mdata['group_translation'+BFQMConfig.lang] = JQuery('#bfElementTypeCheckboxGroupGroupsTrans').val();
 
             mdata.readonly = JQuery('#bfElementTypeCheckboxGroupReadonly').prop('checked');
@@ -455,6 +467,7 @@ import { JoomlaEditor } from 'editor-api';
         appScope.populateCheckboxGroupProperties = function (mdata) {
             // dynamic properties
             JQuery('#bfElementTypeCheckboxGroupGroups').val(mdata.group);
+            JQuery('#bfElementTypeCheckboxGroupDefaultValue').val(mdata.choiceDefaultValue || '');
             JQuery('#bfElementTypeCheckboxGroupGroupsTrans').val(typeof mdata['group_translation'+BFQMConfig.lang] != "undefined" ? mdata['group_translation'+BFQMConfig.lang] : "");
 
             JQuery('#bfElementTypeCheckboxGroupReadonly').prop('checked', mdata.readonly);
@@ -597,6 +610,7 @@ import { JoomlaEditor } from 'editor-api';
         appScope.saveSelectProperties = function (mdata, item) {
             // dynamic properties
             mdata.list = JQuery('#bfElementTypeSelectList').val();
+            mdata.choiceDefaultValue = JQuery('#bfElementTypeSelectDefaultValue').val();
             mdata['list_translation'+BFQMConfig.lang] = JQuery('#bfElementTypeSelectListTrans').val();
 
             mdata.width = JQuery('#bfElementTypeSelectListWidth').val();
@@ -629,6 +643,7 @@ import { JoomlaEditor } from 'editor-api';
         appScope.populateSelectProperties = function (mdata) {
             // dynamic properties
             JQuery('#bfElementTypeSelectList').val(mdata.list);
+            JQuery('#bfElementTypeSelectDefaultValue').val(mdata.choiceDefaultValue || '');
             JQuery('#bfElementTypeSelectListTrans').val(typeof mdata['list_translation'+BFQMConfig.lang] != "undefined" ? mdata['list_translation'+BFQMConfig.lang] : "");
 
             // compat 723

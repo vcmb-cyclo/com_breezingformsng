@@ -180,7 +180,8 @@ body:has(#bfQuickModeWrapper) .page-title {
   #bfQuickModeWrapper .bfng-field__help { margin-inline-start: 0; }
   #bfQuickModeWrapper .bfng-field :is(input[type="text"], input[type="password"], textarea, select) { width: 100%; max-width: 100%; min-width: 0; }
   #bfQuickModeWrapper .bfng-user-value-control { display: flex; flex-direction: column; }
-  #bfQuickModeWrapper .bfng-user-value-control > .bfng-user-value-picker { min-width: 0; }
+  #bfQuickModeWrapper .bfng-user-value-control > :first-child { flex: 0 0 auto; }
+  #bfQuickModeWrapper .bfng-user-value-control > .bfng-user-value-picker { flex: 0 0 auto; min-width: 0; }
   #bfOptionsFieldsWrap .row > :is(.col-sm-3, .col-sm-9) { flex: 0 0 100%; width: 100%; }
 }
 
@@ -370,8 +371,9 @@ joomla-toolbar-button[task="save"] { position: relative; overflow: visible; }
   background: #7e3fb2;
   color: #fff;
 }
-#bfElementExplorer .jstree-anchor .bfng-tree-mark--storage {
-  background: #a43665;
+#bfElementExplorer .jstree-anchor .bfng-tree-mark--storage,
+#bfStorageBadge {
+  background: #c05600;
   color: #fff;
 }
 #bfElementExplorer .jstree-anchor .bfng-tree-mark.bfng-indicator-warning {
@@ -480,6 +482,9 @@ joomla-toolbar-button[task="save"] { position: relative; overflow: visible; }
 #bfQuickModeWrapper .bfng-field:has(textarea) > .bfng-field__label {
   vertical-align: middle;
   padding-top: 0;
+}
+#bfQuickModeWrapper .bfng-field > textarea {
+  vertical-align: middle;
 }
 #bfQuickModeWrapper .bfng-field--inline-control {
   align-items: center;
@@ -992,6 +997,7 @@ main .bfng-html-modal.modal-dialog {
 }
 /* A field group inside the custom fields: its name, then its fields set back. */
 .bfng-type-panel__subgroup {
+  break-after: avoid;
   padding: .5rem .5rem .15rem .5rem;
   font-size: .8125rem;
   font-weight: 700;
@@ -1002,15 +1008,14 @@ main .bfng-html-modal.modal-dialog {
   padding-inline-start: .75rem;
   border-inline-start: 2px solid var(--bfng-border);
 }
-/* Custom fields: columns of at most 12 lines; a track with nothing in it collapses. */
+/* Custom fields fill the usable popup height before moving to the next column. */
 .bfng-type-panel__list--user-values > .bfng-type-panel__family > .bfng-type-menu__group {
   grid-column: 1 / -1;
 }
 .bfng-type-panel__cols {
-  column-gap: .75rem;
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
-  row-gap: .5rem;
+  align-items: start;
+  column-gap: .75rem;
 }
 .bfng-type-panel__col {
   align-self: start;
@@ -1019,8 +1024,10 @@ main .bfng-html-modal.modal-dialog {
   min-width: 0;
 }
 .bfng-type-panel__block {
-  break-inside: avoid;
   padding-bottom: .5rem;
+}
+.bfng-type-panel__cols .bfng-type-menu__option {
+  break-inside: avoid;
 }
 .bfng-type-panel__column > .bfng-type-panel__family + .bfng-type-panel__family {
   margin-top: .5rem;
@@ -1033,11 +1040,13 @@ main .bfng-html-modal.modal-dialog {
 }
 .bfng-type-panel__list--user-values [data-value="user.id"]::before { content: "\f2c2"; }
 .bfng-type-panel__list--user-values [data-value="user.name"]::before { content: "\f007"; }
+.bfng-type-panel__list--user-values [data-value="user.username"]::before { content: "\f2f6"; }
 .bfng-type-panel__list--user-values [data-value="user.email"]::before { content: "\f0e0"; }
 .bfng-type-panel__list--user-values [data-value="profile.address1"]::before { content: "\f015"; }
 .bfng-type-panel__list--user-values [data-value="profile.city"]::before { content: "\f64f"; }
 .bfng-type-panel__list--user-values [data-value="profile.postal_code"]::before { content: "\f5a0"; }
 .bfng-type-panel__list--user-values [data-value="profile.phone"]::before { content: "\f095"; }
+.bfng-type-panel__list--user-values [data-value="profile.dob"]::before { content: "\f1fd"; }
 .bfng-type-panel__list--user-values [data-value="date.datetime"]::before { content: "\f073"; }
 .bfng-type-panel__stack {
   display: flex;
@@ -1354,6 +1363,15 @@ main .bfng-html-modal.modal-dialog {
     grid-column: 1 / -1;
   }
   #bfQuickModeWrapper #menutab .bfng-field[hidden] { display: none; }
+  /* Choice defaults follow their option list on a separate row. */
+  #bfQuickModeWrapper #menutab .bfng-field:has(> :is(#bfElementTypeRadioGroupGroups, #bfElementTypeCheckboxGroupGroups, #bfElementTypeSelectList)),
+  #bfQuickModeWrapper #menutab .bfng-field:has(input[id$="DefaultValue"]) {
+    grid-column: 1 / -1;
+  }
+  #bfQuickModeWrapper #menutab .bfng-field:has(input[id$="DefaultValue"]) > .bfng-user-value-control {
+    width: calc(100% - 145px);
+    max-width: calc(100% - 145px);
+  }
   /* The settings read together start their line. */
   #bfQuickModeWrapper #menutab .bfng-field:has(> :is(#bfElementTypeTextSize, #bfElementTypeNumberInputSize)),
   #bfQuickModeWrapper #menutab .bfng-field:has(> label[for="bfCancelIncludeYes"]) { grid-column-start: 1; }

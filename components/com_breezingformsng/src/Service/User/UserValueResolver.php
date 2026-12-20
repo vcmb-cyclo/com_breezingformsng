@@ -24,7 +24,7 @@ final class UserValueResolver
      * The value is resolved at form rendering time, never when the form is saved.
      * Keys are user fields, profile fields, custom fields and date.datetime.
      */
-    public static function current(string $key): string
+    public static function current(string $key, bool $raw = false): string
     {
         $application = Factory::getApplication();
 
@@ -50,7 +50,7 @@ final class UserValueResolver
         }
 
         if (str_starts_with($key, 'field.')) {
-            return self::customFieldValue($user, substr($key, 6));
+            return self::customFieldValue($user, substr($key, 6), $raw);
         }
 
         return '';
@@ -73,10 +73,22 @@ final class UserValueResolver
 
         $profile = UserHelper::getProfile($userId);
 
-        return self::stringValue($profile->profile[$key] ?? '');
+        return self::profileOutputValue($key, $profile->profile[$key] ?? '');
     }
 
-    private static function customFieldValue(User $user, string $name): string
+    private static function profileOutputValue(string $key, mixed $value): string
+    {
+        $value = self::stringValue($value);
+        // Joomla may store a time with the birthday. Keep its calendar date,
+        // without timezone conversion that could move it to the previous day.
+        if ($key === 'dob' && preg_match('/^(\d{4}-\d{2}-\d{2})(?:[ T].*)?$/D', $value, $date)) {
+            return $date[1];
+        }
+
+        return $value;
+    }
+
+    private static function customFieldValue(User $user, string $name, bool $raw): string
     {
         if ($name === '') {
             return '';
@@ -84,15 +96,18 @@ final class UserValueResolver
 
         foreach (FieldsHelper::getFields('com_users.user', $user, true) as $field) {
             if (($field->name ?? '') === $name) {
-                return self::customFieldOutputValue($field);
+                return self::customFieldOutputValue($field, $raw);
             }
         }
 
         return '';
     }
 
-    private static function customFieldOutputValue(object $field): string
+    private static function customFieldOutputValue(object $field, bool $raw = false): string
     {
+        if ($raw) {
+            return self::stringValue($field->rawvalue ?? '');
+        }
         if (in_array((string) ($field->type ?? ''), ['list', 'radio', 'checkboxes'], true)) {
             return html_entity_decode(
                 self::stringValue($field->value ?? ''),

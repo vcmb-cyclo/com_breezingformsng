@@ -3,6 +3,25 @@
     <changelog>
         <element>com_breezingformsng</element>
         <type>component</type>
+        <version>6.1.5-RC10</version>
+        <addition>
+            <item>Prefill radio groups, checkbox lists and select lists from a default value or a user custom field, with semicolon-separated values for multiple selections.</item>
+            <item>Offer username and profile birth date in the available values picker.</item>
+        </addition>
+        <change>
+            <item>In debug mode, mark only elements whose values are not logged with an orange L! warning.</item>
+            <item>Sort custom field groups and fields alphabetically and fill picker columns to the available height without isolated group headings.</item>
+        </change>
+        <fix>
+            <item>Centre property labels vertically beside multiline Group and Hint controls throughout the form editor.</item>
+            <item>Keep value controls compact when the editor stacks them on mobile screens.</item>
+            <item>Count and highlight changes to choice default values, including values selected from the picker.</item>
+            <item>Return profile birth dates without the stored time component.</item>
+        </fix>
+    </changelog>
+    <changelog>
+        <element>com_breezingformsng</element>
+        <type>component</type>
         <version>6.1.5-RC9</version>
         <fix>
             <item>Keep the form introduction visible when the initial field receives focus.</item>

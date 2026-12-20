@@ -2,6 +2,25 @@
 
 Historical GitHub prerelease notes: [6.1.0 RCs](docs/release-archive/6.1.0-RC.md) and [6.1.1 RCs](docs/release-archive/6.1.1-RC.md). The Git tags remain available for code comparisons.
 
+## 6.1.5-RC10
+
+### Added
+
+- Prefill radio groups, checkbox lists and select lists from a default value or a user custom field, with semicolon-separated values for multiple selections.
+- Offer username and profile birth date in the available values picker.
+
+### Changed
+
+- In debug mode, mark only elements whose values are not logged with an orange L! warning.
+- Sort custom field groups and fields alphabetically and fill picker columns to the available height without isolated group headings.
+
+### Fixed
+
+- Centre property labels vertically beside multiline Group and Hint controls throughout the form editor.
+- Keep value controls compact when the editor stacks them on mobile screens.
+- Count and highlight changes to choice default values, including values selected from the picker.
+- Return profile birth dates without the stored time component.
+
 ## 6.1.5-RC9
 
 ### Fixed
