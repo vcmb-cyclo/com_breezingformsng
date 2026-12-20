@@ -254,7 +254,9 @@ test('Available values stays open on scroll and selection, closing only explicit
     await page.locator('#userValuesButton').click();
     await page.evaluate(() => window.scrollTo(0, 200));
     await expect(popup).toBeVisible();
-    await popup.getByRole('option', { name: 'Name', exact: true }).click();
+    const nameOption = popup.locator('[role="option"][data-value="user.name"]');
+    await expect(nameOption).toHaveText('Name');
+    await nameOption.click();
     await expect(popup).toBeVisible();
     await expect(page.locator('#userValues')).toHaveValue('user.name');
     await page.keyboard.press('Tab');
