@@ -107,7 +107,7 @@ final class DashboardLibraryReleaseDateTest extends TestCase
         self::assertStringContainsString('view=dashboard&layout=libraries', $tile);
         self::assertStringNotContainsString('<table', $tile);
         self::assertMatchesRegularExpression(
-            '/layout === \'libraries\'\) \{\s*AreaAccess::assert\(\$user, AreaAccess::CONFIGURATION\);/',
+            '/getLayout\(\) !== \'default\'\) \{\s*AreaAccess::assert\(\$user, AreaAccess::CONFIGURATION\);/',
             $view
         );
     }

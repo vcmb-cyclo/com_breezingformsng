@@ -83,6 +83,13 @@ class HtmlView extends BaseHtmlView
         /** @var CMSApplication $app */
         $app = Factory::getApplication();
         $user = $this->getCurrentUser();
+
+        // Only the landing page is shared with the code tools; every other screen belongs to the configuration area.
+        // Any layout but the landing page, so that a screen added later, or a partial template, is closed too.
+        if ($this->getLayout() !== 'default') {
+            AreaAccess::assert($user, AreaAccess::CONFIGURATION);
+        }
+
         $this->canRepair = AreaAccess::canRepair($user);
         $this->canDeleteOrphans = AreaAccess::canDeleteOrphans($user);
         $this->canUseCode = AreaAccess::isAllowed($user, AreaAccess::CODE);
@@ -172,7 +179,7 @@ class HtmlView extends BaseHtmlView
                 ->listCheck(false);
         }
 
-        if ($layout === 'default') {
+        if ($layout === 'default' && $this->canUseAdminTools) {
             $toolbar->linkButton('dashboard_extensions')
                 ->url(Route::_('index.php?option=com_breezingformsng&task=dashboard.display&view=dashboard&layout=extensions', false))
                 ->text('COM_BREEZINGFORMSNG_ABOUT_EXTENSIONS')
@@ -213,8 +220,6 @@ class HtmlView extends BaseHtmlView
                 Text::script('JUNPUBLISHED');
                 Text::script('COM_BREEZINGFORMSNG_AJAX_STATE_ERROR');
             }
-        } elseif ($layout === 'libraries') {
-            AreaAccess::assert($user, AreaAccess::CONFIGURATION);
         } elseif ($layout === 'statistics') {
             // Read-only: the table inventory of the audit, without its repair actions.
             $this->auditReport = (new DatabaseAuditService(

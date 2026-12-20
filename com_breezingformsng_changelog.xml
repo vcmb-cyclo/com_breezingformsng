@@ -3,6 +3,14 @@
     <changelog>
         <element>com_breezingformsng</element>
         <type>component</type>
+        <version>6.1.5-RC10</version>
+        <security>
+            <item>Require the configuration permission for every dashboard screen and its actions: Statistics, Trash, Installation log, MCP, Extensions, Audit and Libraries no longer open by their address without it.</item>
+        </security>
+    </changelog>
+    <changelog>
+        <element>com_breezingformsng</element>
+        <type>component</type>
         <version>6.1.5-RC9</version>
         <addition>
             <item>Add "+" shortcuts on the dashboard to create a script, piece or integration rule.</item>
