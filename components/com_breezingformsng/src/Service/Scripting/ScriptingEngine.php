@@ -910,6 +910,15 @@ final class ScriptingEngine
 
         if ($this->processor->dying)
             return;
+        // Existing installations keep the standard initializer in the database.
+        // Preserve its focus without scrolling past the page introduction.
+        if ($func === 'ff_getfocus') {
+            $code = str_replace(
+                ['element.focus()', 'element[0].focus()'],
+                ['element.focus({ preventScroll: true })', 'element[0].focus({ preventScroll: true })'],
+                $code
+            );
+        }
         // Adapt the installed standard navigation scripts at emission time. The stored
         // library and explicit page numbers in custom scripts remain untouched.
         if ($this->thankYouPageNumber !== null) {

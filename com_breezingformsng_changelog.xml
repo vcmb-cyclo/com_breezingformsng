@@ -3,6 +3,14 @@
     <changelog>
         <element>com_breezingformsng</element>
         <type>component</type>
+        <version>6.1.5-RC9</version>
+        <fix>
+            <item>Keep the form introduction visible when the initial field receives focus.</item>
+        </fix>
+    </changelog>
+    <changelog>
+        <element>com_breezingformsng</element>
+        <type>component</type>
         <version>6.1.5-RC8</version>
         <change>
             <item>Display expanded release information in a full-width row below the dashboard header.</item>
