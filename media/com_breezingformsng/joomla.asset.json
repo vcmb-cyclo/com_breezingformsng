@@ -404,6 +404,15 @@
     },
 
     {
+      "name": "com_breezingformsng.admin-edit-tabs",
+      "type": "script",
+      "uri": "media/com_breezingformsng/js/admin/admin-edit-tabs.js",
+      "dependencies": ["core"],
+      "attributes": {"defer": true},
+      "version": "auto"
+    },
+
+    {
       "name": "com_breezingformsng.admin-confirm-discard",
       "type": "script",
       "uri": "media/com_breezingformsng/js/admin/admin-confirm-discard.js",

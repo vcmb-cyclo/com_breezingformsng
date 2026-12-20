@@ -579,3 +579,22 @@ joomla-toolbar-button[data-bf-save-count="true"] { position: relative; overflow:
 [data-bf-indicator-tooltip=""]:focus-visible::after {
     display: none;
 }
+
+/* Piece and script edit screens: the code fills the height of the window and scrolls inside. */
+.bfng-code-field .cm-editor {
+  height: max(18rem, calc(100vh - 27rem)) !important;
+}
+
+.bfng-code-field .cm-scroller {
+  overflow: auto;
+}
+
+/* Tests tab: the label sits above the test cases, which take the width of their column. */
+.bfng-tests-field .control-group {
+  flex-direction: column;
+}
+
+.bfng-tests-field .control-group .control-label,
+.bfng-tests-field .control-group .controls {
+  width: 100%;
+}

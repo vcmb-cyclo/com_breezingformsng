@@ -207,6 +207,8 @@ class HtmlView extends BaseHtmlView
             ['core', 'com_breezingformsng.admin-confirm-discard']
         );
         UnsavedChanges::useConfirmation($document);
+        $wa->useScript('com_breezingformsng.admin-edit-tabs');
+        $document->addScriptOptions('com_breezingformsng.admin-edit-tabs', ['view' => 'script', 'isNew' => !$saved]);
         $wa->useScript('com_breezingformsng.admin-edit-history');
         $document->addScriptOptions('com_breezingformsng.admin-edit-history', ['saveTask' => 'script.apply']);
         $document->addScriptOptions('com_breezingformsng.scripts-edit', [

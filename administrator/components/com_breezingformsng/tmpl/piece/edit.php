@@ -24,12 +24,11 @@ $hasUnitTests = $saved && trim((string) $this->item->unit_tests) !== '';
 $action = Route::_('index.php?option=com_breezingformsng&view=piece&layout=edit&id=' . (int) $this->item->id);
 ?>
 <form action="<?= $action; ?>" method="post" name="adminForm" id="adminForm">
-  <?php if (!$this->canEdit): ?>
+  <?php if (!$this->canEdit) : ?>
     <div class="alert alert-info"><?= Text::_('COM_BREEZINGFORMSNG_READ_ONLY_NOTICE'); ?></div>
   <?php endif; ?>
 
-  <fieldset class="border-0 p-0 m-0"<?= $this->canEdit ? '' : ' disabled'; ?>>
-    <div class="card mb-3">
+  <div class="card mb-3">
       <div class="card-header d-flex flex-wrap align-items-center gap-3">
           <?php if ($this->canEditState) : ?>
             <div class="d-inline-flex align-items-center gap-2">
@@ -49,6 +48,8 @@ $action = Route::_('index.php?option=com_breezingformsng&view=piece&layout=edit&
             </div>
           <?php endif; ?>
           <?php if ($saved) : ?>
+            <span class="fw-bold"><?= htmlspecialchars((string) $this->item->title, ENT_QUOTES, 'UTF-8'); ?></span>
+            <code><?= htmlspecialchars((string) $this->item->name, ENT_QUOTES, 'UTF-8'); ?></code>
                 <?php $usageLabel = Text::plural('COM_BREEZINGFORMSNG_PIECES_USED_IN_FORMS', $this->formCount); ?>
             <span class="badge rounded-pill border bg-transparent text-body-secondary fw-normal<?= $this->formCount > 0 ? '' : ' opacity-50'; ?>" title="<?= htmlspecialchars($usageLabel, ENT_QUOTES, 'UTF-8'); ?>">
                 <?= (int) $this->formCount; ?><span class="visually-hidden"> <?= htmlspecialchars($usageLabel, ENT_QUOTES, 'UTF-8'); ?></span>
@@ -63,56 +64,75 @@ $action = Route::_('index.php?option=com_breezingformsng&view=piece&layout=edit&
             </button>
             <span id="bf-edit-piece-dirty-badge" class="bfng-edit-history__badge badge text-bg-warning" role="status" hidden></span>
           </div>
-          <?php if ($this->itemPagination !== '') : ?><div class="ms-auto"><?= $this->itemPagination; ?></div><?php endif; ?>
+          <?php if ($this->itemPagination !== '') :
+                ?><div class="ms-auto"><?= $this->itemPagination; ?></div><?php
+          endif; ?>
       </div>
       <div class="card-body">
-        <?= $this->form->renderFieldset('details'); ?>
-      </div>
-    </div>
+        <?= HTMLHelper::_('uitab.startTabSet', 'bf-edit-tabs', ['active' => $saved ? 'bf-tab-code' : 'bf-tab-details', 'breakpoint' => 0]); ?>
 
-    <div class="card">
-      <div class="card-body">
-        <?= $this->form->renderField('code'); ?>
-        <?= $this->form->renderField('unit_tests'); ?>
+        <?= HTMLHelper::_('uitab.addTab', 'bf-edit-tabs', 'bf-tab-details', Text::_('COM_BREEZINGFORMSNG_PROPERTIES')); ?>
+        <fieldset class="border-0 p-0 m-0"<?= $this->canEdit ? '' : ' disabled'; ?>>
+          <?= $this->form->renderFieldset('details'); ?>
+        </fieldset>
+        <?php if ($saved) : ?>
+              <?= LayoutHelper::render('audit.accordion', [
+                'id' => 'bf-piece-audit',
+                'created' => $this->item->created ?? null,
+                'createdBy' => $this->auditCreatedBy,
+                'modified' => $this->item->modified ?? null,
+                'modifiedBy' => $this->auditModifiedBy,
+                'timezone' => $this->timezone,
+                'viewRight' => 'COM_BREEZINGFORMSNG_ACTION_CODE',
+                'editRight' => 'COM_BREEZINGFORMSNG_ACTION_CODE',
+          ], JPATH_ADMINISTRATOR . '/components/com_breezingformsng/layouts'); ?>
+        <?php endif; ?>
+        <?= HTMLHelper::_('uitab.endTab'); ?>
 
-        <div class="text-muted">
-          <?= Text::_('COM_BREEZINGFORMSNG_TEST_UNIT_TESTS_FORMAT_HINT'); ?>:
-          <code>'12/ 02/2023 ' -> '12/02/2023'</code><br>
-          <code>' abc ' -> 'abc'</code><br>
-          <code>'' -> ''</code><br>
-          <?= Text::_('COM_BREEZINGFORMSNG_TEST_UNIT_TESTS_TYPES_HINT'); ?>
-        </div>
-        <div class="mt-3">
-          <button type="button" id="bf-edit-piece-unit-tests-button" class="btn btn-secondary"
-            onclick="return runPieceUnitTestsFromEdit();"<?= $hasUnitTests ? '' : ' disabled aria-disabled="true"'; ?>>
-            <span class="icon-play" aria-hidden="true"></span>
-            <?= Text::_('COM_BREEZINGFORMSNG_TEST_UNIT_TESTS'); ?>
-          </button>
-        </div>
-        <div id="bf-edit-piece-unit-tests-status" class="alert mt-3" style="display:none;">
-          <strong><?= Text::_('COM_BREEZINGFORMSNG_TEST_UNIT_TESTS'); ?>:</strong>
-          <div id="bf-edit-piece-unit-tests-summary"></div>
-          <div id="bf-edit-piece-unit-tests-details-wrap" style="display:none;">
-            <div><strong><?= Text::_('COM_BREEZINGFORMSNG_TEST_DETAIL'); ?>:</strong></div>
-            <pre id="bf-edit-piece-unit-tests-details"></pre>
+        <?= HTMLHelper::_('uitab.addTab', 'bf-edit-tabs', 'bf-tab-code', Text::_('COM_BREEZINGFORMSNG_CODE')); ?>
+        <fieldset class="border-0 p-0 m-0 bfng-code-field"<?= $this->canEdit ? '' : ' disabled'; ?>>
+          <?= $this->form->renderField('code', null, null, ['hiddenLabel' => true]); ?>
+        </fieldset>
+        <?= HTMLHelper::_('uitab.endTab'); ?>
+
+        <?= HTMLHelper::_('uitab.addTab', 'bf-edit-tabs', 'bf-tab-tests', Text::_('COM_BREEZINGFORMSNG_TESTS')); ?>
+        <fieldset class="border-0 p-0 m-0"<?= $this->canEdit ? '' : ' disabled'; ?>>
+          <div class="row g-4">
+            <div class="col-lg-6 bfng-tests-field">
+              <?= $this->form->renderField('unit_tests'); ?>
+
+              <div class="text-muted">
+                <?= Text::_('COM_BREEZINGFORMSNG_TEST_UNIT_TESTS_FORMAT_HINT'); ?>:
+                <code>'12/ 02/2023 ' -> '12/02/2023'</code><br>
+                <code>' abc ' -> 'abc'</code><br>
+                <code>'' -> ''</code><br>
+                <?= Text::_('COM_BREEZINGFORMSNG_TEST_UNIT_TESTS_TYPES_HINT'); ?>
+              </div>
+              <div class="mt-3">
+                <button type="button" id="bf-edit-piece-unit-tests-button" class="btn btn-secondary"
+                  onclick="return runPieceUnitTestsFromEdit();"<?= $hasUnitTests ? '' : ' disabled aria-disabled="true"'; ?>>
+                  <span class="icon-play" aria-hidden="true"></span>
+                  <?= Text::_('COM_BREEZINGFORMSNG_TEST_UNIT_TESTS'); ?>
+                </button>
+              </div>
+            </div>
+            <div class="col-lg-6">
+              <div id="bf-edit-piece-unit-tests-status" class="alert mt-3" style="display:none;">
+                <strong><?= Text::_('COM_BREEZINGFORMSNG_TEST_UNIT_TESTS'); ?>:</strong>
+                <div id="bf-edit-piece-unit-tests-summary"></div>
+                <div id="bf-edit-piece-unit-tests-details-wrap" style="display:none;">
+                  <div><strong><?= Text::_('COM_BREEZINGFORMSNG_TEST_DETAIL'); ?>:</strong></div>
+                  <pre id="bf-edit-piece-unit-tests-details"></pre>
+                </div>
+              </div>
+            </div>
           </div>
-        </div>
-      </div>
-    </div>
-  </fieldset>
+        </fieldset>
+        <?= HTMLHelper::_('uitab.endTab'); ?>
 
-  <?php if ($saved) : ?>
-        <?= LayoutHelper::render('audit.accordion', [
-        'id' => 'bf-piece-audit',
-        'created' => $this->item->created ?? null,
-        'createdBy' => $this->auditCreatedBy,
-        'modified' => $this->item->modified ?? null,
-        'modifiedBy' => $this->auditModifiedBy,
-        'timezone' => $this->timezone,
-        'viewRight' => 'COM_BREEZINGFORMSNG_ACTION_CODE',
-        'editRight' => 'COM_BREEZINGFORMSNG_ACTION_CODE',
-    ], JPATH_ADMINISTRATOR . '/components/com_breezingformsng/layouts'); ?>
-  <?php endif; ?>
+        <?= HTMLHelper::_('uitab.endTabSet'); ?>
+      </div>
+  </div>
 
   <input type="hidden" name="task" value="">
   <input type="hidden" name="test_mode" value="">

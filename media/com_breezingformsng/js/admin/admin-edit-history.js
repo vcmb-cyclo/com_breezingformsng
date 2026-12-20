@@ -207,18 +207,23 @@
 
         restoring = true;
         var snapshot = history[target];
+        var changed = [];
 
         fields().forEach(function (field) {
             var key = field.name.replace(/^jform\[|\]$/g, '');
 
             if (Object.prototype.hasOwnProperty.call(snapshot, key)) {
+                if (field.type !== 'radio' && valueOf(field) !== snapshot[key]) {
+                    changed.push(field);
+                }
+
                 setValue(field, snapshot[key]);
             }
         });
 
         index = target;
         restoring = false;
-        form.dispatchEvent(new CustomEvent('breezingformsng:edit-history-restored'));
+        form.dispatchEvent(new CustomEvent('breezingformsng:edit-history-restored', { detail: { fields: changed } }));
         sync();
     }
 
