@@ -34,6 +34,15 @@ final class FormsAdvancedOptionsEmailCountsTest extends TestCase
         self::assertSame(5, $counts['email']);
     }
 
+    public function testTheGeneralTabOnlyCountsTheStoringOfSubmissions(): void
+    {
+        $form = (object) ['title' => 't', 'name' => 'n', 'package' => 'club', 'class1' => 'content_outline', 'dblog' => 0];
+
+        self::assertSame(0, FormsAdvancedOptionsHtml::countEntries($form)['general']);
+        $form->dblog = 1;
+        self::assertSame(1, FormsAdvancedOptionsHtml::countEntries($form)['general']);
+    }
+
     public function testASubTabWithNothingSetCountsZero(): void
     {
         $counts = FormsAdvancedOptionsHtml::countEntries((object) ['emailntf' => 2, 'emailadr' => 'a@b.c']);

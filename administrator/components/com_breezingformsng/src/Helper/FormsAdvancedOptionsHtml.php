@@ -24,10 +24,7 @@ use Vcmb\Component\BreezingformsNG\Site\Service\Notification\MailTemplateResolve
 
 /**
  * The "advanced options" settings block (General/Email/Scripts/Pieces/
- * MailChimp/Salesforce/Dropbox) shown on the classic `forms.edit&advanced=1`
- * screen. Extracted so the same markup and logic can also be rendered as the
- * "Options" tab inside the QuickMode editor (`task=quickmode.display`),
- * without duplicating it.
+ * MailChimp/Salesforce/Dropbox) of the editor (`task=quickmode.display`).
  */
 final class FormsAdvancedOptionsHtml
 {
@@ -107,7 +104,8 @@ final class FormsAdvancedOptionsHtml
         ]);
 
         return [
-            'general' => $countConfigured([$f->title ?? '', $f->name ?? '', $f->package ?? '', $f->description ?? '', $f->class1 ?? '']),
+            // "General" only counts the storing of the submissions.
+            'general' => $countConfigured([$f->dblog ?? 0]),
             'email' => $emailAdmin + $emailUser,
             'email-admin' => $emailAdmin,
             'email-user' => $emailUser,

@@ -89,17 +89,6 @@ test('the inline code of scripts and pieces is copied to the clipboard', async (
         });
     }
 
-    // The same options on the classic form screen.
-    const editorUrl = page.url();
-    const formId = await page.evaluate(() => new URL(window.location.href).searchParams.get('form')
-        || document.querySelector('input[name="form"]')?.value);
-    await page.goto(`${ADMIN}?option=com_breezingformsng&task=forms.edit&id=${formId}&advanced=1`);
-    await page.locator('#tab-scripts').click();
-    await copyFromRow(page, {
-        editorId: 'jf_script1code', inline: '#s1c2', none: '#s1c0', code: '// classic', shot: shot('classic'),
-    });
-    await page.goto(editorUrl);
-    await page.waitForFunction(() => window.BFQMApp?.selectedTreeElement);
     await page.locator('#bfQuickModeRoot > a').click();
 
     // Element scripts: initialisation, action and validation.
