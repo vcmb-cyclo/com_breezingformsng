@@ -208,7 +208,8 @@ export function installQuickmodeModificationIndicators(appScope, history) {
         if (type === 'P') { return { visible: false, warning: false, details: '' }; }
 
         if (type === 'L') {
-            return { visible: element && !properties.logging, warning: element && !properties.logging, details: label('STORAGE_INACTIVE') };
+            var notLogged = element && Object.hasOwn(properties, 'logging') && !properties.logging;
+            return { visible: notLogged, warning: notLogged, details: label('STORAGE_INACTIVE') };
         }
         if (type === 'V') {
             var validation = scriptState(element ? properties : {}, 'validation', 'validationCondition', 'validationCode');
