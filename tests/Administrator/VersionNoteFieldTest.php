@@ -46,6 +46,9 @@ final class VersionNoteFieldTest extends TestCase
         self::assertIsString($controller);
         self::assertIsString($script);
         self::assertStringContainsString('id="jf_version_note" name="version_note" maxlength="255"', $layout);
+        // The note opens the "General" tab, on a whole line.
+        self::assertLessThan(strpos($layout, 'id="jf_package"'), strpos($layout, 'id="jf_version_note"'));
+        self::assertStringContainsString('row mb-3 bfng-wide-row', $layout);
         self::assertStringContainsString("post->getString('version_note', '')", $controller);
         self::assertStringContainsString('->record($id, mb_substr($versionNote, 0, 255))', $controller);
         self::assertStringContainsString("JQuery('#jf_version_note').val('');", $script);
@@ -66,7 +69,9 @@ final class VersionNoteFieldTest extends TestCase
         }
 
         self::assertStringContainsString('<?php if (!empty($quickMode)) :', $layout);
-        self::assertSame(1, substr_count($layout, '<?php if (empty($quickMode)) : ?>'));
+        // Three parts are for the standalone screen only: the description, the number of pages and the order.
+        self::assertSame(3, substr_count($layout, '<?php if (empty($quickMode)) : ?>'));
         self::assertStringContainsString('<label class="col-sm-3 col-form-label" for="jf_description"', $layout);
+        self::assertStringContainsString('<input type="hidden" id="jf_ordering" name="ordering"', $layout);
     }
 }

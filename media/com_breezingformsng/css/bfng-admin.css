@@ -1394,12 +1394,19 @@ body:has(#bfQuickModeWrapper) section#content { padding-block: 0 !important; }
   #bfOptionsFieldsWrap .tab-pane:not(.active):has(> .row.mb-3),
   #bfOptionsFieldsWrap joomla-tab-element:not([active]):has(> .row.mb-3) { display: none; }
   #bfOptionsFieldsWrap div:has(> .row.mb-3) > :not(.row.mb-3),
-  #bfOptionsFieldsWrap .row.mb-3:has(textarea, table, joomla-editor-codemirror) { grid-column: 1 / -1; }
+  #bfOptionsFieldsWrap .row.mb-3:has(textarea, table, joomla-editor-codemirror),
+  #bfOptionsFieldsWrap .row.mb-3.bfng-wide-row { grid-column: 1 / -1; }
+  /* Its label stays as wide as those of the half-width rows. */
+  #bfOptionsFieldsWrap .row.bfng-wide-row > .col-sm-3 { width: 12.5%; }
+  #bfOptionsFieldsWrap .row.bfng-wide-row > .col-sm-9 { width: 87.5%; }
   #bfOptionsFieldsWrap .row.mb-3.d-none, #bfOptionsFieldsWrap .row.mb-3[hidden] { display: none !important; }
 }
 #bfQuickModeWrapper { padding-top: var(--bfng-space-3); }
 #bfOptionsFieldsWrap .row.mb-3 > .col-sm-9:has(input[type="radio"]) { display: flex; flex-wrap: wrap; align-items: center; gap: var(--bfng-space-3); }
 #bfOptionsFieldsWrap .row.mb-3 > .col-sm-9:has(input[type="radio"]) input:not([type="radio"], [type="checkbox"]) { width: 6rem !important; flex: 0 0 auto; }
+/* A label longer than its column takes the room it needs, on one line. */
+#bfOptionsFieldsWrap .row.bfng-long-label > .col-sm-3 { width: auto; flex: 0 1 auto; }
+#bfOptionsFieldsWrap .row.bfng-long-label > .col-sm-9 { width: auto; flex: 1 0 auto; }
 /* A condition and its response keep the whole width, line under line. */
 #bfQuickModeWrapper #menutab .bfng-validity-row { grid-column: 1 / -1; }
 /* A help bubble never stands between the pointer and a neighbouring setting. */

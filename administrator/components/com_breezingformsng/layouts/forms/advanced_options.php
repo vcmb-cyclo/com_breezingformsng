@@ -196,10 +196,17 @@ $indicatorTip = static fn (string $details): string => ' title="' . htmlspecialc
     <!-- TAB: GÉNÉRAL -->
     <div class="tab-pane fade show active" id="pane-general" role="tabpanel">
 
-      <?php if (!empty($quickMode)) : // The QuickMode properties hold the title, the name and the description: the save copies them here. ?>
+      <div class="row mb-3 bfng-wide-row">
+        <label class="col-sm-3 col-form-label" for="jf_version_note"<?= $labelTip('COM_BREEZINGFORMSNG_QM_FORM_VERSION_NOTE'); ?>><?= Text::_('JGLOBAL_FIELD_VERSION_NOTE_LABEL'); ?></label>
+        <div class="col-sm-9"><input type="text" class="form-control" id="jf_version_note" name="version_note" maxlength="255" value=""></div>
+      </div>
+
+      <?php if (!empty($quickMode)) : // The QuickMode properties hold the title, the name and the description, and the tree gives the pages: the save copies them here. The order is set in the forms list. ?>
         <input type="hidden" id="jf_title" name="title" value="<?= htmlspecialchars($formOptions->title ?? ''); ?>">
         <input type="hidden" id="jf_name" name="name" value="<?= htmlspecialchars($formOptions->name ?? ''); ?>">
         <input type="hidden" id="jf_description" name="description" value="<?= htmlspecialchars($formOptions->description ?? ''); ?>">
+        <input type="hidden" id="jf_pages" name="pages" value="<?= (int) ($formOptions->pages ?? 1); ?>">
+        <input type="hidden" id="jf_ordering" name="ordering" value="<?= (int) ($formOptions->ordering ?? 0); ?>">
       <?php else : ?>
       <div class="row mb-3">
         <label class="col-sm-3 col-form-label" for="jf_title"<?= $labelTip('COM_BREEZINGFORMSNG_QM_FORM_TITLE'); ?>><?= Text::_('COM_BREEZINGFORMSNG_FORMS_TITLE'); ?> <span class="text-danger">*</span></label>
@@ -232,20 +239,43 @@ $indicatorTip = static fn (string $details): string => ' title="' . htmlspecialc
       </div>
       <?php endif; ?>
 
-      <div class="row mb-3">
-        <label class="col-sm-3 col-form-label" for="jf_version_note"<?= $labelTip('COM_BREEZINGFORMSNG_QM_FORM_VERSION_NOTE'); ?>><?= Text::_('JGLOBAL_FIELD_VERSION_NOTE_LABEL'); ?></label>
-        <div class="col-sm-9"><input type="text" class="form-control" id="jf_version_note" name="version_note" maxlength="255" value=""></div>
-      </div>
-
+      <?php if (empty($quickMode)) : ?>
       <div class="row mb-3">
         <label class="col-sm-3 col-form-label" for="jf_pages"<?= $labelTip('COM_BREEZINGFORMSNG_FORMS_PAGES_TIP'); ?>><?= Text::_('COM_BREEZINGFORMSNG_FORMS_PAGES'); ?></label>
         <div class="col-sm-9"><input type="number" class="form-control w-auto" id="jf_pages" name="pages" min="1" value="<?= (int) ($formOptions->pages ?? 1); ?>"></div>
       </div>
+      <?php endif; ?>
 
+      <?php if (!empty($quickMode)) : // The same icon as above the tabs, saved at once. ?>
+      <?php $isPublished = (bool) (int) ($formOptions->published ?? 1); ?>
       <div class="row mb-3">
-        <label class="col-sm-3 col-form-label" for="jf_class1"<?= $labelTip('COM_BREEZINGFORMSNG_FORMS_CLASS_TIP'); ?>><?= Text::_('COM_BREEZINGFORMSNG_FORMS_CLASS'); ?></label>
-        <div class="col-sm-9"><input type="text" class="form-control" id="jf_class1" name="class1" value="<?= htmlspecialchars($formOptions->class1 ?? 'content_outline'); ?>"></div>
+        <span class="col-sm-3 col-form-label"<?= $labelTip('COM_BREEZINGFORMSNG_FORMS_PUBLISHED_TIP'); ?>><?= Text::_('COM_BREEZINGFORMSNG_PUBLISHED'); ?></span>
+        <div class="col-sm-9">
+          <a href="#" class="tbody-icon js-bf-form-state<?= $isPublished ? ' active' : ''; ?>"
+             data-item-task="forms.setPublished" data-item-form-id="<?= (int) $formOptions->id; ?>"
+             data-state-type="published" aria-pressed="<?= $isPublished ? 'true' : 'false'; ?>"
+             title="<?= Text::_($isPublished ? 'JPUBLISHED' : 'JUNPUBLISHED'); ?>"
+             aria-label="<?= Text::_($isPublished ? 'JPUBLISHED' : 'JUNPUBLISHED'); ?>">
+            <span class="<?= $isPublished ? 'icon-publish' : 'icon-unpublish'; ?>" aria-hidden="true"></span>
+          </a>
+          <input type="hidden" id="jf_published" name="published" value="<?= (int) $isPublished; ?>">
+        </div>
       </div>
+      <?php else : ?>
+      <div class="row mb-3">
+        <label class="col-sm-3 col-form-label"<?= $labelTip('COM_BREEZINGFORMSNG_FORMS_PUBLISHED_TIP'); ?>><?= Text::_('COM_BREEZINGFORMSNG_PUBLISHED'); ?></label>
+        <div class="col-sm-9 d-flex gap-3">
+          <div class="form-check">
+            <input class="form-check-input" type="radio" name="published" id="pub1" value="1"<?= (int) ($formOptions->published ?? 1) ? ' checked' : ''; ?>>
+            <label class="form-check-label" for="pub1"><?= Text::_('JYES'); ?></label>
+          </div>
+          <div class="form-check">
+            <input class="form-check-input" type="radio" name="published" id="pub0" value="0"<?= !(int) ($formOptions->published ?? 1) ? ' checked' : ''; ?>>
+            <label class="form-check-label" for="pub0"><?= Text::_('JNO'); ?></label>
+          </div>
+        </div>
+      </div>
+      <?php endif; ?>
 
       <div class="row mb-3">
         <label class="col-sm-3 col-form-label"<?= $labelTip('COM_BREEZINGFORMSNG_FORMS_WIDTH_TIP'); ?>><?= Text::_('COM_BREEZINGFORMSNG_FORMS_WIDTH'); ?></label>
@@ -278,25 +308,18 @@ $indicatorTip = static fn (string $details): string => ' title="' . htmlspecialc
       </div>
 
       <div class="row mb-3">
-        <label class="col-sm-3 col-form-label"<?= $labelTip('COM_BREEZINGFORMSNG_FORMS_PUBLISHED_TIP'); ?>><?= Text::_('JPUBLISHED'); ?></label>
-        <div class="col-sm-9 d-flex gap-3">
-          <div class="form-check">
-            <input class="form-check-input" type="radio" name="published" id="pub1" value="1"<?= (int) ($formOptions->published ?? 1) ? ' checked' : ''; ?>>
-            <label class="form-check-label" for="pub1"><?= Text::_('JYES'); ?></label>
-          </div>
-          <div class="form-check">
-            <input class="form-check-input" type="radio" name="published" id="pub0" value="0"<?= !(int) ($formOptions->published ?? 1) ? ' checked' : ''; ?>>
-            <label class="form-check-label" for="pub0"><?= Text::_('JNO'); ?></label>
-          </div>
-        </div>
+        <label class="col-sm-3 col-form-label" for="jf_class1"<?= $labelTip('COM_BREEZINGFORMSNG_FORMS_CLASS_TIP'); ?>><?= Text::_('COM_BREEZINGFORMSNG_FORMS_CLASS'); ?></label>
+        <div class="col-sm-9"><input type="text" class="form-control" id="jf_class1" name="class1" value="<?= htmlspecialchars($formOptions->class1 ?? 'content_outline'); ?>"></div>
       </div>
 
+      <?php if (empty($quickMode)) : ?>
       <div class="row mb-3">
         <label class="col-sm-3 col-form-label" for="jf_ordering"<?= $labelTip('COM_BREEZINGFORMSNG_FORMS_ORDERING_TIP'); ?>><?= Text::_('JFIELD_ORDERING_LABEL'); ?></label>
         <div class="col-sm-9"><input type="number" class="form-control w-auto" id="jf_ordering" name="ordering" value="<?= (int) ($formOptions->ordering ?? 0); ?>"></div>
       </div>
+      <?php endif; ?>
 
-      <div class="row mb-3">
+      <div class="row mb-3 bfng-long-label">
         <label class="col-sm-3 col-form-label"<?= $labelTip('COM_BREEZINGFORMSNG_FORMS_DBLOG_TIP'); ?>><?= Text::_('COM_BREEZINGFORMSNG_FORMS_DBLOG'); ?></label>
         <div class="col-sm-9 d-flex gap-3">
           <div class="form-check">

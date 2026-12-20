@@ -581,6 +581,9 @@ class FormsController extends AdminController
             $app->close();
         }
 
+        // The publication is part of the revision the editor saves against: it gets both.
+        $revision = [];
+
         if ($property === 'debug') {
             try {
                 $this->assertFormEditPermission($id);
@@ -603,16 +606,27 @@ class FormsController extends AdminController
                 $app->close();
             }
 
+            $before = $this->revisionOf($id);
+
             if (!$model->publish($pks, $state)) {
                 $app->setHeader('Content-Type', 'application/json; charset=utf-8', true);
                 echo new JsonResponse(AjaxStateService::error((string) $model->getError()));
                 $app->close();
             }
+
+            $revision = ['Revision' => [$before, $this->revisionOf($id)]];
         }
 
         $app->setHeader('Content-Type', 'application/json; charset=utf-8', true);
-        echo new JsonResponse(AjaxStateService::success($state));
+        echo new JsonResponse(AjaxStateService::success($state) + $revision);
         $app->close();
+    }
+
+    private function revisionOf(int $id): string
+    {
+        $form = $this->getOptionsModel()->getForm($id);
+
+        return $form === null ? '' : FormOptionsModel::quickmodeRevision($form);
     }
 
     private function isTrashed(int $id): bool

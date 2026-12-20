@@ -216,6 +216,11 @@ namespace Vcmb\Component\BreezingformsNG\Administrator\Model {
 
     class FormOptionsModel
     {
+        public static function quickmodeRevision(object $form): string
+        {
+            return hash('sha256', serialize($form));
+        }
+
         public function getForm(int $id): object
         {
             return (object) ['id' => $id, 'published' => 1];

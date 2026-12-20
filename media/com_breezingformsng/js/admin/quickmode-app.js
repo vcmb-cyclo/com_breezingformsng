@@ -590,7 +590,7 @@ import { installQuickmodeElementController, registerQuickmodeElementCode } from 
 
                             quickmodeSave.start(form, function () {
                                 if (app.lostSofortOnlyPayment && !app.containsPayment(app.dataObject)) {
-                                    JQuery('#pub0').prop('checked', true);
+                                    JQuery('#jf_published').val('0');
                                 }
                             });
 

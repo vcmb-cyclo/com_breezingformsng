@@ -35,8 +35,27 @@ final class QuickmodeOptionsSaveTest extends TestCase
         $save = $this->read('media/com_breezingformsng/js/admin/quickmode-save.js');
 
         self::assertStringContainsString("JQuery('#jf_pages').val(app.dataObject.children.length);", $save);
+        // The tree gives the number of pages: the editor posts it without a field to type it in.
+        $layout = $this->read('administrator/components/com_breezingformsng/layouts/forms/advanced_options.php');
+        self::assertStringContainsString('<input type="hidden" id="jf_pages" name="pages"', $layout);
         self::assertStringContainsString("JQuery('#jf_emailadr').val(recipient);", $save);
         self::assertStringContainsString("wrap.find('[name=\"script2code\"]').val(mdata.submittedScriptCode);", $save);
+    }
+
+    public function testAPublicationFromTheEditorKeepsItsNextSavePossible(): void
+    {
+        $controller = $this->read('administrator/components/com_breezingformsng/src/Controller/FormsController.php');
+        $toggle = $this->read('media/com_breezingformsng/js/admin/admin-toggle-published.js');
+        $save = $this->read('media/com_breezingformsng/js/admin/quickmode-save.js');
+        $layout = $this->read('administrator/components/com_breezingformsng/layouts/forms/advanced_options.php');
+
+        // The publication changes the revision: the page takes the new one only if it held the one before it.
+        self::assertStringContainsString("['Revision' => [\$before, \$this->revisionOf(\$id)]]", $controller);
+        self::assertStringContainsString("new CustomEvent('bfqm:published'", $toggle);
+        self::assertStringContainsString('revision && revision[0] === formRevision', $save);
+        // The options save posts what the icon shows.
+        self::assertStringContainsString('<input type="hidden" id="jf_published" name="published"', $layout);
+        self::assertStringContainsString("getElementById('jf_published')", $toggle);
     }
 
     public function testASaveCanBeTriedAgainAfterAFailure(): void

@@ -29,6 +29,15 @@ export function createQuickmodeSave({ getApp, getLoadedSubmittedScript, config, 
     var chunks = [];
     var saveButtonClicked = false;
 
+    // A publication made from this page must not be taken for someone else's change.
+    window.addEventListener('bfqm:published', function (event) {
+        var revision = event.detail.revision;
+
+        if (revision && revision[0] === formRevision) {
+            formRevision = revision[1];
+        }
+    });
+
     function lockEditor(locked) {
         document.querySelectorAll('#bfQuickModeWrapper, #subhead-container').forEach(function (element) {
             element.inert = locked;
