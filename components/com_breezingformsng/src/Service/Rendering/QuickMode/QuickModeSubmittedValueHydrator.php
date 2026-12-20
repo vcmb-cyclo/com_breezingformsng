@@ -126,7 +126,8 @@ final class QuickModeSubmittedValueHydrator
                 $metadata['checked'] = $row->flag1 == 1 ? true : false;
             }
 
-            if (isset($metadata['choiceDefaultValue']) && trim((string) $metadata['choiceDefaultValue']) !== ''
+            if (
+                isset($metadata['choiceDefaultValue']) && trim((string) $metadata['choiceDefaultValue']) !== ''
                 && in_array($metadata['bfType'], ['bfSelect', 'bfRadioGroup', 'bfCheckboxGroup'], true)
                 && $processor->app->getInput()->getInt('ff_form_submitted', 0) === 0
                 && !$processor->app->getInput()->getCmd('cb_record_id', '')
@@ -145,7 +146,11 @@ final class QuickModeSubmittedValueHydrator
                 $metadata[$key] = ChoiceDefaultValue::apply((string) $metadata[$key], (string) $default, $multiple);
                 $translationKey = $key . '_translation' . $languageTag;
                 if (!empty($metadata[$translationKey])) {
-                    $metadata[$translationKey] = ChoiceDefaultValue::apply((string) $metadata[$translationKey], (string) $default, $multiple);
+                    $metadata[$translationKey] = ChoiceDefaultValue::apply(
+                        (string) $metadata[$translationKey],
+                        (string) $default,
+                        $multiple
+                    );
                 }
             }
 
