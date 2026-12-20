@@ -4,6 +4,14 @@ Historical GitHub prerelease notes: [6.1.0 RCs](docs/release-archive/6.1.0-RC.md
 
 ## 6.1.5-RC9
 
+### Added
+
+- Add "+" shortcuts on the dashboard to create a script, piece or integration rule.
+
+### Changed
+
+- Show Maintenance first on the dashboard, with MCP among its tiles.
+
 ### Fixed
 
 - Keep the form introduction visible when the initial field receives focus.

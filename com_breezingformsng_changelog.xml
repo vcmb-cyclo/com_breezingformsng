@@ -4,6 +4,12 @@
         <element>com_breezingformsng</element>
         <type>component</type>
         <version>6.1.5-RC9</version>
+        <addition>
+            <item>Add "+" shortcuts on the dashboard to create a script, piece or integration rule.</item>
+        </addition>
+        <change>
+            <item>Show Maintenance first on the dashboard, with MCP among its tiles.</item>
+        </change>
         <fix>
             <item>Keep the form introduction visible when the initial field receives focus.</item>
         </fix>
