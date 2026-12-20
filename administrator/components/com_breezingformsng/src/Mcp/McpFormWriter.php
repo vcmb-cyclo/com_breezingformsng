@@ -1102,7 +1102,7 @@ final class McpFormWriter
     private function recordVersion(int $id): bool
     {
         try {
-            (new FormVersioning($this->db, $this->forms))->record($id);
+            (new FormVersioning($this->db, $this->forms))->record($id, Text::_('COM_BREEZINGFORMSNG_FORM_VERSION_NOTE_CREATION'));
 
             return true;
         } catch (\Throwable) {

@@ -94,6 +94,16 @@ namespace Joomla\Filesystem {
     }
 }
 
+namespace Joomla\CMS\Language {
+    final class Text
+    {
+        public static function _(string $key): string
+        {
+            return $key;
+        }
+    }
+}
+
 namespace Joomla\CMS\Log {
     final class Log
     {
@@ -142,8 +152,9 @@ namespace Vcmb\Component\BreezingformsNG\Administrator\Service {
         {
         }
 
-        public function record(int $id): void
+        public function record(int $id, string $note = ''): void
         {
+            fwrite(STDOUT, 'note=' . $note . ';');
         }
     }
 
@@ -191,7 +202,7 @@ namespace {
 
                 public function getString(string $key, string $default = ''): string
                 {
-                    return base64_encode('{"properties":{}}');
+                    return $key === 'versionNote' ? $default : base64_encode('{"properties":{}}');
                 }
             };
         }

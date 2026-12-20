@@ -196,6 +196,7 @@ export function createQuickmodeSave({ getApp, getLoadedSubmittedScript, config, 
             chunk: chunks[chunkIndex],
             rndAdd: randomAdd,
             formRevision: formRevision,
+            versionNote: JQuery('#jf_version_note').val() || '',
             // The Options post records the version if present; otherwise this request does.
             recordVersion: JQuery('#bfOptionsFieldsWrap').length === 0 ? 1 : 0
         };

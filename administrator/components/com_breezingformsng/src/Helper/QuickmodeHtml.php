@@ -506,6 +506,10 @@ final class QuickmodeHtml
                             <div id="fragment-3" class="tab-pane fade" role="tabpanel" aria-labelledby="fragment-3-tab">
                                 <div>
                                     <?php if ($optionsForm === null): ?>
+                                        <div class="row mb-3">
+                                            <label class="col-sm-3 col-form-label" for="jf_version_note"><?php echo Text::_('JGLOBAL_FIELD_VERSION_NOTE_LABEL'); ?></label>
+                                            <div class="col-sm-9"><input type="text" class="form-control" id="jf_version_note" maxlength="255" value="<?php echo htmlspecialchars(Text::_('COM_BREEZINGFORMSNG_FORM_VERSION_NOTE_CREATION'), ENT_QUOTES, 'UTF-8'); ?>"></div>
+                                        </div>
                                         <div class="alert alert-info">
                                             <?php echo Text::_('COM_BREEZINGFORMSNG_QM_OPTIONS_SAVE_FIRST'); ?>
                                         </div>

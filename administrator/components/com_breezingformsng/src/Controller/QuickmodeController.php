@@ -276,7 +276,10 @@ class QuickmodeController extends BaseController
 
                         if ($input->getInt('recordVersion', 1) === 1) {
                             try {
-                                $versioning->record($formId);
+                                // The first version of a new form says what it is, unless another note was typed.
+                                $note = $form > 0 ? '' : (trim($input->post->getString('versionNote', ''))
+                                    ?: Text::_('COM_BREEZINGFORMSNG_FORM_VERSION_NOTE_CREATION'));
+                                $versioning->record($formId, mb_substr($note, 0, 255));
                             } catch (\Throwable $e) {
                                 // The form save can still be committed if history could not be written.
                                 Log::add($e->getMessage(), Log::WARNING, 'com_breezingformsng');

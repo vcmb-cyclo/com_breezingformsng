@@ -201,7 +201,9 @@ $indicatorTip = static fn (string $details): string => ' title="' . htmlspecialc
         <div class="col-sm-9"><input type="text" class="form-control" id="jf_version_note" name="version_note" maxlength="255" value=""></div>
       </div>
 
-      <?php if (!empty($quickMode)) : // The QuickMode properties hold the title, the name and the description, and the tree gives the pages: the save copies them here. The order is set in the forms list. ?>
+      <?php if (!empty($quickMode)) :
+            // The QuickMode properties hold the title, the name and the description, and the tree gives
+            // the pages: the save copies them here. The order is set in the forms list. ?>
         <input type="hidden" id="jf_title" name="title" value="<?= htmlspecialchars($formOptions->title ?? ''); ?>">
         <input type="hidden" id="jf_name" name="name" value="<?= htmlspecialchars($formOptions->name ?? ''); ?>">
         <input type="hidden" id="jf_description" name="description" value="<?= htmlspecialchars($formOptions->description ?? ''); ?>">
@@ -246,8 +248,9 @@ $indicatorTip = static fn (string $details): string => ' title="' . htmlspecialc
       </div>
       <?php endif; ?>
 
-      <?php if (!empty($quickMode)) : // The same icon as above the tabs, saved at once. ?>
-      <?php $isPublished = (bool) (int) ($formOptions->published ?? 1); ?>
+      <?php if (!empty($quickMode)) :
+            // The same icon as above the tabs, saved at once.
+            $isPublished = (bool) (int) ($formOptions->published ?? 1); ?>
       <div class="row mb-3">
         <span class="col-sm-3 col-form-label"<?= $labelTip('COM_BREEZINGFORMSNG_FORMS_PUBLISHED_TIP'); ?>><?= Text::_('COM_BREEZINGFORMSNG_PUBLISHED'); ?></span>
         <div class="col-sm-9">

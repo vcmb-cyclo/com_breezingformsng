@@ -56,6 +56,8 @@ final class QuickmodeSaveAuthorizationTest extends TestCase
         fclose($pipes[2]);
         self::assertSame(0, proc_close($process), $error . $output);
         self::assertStringContainsString($published, $output, $error . $output);
+        // The first version says what it is.
+        self::assertStringContainsString('note=COM_BREEZINGFORMSNG_FORM_VERSION_NOTE_CREATION;', $output, $error . $output);
     }
 
     public static function publication(): iterable
