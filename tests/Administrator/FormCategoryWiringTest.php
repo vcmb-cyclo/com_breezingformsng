@@ -122,4 +122,11 @@ final class FormCategoryWiringTest extends TestCase
         self::assertStringContainsString("->get('administrator', 'en-GB')", $installer);
         self::assertStringContainsString("\$language->_('COM_BREEZINGFORMSNG_STANDARD_LIBRARY_CATEGORY')", $installer);
     }
+
+    public function testTheCategoryCountsOpenTheFilteredFormsList(): void
+    {
+        $controller = (string) file_get_contents(self::COMPONENT . '/src/Controller/DisplayController.php');
+
+        self::assertStringContainsString("isset(\$input->get('filter', [], 'array')['category_id'])", $controller);
+    }
 }

@@ -44,6 +44,12 @@ class DisplayController extends BaseController
         $task = $input->getCmd('task', '');
         $view = $input->getCmd('view', '');
 
+        // The item counts of the category manager link to the component with no view.
+        if ($task === '' && $act === '' && $view === '' && isset($input->get('filter', [], 'array')['category_id'])) {
+            $view = 'forms';
+            $input->set('view', $view);
+        }
+
         // List screens must keep the main admin menu enabled; only the edit
         // layouts re-enable hidemainmenu themselves (same fix as ContentBuilderNG).
         if (!\in_array($input->getCmd('layout', ''), ['edit'], true)) {
