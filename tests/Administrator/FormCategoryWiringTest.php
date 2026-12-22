@@ -148,6 +148,6 @@ final class FormCategoryWiringTest extends TestCase
         $model = (string) file_get_contents(self::COMPONENT . '/src/Model/PackageItemModel.php');
 
         self::assertStringContainsString('public function getItem($pk = null)', $model);
-        self::assertStringContainsString("'com_breezingformsng.' . $this->getName() . 's'", $model);
+        self::assertStringContainsString("'com_breezingformsng.' . \$this->getName() . 's'", $model);
     }
 }

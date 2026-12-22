@@ -127,8 +127,8 @@ final class ScriptsPiecesTrashTest extends TestCase
     {
         $model = $this->read(self::ADMIN . 'src/Model/PackageTransferModel.php');
 
-        self::assertStringContainsString('loadChoices("#__facileforms_scripts", true)', $model);
-        self::assertStringContainsString('loadChoices("#__facileforms_pieces", true)', $model);
+        self::assertStringContainsString('loadChoices("#__facileforms_scripts", true, true)', $model);
+        self::assertStringContainsString('loadChoices("#__facileforms_pieces", true, true)', $model);
         self::assertStringContainsString("loadPackageRows('#__facileforms_scripts', \$package, true)", $model);
         self::assertStringContainsString("loadPackageRows('#__facileforms_pieces', \$package, true)", $model);
     }
