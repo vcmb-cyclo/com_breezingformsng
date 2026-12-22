@@ -74,7 +74,7 @@ final class CreateFormTool implements McpTool
                     'items' => [
                         'type' => 'object',
                         'properties' => [
-                            'type' => ['type' => 'string', 'enum' => ['text', 'textarea', 'number', 'select', 'radio', 'checkbox_group', 'checkbox'], 'description' => 'Field type.'],
+                            'type' => ['type' => 'string', 'enum' => ['text', 'textarea', 'number', 'select', 'radio', 'checkbox_group', 'checkbox', 'calendar', 'file', 'separator', 'signature'], 'description' => 'Field type. Calendar, file (upload), separator and signature take only a name, label, hint, page and section; an upload also takes allowed_extensions.'],
                             'widget' => ['type' => 'string', 'enum' => ['email', 'url', 'phone', 'datetime', 'country', 'address'], 'description' => 'Optional email, URL, phone, date/time, country or address widget for a text field. Widget-specific options are not configured through MCP.'],
                             'name' => ['type' => 'string', 'minLength' => 1, 'maxLength' => 100, 'description' => 'Field name, starting with a letter; letters, numbers and underscores only.'],
                             'label' => ['type' => 'string', 'minLength' => 1, 'maxLength' => 255, 'description' => 'Plain-text field label.'],
@@ -95,6 +95,7 @@ final class CreateFormTool implements McpTool
                             'required' => ['type' => 'boolean', 'description' => 'Make a text, textarea, number, select, radio or checkbox field required; a required checkbox must be ticked. A required radio field needs at least two choices.'],
                             'required_message' => ['type' => 'string', 'maxLength' => 255, 'description' => 'Optional plain-text message shown when a required field is empty.'],
                             'page' => ['type' => 'integer', 'minimum' => 1, 'maximum' => 10, 'default' => 1, 'description' => 'Page of the field, starting at 1; pages are created up to the highest number used.'],
+                            'allowed_extensions' => ['type' => 'string', 'maxLength' => 200, 'description' => 'Comma-separated extensions an upload field accepts, from: pdf, jpg, jpeg, png, gif, webp, doc, docx, odt, rtf, txt, csv, xls, xlsx, ods, ppt, pptx, odp, zip. Default: pdf,jpg,jpeg,png,doc,docx,odt. File fields only.'],
                             'section' => ['type' => 'string', 'maxLength' => 255, 'description' => 'Optional title of a section (a titled visual separation inside the page) that holds this field. Consecutive fields with the same title share one section.'],
                             'section_description' => ['type' => 'string', 'maxLength' => 1000, 'description' => 'Optional plain-text description of the section, used when the section is created; needs section.'],
                             'options' => [

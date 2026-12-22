@@ -53,7 +53,7 @@ final class McpQuickModeTree
     }
 
     /**
-     * @param list<array{type: string, name: string, label: string, placeholder: string, hint: string, size: string, width: string, height: string, default_value: string, max_length: int, min: string, max: string, step: string, readonly: bool, widget: string, options: list<array{label: string, value: string, selected: bool}>, multiple: bool, checked: bool, value: string, required: bool, required_message: string, page: int, section: string, section_description: string}> $fields
+     * @param list<array{type: string, name: string, label: string, placeholder: string, hint: string, size: string, width: string, height: string, default_value: string, max_length: int, min: string, max: string, step: string, readonly: bool, widget: string, options: list<array{label: string, value: string, selected: bool}>, multiple: bool, checked: bool, value: string, required: bool, required_message: string, page: int, section: string, section_description: string, extensions: string}> $fields
      * @param array<int, string> $pageIntros Plain-text intro of each page, by page number.
      * @return array<string, mixed>
      */
@@ -129,7 +129,7 @@ final class McpQuickModeTree
     }
 
     /**
-     * @param array{type: string, name: string, label: string, placeholder: string, hint: string, size: string, width: string, height: string, default_value: string, max_length: int, min: string, max: string, step: string, readonly: bool, widget: string, options: list<array{label: string, value: string, selected: bool}>, multiple: bool, checked: bool, value: string, required: bool, required_message: string, page: int, section: string, section_description: string} $field
+     * @param array{type: string, name: string, label: string, placeholder: string, hint: string, size: string, width: string, height: string, default_value: string, max_length: int, min: string, max: string, step: string, readonly: bool, widget: string, options: list<array{label: string, value: string, selected: bool}>, multiple: bool, checked: bool, value: string, required: bool, required_message: string, page: int, section: string, section_description: string, extensions: string} $field
      * @return array<string, mixed>
      */
     public function element(array $field, int $order): array
@@ -142,8 +142,15 @@ final class McpQuickModeTree
             'radio' => 'bfRadioGroup',
             'checkbox_group' => 'bfCheckboxGroup',
             'checkbox' => 'bfCheckbox',
+            'calendar' => 'bfCalendar',
+            'file' => 'bfFile',
+            'separator' => 'bfSeparator',
+            'signature' => 'bfSignature',
             default => throw new ToolException('Unsupported field type.'),
         };
+        if (in_array($field['type'], McpFormInputNormalizer::SIMPLE_TYPES, true)) {
+            return $this->simpleElement($type, $field, $order);
+        }
         $properties = [
             'type' => 'element',
             'bfType' => $type,
@@ -212,6 +219,81 @@ final class McpQuickModeTree
                 $properties['required'] = true;
                 $properties[RequiredAnswerValidator::MARKER] = true;
             }
+        }
+
+        return [
+            'attributes' => [
+                'class' => 'bfQuickModeElementClass',
+                'id' => 'bfQuickModeElement' . $order . '_' . strtolower($field['name']),
+                'mdata' => '{"deletable":true,"type":"element"}',
+            ],
+            'data' => ['title' => $field['label']],
+            'properties' => $properties,
+            'children' => [],
+        ];
+    }
+
+    /**
+     * A calendar, an upload, a separator or a signature, with the settings the editor gives a new one. The scripts
+     * and the required option are not set.
+     *
+     * @param array<string, mixed> $field
+     * @return array<string, mixed>
+     */
+    private function simpleElement(string $type, array $field, int $order): array
+    {
+        $properties = [
+            'type' => 'element',
+            'bfType' => $type,
+            'label' => $field['label'],
+            'labelPosition' => 'left',
+            'bfName' => $field['name'],
+            'orderNumber' => $order,
+            'tabIndex' => 0,
+            'logging' => $type !== 'bfSeparator',
+            'hideLabel' => $type === 'bfSeparator',
+            'required' => false,
+            'hint' => $field['hint'],
+            'off' => false,
+            'readonly' => false,
+            'hideInMailback' => $type === 'bfSeparator',
+            'validationId' => 0,
+            'validationCode' => '',
+            'validationMessage' => '',
+            'validationFunctionName' => '',
+            'validationCondition' => 0,
+            'initId' => 0,
+            'initCode' => '',
+            'initFunctionName' => '',
+            'initCondition' => 0,
+            'actionId' => 0,
+            'actionCode' => '',
+            'actionFunctionName' => '',
+            'actionCondition' => 0,
+            'dbId' => 0,
+        ];
+        if ($type === 'bfCalendar') {
+            $properties += [
+                'value' => '', 'format' => '%Y-%m-%d', 'size' => '', 'showTime' => false, 'timeFormat' => true,
+                'singleHeader' => false, 'todayButton' => true, 'weekNumbers' => true, 'minYear' => '', 'maxYear' => '',
+                'firstDay' => '1',
+            ];
+        } elseif ($type === 'bfFile') {
+            $properties += [
+                'uploadDirectory' => '{ff_uploads}', 'timestamp' => false, 'allowedFileExtensions' => $field['extensions'],
+                'attachToUserMail' => false, 'attachToAdminMail' => true, 'html5' => false, 'flashUploader' => false,
+                'flashUploaderMulti' => false, 'flashUploaderBytes' => 0, 'flashUploaderTransparent' => true,
+                'flashUploaderWidth' => 64, 'flashUploaderHeight' => 64, 'useUrl' => false, 'useUrlDownloadDirectory' => '',
+                'resize_target_width' => 0, 'resize_target_height' => 0, 'resize_type' => '', 'resize_bgcolor' => '#ffffff',
+                'dropZone' => true,
+            ];
+        } elseif ($type === 'bfSeparator') {
+            $properties += [
+                'borderWidth' => '1', 'borderColor' => '#cccccc', 'marginTop' => '16', 'marginBottom' => '16',
+                'marginLeft' => '0', 'marginRight' => '0', 'text' => '',
+            ];
+        } else {
+            $properties['mailback'] = 1;
         }
 
         return [

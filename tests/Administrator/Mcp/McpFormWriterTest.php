@@ -174,6 +174,54 @@ final class McpFormWriterTest extends TestCase
         self::assertSame('c', $saved['children'][1]['children'][1]['properties']['bfName']);
     }
 
+    public function testCreateAddsCalendarFileSeparatorAndSignatureFields(): void
+    {
+        $saved = [];
+        $this->quickmode->expects(self::once())->method('save')->willReturnCallback(
+            function (int $id, array $tree) use (&$saved): int {
+                $saved = $tree;
+
+                return 44;
+            }
+        );
+
+        $this->writer->create([
+            'name' => 'simple',
+            'title' => 'Simple',
+            'fields' => [
+                ['type' => 'calendar', 'name' => 'day', 'label' => 'Day'],
+                ['type' => 'file', 'name' => 'doc', 'label' => 'Document', 'allowed_extensions' => 'PDF, .docx'],
+                ['type' => 'separator', 'name' => 'line', 'label' => 'Line'],
+                ['type' => 'signature', 'name' => 'sign', 'label' => 'Signature', 'hint' => 'Sign here'],
+            ],
+        ], McpTestDoubles::user(['core.create']));
+
+        $properties = array_column($saved['children'][0]['children'], 'properties');
+        self::assertSame(['bfCalendar', 'bfFile', 'bfSeparator', 'bfSignature'], array_column($properties, 'bfType'));
+        self::assertSame('pdf,docx', $properties[1]['allowedFileExtensions']);
+        self::assertSame('Sign here', $properties[3]['hint']);
+    }
+
+    /** @return iterable<string, array{array<string, mixed>}> */
+    public static function badSimpleFields(): iterable
+    {
+        yield 'executable extension' => [['type' => 'file', 'name' => 'f', 'label' => 'F', 'allowed_extensions' => 'pdf,php']];
+        yield 'svg extension' => [['type' => 'file', 'name' => 'f', 'label' => 'F', 'allowed_extensions' => 'svg']];
+        yield 'extensions on a calendar' => [['type' => 'calendar', 'name' => 'c', 'label' => 'C', 'allowed_extensions' => 'pdf']];
+        yield 'required calendar' => [['type' => 'calendar', 'name' => 'c', 'label' => 'C', 'required' => true]];
+        yield 'placeholder on a signature' => [['type' => 'signature', 'name' => 's', 'label' => 'S', 'placeholder' => 'x']];
+    }
+
+    /** @param array<string, mixed> $field */
+    #[DataProvider('badSimpleFields')]
+    public function testCreateRefusesBadCalendarFileSeparatorAndSignatureSettings(array $field): void
+    {
+        $this->quickmode->expects(self::never())->method('save');
+
+        $this->expectRefusal('');
+        $this->writer->create(['name' => 'simple', 'title' => 'Simple', 'fields' => [$field]], McpTestDoubles::user(['core.create']));
+    }
+
     public function testCreateRollsBackAndRethrowsWhenTheSaveFails(): void
     {
         $this->quickmode->method('save')->willThrowException(new \RuntimeException('disk full'));
@@ -635,6 +683,38 @@ final class McpFormWriterTest extends TestCase
         ))[0]['properties'];
         self::assertSame('Envoyer', $button['label']);
         self::assertSame('Envoyer', $button['value']);
+    }
+
+    public function testManageFieldsChangesTheHintAndExtensionsOfAnUpload(): void
+    {
+        $saved = [];
+        $this->options->method('getForm')->willReturn(self::storedForm());
+        $this->quickmode->method('getTemplateCode')->willReturn(self::templateWithHiddenAndButton());
+        $this->forms->method('checkout')->willReturn(true);
+        $this->quickmode->method('save')->willReturnCallback(
+            function (int $id, array $tree) use (&$saved): int {
+                $saved = $tree;
+
+                throw new \RuntimeException('Tree captured.');
+            }
+        );
+
+        try {
+            $this->writer->manageFields(
+                ['id' => 7, 'update' => [['name' => 'upload', 'hint' => 'PDF only', 'allowed_extensions' => 'pdf']]],
+                McpTestDoubles::user(['core.edit'])
+            );
+            self::fail('The form was not saved.');
+        } catch (\RuntimeException $e) {
+            self::assertSame('Tree captured.', $e->getMessage());
+        }
+
+        $upload = array_values(array_filter(
+            $saved['children'][0]['children'],
+            static fn (array $node): bool => ($node['properties']['bfName'] ?? '') === 'upload'
+        ))[0]['properties'];
+        self::assertSame('PDF only', $upload['hint']);
+        self::assertSame('pdf', $upload['allowedFileExtensions']);
     }
 
     private static function templateWithHiddenAndButton(): string
