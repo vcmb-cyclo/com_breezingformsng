@@ -2802,6 +2802,7 @@ class com_breezingformsngInstallerScript implements InstallerScriptInterface
     private function migratePackagesToCategories(): void
     {
         try {
+            /** @psalm-suppress MissingFile The installer resolves this path from JPATH_ADMINISTRATOR at runtime. */
             require_once JPATH_ADMINISTRATOR . '/components/' . self::TARGET_COMPONENT
                 . '/src/Service/Categories/CategoryFiler.php';
             // Names are stored: take the administrator language of the site, not the one of the installer (en-GB in CLI).

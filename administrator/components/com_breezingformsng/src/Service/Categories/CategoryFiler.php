@@ -75,7 +75,7 @@ final class CategoryFiler
                     // The alias comes from the identifier: renaming the category does not duplicate it.
                     $category = $this->findOrCreate(
                         $extension,
-                        OutputFilter::stringURLSafe($package) ?: 'package-' . md5($package),
+                        OutputFilter::stringURLSafe($package) ?: 'package-' . hash('xxh128', $package),
                         $title !== '' ? $title : trim($package)
                     );
                 }
