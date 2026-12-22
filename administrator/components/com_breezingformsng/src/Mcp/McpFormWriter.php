@@ -436,10 +436,20 @@ final class McpFormWriter
             if (isset($updateByName[$key])) {
                 throw new ToolException('A field can be updated only once per call.');
             }
-            if (!in_array($current[$key]['bfType'] ?? '', McpQuickModeTree::EDITABLE_TYPES, true)) {
-                throw new ToolException('Hidden fields and buttons are kept as they are and cannot be changed through MCP; edit them in the QuickMode editor.');
-            }
             unset($change['name']);
+            if (!in_array($current[$key]['bfType'] ?? '', McpQuickModeTree::EDITABLE_TYPES, true)) {
+                // Only the label: the value of a hidden field may be PHP code, and a button carries its actions.
+                if (array_keys($change) !== ['label'] || !is_string($change['label'])) {
+                    throw new ToolException('Only the label of a hidden field or a button can be changed through MCP; edit anything else in the QuickMode editor.');
+                }
+                $label = trim($change['label']);
+                if ($label === '' || mb_strlen($label) > 255) {
+                    throw new ToolException('Field labels are required and field text is limited to 255 characters.');
+                }
+                $this->assertPlainText($label);
+                $updateByName[$key] = ['label' => $label];
+                continue;
+            }
             if (array_key_exists('new_name', $change)) {
                 if (!is_string($change['new_name'])) {
                     throw new ToolException('A new field name must be text.');
@@ -661,7 +671,7 @@ final class McpFormWriter
                 throw new ToolException('A field cannot be updated and removed in the same call.');
             }
             if (!in_array($current[$key]['bfType'] ?? '', McpQuickModeTree::EDITABLE_TYPES, true)) {
-                throw new ToolException('Hidden fields and buttons are kept as they are and cannot be removed through MCP; edit them in the QuickMode editor.');
+                throw new ToolException('Hidden fields and buttons cannot be removed through MCP; edit them in the QuickMode editor.');
             }
             $removeByName[$key] = $name;
         }
@@ -737,6 +747,10 @@ final class McpFormWriter
                     }
                     if (array_key_exists('label', $change)) {
                         $node['data']['title'] = $change['label'];
+                        if (($node['properties']['bfType'] ?? '') === 'bfSubmitButton') {
+                            // The text shown on a button is its value.
+                            $node['properties']['value'] = $change['label'];
+                        }
                     }
                     if (array_key_exists('hint', $change)) {
                         $node['properties']['hint'] = $change['hint'];

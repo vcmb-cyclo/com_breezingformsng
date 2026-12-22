@@ -557,17 +557,49 @@ final class McpFormWriterTest extends TestCase
         self::assertContains('bfSubmitButton', $types);
     }
 
-    public function testManageFieldsRefusesToChangeAHiddenField(): void
+    public function testManageFieldsRefusesToChangeTheValueOfAHiddenField(): void
     {
         $this->options->method('getForm')->willReturn(self::storedForm());
         $this->quickmode->method('getTemplateCode')->willReturn(self::templateWithHiddenAndButton());
         $this->quickmode->expects(self::never())->method('save');
 
-        $this->expectRefusal('Hidden fields and buttons');
+        $this->expectRefusal('Only the label');
         $this->writer->manageFields(
-            ['id' => 7, 'update' => [['name' => 'secret', 'label' => 'X']]],
+            ['id' => 7, 'update' => [['name' => 'secret', 'default_value' => 'X']]],
             McpTestDoubles::user(['core.edit'])
         );
+    }
+
+    public function testManageFieldsChangesTheLabelOfAButtonAndItsDisplayedText(): void
+    {
+        $saved = [];
+        $this->options->method('getForm')->willReturn(self::storedForm());
+        $this->quickmode->method('getTemplateCode')->willReturn(self::templateWithHiddenAndButton());
+        $this->forms->method('checkout')->willReturn(true);
+        $this->quickmode->method('save')->willReturnCallback(
+            function (int $id, array $tree) use (&$saved): int {
+                $saved = $tree;
+
+                throw new \RuntimeException('Tree captured.');
+            }
+        );
+
+        try {
+            $this->writer->manageFields(
+                ['id' => 7, 'update' => [['name' => 'send', 'label' => 'Envoyer']]],
+                McpTestDoubles::user(['core.edit'])
+            );
+            self::fail('The form was not saved.');
+        } catch (\RuntimeException $e) {
+            self::assertSame('Tree captured.', $e->getMessage());
+        }
+
+        $button = array_values(array_filter(
+            $saved['children'][0]['children'],
+            static fn (array $node): bool => ($node['properties']['bfName'] ?? '') === 'send'
+        ))[0]['properties'];
+        self::assertSame('Envoyer', $button['label']);
+        self::assertSame('Envoyer', $button['value']);
     }
 
     private static function templateWithHiddenAndButton(): string
