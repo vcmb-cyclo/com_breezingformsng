@@ -23,6 +23,62 @@ if (!defined('_JEXEC')) {
 
 final class FormCodeGuardTest extends TestCase
 {
+    public function testExecutableDefaultsAndTranslationsCannotBeIntroducedOrChanged(): void
+    {
+        $guard = new FormCodeGuard();
+        foreach (['value', 'list', 'group', 'choiceDefaultValue', 'value_translationfr-FR', 'list_translationde-DE', 'group_translationtr-TR'] as $key) {
+            foreach (['<?php return "marker"; ?>', '<?= "marker" ?>', '<?PHP return "marker"; ?>'] as $php) {
+                $node = ['properties' => ['type' => 'element', 'dbId' => 7, $key => $php]];
+                $result = $guard->applyToTree($node, [], null, [], false);
+                self::assertSame('', $result['tree']['properties'][$key], $key);
+                self::assertContains($key, $result['ignored']);
+                self::assertSame($node, $guard->applyToTree($node, [], null, [], true)['tree']);
+            }
+        }
+    }
+
+    public function testStoredPhpDefaultsSurvivePlainEditsAndOmittedTranslations(): void
+    {
+        $php = '<?php return "authorised"; ?>';
+        $stored = [7 => ['data1' => $php, 'options' => ['value_translationfr-FR' => $php, 'choiceDefaultValue' => $php]]];
+        $node = ['properties' => ['type' => 'element', 'dbId' => 7, 'value' => 'changed', 'choiceDefaultValue' => 'changed']];
+        $result = (new FormCodeGuard())->applyToTree($node, $stored, null, [], false);
+        foreach (['value', 'value_translationfr-FR', 'choiceDefaultValue'] as $key) {
+            self::assertSame($php, $result['tree']['properties'][$key]);
+        }
+        $plain = ['properties' => ['type' => 'element', 'dbId' => 8, 'value' => 'ordinary edit']];
+        self::assertSame('ordinary edit', (new FormCodeGuard())->applyToTree($plain, [], null, [], false)['tree']['properties']['value']);
+    }
+
+    public function testImportsGuardColumnsAndBothCopiesOfMetadata(): void
+    {
+        $guard = new FormCodeGuard();
+        $php = '<?php return "marker"; ?>';
+        $row = ['data1' => $php, 'data2' => $php, 'mailbackfile' => '/etc/os-release'];
+        $result = $guard->applyToElement($row, ['data1' => 'safe', 'data2' => '0;Safe;safe', 'mailbackfile' => '/site/media/guide.pdf'], false);
+        self::assertSame('safe', $result['data']['data1']);
+        self::assertSame('0;Safe;safe', $result['data']['data2']);
+        self::assertSame('/site/media/guide.pdf', $result['data']['mailbackfile']);
+        self::assertSame('', $guard->applyToElement($row, null, false)['data']['mailbackfile']);
+        self::assertSame($row, $guard->applyToElement($row, null, true)['data']);
+
+        $tree = ['properties' => ['type' => 'root'], 'children' => [
+            ['properties' => ['type' => 'element', 'dbId' => 7, 'choiceDefaultValue' => $php, 'value_translationfr-FR' => $php]],
+        ]];
+        $stored = $guard->withStoredTree([7 => ['data1' => 'safe']], base64_encode((string) json_encode($tree)));
+        self::assertSame($php, $stored[7]['options']['choiceDefaultValue']);
+        self::assertSame([], $guard->withStoredTree([], base64_encode((string) json_encode($tree))));
+        self::assertSame($stored, $guard->withStoredTree($stored, 'invalid'));
+
+        $areas = (string) json_encode([['elements' => [['dbId' => 7, 'options' => [
+            'choiceDefaultValue' => '<?php return "changed"; ?>', 'value_translationfr-FR' => $php,
+        ]]]]]);
+        $kept = json_decode($guard->applyToAreas($areas, [], $stored), true);
+        self::assertSame($php, $kept[0]['elements'][0]['options']['choiceDefaultValue']);
+        $empty = json_decode($guard->applyToAreas($areas, []), true);
+        self::assertSame('', $empty[0]['elements'][0]['options']['value_translationfr-FR']);
+    }
+
     private function stored(): object
     {
         return (object) [

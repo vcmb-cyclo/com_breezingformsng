@@ -2,6 +2,16 @@
 
 Historical GitHub prerelease notes: [6.1.0 RCs](docs/release-archive/6.1.0-RC.md) and [6.1.1 RCs](docs/release-archive/6.1.1-RC.md). The Git tags remain available for code comparisons.
 
+## 6.1.5-RC12
+
+### Security
+
+- Require Manage Code permission to change PHP defaults, choice values and their translations, while preserving authorised stored values.
+- Protect the final upload directory for HTML5 uploads, matching classic upload protection.
+- Require Manage Code permission to change static mailback attachments and restrict attached files to safe documents inside the Joomla media folder. Existing attachments outside media must be moved there and their paths updated.
+
+Thanks to Yuji Takada, MEGA WAVE INC., for responsibly reporting these three issues.
+
 ## 6.1.5-RC11
 
 ### Fixed

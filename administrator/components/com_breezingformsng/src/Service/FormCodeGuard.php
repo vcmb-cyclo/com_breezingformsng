@@ -40,6 +40,9 @@ final class FormCodeGuard
      */
     public const ELEMENT_CODE_COLUMNS = ['script1code', 'script2code', 'script3code'];
 
+    /** Stored values needed to guard every executable value and server attachment. */
+    public const ELEMENT_GUARDED_COLUMNS = [...self::ELEMENT_CODE_COLUMNS, 'data1', 'data2', 'mailbackfile'];
+
     /** The option of a payment element that names a file of the server to hand out. */
     public const FILEPATH_OPTION = 'filepath';
 
@@ -109,6 +112,19 @@ final class FormCodeGuard
             $row[$column] = $kept;
         }
 
+        foreach (['data1', 'data2', 'mailbackfile'] as $column) {
+            $kept = (string) ($stored[$column] ?? '');
+            $posted = (string) ($row[$column] ?? '');
+
+            if ($column === 'mailbackfile' || $this->containsPhp($posted) || $this->containsPhp($kept)) {
+                if (!$this->sameElementValue($row[$column] ?? null, $kept)) {
+                    $ignored[] = $column;
+                }
+
+                $row[$column] = $kept;
+            }
+        }
+
         return ['data' => $row, 'ignored' => $ignored];
     }
 
@@ -141,15 +157,49 @@ final class FormCodeGuard
     }
 
     /**
+     * Translations and choice defaults live in the editor tree, not element columns.
+     * Only rows already known to belong to this form may receive stored metadata.
+     *
+     * @param array<int, array<string, mixed>> $elements
+     * @return array<int, array<string, mixed>>
+     */
+    public function withStoredTree(array $elements, string $templateCode): array
+    {
+        $json = base64_decode($templateCode, true);
+        $tree = $json === false ? null : json_decode($json, true);
+        if (!is_array($tree)) {
+            return $elements;
+        }
+
+        $collect = function (array $node) use (&$collect, &$elements): void {
+            $properties = (array) ($node['properties'] ?? []);
+            $id = (int) ($properties['dbId'] ?? 0);
+            if (($properties['type'] ?? '') === 'element' && isset($elements[$id])) {
+                $elements[$id]['options'] = $properties;
+            }
+
+            foreach ((array) ($node['children'] ?? []) as $child) {
+                if (is_array($child)) {
+                    $collect($child);
+                }
+            }
+        };
+        $collect($tree);
+
+        return $elements;
+    }
+
+    /**
      * The stored areas of a form (the elements as QuickMode saves them, with their options), with the
      * file path of each payment download put back to the one the element of that name had, or none.
      * For an imported form, whose element ids are not those of the file path it came with.
      *
      * @param array<string, string> $filepathsByName
+     * @param array<int, array<string, mixed>> $elements
      *
      * @return string The JSON to store, the one given when no file path was found or none changes
      */
-    public function applyToAreas(string $areas, array $filepathsByName): string
+    public function applyToAreas(string $areas, array $filepathsByName, array $elements = []): string
     {
         $decoded = json_decode($areas, true);
 
@@ -160,6 +210,17 @@ final class FormCodeGuard
         $changed = false;
 
         foreach ($decoded[0]['elements'] as $position => $element) {
+            if (is_array($element)) {
+                $ignored = [];
+                $stored = $elements[(int) ($element['dbId'] ?? 0)] ?? [];
+                $options = $this->guardValues((array) ($element['options'] ?? []), $stored, $ignored);
+
+                if ($options !== ($element['options'] ?? [])) {
+                    $decoded[0]['elements'][$position]['options'] = $options;
+                    $changed = true;
+                }
+            }
+
             if (!is_array($element) || !is_array($element['options'] ?? null) || !array_key_exists(self::FILEPATH_OPTION, $element['options'])) {
                 continue;
             }
@@ -192,6 +253,7 @@ final class FormCodeGuard
 
             if ($type === 'element') {
                 $id = (int) ($properties['dbId'] ?? 0);
+                $properties = $this->guardValues($properties, $elements[$id] ?? [], $ignored);
 
                 foreach (self::ELEMENT_TREE_PROPERTIES as $property => $column) {
                     $kept = (string) ($elements[$id][$column] ?? '');
@@ -236,6 +298,47 @@ final class FormCodeGuard
         }
 
         return $node;
+    }
+
+    /**
+     * Guard both editor trees and rendering metadata; imports carry both copies.
+     * Stored PHP cannot be replaced even with plain text without the code right.
+     *
+     * @param array<string, mixed> $properties
+     * @param array<string, mixed> $stored
+     * @param list<string>         $ignored
+     * @return array<string, mixed>
+     */
+    private function guardValues(array $properties, array $stored, array &$ignored): array
+    {
+        $options = (array) ($stored['options'] ?? []);
+        $columns = ['value' => 'data1', 'list' => 'data2', 'group' => 'data2', 'mailbackfile' => 'mailbackfile'];
+
+        foreach (array_unique([...array_keys($properties), ...array_keys($options)]) as $key) {
+            if ($key !== 'mailbackfile' && preg_match('/^(value|list|group|choiceDefaultValue)(?:_translation.*)?$/D', (string) $key) !== 1) {
+                continue;
+            }
+
+            $kept = (string) (isset($columns[$key]) ? ($stored[$columns[$key]] ?? '') : ($options[$key] ?? ''));
+            $posted = (string) ($properties[$key] ?? '');
+
+            if ($key !== 'mailbackfile' && !$this->containsPhp($posted) && !$this->containsPhp($kept)) {
+                continue;
+            }
+
+            if (!$this->sameElementValue($properties[$key] ?? null, $kept)) {
+                $ignored[] = (string) $key;
+            }
+
+            $properties[$key] = $kept;
+        }
+
+        return $properties;
+    }
+
+    private function containsPhp(string $value): bool
+    {
+        return str_contains($value, '<?');
     }
 
     /** Absent or null is no change, as for the form: the screen did not post it. */

@@ -3,6 +3,17 @@
     <changelog>
         <element>com_breezingformsng</element>
         <type>component</type>
+        <version>6.1.5-RC12</version>
+        <security>
+            <item>Require Manage Code permission to change PHP defaults, choice values and their translations, while preserving authorised stored values.</item>
+            <item>Protect the final upload directory for HTML5 uploads, matching classic upload protection.</item>
+            <item>Require Manage Code permission to change static mailback attachments and restrict attached files to safe documents inside the Joomla media folder. Existing attachments outside media must be moved there and their paths updated.</item>
+            <item>Thanks to Yuji Takada, MEGA WAVE INC., for responsibly reporting these three issues.</item>
+        </security>
+    </changelog>
+    <changelog>
+        <element>com_breezingformsng</element>
+        <type>component</type>
         <version>6.1.5-RC11</version>
         <fix>
             <item>Keep Available values open while scrolling or selecting a value; close it only with X, Escape or an outside click.</item>

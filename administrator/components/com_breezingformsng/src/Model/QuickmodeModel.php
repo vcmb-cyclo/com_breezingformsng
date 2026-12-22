@@ -271,7 +271,7 @@ class QuickmodeModel extends BaseDatabaseModel
         if ($form > 0) {
             $db    = $this->db;
             $query = $db->createQuery()
-                ->select($db->quoteName(array_merge(['id'], FormCodeGuard::ELEMENT_CODE_COLUMNS)))
+                ->select($db->quoteName(array_merge(['id'], FormCodeGuard::ELEMENT_GUARDED_COLUMNS)))
                 ->from($db->quoteName('#__facileforms_elements'))
                 ->where($db->quoteName('form') . ' = :form')
                 ->bind(':form', $form, ParameterType::INTEGER);
@@ -281,7 +281,7 @@ class QuickmodeModel extends BaseDatabaseModel
             }
 
             $query = $db->createQuery()
-                ->select($db->quoteName(['script2cond', 'script2code', 'template_areas']))
+                ->select($db->quoteName(['script2cond', 'script2code', 'template_areas', 'template_code']))
                 ->from($db->quoteName('#__facileforms_forms'))
                 ->where($db->quoteName('id') . ' = :form')
                 ->bind(':form', $form, ParameterType::INTEGER);
@@ -289,6 +289,7 @@ class QuickmodeModel extends BaseDatabaseModel
 
             if (is_array($row)) {
                 $stored = $row;
+                $elements = (new FormCodeGuard())->withStoredTree($elements, (string) ($row['template_code'] ?? ''));
                 $areas  = json_decode((string) $row['template_areas'], true);
 
                 foreach (is_array($areas[0]['elements'] ?? null) ? $areas[0]['elements'] : [] as $element) {

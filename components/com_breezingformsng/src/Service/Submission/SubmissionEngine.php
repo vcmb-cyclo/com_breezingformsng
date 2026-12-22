@@ -702,6 +702,11 @@ final class SubmissionEngine
                                                 return;
                                             }
 
+                                            // Apply the same final-directory protection as classic uploads.
+                                            if ($cbResult === null || !isset($cbResult['data']) || $cbResult['data'] == null) {
+                                                UploadDirectoryProtection::ensureWithinWebRoot(dirname($path), JPATH_SITE);
+                                            }
+
                                             if (!File::copy($sourcePath . $file, $path)) {
                                                 $this->processor->status = _FF_STATUS_UPLOAD_FAILED;
                                                 $this->processor->message = Text::_(
