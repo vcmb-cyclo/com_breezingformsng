@@ -70,6 +70,12 @@ final class TrashInventoryService
             }
         }
 
+        $categories = $this->countTrashedCategories();
+
+        if ($categories > 0) {
+            $items[] = ['label' => 'COM_BREEZINGFORMSNG_CATEGORIES', 'view' => 'categories', 'count' => $categories];
+        }
+
         return $items;
     }
 
@@ -154,6 +160,31 @@ final class TrashInventoryService
     }
 
     /**
+     * Ids of every trashed category of a list, subcategories first: deleting
+     * a parent removes what is under it. Empty for another extension.
+     *
+     * @return list<int>
+     */
+    public function getTrashedCategoryIds(string $extension): array
+    {
+        if (!isset(self::CATEGORY_LISTS[$extension])) {
+            return [];
+        }
+
+        $trashed = self::TRASHED;
+        $query = $this->db->createQuery()
+            ->select($this->db->quoteName('id'))
+            ->from($this->db->quoteName('#__categories'))
+            ->where($this->db->quoteName('extension') . ' = :extension')
+            ->where($this->db->quoteName('published') . ' = :trashed')
+            ->bind(':extension', $extension)
+            ->bind(':trashed', $trashed, \Joomla\Database\ParameterType::INTEGER)
+            ->order($this->db->quoteName('lft') . ' DESC');
+
+        return array_values(array_map('intval', $this->db->setQuery($query)->loadColumn() ?: []));
+    }
+
+    /**
      * Ids of every trashed item of a type, whatever the limit of the screen.
      *
      * @return list<int>
@@ -177,6 +208,19 @@ final class TrashInventoryService
         }
 
         return [];
+    }
+
+    private function countTrashedCategories(): int
+    {
+        $trashed = self::TRASHED;
+        $query = $this->db->createQuery()
+            ->select('COUNT(*)')
+            ->from($this->db->quoteName('#__categories'))
+            ->whereIn($this->db->quoteName('extension'), array_keys(self::CATEGORY_LISTS), \Joomla\Database\ParameterType::STRING)
+            ->where($this->db->quoteName('published') . ' = :trashed')
+            ->bind(':trashed', $trashed, \Joomla\Database\ParameterType::INTEGER);
+
+        return (int) $this->db->setQuery($query)->loadResult();
     }
 
     private function countTrashed(string $table): int

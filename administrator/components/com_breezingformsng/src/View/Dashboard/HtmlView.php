@@ -240,6 +240,7 @@ class HtmlView extends BaseHtmlView
             $canCode = AreaAccess::isAllowed($user, AreaAccess::CODE);
             $this->canEmpty = [
                 'forms' => $canDelete,
+                'categories' => $canDelete,
                 'scripts' => $canDelete && $canCode,
                 'pieces' => $canDelete && $canCode,
                 'integrator' => $canDelete && $canCode,

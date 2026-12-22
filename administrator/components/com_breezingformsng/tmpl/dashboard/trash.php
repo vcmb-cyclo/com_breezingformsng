@@ -163,6 +163,12 @@ $trashedTotal = array_sum(array_column($trashed, 'trashed'));
                         </tbody>
                     </table>
                 </div>
+                <button
+                    type="button"
+                    class="btn btn-danger me-2"
+                    <?php /** @psalm-suppress InvalidScope */ echo !empty($this->canEmpty['categories']) ? '' : ' disabled'; ?>
+                    onclick="if (window.confirm(<?php echo htmlspecialchars(json_encode(Text::_('JGLOBAL_CONFIRM_DELETE'), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_THROW_ON_ERROR), ENT_QUOTES, 'UTF-8'); ?>)) { document.getElementById('bf-trash-extension').value = '<?php echo $list['extension']; ?>'; Joomla.submitform('dashboard.emptyCategoriesTrash'); }"
+                ><span class="icon-trash" aria-hidden="true"></span> <?php echo Text::_('JTOOLBAR_EMPTY_TRASH'); ?></button>
                 <a class="btn btn-outline-secondary"
                     href="<?php echo Route::_('index.php?option=com_categories&view=categories&extension=' . $list['extension'] . '&filter[published]=-2'); ?>">
                     <span class="icon-eye" aria-hidden="true"></span>
@@ -177,5 +183,6 @@ $trashedTotal = array_sum(array_column($trashed, 'trashed'));
     <input type="hidden" name="view" value="dashboard" />
     <input type="hidden" name="layout" value="trash" />
     <input type="hidden" name="trash_type" id="bf-trash-type" value="" />
+    <input type="hidden" name="trash_extension" id="bf-trash-extension" value="" />
     <?php echo HTMLHelper::_('form.token'); ?>
 </form>

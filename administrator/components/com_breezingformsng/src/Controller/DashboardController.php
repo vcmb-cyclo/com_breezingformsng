@@ -29,6 +29,7 @@ use Vcmb\Component\BreezingformsNG\Administrator\Model\RecordModel;
 use Vcmb\Component\BreezingformsNG\Administrator\Service\ActionLogger;
 use Vcmb\Component\BreezingformsNG\Administrator\Service\AjaxStateService;
 use Vcmb\Component\BreezingformsNG\Administrator\Service\AreaAccess;
+use Vcmb\Component\BreezingformsNG\Administrator\Service\Categories\CategoryFiler;
 use Vcmb\Component\BreezingformsNG\Administrator\Service\DatabaseAuditService;
 use Vcmb\Component\BreezingformsNG\Administrator\Service\DatabaseRepairService;
 use Vcmb\Component\BreezingformsNG\Administrator\Service\TrashInventoryService;
@@ -705,6 +706,63 @@ class DashboardController extends BaseController
                         $ids
                     );
                 }
+            }
+        } catch (\Throwable $exception) {
+            $failed = $exception->getMessage();
+        }
+
+        if ($failed !== null) {
+            $this->setMessage(Text::sprintf('COM_BREEZINGFORMSNG_ABOUT_AUDIT_TRASH_EMPTY_FAILED', $failed), 'error');
+        } else {
+            $this->setMessage(Text::plural('COM_BREEZINGFORMSNG_N_ITEMS_DELETED', $deleted), 'message');
+        }
+
+        $this->setRedirect(Route::_('index.php?option=com_breezingformsng&task=dashboard.display&view=dashboard&layout=trash', false));
+    }
+
+    /** Deletes for good the trashed categories of one list, through the Joomla category model. */
+    public function emptyCategoriesTrash(): void
+    {
+        $this->checkToken();
+        $extension = $this->input->post->getCmd('trash_extension', '');
+        $failed = null;
+        $deleted = 0;
+
+        try {
+            $application = $this->getAuthorizedApplication();
+            $user = $application->getIdentity() ?? throw new \RuntimeException('The current user is not loaded.');
+
+            if (!$user->authorise('core.delete', 'com_breezingformsng')) {
+                throw new NotAllowed(Text::_('JLIB_APPLICATION_ERROR_DELETE_NOT_PERMITTED'));
+            }
+
+            $service = new TrashInventoryService($this->getDatabase());
+            $ids = $service->getTrashedCategoryIds($extension);
+
+            if ($ids !== []) {
+                $component = $application->bootComponent('com_categories');
+
+                if (!$component instanceof MVCFactoryServiceInterface) {
+                    throw new \RuntimeException(Text::_('JERROR_AN_ERROR_HAS_OCCURRED'));
+                }
+
+                $model = $component->getMVCFactory()
+                    ->createModel('Category', 'Administrator', ['ignore_request' => true]);
+
+                if (!$model instanceof AdminModel) {
+                    throw new \RuntimeException(Text::_('JERROR_AN_ERROR_HAS_OCCURRED'));
+                }
+
+                $pks = $ids;
+
+                if (!$model->delete($pks)) {
+                    throw new \RuntimeException(Text::_('JERROR_AN_ERROR_HAS_OCCURRED'));
+                }
+
+                // The content plugin does it too; no item may be left behind when it is disabled.
+                (new CategoryFiler($this->getDatabase()))
+                    ->refileOrphans($extension, Text::_('COM_BREEZINGFORMSNG_UNCATEGORISED'));
+                $deleted = count($ids) - count($service->getTrashedCategoryIds($extension));
             }
         } catch (\Throwable $exception) {
             $failed = $exception->getMessage();

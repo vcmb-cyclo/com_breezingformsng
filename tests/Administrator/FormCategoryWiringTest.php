@@ -91,4 +91,27 @@ final class FormCategoryWiringTest extends TestCase
         self::assertStringContainsString('$this->trashedCategories', $template);
         self::assertStringContainsString("option=com_categories&view=categories&extension=", $template);
     }
+
+    public function testTheTrashScreenEmptiesTheCategoriesThroughJoomla(): void
+    {
+        $controller = (string) file_get_contents(self::COMPONENT . '/src/Controller/DashboardController.php');
+        $template = (string) file_get_contents(self::COMPONENT . '/tmpl/dashboard/trash.php');
+        $start = strpos($controller, 'public function emptyCategoriesTrash()');
+
+        self::assertNotFalse($start);
+        $action = substr($controller, $start, 3000);
+        self::assertStringContainsString('$this->checkToken();', $action);
+        self::assertStringContainsString("authorise('core.delete', 'com_breezingformsng')", $action);
+        self::assertStringContainsString("createModel('Category', 'Administrator'", $action);
+        self::assertStringContainsString("Joomla.submitform('dashboard.emptyCategoriesTrash')", $template);
+    }
+
+    public function testTheTrashBadgesCountTheCategoriesToo(): void
+    {
+        $service = (string) file_get_contents(self::COMPONENT . '/src/Service/TrashInventoryService.php');
+        $start = strpos($service, 'public function getTrashedItems()');
+
+        self::assertNotFalse($start);
+        self::assertStringContainsString('$this->countTrashedCategories()', substr($service, $start, 1500));
+    }
 }
