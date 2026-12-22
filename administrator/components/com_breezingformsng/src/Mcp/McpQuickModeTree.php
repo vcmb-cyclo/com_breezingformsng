@@ -54,26 +54,50 @@ final class McpQuickModeTree
 
     /**
      * @param list<array{type: string, name: string, label: string, placeholder: string, hint: string, size: string, width: string, height: string, default_value: string, max_length: int, min: string, max: string, step: string, readonly: bool, widget: string, options: list<array{label: string, value: string, selected: bool}>, multiple: bool, checked: bool, value: string, required: bool, required_message: string, page: int, section: string, section_description: string}> $fields
+     * @param array<int, string> $pageIntros Plain-text intro of each page, by page number.
      * @return array<string, mixed>
      */
-    public function create(string $name, string $title, string $description, array $fields, string $pageIntro): array
+    public function create(string $name, string $title, string $description, array $fields, string $pageIntro, array $pageIntros = [], int $pageCount = 0): array
     {
-        $nodes = [];
+        $highest = max(1, $pageCount, ...array_map(static fn (array $field): int => $field['page'], $fields), ...array_keys($pageIntros));
+        if ($highest > 10) {
+            throw new ToolException('A form can be created with at most 10 pages.');
+        }
+        $pageIntros[1] = $pageIntros[1] ?? $pageIntro;
+        $nodesByPage = array_fill(1, $highest, []);
         $sections = [];
         foreach ($fields as $index => $field) {
             $node = $this->element($field, $index + 1);
             if ($field['section'] !== '') {
-                // Consecutive fields with the same title share one section.
-                $previous = $index > 0 ? $fields[$index - 1]['section'] : '';
+                // Consecutive fields of a page with the same title share one section.
+                $previousNodes = $nodesByPage[$field['page']];
+                $previous = $previousNodes === [] ? '' : (string) ($previousNodes[array_key_last($previousNodes)]['sectionTitle'] ?? '');
                 if (mb_strtolower($previous) !== mb_strtolower($field['section'])) {
                     $id = 'bfQuickModeSection' . (count($sections) + 1);
                     $sections[$id] = $this->section($id, $field['section'], $field['section_description']);
                 }
                 $node['section'] = array_key_last($sections);
+                $node['sectionTitle'] = $field['section'];
             }
-            $nodes[] = $node;
+            $nodesByPage[$field['page']][] = $node;
         }
-        $children = $this->nest($nodes, $sections);
+        $pages = [];
+        foreach ($nodesByPage as $number => $nodes) {
+            foreach ($nodes as $key => $node) {
+                unset($nodes[$key]['sectionTitle']);
+            }
+            $pages[] = [
+                'attributes' => [
+                    'class' => 'bfQuickModePageClass',
+                    'id' => 'bfQuickModePage' . $number,
+                    'mdata' => '{"deletable":true,"type":"page"}',
+                ],
+                'state' => 'open',
+                'data' => ['title' => trim(Text::_('COM_BREEZINGFORMSNG_PAGE')) . ' ' . $number],
+                'properties' => ['type' => 'page', 'pageNumber' => $number, 'pageIntro' => $pageIntros[$number] ?? ''],
+                'children' => $this->nest($nodes, $sections),
+            ];
+        }
 
         return [
             // The editor chooses the properties panel from the class: a node without it shows an empty panel.
@@ -100,17 +124,7 @@ final class McpQuickModeTree
                 'pagingPrevLabel' => Text::_('COM_BREEZINGFORMSNG_PROCESS_PAGEPREV'),
                 'useDefaultErrors' => true,
             ],
-            'children' => [[
-                'attributes' => [
-                    'class' => 'bfQuickModePageClass',
-                    'id' => 'bfQuickModePage1',
-                    'mdata' => '{"deletable":true,"type":"page"}',
-                ],
-                'state' => 'open',
-                'data' => ['title' => trim(Text::_('COM_BREEZINGFORMSNG_PAGE')) . ' 1'],
-                'properties' => ['type' => 'page', 'pageNumber' => 1, 'pageIntro' => $pageIntro],
-                'children' => $children,
-            ]],
+            'children' => $pages,
         ];
     }
 

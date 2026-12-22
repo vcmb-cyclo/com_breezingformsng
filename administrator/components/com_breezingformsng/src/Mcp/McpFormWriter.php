@@ -94,10 +94,33 @@ final class McpFormWriter
         $description = trim($this->stringValue($arguments['description'] ?? ''));
         $pageIntro = $this->normalizePageIntro($arguments['page_intro'] ?? '');
         $fields = $this->normalizeFields($arguments['fields'] ?? []);
+        $pageCount = $arguments['pages'] ?? 0;
+        if (!is_int($pageCount) || $pageCount < 0 || $pageCount > 10) {
+            throw new ToolException('The number of pages must be between 1 and 10.');
+        }
+        $pageIntros = [];
+        $introItems = $arguments['page_intros'] ?? [];
+        if (!is_array($introItems) || !array_is_list($introItems) || count($introItems) > 10) {
+            throw new ToolException('Page intros must be a list of at most 10 items.');
+        }
+        foreach ($introItems as $item) {
+            if (
+                !is_array($item) || !is_int($item['page'] ?? null) || $item['page'] < 1 || $item['page'] > 10
+                || !array_key_exists('intro', $item) || isset($pageIntros[$item['page']])
+            ) {
+                throw new ToolException('Each page intro must give a different page number from 1 to 10 and its intro text.');
+            }
+            $pageIntros[$item['page']] = $this->normalizePageIntro($item['intro']);
+        }
+        foreach ($fields as $field) {
+            if ($field['page'] > 10) {
+                throw new ToolException('A form can be created with at most 10 pages.');
+            }
+        }
         $warnings = [];
         $this->db->transactionStart();
         try {
-            $id = $this->quickmode->save(0, $this->quickmodeTree($name, $title, $description, $fields, $pageIntro), 0, false);
+            $id = $this->quickmode->save(0, $this->quickmodeTree($name, $title, $description, $fields, $pageIntro, $pageIntros, $pageCount), 0, false);
             $warnings = $this->codeWarnings();
             $versioned = $this->recordVersion($id);
             $this->db->transactionCommit();
@@ -1137,11 +1160,12 @@ final class McpFormWriter
     }
 
     /** @param list<array{type: string, name: string, label: string, placeholder: string, hint: string, size: string, width: string, height: string, default_value: string, max_length: int, min: string, max: string, step: string, readonly: bool, widget: string, options: list<array{label: string, value: string, selected: bool}>, multiple: bool, checked: bool, value: string, required: bool, required_message: string, page: int, section: string, section_description: string}> $fields
+     *  @param array<int, string> $pageIntros
      *  @return array<string, mixed>
      */
-    private function quickmodeTree(string $name, string $title, string $description, array $fields, string $pageIntro): array
+    private function quickmodeTree(string $name, string $title, string $description, array $fields, string $pageIntro, array $pageIntros, int $pageCount): array
     {
-        return $this->tree->create($name, $title, $description, $fields, $pageIntro);
+        return $this->tree->create($name, $title, $description, $fields, $pageIntro, $pageIntros, $pageCount);
     }
 
     /** @param array{type: string, name: string, label: string, placeholder: string, hint: string, size: string, width: string, height: string, default_value: string, max_length: int, min: string, max: string, step: string, readonly: bool, widget: string, options: list<array{label: string, value: string, selected: bool}>, multiple: bool, checked: bool, value: string, required: bool, required_message: string, page: int, section: string, section_description: string} $field

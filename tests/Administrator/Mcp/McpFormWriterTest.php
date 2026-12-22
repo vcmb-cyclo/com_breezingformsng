@@ -142,6 +142,38 @@ final class McpFormWriterTest extends TestCase
         self::assertNotContains('rollback', $this->db->log);
     }
 
+    public function testCreateBuildsSeveralPagesWithTheirIntrosAndSections(): void
+    {
+        $saved = [];
+        $this->quickmode->expects(self::once())->method('save')->willReturnCallback(
+            function (int $id, array $tree) use (&$saved): int {
+                $saved = $tree;
+
+                return 43;
+            }
+        );
+
+        $this->writer->create([
+            'name' => 'multi',
+            'title' => 'Multi',
+            'pages' => 3,
+            'page_intros' => [['page' => 2, 'intro' => 'Second page']],
+            'fields' => [
+                ['type' => 'text', 'name' => 'a', 'label' => 'A', 'section' => 'Identity'],
+                ['type' => 'text', 'name' => 'b', 'label' => 'B', 'page' => 2, 'section' => 'Identity'],
+                ['type' => 'text', 'name' => 'c', 'label' => 'C', 'page' => 2],
+            ],
+        ], McpTestDoubles::user(['core.create']));
+
+        self::assertCount(3, $saved['children']);
+        self::assertSame('bfQuickModePage2', $saved['children'][1]['attributes']['id']);
+        self::assertSame('Second page', $saved['children'][1]['properties']['pageIntro']);
+        self::assertSame([], $saved['children'][2]['children'], 'A page without field is created empty.');
+        self::assertSame('section', $saved['children'][0]['children'][0]['properties']['type']);
+        self::assertSame('section', $saved['children'][1]['children'][0]['properties']['type'], 'A section does not run over a page.');
+        self::assertSame('c', $saved['children'][1]['children'][1]['properties']['bfName']);
+    }
+
     public function testCreateRollsBackAndRethrowsWhenTheSaveFails(): void
     {
         $this->quickmode->method('save')->willThrowException(new \RuntimeException('disk full'));
