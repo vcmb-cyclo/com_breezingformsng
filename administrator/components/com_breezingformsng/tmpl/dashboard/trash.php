@@ -142,7 +142,7 @@ $trashedTotal = array_sum(array_column($trashed, 'trashed'));
         <div class="card mt-3">
             <div class="card-body p-3 p-lg-4">
                 <h3 class="h5">
-                    <?php echo Text::_('COM_BREEZINGFORMSNG_CATEGORIES'); ?> — <?php echo Text::_($list['label']); ?>
+                    <?php echo Text::_('COM_BREEZINGFORMSNG_LIST_CATEGORIES'); ?> — <?php echo Text::_($list['label']); ?>
                     <span class="badge bg-danger ms-1"><?php echo count($list['items']); ?></span>
                 </h3>
                 <div class="table-responsive">

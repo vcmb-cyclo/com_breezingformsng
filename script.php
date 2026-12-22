@@ -2869,7 +2869,7 @@ class com_breezingformsngInstallerScript implements InstallerScriptInterface
                     ],
                 ],
                 [
-                    'COM_BREEZINGFORMSNG_CATEGORIES',
+                    'COM_BREEZINGFORMSNG_LIST_CATEGORIES',
                     'breezingformsng-categories',
                     'index.php?option=com_categories&view=categories&extension=' . self::TARGET_COMPONENT,
                     [

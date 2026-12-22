@@ -73,7 +73,7 @@ final class TrashInventoryService
         $categories = $this->countTrashedCategories();
 
         if ($categories > 0) {
-            $items[] = ['label' => 'COM_BREEZINGFORMSNG_CATEGORIES', 'view' => 'categories', 'count' => $categories];
+            $items[] = ['label' => 'COM_BREEZINGFORMSNG_LIST_CATEGORIES', 'view' => 'categories', 'count' => $categories];
         }
 
         return $items;

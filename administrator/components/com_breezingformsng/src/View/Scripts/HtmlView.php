@@ -89,7 +89,7 @@ class HtmlView extends BaseHtmlView
             ->icon('fa-solid fa-arrow-left');
         $toolbar->linkButton('categories')
             ->url(Uri::base() . 'index.php?option=com_categories&view=categories&extension=com_breezingformsng.scripts')
-            ->text('COM_BREEZINGFORMSNG_CATEGORIES')
+            ->text('COM_BREEZINGFORMSNG_LIST_CATEGORIES')
             ->icon('fa-solid fa-folder');
         $user = $this->getCurrentUser();
         $this->canEdit = AreaAccess::isAllowed($user, AreaAccess::CODE);

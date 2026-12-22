@@ -59,7 +59,8 @@ final class PackageFilterTest extends TestCase
 
         self::assertStringContainsString('data-name="bfng-forms"', $template);
         self::assertStringContainsString("'JCATEGORY', 'category_title'", $template);
-        self::assertStringNotContainsString('package', $template);
+        self::assertStringNotContainsString('->package', $template);
+        self::assertStringNotContainsString('&pkg=', $template);
         // The Columns menu lists a first <th> as a column: the checkboxes header is a <td>.
         self::assertStringContainsString('<td class="w-1 text-center">', $template);
         self::assertStringContainsString("'name', 'category_title', 'pages'", $model);

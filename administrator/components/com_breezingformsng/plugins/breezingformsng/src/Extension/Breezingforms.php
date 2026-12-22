@@ -61,7 +61,7 @@ final class Breezingforms extends CMSPlugin implements SubscriberInterface
             return;
         }
 
-        $app->getLanguage()->load('com_breezingformsng', JPATH_ADMINISTRATOR);
+        $app->getLanguage()?->load('com_breezingformsng', JPATH_ADMINISTRATOR);
         (new CategoryFiler($this->getDatabase()))
             ->refileOrphans($extension, Text::_('COM_BREEZINGFORMSNG_UNCATEGORISED'));
     }

@@ -207,7 +207,7 @@ $indicatorTip = static fn (string $details): string => ' title="' . htmlspecialc
       <input type="hidden" id="jf_ordering" name="ordering" value="<?= (int) ($formOptions->ordering ?? 0); ?>">
 
       <div class="row mb-3">
-        <label class="col-sm-3 col-form-label" for="jf_catid"><?= Text::_('JCATEGORY'); ?></label>
+        <label class="col-sm-3 col-form-label" for="jf_catid"<?= $labelTip('COM_BREEZINGFORMSNG_FORMS_CATEGORY_TIP'); ?>><?= Text::_('JCATEGORY'); ?></label>
         <div class="col-sm-9">
           <select class="form-select" id="jf_catid" name="catid">
             <?= HTMLHelper::_(

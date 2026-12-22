@@ -43,7 +43,7 @@ class BreezingFormsNGComponent extends MVCComponent implements
     }
 
     /** Table the category manager counts the items of. */
-    protected function getTableNameForSection(?string $section = null)
+    protected function getTableNameForSection(?string $section = null): string
     {
         return match ($section) {
             'scripts' => 'facileforms_scripts',
@@ -52,7 +52,7 @@ class BreezingFormsNGComponent extends MVCComponent implements
         };
     }
 
-    protected function getStateColumnForSection(?string $section = null)
+    protected function getStateColumnForSection(?string $section = null): string
     {
         return 'published';
     }

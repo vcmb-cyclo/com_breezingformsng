@@ -35,16 +35,18 @@ final class FormCategory
     public function resolve(int $catid): int
     {
         $extension = self::EXTENSION;
+        $fallback = 'uncategorised';
         $query = $this->db->createQuery()
             ->select($this->db->quoteName('id'))
             ->from($this->db->quoteName('#__categories'))
             ->where($this->db->quoteName('extension') . ' = :extension')
             ->where(
                 '(' . $this->db->quoteName('id') . ' = :catid OR '
-                . $this->db->quoteName('alias') . ' = ' . $this->db->quote('uncategorised') . ')'
+                . $this->db->quoteName('alias') . ' = :fallback)'
             )
             ->bind(':extension', $extension)
-            ->bind(':catid', $catid, ParameterType::INTEGER);
+            ->bind(':catid', $catid, ParameterType::INTEGER)
+            ->bind(':fallback', $fallback);
         $found = array_map('intval', $this->db->setQuery($query)->loadColumn() ?: []);
 
         return \in_array($catid, $found, true) ? $catid : ($found[0] ?? 0);
