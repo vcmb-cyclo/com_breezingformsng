@@ -436,6 +436,9 @@ final class McpFormWriter
             if (isset($updateByName[$key])) {
                 throw new ToolException('A field can be updated only once per call.');
             }
+            if (!in_array($current[$key]['bfType'] ?? '', McpQuickModeTree::EDITABLE_TYPES, true)) {
+                throw new ToolException('Hidden fields and buttons are kept as they are and cannot be changed through MCP; edit them in the QuickMode editor.');
+            }
             unset($change['name']);
             if (array_key_exists('new_name', $change)) {
                 if (!is_string($change['new_name'])) {
@@ -656,6 +659,9 @@ final class McpFormWriter
             }
             if (isset($updateByName[$key])) {
                 throw new ToolException('A field cannot be updated and removed in the same call.');
+            }
+            if (!in_array($current[$key]['bfType'] ?? '', McpQuickModeTree::EDITABLE_TYPES, true)) {
+                throw new ToolException('Hidden fields and buttons are kept as they are and cannot be removed through MCP; edit them in the QuickMode editor.');
             }
             $removeByName[$key] = $name;
         }

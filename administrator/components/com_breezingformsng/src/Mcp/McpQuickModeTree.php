@@ -39,6 +39,12 @@ use Vcmb\Component\BreezingformsNG\Site\Service\Submission\RequiredAnswerValidat
  */
 final class McpQuickModeTree
 {
+    /** Field types the MCP editor can add, change and remove. */
+    public const EDITABLE_TYPES = ['bfTextfield', 'bfTextarea', 'bfNumberInput', 'bfSelect', 'bfRadioGroup', 'bfCheckboxGroup', 'bfCheckbox'];
+
+    /** Types kept untouched when saving: they never block the other fields of the form. */
+    public const PRESERVED_TYPES = ['bfHidden', 'bfSubmitButton'];
+
     public function __construct(
         private readonly FormOptionsModel $options,
         private readonly QuickmodeModel $quickmode,
@@ -425,7 +431,7 @@ final class McpQuickModeTree
                 if (
                     !is_string($nodeId) || isset($quickmodeIds[$nodeId])
                     || ($properties['type'] ?? null) !== 'element'
-                    || !in_array($properties['bfType'] ?? null, ['bfTextfield', 'bfTextarea', 'bfNumberInput', 'bfSelect', 'bfRadioGroup', 'bfCheckboxGroup', 'bfCheckbox'], true)
+                    || !in_array($properties['bfType'] ?? null, [...self::EDITABLE_TYPES, ...self::PRESERVED_TYPES], true)
                     || array_diff($requiredProperties, array_keys($properties)) !== []
                     || !is_array($node['children'] ?? null) || $node['children'] !== []
                 ) {

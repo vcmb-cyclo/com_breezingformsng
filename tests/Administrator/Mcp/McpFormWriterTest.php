@@ -528,6 +528,64 @@ final class McpFormWriterTest extends TestCase
         self::assertSame('turn on element message if Email is yes', $saved['properties']['toggleFields']);
     }
 
+    public function testManageFieldsKeepsHiddenFieldsAndButtonsAndEditsTheOthers(): void
+    {
+        $saved = [];
+        $this->options->method('getForm')->willReturn(self::storedForm());
+        $this->quickmode->method('getTemplateCode')->willReturn(self::templateWithHiddenAndButton());
+        $this->forms->method('checkout')->willReturn(true);
+        $this->quickmode->method('save')->willReturnCallback(
+            function (int $id, array $tree) use (&$saved): int {
+                $saved = $tree;
+
+                throw new \RuntimeException('Tree captured.');
+            }
+        );
+
+        try {
+            $this->writer->manageFields(
+                ['id' => 7, 'update' => [['name' => 'email', 'label' => 'Courriel']]],
+                McpTestDoubles::user(['core.edit'])
+            );
+            self::fail('The form was not saved.');
+        } catch (\RuntimeException $e) {
+            self::assertSame('Tree captured.', $e->getMessage());
+        }
+
+        $types = array_column(array_column($saved['children'][0]['children'], 'properties'), 'bfType');
+        self::assertContains('bfHidden', $types);
+        self::assertContains('bfSubmitButton', $types);
+    }
+
+    public function testManageFieldsRefusesToChangeAHiddenField(): void
+    {
+        $this->options->method('getForm')->willReturn(self::storedForm());
+        $this->quickmode->method('getTemplateCode')->willReturn(self::templateWithHiddenAndButton());
+        $this->quickmode->expects(self::never())->method('save');
+
+        $this->expectRefusal('Hidden fields and buttons');
+        $this->writer->manageFields(
+            ['id' => 7, 'update' => [['name' => 'secret', 'label' => 'X']]],
+            McpTestDoubles::user(['core.edit'])
+        );
+    }
+
+    private static function templateWithHiddenAndButton(): string
+    {
+        $tree = json_decode(self::quickmodeTemplate(), true, 512, JSON_THROW_ON_ERROR);
+        foreach (['bfHidden' => ['secret', 12], 'bfSubmitButton' => ['send', 13]] as $type => [$name, $dbId]) {
+            $node = $tree['children'][0]['children'][0];
+            $node['attributes']['id'] = 'bfQuickModeElement' . $dbId . '_' . $name;
+            $node['properties']['bfType'] = $type;
+            $node['properties']['bfName'] = $name;
+            $node['properties']['dbId'] = $dbId;
+            $node['properties']['orderNumber'] = $dbId;
+            $tree['children'][0]['children'][] = $node;
+        }
+
+        return json_encode($tree, JSON_THROW_ON_ERROR);
+    }
+
     private static function templateWithVisibility(): string
     {
         $tree = json_decode(self::quickmodeTemplate(), true, 512, JSON_THROW_ON_ERROR);
