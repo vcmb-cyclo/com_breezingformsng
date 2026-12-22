@@ -555,6 +555,8 @@ final class McpFormWriterTest extends TestCase
         $types = array_column(array_column($saved['children'][0]['children'], 'properties'), 'bfType');
         self::assertContains('bfHidden', $types);
         self::assertContains('bfSubmitButton', $types);
+        self::assertContains('bfCalendar', $types);
+        self::assertContains('bfFile', $types);
     }
 
     public function testManageFieldsRefusesToChangeTheValueOfAHiddenField(): void
@@ -605,13 +607,17 @@ final class McpFormWriterTest extends TestCase
     private static function templateWithHiddenAndButton(): string
     {
         $tree = json_decode(self::quickmodeTemplate(), true, 512, JSON_THROW_ON_ERROR);
-        foreach (['bfHidden' => ['secret', 12], 'bfSubmitButton' => ['send', 13]] as $type => [$name, $dbId]) {
+        foreach (['bfHidden' => ['secret', 12], 'bfSubmitButton' => ['send', 13], 'bfCalendar' => ['day', 14], 'bfFile' => ['upload', 15]] as $type => [$name, $dbId]) {
             $node = $tree['children'][0]['children'][0];
             $node['attributes']['id'] = 'bfQuickModeElement' . $dbId . '_' . $name;
             $node['properties']['bfType'] = $type;
             $node['properties']['bfName'] = $name;
             $node['properties']['dbId'] = $dbId;
             $node['properties']['orderNumber'] = $dbId;
+            if ($type === 'bfFile') {
+                // An upload field has no value property.
+                unset($node['properties']['value']);
+            }
             $tree['children'][0]['children'][] = $node;
         }
 

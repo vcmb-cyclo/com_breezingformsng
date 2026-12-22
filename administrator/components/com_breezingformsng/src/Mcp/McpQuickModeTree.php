@@ -43,7 +43,7 @@ final class McpQuickModeTree
     public const EDITABLE_TYPES = ['bfTextfield', 'bfTextarea', 'bfNumberInput', 'bfSelect', 'bfRadioGroup', 'bfCheckboxGroup', 'bfCheckbox'];
 
     /** Types kept untouched when saving: they never block the other fields of the form. */
-    public const PRESERVED_TYPES = ['bfHidden', 'bfSubmitButton'];
+    public const PRESERVED_TYPES = ['bfHidden', 'bfSubmitButton', 'bfCalendar', 'bfCalendarResponsive', 'bfFile'];
 
     public function __construct(
         private readonly FormOptionsModel $options,
@@ -424,7 +424,7 @@ final class McpQuickModeTree
                 }
                 $nodeId = $node['attributes']['id'] ?? null;
                 $requiredProperties = [
-                    'type', 'bfType', 'value', 'label', 'bfName', 'orderNumber', 'tabIndex', 'logging',
+                    'type', 'bfType', 'label', 'bfName', 'orderNumber', 'tabIndex', 'logging',
                     'validationId', 'validationCode', 'validationMessage', 'validationFunctionName', 'validationCondition',
                     'initId', 'initCode', 'initFunctionName', 'initCondition', 'actionId', 'actionFunctionName', 'dbId',
                 ];
@@ -433,6 +433,7 @@ final class McpQuickModeTree
                     || ($properties['type'] ?? null) !== 'element'
                     || !in_array($properties['bfType'] ?? null, [...self::EDITABLE_TYPES, ...self::PRESERVED_TYPES], true)
                     || array_diff($requiredProperties, array_keys($properties)) !== []
+                    || (in_array($properties['bfType'], self::EDITABLE_TYPES, true) && !array_key_exists('value', $properties))
                     || !is_array($node['children'] ?? null) || $node['children'] !== []
                 ) {
                     throw new ToolException('This form contains an unsupported field or nested structure the MCP field editor cannot safely preserve.');
@@ -442,8 +443,9 @@ final class McpQuickModeTree
                 if (
                     $dbId <= 0 || isset($elementIds[$dbId]) || $fieldName === '' || mb_strlen($fieldName) > 255
                     || preg_match('/[\x00-\x1F\x7F]/u', $fieldName)
-                    || !(is_string($properties['value'])
-                        || ($properties['bfType'] === 'bfNumberInput' && (is_int($properties['value']) || is_float($properties['value']))))
+                    || (in_array($properties['bfType'], self::EDITABLE_TYPES, true)
+                        && !(is_string($properties['value'])
+                            || ($properties['bfType'] === 'bfNumberInput' && (is_int($properties['value']) || is_float($properties['value'])))))
                     || !is_string($properties['label'])
                     || mb_strlen($properties['label']) > 255
                     || mb_strlen($this->input->stringValue($properties['placeholder'] ?? '')) > 255
