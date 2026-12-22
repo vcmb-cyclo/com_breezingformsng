@@ -583,7 +583,10 @@ final class PackageTransferModel extends BaseDatabaseModel
 
         // After the commit: the category tree locks its table, which would end the transaction.
         try {
-            (new CategoryFiler($db))->fileByPackage(Text::_('COM_BREEZINGFORMSNG_UNCATEGORISED'));
+            (new CategoryFiler($db))->fileByPackage(
+                Text::_('COM_BREEZINGFORMSNG_UNCATEGORISED'),
+                Text::_('COM_BREEZINGFORMSNG_STANDARD_LIBRARY_CATEGORY')
+            );
         } catch (\Throwable $exception) {
             // The import is saved: the next update files what is left.
             Log::add(

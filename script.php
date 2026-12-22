@@ -2804,10 +2804,18 @@ class com_breezingformsngInstallerScript implements InstallerScriptInterface
         try {
             require_once JPATH_ADMINISTRATOR . '/components/' . self::TARGET_COMPONENT
                 . '/src/Service/Categories/CategoryFiler.php';
+            // Names are stored: take the administrator language of the site, not the one of the installer (en-GB in CLI).
+            $language = Factory::getContainer()->get(\Joomla\CMS\Language\LanguageFactoryInterface::class)
+                ->createLanguage((string) \Joomla\CMS\Component\ComponentHelper::getParams('com_languages')
+                    ->get('administrator', 'en-GB'));
             // The strings of the version being installed are not loaded yet: without this the key would be stored.
-            Factory::getApplication()->getLanguage()->load(self::TARGET_COMPONENT, JPATH_ADMINISTRATOR, null, true);
+            $language->load(self::TARGET_COMPONENT, JPATH_ADMINISTRATOR, null, true)
+                || $language->load(self::TARGET_COMPONENT, JPATH_ADMINISTRATOR . '/components/' . self::TARGET_COMPONENT);
             (new \Vcmb\Component\BreezingformsNG\Administrator\Service\Categories\CategoryFiler(self::getDatabase()))
-                ->fileByPackage(Text::_('COM_BREEZINGFORMSNG_UNCATEGORISED'));
+                ->fileByPackage(
+                    $language->_('COM_BREEZINGFORMSNG_UNCATEGORISED'),
+                    $language->_('COM_BREEZINGFORMSNG_STANDARD_LIBRARY_CATEGORY')
+                );
         } catch (\Throwable $e) {
             $this->log('Unable to file the items under categories: ' . $e->getMessage(), Log::WARNING);
         }

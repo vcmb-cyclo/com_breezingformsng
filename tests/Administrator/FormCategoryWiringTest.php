@@ -114,4 +114,12 @@ final class FormCategoryWiringTest extends TestCase
         self::assertNotFalse($start);
         self::assertStringContainsString('$this->countTrashedCategories()', substr($service, $start, 1500));
     }
+
+    public function testTheInstallerNamesTheCategoriesInTheAdministratorLanguage(): void
+    {
+        $installer = (string) file_get_contents(__DIR__ . '/../../script.php');
+
+        self::assertStringContainsString("->get('administrator', 'en-GB')", $installer);
+        self::assertStringContainsString("\$language->_('COM_BREEZINGFORMSNG_STANDARD_LIBRARY_CATEGORY')", $installer);
+    }
 }

@@ -34,6 +34,9 @@ final class CategoryFiler
         'com_breezingformsng.pieces' => '#__facileforms_pieces',
     ];
 
+    /** Package identifier of the standard library. */
+    private const STANDARD_PACKAGE = 'FF';
+
     public function __construct(private readonly DatabaseInterface $db)
     {
     }
@@ -41,9 +44,10 @@ final class CategoryFiler
     /**
      * Files the items that have no category yet under the category of their
      * package, named after the package title, or its identifier when it has
-     * none. Items of no package go to "Uncategorised".
+     * none. Items of no package go to "Uncategorised". The package of the
+     * standard library carries a file name as title: it gets its own.
      */
-    public function fileByPackage(string $uncategorisedTitle): void
+    public function fileByPackage(string $uncategorisedTitle, string $standardLibraryTitle): void
     {
         $db = $this->db;
 
@@ -65,7 +69,9 @@ final class CategoryFiler
                         ->from($db->quoteName('#__facileforms_packages'))
                         ->where($db->quoteName('id') . ' = :id')
                         ->bind(':id', $package);
-                    $title = trim((string) $db->setQuery($query)->loadResult());
+                    $title = $package === self::STANDARD_PACKAGE
+                        ? $standardLibraryTitle
+                        : trim((string) $db->setQuery($query)->loadResult());
                     // The alias comes from the identifier: renaming the category does not duplicate it.
                     $category = $this->findOrCreate(
                         $extension,
