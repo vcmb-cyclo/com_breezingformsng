@@ -77,7 +77,7 @@ final class McpFormWriterTest extends TestCase
     public static function badFieldsProvider(): iterable
     {
         yield 'name starting with a digit' => [[['type' => 'text', 'name' => '1bad', 'label' => 'L']], 'Field names must start'];
-        yield 'unknown type' => [[['type' => 'file', 'name' => 'up', 'label' => 'L']], 'Supported field types'];
+        yield 'unknown type' => [[['type' => 'password', 'name' => 'up', 'label' => 'L']], 'Supported field types'];
         yield 'markup in the label' => [[['type' => 'text', 'name' => 'a', 'label' => '<b>L</b>']], 'plain text'];
         yield 'duplicate names' => [[
             ['type' => 'text', 'name' => 'a', 'label' => 'L'],
@@ -202,23 +202,23 @@ final class McpFormWriterTest extends TestCase
         self::assertSame('Sign here', $properties[3]['hint']);
     }
 
-    /** @return iterable<string, array{array<string, mixed>}> */
+    /** @return iterable<string, array{array<string, mixed>, string}> */
     public static function badSimpleFields(): iterable
     {
-        yield 'executable extension' => [['type' => 'file', 'name' => 'f', 'label' => 'F', 'allowed_extensions' => 'pdf,php']];
-        yield 'svg extension' => [['type' => 'file', 'name' => 'f', 'label' => 'F', 'allowed_extensions' => 'svg']];
-        yield 'extensions on a calendar' => [['type' => 'calendar', 'name' => 'c', 'label' => 'C', 'allowed_extensions' => 'pdf']];
-        yield 'required calendar' => [['type' => 'calendar', 'name' => 'c', 'label' => 'C', 'required' => true]];
-        yield 'placeholder on a signature' => [['type' => 'signature', 'name' => 's', 'label' => 'S', 'placeholder' => 'x']];
+        yield 'executable extension' => [['type' => 'file', 'name' => 'f', 'label' => 'F', 'allowed_extensions' => 'pdf,php'], 'is not allowed through MCP'];
+        yield 'svg extension' => [['type' => 'file', 'name' => 'f', 'label' => 'F', 'allowed_extensions' => 'svg'], 'is not allowed through MCP'];
+        yield 'extensions on a calendar' => [['type' => 'calendar', 'name' => 'c', 'label' => 'C', 'allowed_extensions' => 'pdf'], 'Only file fields support allowed extensions'];
+        yield 'required calendar' => [['type' => 'calendar', 'name' => 'c', 'label' => 'C', 'required' => true], 'can use the required setting'];
+        yield 'placeholder on a signature' => [['type' => 'signature', 'name' => 's', 'label' => 'S', 'placeholder' => 'x'], 'do not support a placeholder'];
     }
 
     /** @param array<string, mixed> $field */
     #[DataProvider('badSimpleFields')]
-    public function testCreateRefusesBadCalendarFileSeparatorAndSignatureSettings(array $field): void
+    public function testCreateRefusesBadCalendarFileSeparatorAndSignatureSettings(array $field, string $message): void
     {
         $this->quickmode->expects(self::never())->method('save');
 
-        $this->expectRefusal('');
+        $this->expectRefusal($message);
         $this->writer->create(['name' => 'simple', 'title' => 'Simple', 'fields' => [$field]], McpTestDoubles::user(['core.create']));
     }
 
