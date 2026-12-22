@@ -129,4 +129,25 @@ final class FormCategoryWiringTest extends TestCase
 
         self::assertStringContainsString("isset(\$input->get('filter', [], 'array')['category_id'])", $controller);
     }
+
+    public function testTheExportOffersAShortcutToTickAWholeCategory(): void
+    {
+        $model = (string) file_get_contents(self::COMPONENT . '/src/Model/PackageTransferModel.php');
+        $layout = (string) file_get_contents(self::COMPONENT . '/layouts/packages/item-lists.php');
+        $script = (string) file_get_contents(self::ROOT . '/media/com_breezingformsng/js/admin/package-update.js');
+
+        self::assertStringContainsString('public function getExportCategories(): array', $model);
+        self::assertStringContainsString('data-bf-category', $layout);
+        self::assertStringContainsString('data-bf-catid="<?= (int) $row[\'catid\']; ?>"', $layout);
+        self::assertStringContainsString("section.querySelector('[data-bf-category]')", $script);
+        self::assertStringContainsString("getAttribute('data-bf-catid')", $script);
+    }
+
+    public function testAScriptOrPieceWithoutACategoryShowsTheDefaultOne(): void
+    {
+        $model = (string) file_get_contents(self::COMPONENT . '/src/Model/PackageItemModel.php');
+
+        self::assertStringContainsString('public function getItem($pk = null)', $model);
+        self::assertStringContainsString("'com_breezingformsng.' . $this->getName() . 's'", $model);
+    }
 }

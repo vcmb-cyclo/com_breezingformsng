@@ -18,23 +18,25 @@ use Joomla\Database\DatabaseInterface;
 use Joomla\Database\ParameterType;
 
 /**
- * The Joomla category a form is filed under.
+ * The Joomla category a form, a script or a piece is filed under.
  */
 final class FormCategory
 {
     public const EXTENSION = 'com_breezingformsng';
 
-    public function __construct(private readonly DatabaseInterface $db)
-    {
+    public function __construct(
+        private readonly DatabaseInterface $db,
+        private readonly string $extension = self::EXTENSION
+    ) {
     }
 
     /**
-     * The requested category when it is one of the forms, else the default
+     * The requested category when it is one of the list, else the default
      * one; 0 when the site has none.
      */
     public function resolve(int $catid): int
     {
-        $extension = self::EXTENSION;
+        $extension = $this->extension;
         $fallback = 'uncategorised';
         $query = $this->db->createQuery()
             ->select($this->db->quoteName('id'))

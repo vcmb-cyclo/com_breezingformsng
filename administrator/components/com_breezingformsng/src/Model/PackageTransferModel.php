@@ -1130,11 +1130,59 @@ final class PackageTransferModel extends BaseDatabaseModel
     public function getExportChoices(): array
     {
         return [
-            "forms" => $this->withIntegratorRuleCounts($this->loadChoices("#__facileforms_forms", true)),
-            "scripts" => $this->loadChoices("#__facileforms_scripts", true),
-            "pieces" => $this->loadChoices("#__facileforms_pieces", true),
+            "forms" => $this->withIntegratorRuleCounts($this->loadChoices("#__facileforms_forms", true, true)),
+            "scripts" => $this->loadChoices("#__facileforms_scripts", true, true),
+            "pieces" => $this->loadChoices("#__facileforms_pieces", true, true),
             "menus" => $this->loadChoices("#__facileforms_compmenus"),
         ];
+    }
+
+    /**
+     * The categories of the forms, scripts and pieces, for the selection shortcut of the export:
+     * each with the ids of its sub-categories, to tick the items filed under them too.
+     *
+     * @return array<string, list<array{id: int, title: string, level: int, ids: list<int>}>>
+     */
+    public function getExportCategories(): array
+    {
+        $db = $this->getDatabase();
+        $extensions = [
+            'forms' => 'com_breezingformsng',
+            'scripts' => 'com_breezingformsng.scripts',
+            'pieces' => 'com_breezingformsng.pieces',
+        ];
+        $result = [];
+
+        foreach ($extensions as $section => $extension) {
+            $query = $db->createQuery()
+                ->select($db->quoteName(['id', 'title', 'level', 'lft', 'rgt']))
+                ->from($db->quoteName('#__categories'))
+                ->where($db->quoteName('extension') . ' = :extension')
+                ->where($db->quoteName('published') . ' >= 0')
+                ->order($db->quoteName('lft'))
+                ->bind(':extension', $extension);
+            $rows = $db->setQuery($query)->loadAssocList() ?: [];
+            $result[$section] = [];
+
+            foreach ($rows as $row) {
+                $ids = [];
+
+                foreach ($rows as $other) {
+                    if ((int) $other['lft'] >= (int) $row['lft'] && (int) $other['rgt'] <= (int) $row['rgt']) {
+                        $ids[] = (int) $other['id'];
+                    }
+                }
+
+                $result[$section][] = [
+                    'id' => (int) $row['id'],
+                    'title' => (string) $row['title'],
+                    'level' => (int) $row['level'],
+                    'ids' => $ids,
+                ];
+            }
+        }
+
+        return $result;
     }
 
     /**
@@ -1512,11 +1560,11 @@ final class PackageTransferModel extends BaseDatabaseModel
     /**
      * @return list<array<string, mixed>>
      */
-    private function loadChoices(string $table, bool $withoutTrashed = false): array
+    private function loadChoices(string $table, bool $withoutTrashed = false, bool $withCategory = false): array
     {
         $db = $this->getDatabase();
         $query = $db->createQuery()
-            ->select($db->quoteName(["id", "package", "name", "title"]))
+            ->select($db->quoteName($withCategory ? ["id", "package", "name", "title", "catid"] : ["id", "package", "name", "title"]))
             ->from($db->quoteName($table))
             ->order([$db->quoteName("package"), $db->quoteName("name"), $db->quoteName("id")]);
 

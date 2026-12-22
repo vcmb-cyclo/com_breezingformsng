@@ -121,6 +121,11 @@ namespace Joomla\CMS\MVC\Model {
         /** @var list<string> */
         private array $errors = [];
 
+        public function getItem($pk = null)
+        {
+            return false;
+        }
+
         public function save($data)
         {
             \Fixture\History::$events[] = 'saved:' . ($data['name'] ?? '');
