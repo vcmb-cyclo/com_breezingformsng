@@ -25,7 +25,7 @@ $canManageCheckin = $user->authorise('core.manage', 'com_checkin');
 ?>
 <form action="<?= Route::_('index.php?option=com_breezingformsng&view=menus'); ?>" method="post" name="adminForm" id="adminForm" class="bf-list-filters">
   <div id="j-main-container" class="j-main-container">
-    <?= LayoutHelper::render('joomla.searchtools.default', ['view' => $this, 'options' => ['selectorFieldName' => 'package']]); ?>
+    <?= LayoutHelper::render('joomla.searchtools.default', ['view' => $this]); ?>
 
     <?php if ($this->items === []): ?>
       <div class="alert alert-info">
@@ -42,7 +42,6 @@ $canManageCheckin = $user->authorise('core.manage', 'com_checkin');
             <th scope="col"><?= Text::_('COM_BREEZINGFORMSNG_MENUS_TITLE'); ?></th>
             <th scope="col"><?= Text::_('COM_BREEZINGFORMSNG_MENUS_NAME'); ?></th>
             <th scope="col"><?= Text::_('COM_BREEZINGFORMSNG_MENUS_PARENT'); ?></th>
-            <th scope="col" class="d-none"><?= Text::_('COM_BREEZINGFORMSNG_MENUS_PACKAGE'); ?></th>
             <th scope="col" class="w-10 text-center"><?= Text::_('JORDER'); ?></th>
           </tr>
         </thead>
@@ -66,7 +65,6 @@ $canManageCheckin = $user->authorise('core.manage', 'com_checkin');
               </th>
               <td><?= $this->escape((string) $row->name); ?></td>
               <td><?= (int) $row->parent > 0 ? $this->escape((string) $row->parent_title) : '—'; ?></td>
-              <td class="d-none"><?= $this->escape((string) $row->package); ?></td>
               <td class="text-center">
                 <?php if ($this->canEditState): ?>
                   <button type="button" class="btn btn-sm btn-link p-0"

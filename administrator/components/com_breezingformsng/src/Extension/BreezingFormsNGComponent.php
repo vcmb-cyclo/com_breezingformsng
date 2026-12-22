@@ -9,6 +9,8 @@ namespace Vcmb\Component\BreezingformsNG\Administrator\Extension;
 
 \defined('_JEXEC') or die;
 
+use Joomla\CMS\Categories\CategoryServiceInterface;
+use Joomla\CMS\Categories\CategoryServiceTrait;
 use Joomla\CMS\Component\Router\RouterServiceInterface;
 use Joomla\CMS\Component\Router\RouterServiceTrait;
 use Joomla\CMS\Extension\BootableExtensionInterface;
@@ -17,8 +19,12 @@ use Joomla\CMS\Log\Log;
 use Psr\Container\ContainerInterface;
 use Vcmb\Component\BreezingformsNG\Site\Service\EngineDispatcher;
 
-class BreezingFormsNGComponent extends MVCComponent implements RouterServiceInterface, BootableExtensionInterface
+class BreezingFormsNGComponent extends MVCComponent implements
+    RouterServiceInterface,
+    BootableExtensionInterface,
+    CategoryServiceInterface
 {
+    use CategoryServiceTrait;
     use RouterServiceTrait;
 
     private EngineDispatcher $engineDispatcher;
@@ -34,6 +40,21 @@ class BreezingFormsNGComponent extends MVCComponent implements RouterServiceInte
             Log::ALL & ~Log::DEBUG,
             ['com_breezingformsng']
         );
+    }
+
+    /** Table the category manager counts the items of. */
+    protected function getTableNameForSection(?string $section = null)
+    {
+        return match ($section) {
+            'scripts' => 'facileforms_scripts',
+            'pieces' => 'facileforms_pieces',
+            default => 'facileforms_forms',
+        };
+    }
+
+    protected function getStateColumnForSection(?string $section = null)
+    {
+        return 'published';
     }
 
     public function getEngineDispatcher(): EngineDispatcher

@@ -25,7 +25,7 @@ class MenusModel extends ListModel
      */
     public function __construct($config = [], ?MVCFactoryInterface $factory = null)
     {
-        $config['filter_fields'] ??= ['package', 'published'];
+        $config['filter_fields'] ??= ['published'];
 
         parent::__construct($config, $factory);
     }
@@ -33,7 +33,6 @@ class MenusModel extends ListModel
     protected function getStoreId($id = '')
     {
         $id .= ':' . $this->getState('filter.search');
-        $id .= ':' . $this->getState('filter.package');
         $id .= ':' . $this->getState('filter.published');
 
         return parent::getStoreId($id);
@@ -65,8 +64,6 @@ class MenusModel extends ListModel
                 $db->quoteName('editor.id') . ' = ' . $db->quoteName('menus.checked_out')
             )
             ->order([$db->quoteName('menus.parent') . ' ASC', $db->quoteName('menus.ordering') . ' ASC']);
-
-        PackageFilter::apply($db, $query, 'menus.package', (string) $this->getState('filter.package'));
 
         $published = (string) $this->getState('filter.published');
 

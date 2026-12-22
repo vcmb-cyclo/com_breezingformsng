@@ -39,6 +39,14 @@
 			<option value="Form Submitted">COM_BREEZINGFORMSNG_SCRIPTS_FORMSUBMIT</option>
 		</field>
 		<field
+			name="catid"
+			type="category"
+			extension="com_breezingformsng.scripts"
+			label="JCATEGORY"
+			filter="integer"
+			validate="options"
+		/>
+		<field
 			name="package"
 			type="text"
 			label="COM_BREEZINGFORMSNG_SCRIPTS_PACKAGE"

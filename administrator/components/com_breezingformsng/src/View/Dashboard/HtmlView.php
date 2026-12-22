@@ -58,6 +58,8 @@ class HtmlView extends BaseHtmlView
     public array $recordInventory = [];
     /** @var list<array{view: string, label: string, count: int, items: list<array{id: int, title: string, name: string}>}> */
     public array $trashedItems = [];
+    /** @var list<array{extension: string, label: string, items: list<array{id: int, title: string}>}> */
+    public array $trashedCategories = [];
     /** @var array<string, bool> Who may empty the trash of which type. */
     public array $canEmpty = [];
     public bool $canRepair = false;
@@ -233,6 +235,7 @@ class HtmlView extends BaseHtmlView
             $database = Factory::getContainer()->get(DatabaseInterface::class);
             $this->recordInventory = (new RecordInventoryService($database))->getInventory();
             $this->trashedItems = (new TrashInventoryService($database))->getTrashedByType();
+            $this->trashedCategories = (new TrashInventoryService($database))->getTrashedCategories();
             $canDelete = $user->authorise('core.delete', 'com_breezingformsng');
             $canCode = AreaAccess::isAllowed($user, AreaAccess::CODE);
             $this->canEmpty = [

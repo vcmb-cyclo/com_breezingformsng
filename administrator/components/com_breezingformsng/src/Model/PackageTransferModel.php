@@ -9,6 +9,7 @@ namespace Vcmb\Component\BreezingformsNG\Administrator\Model;
 
 \defined('_JEXEC') or die;
 
+use Vcmb\Component\BreezingformsNG\Administrator\Service\Categories\CategoryFiler;
 use Joomla\CMS\Date\Date;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Log\Log;
@@ -578,6 +579,18 @@ final class PackageTransferModel extends BaseDatabaseModel
         } catch (\Throwable $exception) {
             $db->transactionRollback();
             throw $exception;
+        }
+
+        // After the commit: the category tree locks its table, which would end the transaction.
+        try {
+            (new CategoryFiler($db))->fileByPackage(Text::_('COM_BREEZINGFORMSNG_UNCATEGORISED'));
+        } catch (\Throwable $exception) {
+            // The import is saved: the next update files what is left.
+            Log::add(
+                'Package import: unable to file the items under categories: ' . $exception->getMessage(),
+                Log::WARNING,
+                'com_breezingformsng'
+            );
         }
 
         // Files cannot be rolled back: they are written once the database import is saved.
@@ -1534,7 +1547,11 @@ final class PackageTransferModel extends BaseDatabaseModel
             $query->where($db->quoteName('published') . ' >= 0');
         }
 
-        return $this->assocRows($db->setQuery($query)->loadAssocList());
+        // Category ids belong to one site: they never travel in a package file.
+        return array_map(
+            fn(array $row): array => $this->without($row, ['catid']),
+            $this->assocRows($db->setQuery($query)->loadAssocList())
+        );
     }
 
     /**
@@ -1954,7 +1971,7 @@ final class PackageTransferModel extends BaseDatabaseModel
     private function prepareFormData(array $source, string $package, array $scriptIds, array $pieceIds): array
     {
         // The version number belongs to the form of this site, not to the package.
-        $data = $this->only($source, $this->tableColumns('#__facileforms_forms'), ['id', 'created', 'created_by', 'modified', 'modified_by', 'version']);
+        $data = $this->only($source, $this->tableColumns('#__facileforms_forms'), ['id', 'catid', 'created', 'created_by', 'modified', 'modified_by', 'version']);
         $data['package'] = $package;
         // Without the permission to write code, the form keeps the code it has, or none when it is new.
         if (!$this->mayWriteCode) {
@@ -2048,7 +2065,11 @@ final class PackageTransferModel extends BaseDatabaseModel
             $query->where($db->quoteName('published') . ' >= 0');
         }
 
-        return $this->assocRows($db->setQuery($query)->loadAssocList());
+        // Category ids belong to one site: they never travel in a package file.
+        return array_map(
+            fn(array $row): array => $this->without($row, ['catid']),
+            $this->assocRows($db->setQuery($query)->loadAssocList())
+        );
     }
 
     /**
@@ -2683,7 +2704,7 @@ final class PackageTransferModel extends BaseDatabaseModel
             return $values;
         };
         $db = $this->getDatabase();
-        $kept = ['id', 'form', 'package', 'checked_out', 'checked_out_time', 'created', 'created_by', 'modified', 'modified_by', 'version', 'ordering'];
+        $kept = ['id', 'form', 'package', 'catid', 'checked_out', 'checked_out_time', 'created', 'created_by', 'modified', 'modified_by', 'version', 'ordering'];
         $formBlanks = $blanks($db->getTableColumns('#__facileforms_forms'), $kept);
         $elementBlanks = $blanks($db->getTableColumns('#__facileforms_elements'), $kept);
         $menuBlanks = $blanks($db->getTableColumns('#__facileforms_compmenus'), [...$kept, 'parent']);

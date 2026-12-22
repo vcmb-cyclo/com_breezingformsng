@@ -25,7 +25,6 @@ use Joomla\Database\DatabaseInterface;
 use Vcmb\Component\BreezingformsNG\Administrator\Helper\HelpButton;
 use Vcmb\Component\BreezingformsNG\Administrator\Model\FormsModel;
 use Vcmb\Component\BreezingformsNG\Administrator\Model\LegacyConversionModel;
-use Vcmb\Component\BreezingformsNG\Administrator\Model\PackageFilter;
 use Vcmb\Component\BreezingformsNG\Administrator\Service\AuditUserNames;
 
 class HtmlView extends \Vcmb\Component\BreezingformsNG\Administrator\View\BreezingformsNG\HtmlView
@@ -37,7 +36,6 @@ class HtmlView extends \Vcmb\Component\BreezingformsNG\Administrator\View\Breezi
     public ?Form $filterForm = null;
     /** @var array<string, mixed> */
     public array $activeFilters = [];
-    public string $pkg = '';
     /** @var array{id: int, title: string, convertible: bool, blockers: list<array{reason: string, id: int, name: string, type: string}>}|null */
     public ?array $conversionReport = null;
     /** @var array<string, string> Names of the creators and last editors, by stored value */
@@ -140,8 +138,6 @@ class HtmlView extends \Vcmb\Component\BreezingformsNG\Administrator\View\Breezi
         $this->state = $model->getState();
         $this->filterForm = $model->getFilterForm();
         $this->activeFilters = $model->getActiveFilters();
-        $filterPackage = (string) $this->state->get('filter.package');
-        $this->pkg = PackageFilter::selectedPackage($filterPackage);
 
         ToolbarHelper::addNew('forms.edit');
         ToolbarHelper::custom('forms.copy', 'copy', '', 'JLIB_HTML_BATCH_COPY', true);

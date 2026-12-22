@@ -28,7 +28,7 @@ abstract class PackageListModel extends ListModel implements ListPositionInterfa
     abstract protected function getTableName(): string;
 
     private const SORTS = [
-        'id', 'package', 'title', 'name', 'type', 'description', 'created', 'created_by', 'modified', 'modified_by',
+        'id', 'category_title', 'title', 'name', 'type', 'description', 'created', 'created_by', 'modified', 'modified_by',
         'published',
     ];
 
@@ -37,7 +37,7 @@ abstract class PackageListModel extends ListModel implements ListPositionInterfa
      */
     public function __construct($config = [], ?MVCFactoryInterface $factory = null)
     {
-        $config['filter_fields'] ??= self::SORTS;
+        $config['filter_fields'] ??= [...self::SORTS, 'category_id'];
 
         parent::__construct($config, $factory);
     }
@@ -45,10 +45,6 @@ abstract class PackageListModel extends ListModel implements ListPositionInterfa
     protected function populateState($ordering = 'name', $direction = 'ASC')
     {
         parent::populateState($ordering, $direction);
-
-        // The package is the selector of the search tools, out of the filter
-        // group, as the client of the Joomla modules list.
-        $this->setState('filter.package', $this->getUserStateFromRequest($this->context . '.package', 'package', '', 'string'));
     }
 
     protected function getPositionIdColumn(): string
@@ -59,7 +55,7 @@ abstract class PackageListModel extends ListModel implements ListPositionInterfa
     protected function getStoreId($id = '')
     {
         $id .= ':' . $this->getState('filter.search');
-        $id .= ':' . $this->getState('filter.package');
+        $id .= ':' . $this->getState('filter.category_id');
         $id .= ':' . $this->getState('filter.published');
 
         return parent::getStoreId($id);
@@ -74,13 +70,33 @@ abstract class PackageListModel extends ListModel implements ListPositionInterfa
             ->where($db->quoteName('editor.id') . ' = ' . $db->quoteName($this->getTableName() . '.checked_out'));
         $query = $db->createQuery()
             ->select($db->quoteName([
-                'id', 'package', 'title', 'name', 'type', 'description', 'created', 'created_by', 'modified',
+                'id', 'title', 'name', 'type', 'description', 'created', 'created_by', 'modified',
                 'modified_by', 'published', 'checked_out', 'checked_out_time',
             ]))
             ->select('(' . $editor . ') AS ' . $db->quoteName('editor'))
+            // Sub-queries keep the unqualified columns of the item unambiguous.
+            ->select('(' . $db->createQuery()
+                ->select($db->quoteName('category.title'))
+                ->from($db->quoteName('#__categories', 'category'))
+                ->where($db->quoteName('category.id') . ' = ' . $db->quoteName($this->getTableName() . '.catid'))
+                . ') AS ' . $db->quoteName('category_title'))
             ->from($db->quoteName($this->getTableName()));
 
-        PackageFilter::apply($db, $query, 'package', (string) $this->getState('filter.package'));
+        $category = (int) $this->getState('filter.category_id');
+
+        if ($category > 0) {
+            // The chosen category and everything under it.
+            $branch = $db->createQuery()
+                ->select($db->quoteName('child.id'))
+                ->from($db->quoteName('#__categories', 'child'))
+                ->from($db->quoteName('#__categories', 'parent'))
+                ->where($db->quoteName('parent.id') . ' = :category')
+                ->where($db->quoteName('child.extension') . ' = ' . $db->quoteName('parent.extension'))
+                ->where($db->quoteName('child.lft') . ' >= ' . $db->quoteName('parent.lft'))
+                ->where($db->quoteName('child.rgt') . ' <= ' . $db->quoteName('parent.rgt'));
+            $query->where($db->quoteName('catid') . ' IN (' . $branch . ')')
+                ->bind(':category', $category, ParameterType::INTEGER);
+        }
 
         $published = (string) $this->getState('filter.published');
 

@@ -47,7 +47,7 @@ final class FormsListSortTest extends TestCase
             '<td class="text-nowrap"><?= $date($form->modified ?? null); ?></td>',
             $template
         );
-        self::assertSame(4, substr_count($template, '<th class="d-none'));
+        self::assertSame(3, substr_count($template, '<th class="d-none'));
         // Creation first, then modification.
         self::assertMatchesRegularExpression(
             "/'created', .*'created_by', .*'modified', .*'modified_by', /s",

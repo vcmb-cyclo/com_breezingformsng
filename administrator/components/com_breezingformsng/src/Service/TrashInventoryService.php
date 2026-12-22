@@ -33,6 +33,13 @@ final class TrashInventoryService
         'COM_BREEZINGFORMSNG_INTEGRATOR' => ['#__facileforms_integrator_rules', 'integrator'],
     ];
 
+    /** Category extension => [language key of the list it files, items]. */
+    private const CATEGORY_LISTS = [
+        'com_breezingformsng' => 'COM_BREEZINGFORMSNG_MANAGEFORMS',
+        'com_breezingformsng.scripts' => 'COM_BREEZINGFORMSNG_MANAGESCRIPTS',
+        'com_breezingformsng.pieces' => 'COM_BREEZINGFORMSNG_MANAGEPIECES',
+    ];
+
     /** How many trashed items of a type the screen names. */
     public const LIST_LIMIT = 200;
 
@@ -110,6 +117,40 @@ final class TrashInventoryService
         }
 
         return $types;
+    }
+
+    /**
+     * The trashed categories of each list. They are restored or deleted in
+     * the Joomla category manager. Only the lists that have some.
+     *
+     * @return list<array{extension: string, label: string, items: list<array{id: int, title: string}>}>
+     */
+    public function getTrashedCategories(): array
+    {
+        $lists = [];
+
+        foreach (self::CATEGORY_LISTS as $extension => $label) {
+            $trashed = self::TRASHED;
+            $query = $this->db->createQuery()
+                ->select($this->db->quoteName(['id', 'title']))
+                ->from($this->db->quoteName('#__categories'))
+                ->where($this->db->quoteName('extension') . ' = :extension')
+                ->where($this->db->quoteName('published') . ' = :trashed')
+                ->bind(':extension', $extension)
+                ->bind(':trashed', $trashed, \Joomla\Database\ParameterType::INTEGER)
+                ->order($this->db->quoteName('lft'))
+                ->setLimit(self::LIST_LIMIT);
+            $items = array_values(array_map(static fn(array $row): array => [
+                'id' => (int) $row['id'],
+                'title' => (string) $row['title'],
+            ], $this->db->setQuery($query)->loadAssocList() ?: []));
+
+            if ($items !== []) {
+                $lists[] = ['extension' => $extension, 'label' => $label, 'items' => $items];
+            }
+        }
+
+        return $lists;
     }
 
     /**

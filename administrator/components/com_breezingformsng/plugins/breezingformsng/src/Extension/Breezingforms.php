@@ -17,6 +17,7 @@ namespace Vcmb\Plugin\Content\BreezingformsNG\Extension;
 defined('_JEXEC') or die;
 
 use Joomla\CMS\Event\Content\ContentPrepareEvent;
+use Joomla\CMS\Event\Model\AfterDeleteEvent;
 use Joomla\CMS\Application\CMSApplication;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Plugin\CMSPlugin;
@@ -25,6 +26,7 @@ use Joomla\CMS\Uri\Uri;
 use Joomla\Database\DatabaseAwareTrait;
 use Joomla\Event\SubscriberInterface;
 use RuntimeException;
+use Vcmb\Component\BreezingformsNG\Administrator\Service\Categories\CategoryFiler;
 
 final class Breezingforms extends CMSPlugin implements SubscriberInterface
 {
@@ -37,7 +39,31 @@ final class Breezingforms extends CMSPlugin implements SubscriberInterface
      */
     public static function getSubscribedEvents(): array
     {
-        return ['onContentPrepare' => 'prepareContent'];
+        return [
+            'onContentPrepare' => 'prepareContent',
+            'onContentAfterDelete' => 'refileAfterCategoryDeletion',
+        ];
+    }
+
+    /** A deleted category deletes no form, script or piece: they go to "Uncategorised". */
+    public function refileAfterCategoryDeletion(AfterDeleteEvent $event): void
+    {
+        $category = $event->getItem();
+        $app = $this->getApplication();
+        $extension = (string) ($category->extension ?? '');
+
+        if (
+            !$app instanceof CMSApplication
+            || $event->getContext() !== 'com_categories.category'
+            || !str_starts_with($extension, 'com_breezingformsng')
+            || !class_exists(CategoryFiler::class)
+        ) {
+            return;
+        }
+
+        $app->getLanguage()->load('com_breezingformsng', JPATH_ADMINISTRATOR);
+        (new CategoryFiler($this->getDatabase()))
+            ->refileOrphans($extension, Text::_('COM_BREEZINGFORMSNG_UNCATEGORISED'));
     }
 
     public function prepareContent(ContentPrepareEvent $event): void

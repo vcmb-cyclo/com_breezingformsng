@@ -1,0 +1,94 @@
+<?php
+
+/**
+ * BreezingForms NG - A Joomla Forms Application
+ *
+ * @package BreezingFormsNG
+ * @copyright Copyright (C) 2026 by XDA+GIL
+ * @license GNU General Public License version 2 or later; see LICENSE.txt
+ *
+ * SPDX-License-Identifier: GPL-2.0-or-later
+ **/
+
+declare(strict_types=1);
+
+namespace Vcmb\Component\BreezingformsNG\Tests\Administrator;
+
+use PHPUnit\Framework\TestCase;
+
+/** Forms are filed in Joomla categories. */
+final class FormCategoryWiringTest extends TestCase
+{
+    private const ROOT = __DIR__ . '/../..';
+    private const COMPONENT = self::ROOT . '/administrator/components/com_breezingformsng';
+
+    public function testSchemaIsCreatedAndUpgradedWithTheCategory(): void
+    {
+        $install = (string) file_get_contents(self::COMPONENT . '/sql/install.mysql.utf8.sql');
+        $script = (string) file_get_contents(self::ROOT . '/script.php');
+
+        self::assertStringContainsString('`catid` int unsigned NOT NULL', $install);
+        self::assertStringContainsString("!isset(\$tables[\$filedTable]['catid'])", $script);
+    }
+
+    public function testComponentOffersCategoriesToJoomla(): void
+    {
+        $extension = (string) file_get_contents(self::COMPONENT . '/src/Extension/BreezingFormsNGComponent.php');
+        $provider = (string) file_get_contents(self::COMPONENT . '/services/provider.php');
+        $access = simplexml_load_file(self::COMPONENT . '/access.xml');
+
+        self::assertStringContainsString('CategoryServiceInterface', $extension);
+        self::assertStringContainsString('setCategoryFactory', $provider);
+        self::assertInstanceOf(\SimpleXMLElement::class, $access);
+        self::assertCount(1, $access->xpath('section[@name="category"]') ?: []);
+    }
+
+    public function testCategoryIdsStayOnTheirSite(): void
+    {
+        $transfer = (string) file_get_contents(self::COMPONENT . '/src/Model/PackageTransferModel.php');
+
+        self::assertSame(2, substr_count($transfer, "\$this->without(\$row, ['catid'])"));
+        self::assertStringContainsString("['id', 'catid', 'created'", $transfer);
+    }
+
+    public function testTheUpdateFilesOnlyTheItemsWithoutACategory(): void
+    {
+        $script = (string) file_get_contents(self::ROOT . '/script.php');
+
+        self::assertStringContainsString('$this->migratePackagesToCategories();', $script);
+        $filer = (string) file_get_contents(self::COMPONENT . '/src/Service/Categories/CategoryFiler.php');
+
+        self::assertSame(2, substr_count($filer, "->where(\$db->quoteName('catid') . ' = 0')"));
+    }
+
+    public function testImportsAreFiledAndDeletingACategoryKeepsItsItems(): void
+    {
+        $transfer = (string) file_get_contents(self::COMPONENT . '/src/Model/PackageTransferModel.php');
+        $filer = (string) file_get_contents(self::COMPONENT . '/src/Service/Categories/CategoryFiler.php');
+
+        self::assertStringContainsString('(new CategoryFiler($db))->fileByPackage(', $transfer);
+        self::assertStringContainsString('public function refileOrphans(', $filer);
+        self::assertStringNotContainsString('->delete(', $filer);
+    }
+
+    public function testScriptsAndPiecesHaveTheirOwnCategories(): void
+    {
+        foreach (['scripts', 'pieces'] as $list) {
+            $filters = (string) file_get_contents(self::COMPONENT . "/forms/filter_$list.xml");
+            $view = (string) file_get_contents(self::COMPONENT . '/src/View/' . ucfirst($list) . '/HtmlView.php');
+
+            self::assertStringContainsString('extension="com_breezingformsng.' . $list . '"', $filters);
+            self::assertStringContainsString("extension=com_breezingformsng.$list'", $view);
+        }
+    }
+
+    public function testTheTrashScreenNamesTheTrashedCategories(): void
+    {
+        $service = (string) file_get_contents(self::COMPONENT . '/src/Service/TrashInventoryService.php');
+        $template = (string) file_get_contents(self::COMPONENT . '/tmpl/dashboard/trash.php');
+
+        self::assertStringContainsString('public function getTrashedCategories(): array', $service);
+        self::assertStringContainsString('$this->trashedCategories', $template);
+        self::assertStringContainsString("option=com_categories&view=categories&extension=", $template);
+    }
+}

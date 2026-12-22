@@ -2798,6 +2798,21 @@ class com_breezingformsngInstallerScript implements InstallerScriptInterface
         }
     }
 
+    /** Forms, scripts and pieces without a category are filed by package: see CategoryFiler. */
+    private function migratePackagesToCategories(): void
+    {
+        try {
+            require_once JPATH_ADMINISTRATOR . '/components/' . self::TARGET_COMPONENT
+                . '/src/Service/Categories/CategoryFiler.php';
+            // The strings of the version being installed are not loaded yet: without this the key would be stored.
+            Factory::getApplication()->getLanguage()->load(self::TARGET_COMPONENT, JPATH_ADMINISTRATOR, null, true);
+            (new \Vcmb\Component\BreezingformsNG\Administrator\Service\Categories\CategoryFiler(self::getDatabase()))
+                ->fileByPackage(Text::_('COM_BREEZINGFORMSNG_UNCATEGORISED'));
+        } catch (\Throwable $e) {
+            $this->log('Unable to file the items under categories: ' . $e->getMessage(), Log::WARNING);
+        }
+    }
+
     private function ensureAdministrationSubmenuEntries(): void
     {
         $db = self::getDatabase();
@@ -2842,6 +2857,16 @@ class com_breezingformsngInstallerScript implements InstallerScriptInterface
                     [
                         'menu-quicktask' => 'index.php?option=' . self::TARGET_COMPONENT . '&task=forms.edit',
                         'menu-quicktask-title' => 'COM_BREEZINGFORMSNG_MENUS_NEW_FORM',
+                        'menu-quicktask-icon' => 'plus',
+                    ],
+                ],
+                [
+                    'COM_BREEZINGFORMSNG_CATEGORIES',
+                    'breezingformsng-categories',
+                    'index.php?option=com_categories&view=categories&extension=' . self::TARGET_COMPONENT,
+                    [
+                        'menu-quicktask' => 'index.php?option=com_categories&task=category.add&extension=' . self::TARGET_COMPONENT,
+                        'menu-quicktask-title' => 'COM_BREEZINGFORMSNG_MENUS_NEW_CATEGORY',
                         'menu-quicktask-icon' => 'plus',
                     ],
                 ],
@@ -4193,6 +4218,17 @@ class com_breezingformsngInstallerScript implements InstallerScriptInterface
             }
         }
 
+        // Joomla category of a form, a script or a piece. 0 = not filed yet. Replayable.
+        foreach ([$formsTable, $scriptsTable, $piecesTable] as $filedTable) {
+            if (isset($tables[$filedTable]) && !isset($tables[$filedTable]['catid'])) {
+                $db->setQuery(
+                    "ALTER TABLE `{$filedTable}` ADD `catid` INT UNSIGNED NOT NULL DEFAULT '0' AFTER `package`,"
+                    . ' ADD KEY `idx_catid` (`catid`)'
+                )->execute();
+                $this->log("Added column catid to {$filedTable}.");
+            }
+        }
+
         if (isset($tables[$packagesTable])) {
             $columns = $tables[$packagesTable];
 
@@ -4947,6 +4983,8 @@ class com_breezingformsngInstallerScript implements InstallerScriptInterface
             $this->importStandardLibrary();
             // After the import: the library is the current one when the copies are pointed to it.
             $this->consolidateStandardLibraryCopies();
+            // Once the library is in place, so that its scripts and pieces are filed too.
+            $this->migratePackagesToCategories();
             $this->copyComponentImageAssets();
             $this->removeRenamedBundleFolders();
             $this->installPlugins();

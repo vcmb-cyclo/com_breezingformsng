@@ -21,7 +21,7 @@ final class DashboardDevelopmentSectionTest extends TestCase
 {
     private const COMPONENT = __DIR__ . '/../../administrator/components/com_breezingformsng';
 
-    public function testAdminSubmenuKeepsOnlyRecordsFormsAndDashboard(): void
+    public function testAdminSubmenuKeepsOnlyRecordsFormsCategoriesAndDashboard(): void
     {
         $manifest = simplexml_load_file(__DIR__ . '/../../breezingformsng.xml');
         self::assertInstanceOf(\SimpleXMLElement::class, $manifest);
@@ -35,6 +35,7 @@ final class DashboardDevelopmentSectionTest extends TestCase
         self::assertSame([
             'index.php?option=com_breezingformsng&view=records',
             'index.php?option=com_breezingformsng&view=forms',
+            'option=com_categories&view=categories&extension=com_breezingformsng',
             'index.php?option=com_breezingformsng&view=dashboard',
         ], $links);
     }

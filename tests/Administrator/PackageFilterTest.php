@@ -14,7 +14,6 @@ declare(strict_types=1);
 
 namespace Vcmb\Component\BreezingformsNG\Tests\Administrator;
 
-use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Vcmb\Component\BreezingformsNG\Administrator\Model\PackageFilter;
 
@@ -38,52 +37,6 @@ final class PackageFilterTest extends TestCase
         return $source;
     }
 
-    /**
-     * @return iterable<string, array{string}>
-     */
-    public static function filterForms(): iterable
-    {
-        foreach (['forms', 'menus', 'pieces', 'scripts'] as $name) {
-            yield $name => [$name];
-        }
-    }
-
-    #[DataProvider('filterForms')]
-    public function testEveryPackageFilterOffersTheItemsWithoutPackage(string $name): void
-    {
-        $xml = self::source(self::ADMIN . '/forms/filter_' . $name . '.xml');
-        $all = strpos($xml, '<option value="">COM_BREEZINGFORMSNG_ALL_PACKAGES</option>');
-        $none = strpos($xml, '<option value="__none__">COM_BREEZINGFORMSNG_NO_PACKAGE</option>');
-
-        self::assertNotFalse($all);
-        self::assertNotFalse($none);
-        self::assertGreaterThan($all, $none, 'The "No package" option follows "All packages".');
-        self::assertStringContainsString('type="Packagefilter"', $xml);
-        self::assertStringContainsString('source="' . $name . '"', $xml);
-        self::assertStringNotContainsString('type="sql"', $xml);
-    }
-
-    public function testTheListModelsShareOnePackageFilter(): void
-    {
-        $filter = self::source(self::ADMIN . '/src/Model/PackageFilter.php');
-
-        self::assertStringContainsString("public const NONE = '__none__';", $filter);
-        self::assertStringContainsString('PackageFilter::encode($package)', self::source(self::ADMIN . '/src/Field/PackagefilterField.php'));
-        self::assertStringContainsString("' = ' . \$db->quote('')", $filter);
-        self::assertStringContainsString("' = :package'", $filter);
-
-        foreach (['FormsModel' => 'package', 'MenusModel' => 'menus.package', 'PackageListModel' => 'package'] as $model => $column) {
-            $source = self::source(self::ADMIN . '/src/Model/' . $model . '.php');
-
-            self::assertStringContainsString(
-                "PackageFilter::apply(\$db, \$query, '" . $column . "', (string) \$this->getState('filter.package'));",
-                $source,
-                $model
-            );
-            self::assertStringNotContainsString("->bind(':package'", $source, $model);
-        }
-    }
-
     public function testTheNoPackageOptionIsTranslatedInEveryLanguage(): void
     {
         foreach (self::LANGUAGES as $language) {
@@ -97,30 +50,23 @@ final class PackageFilterTest extends TestCase
         }
     }
 
-    public function testTheFormsListShowsThePackageInAColumnHiddenByDefault(): void
+    public function testTheFormsListShowsAndFiltersTheCategoryInsteadOfThePackage(): void
     {
         $template = self::source(self::ADMIN . '/tmpl/forms/default.php');
-        $view = self::source(self::ADMIN . '/src/View/Forms/HtmlView.php');
         $model = self::source(self::ADMIN . '/src/Model/FormsModel.php');
+        $filters = self::source(self::ADMIN . '/forms/filter_forms.xml');
         $script = self::source(__DIR__ . '/../../media/com_breezingformsng/js/admin/forms-columns.js');
 
         self::assertStringContainsString('data-name="bfng-forms"', $template);
-        self::assertStringContainsString("'COM_BREEZINGFORMSNG_FORMS_PACKAGE', 'package'", $template);
-        self::assertStringContainsString('<td class="d-none"><?= htmlspecialchars((string) $form->package); ?></td>', $template);
+        self::assertStringContainsString("'JCATEGORY', 'category_title'", $template);
+        self::assertStringNotContainsString('package', $template);
         // The Columns menu lists a first <th> as a column: the checkboxes header is a <td>.
         self::assertStringContainsString('<td class="w-1 text-center">', $template);
-        self::assertStringContainsString("'name', 'package', 'pages'", $model);
-        self::assertStringContainsString("'com_breezingformsng.forms-columns'", $view);
-
-        // Package is the fifth cell of the row, index 4 for table-columns.js.
-        self::assertStringContainsString("forms: ['4', '9', '10', '12'],", $script);
-    }
-
-    public function testTheNoPackageValueIsNotThePackageOfANewForm(): void
-    {
-        $view = self::source(self::ADMIN . '/src/View/Forms/HtmlView.php');
-
-        self::assertStringContainsString('$this->pkg = PackageFilter::selectedPackage($filterPackage);', $view);
+        self::assertStringContainsString("'name', 'category_title', 'pages'", $model);
+        self::assertStringContainsString("getState('filter.category_id')", $model);
+        self::assertStringContainsString('name="category_id"', $filters);
+        self::assertStringNotContainsString('name="package"', $filters);
+        self::assertStringContainsString("forms: ['9', '10', '12'],", $script);
     }
 
     public function testRealPackageIdentifiersNeverCollideWithTheNoPackageControl(): void
