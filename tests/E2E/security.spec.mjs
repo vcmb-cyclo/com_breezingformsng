@@ -80,6 +80,8 @@ test.describe('security, as the site really answers', () => {
         db('set', String(id), 'published', '1');
         db('set', String(id), 'emailntf', '0');
         db('set', String(id), 'mb_emailntf', '0');
+        const token = await page.evaluate(() => Joomla.getOptions('csrf.token'));
+        await page.request.get(`${ADMIN}?option=com_breezingformsng&task=quickmode.close&form=${id}&${token}=1`);
 
         return id;
     };
@@ -98,6 +100,30 @@ test.describe('security, as the site really answers', () => {
     };
 
     const records = (id) => Number(db('records-count', String(id)));
+
+    const saveProperties = async (page, id, elementName, properties) => {
+        await page.goto(`${ADMIN}?option=com_breezingformsng&task=quickmode.display&form=${id}`);
+        await page.waitForFunction(() => window.BFQMApp && window.BFQMApp.selectedTreeElement);
+        const tree = JSON.parse(Buffer.from(dbJson('form', String(id)).template_code, 'base64').toString());
+        const update = (node) => {
+            if (node.properties?.bfName === elementName) Object.assign(node.properties, properties);
+            for (const child of node.children ?? []) update(child);
+        };
+        update(tree);
+        const options = await page.evaluate(() => ({
+            csrf: Joomla.getOptions('csrf.token'),
+            revision: Joomla.getOptions('com_breezingformsng.quickmode-save').revision,
+        }));
+        const response = await page.request.post(ADMIN, {
+            form: {
+                option: 'com_breezingformsng', task: 'quickmode.doAjaxSave', form: String(id),
+                chunksLength: '1', chunkIdx: '0', chunk: Buffer.from(JSON.stringify(tree)).toString('base64'),
+                rndAdd: `security${Date.now()}`, formRevision: options.revision, recordVersion: '1', [options.csrf]: '1',
+            },
+        });
+        await page.request.get(`${ADMIN}?option=com_breezingformsng&task=quickmode.close&form=${id}&${options.csrf}=1`);
+        expect(response.status(), await response.text()).toBe(200);
+    };
 
     test.beforeAll(async ({ browser }) => {
         // Two QuickMode forms are built through the editor.
@@ -241,6 +267,42 @@ test.describe('security, as the site really answers', () => {
                 const response = await page.goto(`${ADMIN}?option=com_breezingformsng&view=${view}`);
                 expect(response.status(), view).toBe(403);
                 await expect(page.locator('main, body')).not.toContainText('Audit information');
+            }
+        });
+
+        test('an editor without Manage Code cannot store executable values or server attachment paths', async ({ baseURL }) => {
+            db('component-rules', JSON.stringify({
+                'core.manage': { [MANAGER_GROUP]: 1 }, 'core.edit': { [MANAGER_GROUP]: 1 },
+                'core.edit.state': { [MANAGER_GROUP]: 1 }, 'breezingformsng.code': { [MANAGER_GROUP]: 0 },
+            }));
+            const before = dbJson('form', String(textForm));
+            const php = '<?php return "BFNG-UNAUTHORISED-MARKER"; ?>';
+            const properties = { value: php, value_translationfr: php, choiceDefaultValue: php, mailbackfile: '/etc/os-release' };
+            try {
+                await saveProperties(page, textForm, 'firstname', properties);
+                const current = dbJson('form', String(textForm));
+                const tree = Buffer.from(current.template_code, 'base64').toString();
+                expect(tree).not.toContain('BFNG-UNAUTHORISED-MARKER');
+                expect(tree).not.toContain('/etc/os-release');
+                const elements = dbJson('form-elements', String(textForm));
+                expect(elements[0].data1).toBe('');
+                expect(elements[0].mailbackfile).toBe('');
+                const guest = await request.newContext({ baseURL });
+                try {
+                    const form = await openForm(guest, textForm);
+                    expect(form.html).not.toContain('BFNG-UNAUTHORISED-MARKER');
+                } finally {
+                    await guest.dispose();
+                }
+
+                // Positive control: an authorised editor may still set a dynamic default.
+                await saveProperties(admin, textForm, 'firstname', { value: '<?php return "BFNG-AUTHORISED"; ?>' });
+                await saveProperties(page, textForm, 'firstname', { value: php });
+                expect(dbJson('form-elements', String(textForm))[0].data1).toBe('<?php return "BFNG-AUTHORISED"; ?>');
+            } finally {
+                await saveProperties(admin, textForm, 'firstname', { value: '', choiceDefaultValue: '', value_translationfr: '', mailbackfile: '' });
+                db('set', String(textForm), 'published', before.published);
+                db('component-rules', '{}');
             }
         });
 
@@ -508,6 +570,37 @@ test.describe('security, as the site really answers', () => {
 
             expect(tmpFiles()).toBe(before);
             expect(strays()).toBe('');
+        });
+
+        test('HTML5 uploads protect a fresh final directory before making submitted files available', async ({ baseURL }) => {
+            const folder = `bfng-security-${fileForm}`;
+            const previousDirectory = dbJson('form-elements', String(fileForm)).find((row) => row.name === 'attachment').data1;
+            try {
+                await saveProperties(admin, fileForm, 'attachment', { html5: true, uploadDirectory: `{mospath}/media/${folder}|` });
+                form = await openForm(api, fileForm);
+                const ticket = form.html.match(/name="bfFlashUploadTicket" value="([0-9a-f]{32})"/)[1];
+                const uploaded = await upload({ bfFlashUploadTicket: ticket }, 'private-document.pdf');
+                expect(uploaded.headers()['x-breezingforms-upload']).toBeDefined();
+                const before = records(fileForm);
+                const submitted = await api.post(form.action, {
+                    form: { ff_task: 'submit', ff_form: String(fileForm), bfFlashUploadTicket: ticket, [form.token]: '1' },
+                });
+                expect(submitted.status()).toBe(200);
+                expect(records(fileForm)).toBe(before + 1);
+                const files = sh(`find /var/www/html/media/${folder} -maxdepth 1 -type f -name '*.pdf'`);
+                expect(files).toContain('.pdf');
+                expect(sh(`cat /var/www/html/media/${folder}/.htaccess`)).toContain('Require all denied');
+                const guest = await request.newContext({ baseURL });
+                try {
+                    for (const path of [...files.split('\n'), `/var/www/html/media/${folder}/index.html`]) {
+                        expect((await guest.get(path.replace('/var/www/html/', ''))).status()).toBe(403);
+                    }
+                } finally {
+                    await guest.dispose();
+                }
+            } finally {
+                await saveProperties(admin, fileForm, 'attachment', { uploadDirectory: previousDirectory });
+            }
         });
     });
 

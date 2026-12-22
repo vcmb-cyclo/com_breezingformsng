@@ -18,6 +18,9 @@ $forms = $config->dbprefix . 'facileforms_forms';
 $id = (int) ($argv[2] ?? 0);
 
 switch ($argv[1] ?? '') {
+    case 'form-elements':
+        echo json_encode($db->query("SELECT * FROM {$config->dbprefix}facileforms_elements WHERE form = {$id} ORDER BY id")->fetch_all(MYSQLI_ASSOC));
+        break;
     case 'form':
         $form = $db->query("SELECT * FROM {$forms} WHERE id = {$id}")->fetch_assoc();
         $form['records'] = (int) $db->query("SELECT COUNT(*) c FROM {$config->dbprefix}facileforms_records WHERE form = {$id}")->fetch_assoc()['c'];

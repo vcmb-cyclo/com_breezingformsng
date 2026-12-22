@@ -795,8 +795,9 @@ final class NotificationEngine
                                     }
                                 }
                             }
-                            if (trim($row->mailbackfile) != '' && file_exists(trim($row->mailbackfile))) {
-                                $mailbackfiles[trim($mb[$x])][] = trim($row->mailbackfile);
+                            $mailbackFile = (new MailbackAttachmentPolicy(JPATH_SITE . '/media'))->resolve((string) $row->mailbackfile);
+                            if ($mailbackFile !== null) {
+                                $mailbackfiles[trim($mb[$x])][] = $mailbackFile;
                             }
                         }
                     }

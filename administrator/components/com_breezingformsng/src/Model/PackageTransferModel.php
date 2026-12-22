@@ -1739,6 +1739,7 @@ final class PackageTransferModel extends BaseDatabaseModel
             $previousPublished = $id > 0 && $backendOnly ? $this->publishedState($id) : null;
             // Without the permission to write code, the elements and payment files of a replaced form keep what they had.
             $keptCode = !$this->mayWriteCode && $id > 0 ? $this->storedElementCode($id) : ['elements' => [], 'filepaths' => []];
+            $keptOptions = [];
             $action = $id > 0 ? 'replaced' : 'created';
             $replacedElements = null;
             $data = array_merge($data, $this->auditStamp($id <= 0));
@@ -1783,6 +1784,7 @@ final class PackageTransferModel extends BaseDatabaseModel
                     if (isset($keptCode['elements'][$twinName])) {
                         $twin = array_shift($keptCode['elements'][$twinName]);
                     }
+                    $keptOptions[$twinName] = (array) ($twin['options'] ?? []);
                     $elementData = (new FormCodeGuard())->applyToElement($elementData, $twin, false)['data'];
                 }
                 $elementData = \Vcmb\Component\BreezingformsNG\Administrator\Service\HiddenInputValidation::element($elementData);
@@ -1805,7 +1807,7 @@ final class PackageTransferModel extends BaseDatabaseModel
                 $db->updateObject('#__facileforms_forms', $object, 'id');
             }
             if (!$this->mayWriteCode) {
-                $this->guardImportedForm($id, $keptCode['filepaths']);
+                $this->guardImportedForm($id, $keptCode['filepaths'], $keptOptions);
             }
             $this->importedFormIds[] = $id;
             $this->importSummary['items']['forms'][] = [
@@ -1837,12 +1839,24 @@ final class PackageTransferModel extends BaseDatabaseModel
         $db = $this->getDatabase();
         $rows = $db->setQuery(
             $db->createQuery()
-                ->select($db->quoteName(array_merge(['name'], FormCodeGuard::ELEMENT_CODE_COLUMNS)))
+                ->select($db->quoteName(array_merge(['id', 'name'], FormCodeGuard::ELEMENT_GUARDED_COLUMNS)))
                 ->from($db->quoteName('#__facileforms_elements'))
                 ->where($db->quoteName('form') . ' = :form')
                 ->order($db->quoteName('id'))
                 ->bind(':form', $formId, ParameterType::INTEGER)
         )->loadAssocList() ?: [];
+        $templateCode = (string) $db->setQuery(
+            $db->createQuery()
+                ->select($db->quoteName('template_code'))
+                ->from($db->quoteName('#__facileforms_forms'))
+                ->where($db->quoteName('id') . ' = :form')
+                ->bind(':form', $formId, ParameterType::INTEGER)
+        )->loadResult();
+        $byId = [];
+        foreach ($rows as $row) {
+            $byId[(int) $row['id']] = $row;
+        }
+        $rows = (new FormCodeGuard())->withStoredTree($byId, $templateCode);
         $elements = [];
         foreach ($rows as $row) {
             $elements[(string) $row['name']][] = $row;
@@ -1871,8 +1885,9 @@ final class PackageTransferModel extends BaseDatabaseModel
      * to write code they are put back in line with what the elements now hold.
      *
      * @param array<string, string> $filepathsByName
+     * @param array<string, array<string, mixed>> $optionsByName
      */
-    private function guardImportedForm(int $formId, array $filepathsByName): void
+    private function guardImportedForm(int $formId, array $filepathsByName, array $optionsByName): void
     {
         $db = $this->getDatabase();
         $guard = new FormCodeGuard();
@@ -1880,12 +1895,13 @@ final class PackageTransferModel extends BaseDatabaseModel
         $filepaths = [];
         $rows = $db->setQuery(
             $db->createQuery()
-                ->select($db->quoteName(array_merge(['id', 'name'], FormCodeGuard::ELEMENT_CODE_COLUMNS)))
+                ->select($db->quoteName(array_merge(['id', 'name'], FormCodeGuard::ELEMENT_GUARDED_COLUMNS)))
                 ->from($db->quoteName('#__facileforms_elements'))
                 ->where($db->quoteName('form') . ' = :form')
                 ->bind(':form', $formId, ParameterType::INTEGER)
         )->loadAssocList() ?: [];
         foreach ($rows as $row) {
+            $row['options'] = $optionsByName[(string) $row['name']] ?? [];
             $elements[(int) $row['id']] = $row;
             $filepaths[(int) $row['id']] = $filepathsByName[(string) $row['name']] ?? '';
         }
@@ -1909,7 +1925,7 @@ final class PackageTransferModel extends BaseDatabaseModel
                 $changes['template_code'] = base64_encode((string) json_encode($guarded));
             }
         }
-        $areas = $guard->applyToAreas((string) $form['template_areas'], $filepathsByName);
+        $areas = $guard->applyToAreas((string) $form['template_areas'], $filepathsByName, $elements);
         if ($areas !== (string) $form['template_areas']) {
             $changes['template_areas'] = $areas;
         }
