@@ -440,7 +440,7 @@ final class McpFormWriter
             if (!in_array($current[$key]['bfType'] ?? '', McpQuickModeTree::EDITABLE_TYPES, true)) {
                 // Only the label: the value of a hidden field may be PHP code, and a button, a calendar or an upload carries settings.
                 if (array_keys($change) !== ['label'] || !is_string($change['label'])) {
-                    throw new ToolException('Only the label of a hidden field, a button, a calendar or a file upload can be changed through MCP; edit anything else in the QuickMode editor.');
+                    throw new ToolException('Only the label of a hidden field, a button, a calendar, a file upload or a separator can be changed through MCP; edit anything else in the QuickMode editor.');
                 }
                 $label = trim($change['label']);
                 if ($label === '' || mb_strlen($label) > 255) {
@@ -671,7 +671,7 @@ final class McpFormWriter
                 throw new ToolException('A field cannot be updated and removed in the same call.');
             }
             if (!in_array($current[$key]['bfType'] ?? '', McpQuickModeTree::EDITABLE_TYPES, true)) {
-                throw new ToolException('Hidden fields, buttons, calendars and file uploads cannot be removed through MCP; edit them in the QuickMode editor.');
+                throw new ToolException('Hidden fields, buttons, calendars, file uploads and separators cannot be removed through MCP; edit them in the QuickMode editor.');
             }
             $removeByName[$key] = $name;
         }

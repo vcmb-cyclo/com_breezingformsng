@@ -43,7 +43,7 @@ final class McpQuickModeTree
     public const EDITABLE_TYPES = ['bfTextfield', 'bfTextarea', 'bfNumberInput', 'bfSelect', 'bfRadioGroup', 'bfCheckboxGroup', 'bfCheckbox'];
 
     /** Types kept untouched when saving: they never block the other fields of the form. */
-    public const PRESERVED_TYPES = ['bfHidden', 'bfSubmitButton', 'bfCalendar', 'bfCalendarResponsive', 'bfFile'];
+    public const PRESERVED_TYPES = ['bfHidden', 'bfSubmitButton', 'bfCalendar', 'bfCalendarResponsive', 'bfFile', 'bfSeparator'];
 
     public function __construct(
         private readonly FormOptionsModel $options,
