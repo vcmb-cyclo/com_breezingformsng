@@ -41,7 +41,14 @@ final class FormCodeGuard
     public const ELEMENT_CODE_COLUMNS = ['script1code', 'script2code', 'script3code'];
 
     /** Stored values needed to guard every executable value and server attachment. */
-    public const ELEMENT_GUARDED_COLUMNS = [...self::ELEMENT_CODE_COLUMNS, 'data1', 'data2', 'mailbackfile'];
+    public const ELEMENT_GUARDED_COLUMNS = [...self::ELEMENT_CODE_COLUMNS, 'type', 'data1', 'data2', 'data3', 'mailbackfile'];
+
+    /** Every editor alias for a shared storage column, including non-executable element types. */
+    private const VALUE_COLUMNS = [
+        'value' => 'data1', 'uploadDirectory' => 'data1', 'image' => 'data1',
+        'list' => 'data2', 'group' => 'data2', 'allowedFileExtensions' => 'data2',
+        'data1' => 'data1', 'data2' => 'data2', 'data3' => 'data3', 'mailbackfile' => 'mailbackfile',
+    ];
 
     /** The option of a payment element that names a file of the server to hand out. */
     public const FILEPATH_OPTION = 'filepath';
@@ -96,6 +103,7 @@ final class FormCodeGuard
      */
     public function applyToElement(array $row, ?array $stored, bool $mayEditCode): array
     {
+        self::assertScalarValues($row, self::ELEMENT_GUARDED_COLUMNS);
         if ($mayEditCode) {
             return ['data' => $row, 'ignored' => []];
         }
@@ -112,8 +120,8 @@ final class FormCodeGuard
             $row[$column] = $kept;
         }
 
-        foreach (['data1', 'data2', 'mailbackfile'] as $column) {
-            $kept = (string) ($stored[$column] ?? '');
+        foreach (['data1', 'data2', 'data3', 'mailbackfile'] as $column) {
+            $kept = $this->storedValue($stored ?? [], $column, isset($row['type']) ? (string) $row['type'] : null);
             $posted = (string) ($row[$column] ?? '');
 
             if ($column === 'mailbackfile' || $this->containsPhp($posted) || $this->containsPhp($kept)) {
@@ -146,6 +154,7 @@ final class FormCodeGuard
      */
     public function applyToTree(array $tree, array $elements, ?array $form, array $filepaths, bool $mayEditCode): array
     {
+        self::assertTreeValues($tree);
         if ($mayEditCode) {
             return ['tree' => $tree, 'ignored' => []];
         }
@@ -213,6 +222,13 @@ final class FormCodeGuard
             if (is_array($element)) {
                 $ignored = [];
                 $stored = $elements[(int) ($element['dbId'] ?? 0)] ?? [];
+                $guarded = $this->applyToElement($element, $stored, false)['data'];
+                foreach (array_intersect(array_keys($element), self::ELEMENT_GUARDED_COLUMNS) as $column) {
+                    if ($guarded[$column] !== $element[$column]) {
+                        $decoded[0]['elements'][$position][$column] = $guarded[$column];
+                        $changed = true;
+                    }
+                }
                 $options = $this->guardValues((array) ($element['options'] ?? []), $stored, $ignored);
 
                 if ($options !== ($element['options'] ?? [])) {
@@ -311,15 +327,18 @@ final class FormCodeGuard
      */
     private function guardValues(array $properties, array $stored, array &$ignored): array
     {
+        self::assertProperties($properties);
         $options = (array) ($stored['options'] ?? []);
-        $columns = ['value' => 'data1', 'list' => 'data2', 'group' => 'data2', 'mailbackfile' => 'mailbackfile'];
+        $columns = self::VALUE_COLUMNS;
 
         foreach (array_unique([...array_keys($properties), ...array_keys($options)]) as $key) {
-            if ($key !== 'mailbackfile' && preg_match('/^(value|list|group|choiceDefaultValue)(?:_translation.*)?$/D', (string) $key) !== 1) {
+            if (!isset($columns[$key]) && !self::isTranslatedValue((string) $key)) {
                 continue;
             }
 
-            $kept = (string) (isset($columns[$key]) ? ($stored[$columns[$key]] ?? '') : ($options[$key] ?? ''));
+            $storedProperty = $options[$key] ?? '';
+            $kept = isset($columns[$key]) ? $this->storedValue($stored, $columns[$key])
+                : (is_scalar($storedProperty) ? (string) $storedProperty : '');
             $posted = (string) ($properties[$key] ?? '');
 
             if ($key !== 'mailbackfile' && !$this->containsPhp($posted) && !$this->containsPhp($kept)) {
@@ -334,6 +353,76 @@ final class FormCodeGuard
         }
 
         return $properties;
+    }
+
+    /**
+     * PHP in an upload path, image or other inert column is not an authorised default.
+     * Never promote such a value to executable code after an element type change.
+     *
+     * @param array<string, mixed> $stored
+     */
+    private function storedValue(array $stored, string $column, ?string $targetType = null): string
+    {
+        $value = (string) ($stored[$column] ?? '');
+        if (!$this->containsPhp($value) || $column === 'mailbackfile') {
+            return $value;
+        }
+
+        $type = (string) ($stored['type'] ?? '');
+        foreach ([$type, $targetType ?? $type] as $checkedType) {
+            $executable = $column === 'data1'
+                ? in_array($checkedType, ['Text', 'Textarea', 'Checkbox', 'Regular Button', 'Hidden Input', 'Number Input', 'Calendar'], true)
+                : ($column === 'data2' && in_array($checkedType, ['Select List', 'Radio Group', 'Checkbox Group'], true));
+            if (!$executable) {
+                return '';
+            }
+        }
+
+        return $value;
+    }
+
+    /** @param array<string, mixed> $properties */
+    public static function assertProperties(array $properties): void
+    {
+        $keys = [...array_keys(self::VALUE_COLUMNS), ...array_keys(self::ELEMENT_TREE_PROPERTIES),
+            'filepath', 'submittedScriptCode', 'type', 'bfType', 'bfName', 'label', 'name', 'title', 'dbId'];
+        foreach (array_keys($properties) as $key) {
+            if (self::isTranslatedValue((string) $key)) {
+                $keys[] = (string) $key;
+            }
+        }
+        self::assertScalarValues($properties, $keys);
+    }
+
+    /** @param array<string, mixed> $tree */
+    public static function assertTreeValues(array $tree): void
+    {
+        if (is_array($tree['properties'] ?? null)) {
+            self::assertProperties($tree['properties']);
+        }
+        foreach ((array) ($tree['children'] ?? []) as $child) {
+            if (is_array($child)) {
+                self::assertTreeValues($child);
+            }
+        }
+    }
+
+    /**
+     * @param array<string, mixed> $values
+     * @param list<string> $keys
+     */
+    private static function assertScalarValues(array $values, array $keys): void
+    {
+        foreach ($keys as $key) {
+            if (isset($values[$key]) && !is_scalar($values[$key])) {
+                throw new \UnexpectedValueException('An element text value must be scalar.');
+            }
+        }
+    }
+
+    private static function isTranslatedValue(string $key): bool
+    {
+        return preg_match('/^(value|list|group|choiceDefaultValue)(?:_translation.*)?$/D', $key) === 1;
     }
 
     private function containsPhp(string $value): bool

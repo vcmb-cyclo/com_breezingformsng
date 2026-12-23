@@ -2,6 +2,15 @@
 
 Historical GitHub prerelease notes: [6.1.0 RCs](docs/release-archive/6.1.0-RC.md) and [6.1.1 RCs](docs/release-archive/6.1.1-RC.md). The Git tags remain available for code comparisons.
 
+## 6.1.5-RC13
+
+### Security
+
+- Close the remaining PHP permission bypass through newly created elements and element type changes, including upload paths, allowed extensions and payment images. Keep stored authorised dynamic defaults working.
+- Reject structured values in text properties before saving, so malformed requests cannot leave public forms unusable. Apply the same validation to imported editor trees.
+
+Thanks to Yuji Takada, MEGA WAVE INC., for the follow-up testing and responsible disclosure.
+
 ## 6.1.5-RC12
 
 ### Security

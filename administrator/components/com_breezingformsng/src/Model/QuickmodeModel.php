@@ -418,6 +418,8 @@ class QuickmodeModel extends BaseDatabaseModel
             throw new \UnexpectedValueException('QuickMode tree node has an invalid shape.');
         }
 
+        FormCodeGuard::assertProperties($dataObject['properties']);
+
         if (!array_key_exists('children', $dataObject)) {
             return;
         }
@@ -959,6 +961,9 @@ class QuickmodeModel extends BaseDatabaseModel
         // Sync elements
         $keepIds      = [];
         $elementCount = 0;
+        $savedElements = [];
+        $savedFilepaths = [];
+        $filepathsByName = [];
 
         // Elements this form owns: an id outside this set (another form's element) is never updated.
         $ownedQuery = $this->db->createQuery()
@@ -1008,6 +1013,15 @@ class QuickmodeModel extends BaseDatabaseModel
                 }
             }
 
+            if ($this->storedElementCode !== null) {
+                // Guard the canonical columns after id reconciliation, for INSERT and UPDATE alike.
+                $dbId = (int) $element['dbId'];
+                $guarded = (new FormCodeGuard())->applyToElement($fields, $this->storedElementCode[$dbId] ?? null, false);
+                $fields = $guarded['data'];
+                $this->ignoredCodeColumns = array_values(array_unique([...$this->ignoredCodeColumns, ...$guarded['ignored']]));
+            }
+            $fields = \Vcmb\Component\BreezingformsNG\Administrator\Service\HiddenInputValidation::element($fields);
+
             if ($element['dbId'] == 0) {
                 $columns = array_keys($fields);
                 $placeholders = array_map(static fn (string $col): string => ':' . $col, $columns);
@@ -1032,12 +1046,6 @@ class QuickmodeModel extends BaseDatabaseModel
             } else {
                 $dbId = (int) $element['dbId'];
 
-                if ($this->storedElementCode !== null) {
-                    // The element found by its name may differ from the one of the tree: it keeps its own code.
-                    $fields = (new FormCodeGuard())->applyToElement($fields, $this->storedElementCode[$dbId] ?? null, false)['data'];
-                }
-                $fields = \Vcmb\Component\BreezingformsNG\Administrator\Service\HiddenInputValidation::element($fields);
-
                 $query = $this->db->createQuery()->update($this->db->quoteName('#__facileforms_elements'));
                 foreach (array_keys($fields) as $col) {
                     $query->set($this->db->quoteName($col) . ' = :' . $col);
@@ -1057,6 +1065,9 @@ class QuickmodeModel extends BaseDatabaseModel
                 $elementId = (int) $element['dbId'];
             }
 
+            $savedElements[$elementId] = $fields + ['options' => (array) ($this->storedElementCode[(int) $element['dbId']]['options'] ?? [])];
+            $savedFilepaths[$elementId] = (string) ($element['options']['filepath'] ?? '');
+            $filepathsByName[(string) $element['name']] = $savedFilepaths[$elementId];
             $keepIds[] = $elementId;
             $elementCount++;
         }
@@ -1070,6 +1081,17 @@ class QuickmodeModel extends BaseDatabaseModel
             $deleteQuery->whereNotIn($this->db->quoteName('id'), $keepIds, ParameterType::INTEGER);
         }
         $this->db->setQuery($deleteQuery)->execute();
+
+        if ($this->storedElementCode !== null) {
+            // Metadata must agree with the canonical rows, including ids reconciled by name.
+            $guard = new FormCodeGuard();
+            $guarded = $guard->applyToTree($dataObject, $savedElements, [
+                'script2code' => (string) ($mdata['submittedScriptCode'] ?? ''),
+            ], $savedFilepaths, false);
+            $dataObject = $guarded['tree'];
+            $this->ignoredCodeColumns = array_values(array_unique([...$this->ignoredCodeColumns, ...$guarded['ignored']]));
+            $areas = json_decode($guard->applyToAreas((string) json_encode($areas), $filepathsByName, $savedElements), true);
+        }
 
         // Write final template_code (chunked)
         $finalCode     = base64_encode((string) json_encode($dataObject));
