@@ -3,6 +3,16 @@
     <changelog>
         <element>com_breezingformsng</element>
         <type>component</type>
+        <version>6.1.5-RC13</version>
+        <security>
+            <item>Close the remaining PHP permission bypass through newly created elements and element type changes, including upload paths, allowed extensions and payment images. Keep stored authorised dynamic defaults working.</item>
+            <item>Reject structured values in text properties before saving, so malformed requests cannot leave public forms unusable. Apply the same validation to imported editor trees.</item>
+            <item>Thanks to Yuji Takada, MEGA WAVE INC., for the follow-up testing and responsible disclosure.</item>
+        </security>
+    </changelog>
+    <changelog>
+        <element>com_breezingformsng</element>
+        <type>component</type>
         <version>6.1.5-RC12</version>
         <security>
             <item>Require Manage Code permission to change PHP defaults, choice values and their translations, while preserving authorised stored values.</item>

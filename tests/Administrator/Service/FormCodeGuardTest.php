@@ -26,7 +26,10 @@ final class FormCodeGuardTest extends TestCase
     public function testExecutableDefaultsAndTranslationsCannotBeIntroducedOrChanged(): void
     {
         $guard = new FormCodeGuard();
-        foreach (['value', 'list', 'group', 'choiceDefaultValue', 'value_translationfr-FR', 'list_translationde-DE', 'group_translationtr-TR'] as $key) {
+        foreach (
+            ['value', 'list', 'group', 'choiceDefaultValue', 'value_translationfr-FR', 'list_translationde-DE', 'group_translationtr-TR',
+            'uploadDirectory', 'allowedFileExtensions', 'image'] as $key
+        ) {
             foreach (['<?php return "marker"; ?>', '<?= "marker" ?>', '<?PHP return "marker"; ?>'] as $php) {
                 $node = ['properties' => ['type' => 'element', 'dbId' => 7, $key => $php]];
                 $result = $guard->applyToTree($node, [], null, [], false);
@@ -40,7 +43,7 @@ final class FormCodeGuardTest extends TestCase
     public function testStoredPhpDefaultsSurvivePlainEditsAndOmittedTranslations(): void
     {
         $php = '<?php return "authorised"; ?>';
-        $stored = [7 => ['data1' => $php, 'options' => ['value_translationfr-FR' => $php, 'choiceDefaultValue' => $php]]];
+        $stored = [7 => ['type' => 'Text', 'data1' => $php, 'options' => ['value_translationfr-FR' => $php, 'choiceDefaultValue' => $php]]];
         $node = ['properties' => ['type' => 'element', 'dbId' => 7, 'value' => 'changed', 'choiceDefaultValue' => 'changed']];
         $result = (new FormCodeGuard())->applyToTree($node, $stored, null, [], false);
         foreach (['value', 'value_translationfr-FR', 'choiceDefaultValue'] as $key) {
@@ -48,6 +51,50 @@ final class FormCodeGuardTest extends TestCase
         }
         $plain = ['properties' => ['type' => 'element', 'dbId' => 8, 'value' => 'ordinary edit']];
         self::assertSame('ordinary edit', (new FormCodeGuard())->applyToTree($plain, [], null, [], false)['tree']['properties']['value']);
+    }
+
+    public function testInsertAndTypeChangesCannotAuthorisePhpWrittenThroughInertColumns(): void
+    {
+        $guard = new FormCodeGuard();
+        $php = '<?php return "transition-marker"; ?>';
+        foreach (['File Upload', 'PayPal', 'Stripe'] as $type) {
+            $insert = $guard->applyToElement(['type' => $type, 'data1' => $php, 'data2' => $php, 'data3' => $php], null, false)['data'];
+            foreach (['data1', 'data2', 'data3'] as $column) {
+                self::assertSame('', $insert[$column]);
+            }
+            // Also handle inert values left by RC12: their mere presence is not authorisation.
+            $stored = ['type' => $type, 'data1' => $php, 'data2' => $php];
+            $changed = $guard->applyToElement(['type' => 'Text', 'data1' => $php], $stored, false)['data'];
+            self::assertSame('', $changed['data1']);
+            $node = ['properties' => ['type' => 'element', 'dbId' => 9, 'bfType' => 'bfTextfield', 'value' => $php]];
+            self::assertSame('', $guard->applyToTree($node, [9 => $stored], null, [], false)['tree']['properties']['value']);
+        }
+        $authorised = ['type' => 'Text', 'data1' => $php];
+        self::assertSame($php, $guard->applyToElement($authorised, $authorised, false)['data']['data1']);
+        self::assertSame('', $guard->applyToElement(['type' => 'File Upload', 'data1' => $php], $authorised, false)['data']['data1']);
+        self::assertSame($authorised, $guard->applyToElement($authorised, null, true)['data']);
+    }
+
+    public function testArraysAndObjectsAreRejectedBeforeAnyCastRegardlessOfCodePermission(): void
+    {
+        $guard = new FormCodeGuard();
+        foreach (
+            ['value', 'list', 'group', 'uploadDirectory', 'allowedFileExtensions', 'image', 'mailbackfile',
+            'choiceDefaultValue', 'value_translationfr-FR', 'initCode', 'filepath'] as $key
+        ) {
+            foreach ([['unexpected'], (object) ['unexpected' => 'value']] as $invalid) {
+                foreach ([false, true] as $permission) {
+                    try {
+                        $guard->applyToTree(['properties' => ['type' => 'element', $key => $invalid]], [], null, [], $permission);
+                        self::fail('A structured text value was accepted: ' . $key);
+                    } catch (\UnexpectedValueException $e) {
+                        self::assertSame('An element text value must be scalar.', $e->getMessage());
+                    }
+                }
+            }
+        }
+        $this->expectException(\UnexpectedValueException::class);
+        $guard->applyToElement(['data1' => ['unexpected']], null, true);
     }
 
     public function testImportsGuardColumnsAndBothCopiesOfMetadata(): void

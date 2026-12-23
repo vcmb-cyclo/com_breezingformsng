@@ -101,15 +101,11 @@ test.describe('security, as the site really answers', () => {
 
     const records = (id) => Number(db('records-count', String(id)));
 
-    const saveProperties = async (page, id, elementName, properties) => {
+    const saveTree = async (page, id, mutate, expectedStatus = 200) => {
         await page.goto(`${ADMIN}?option=com_breezingformsng&task=quickmode.display&form=${id}`);
         await page.waitForFunction(() => window.BFQMApp && window.BFQMApp.selectedTreeElement);
         const tree = JSON.parse(Buffer.from(dbJson('form', String(id)).template_code, 'base64').toString());
-        const update = (node) => {
-            if (node.properties?.bfName === elementName) Object.assign(node.properties, properties);
-            for (const child of node.children ?? []) update(child);
-        };
-        update(tree);
+        mutate(tree);
         const options = await page.evaluate(() => ({
             csrf: Joomla.getOptions('csrf.token'),
             revision: Joomla.getOptions('com_breezingformsng.quickmode-save').revision,
@@ -122,8 +118,16 @@ test.describe('security, as the site really answers', () => {
             },
         });
         await page.request.get(`${ADMIN}?option=com_breezingformsng&task=quickmode.close&form=${id}&${options.csrf}=1`);
-        expect(response.status(), await response.text()).toBe(200);
+        expect(response.status(), await response.text()).toBe(expectedStatus);
     };
+
+    const saveProperties = (page, id, elementName, properties, expectedStatus = 200) => saveTree(page, id, (tree) => {
+        const update = (node) => {
+            if (node.properties?.bfName === elementName) Object.assign(node.properties, properties);
+            for (const child of node.children ?? []) update(child);
+        };
+        update(tree);
+    }, expectedStatus);
 
     test.beforeAll(async ({ browser }) => {
         // Two QuickMode forms are built through the editor.
@@ -302,6 +306,90 @@ test.describe('security, as the site really answers', () => {
             } finally {
                 await saveProperties(admin, textForm, 'firstname', { value: '', choiceDefaultValue: '', value_translationfr: '', mailbackfile: '' });
                 db('set', String(textForm), 'published', before.published);
+                db('component-rules', '{}');
+            }
+        });
+
+        test('two saves through a file element cannot promote a stored path to executable PHP', async ({ baseURL }) => {
+            db('component-rules', JSON.stringify({
+                'core.manage': { [MANAGER_GROUP]: 1 }, 'core.edit': { [MANAGER_GROUP]: 1 },
+                'core.edit.state': { [MANAGER_GROUP]: 1 }, 'breezingformsng.code': { [MANAGER_GROUP]: 0 },
+            }));
+            const php = '<?php return "BFNG-TYPE-TRANSITION-MARKER"; ?>';
+            const find = (node, name) => node.properties?.bfName === name ? node
+                : (node.children ?? []).map((child) => find(child, name)).find(Boolean);
+            let original;
+            try {
+                await saveTree(page, textForm, (tree) => {
+                    original = structuredClone(find(tree, 'firstname').properties);
+                    const copy = structuredClone(find(tree, 'firstname'));
+                    copy.attributes.id = 'securityTypeProbe';
+                    Object.assign(copy.properties, { bfType: 'bfFile', bfName: 'securityTypeProbe', label: 'Security type probe', dbId: 0,
+                        uploadDirectory: php, allowedFileExtensions: 'pdf', timestamp: false, html5: false,
+                        attachToUserMail: false, attachToAdminMail: false });
+                    delete copy.properties.value;
+                    const insert = (node) => {
+                        if ((node.children ?? []).some((child) => child.properties?.bfName === 'firstname')) {
+                            node.children.push(copy);
+                            return true;
+                        }
+                        return (node.children ?? []).some(insert);
+                    };
+                    expect(insert(tree)).toBe(true);
+                });
+                const inserted = dbJson('form-elements', String(textForm)).find((row) => row.name === 'securityTypeProbe');
+                expect(inserted.type).toBe('File Upload');
+                expect(inserted.data1).toBe('');
+                expect(Buffer.from(dbJson('form', String(textForm)).template_code, 'base64').toString()).not.toContain('BFNG-TYPE-TRANSITION-MARKER');
+
+                await saveTree(page, textForm, (tree) => {
+                    const node = find(tree, 'securityTypeProbe');
+                    node.properties = { ...original, bfName: 'securityTypeProbe', label: 'Security type probe', dbId: node.properties.dbId, value: php };
+                });
+                const updated = dbJson('form-elements', String(textForm)).find((row) => row.name === 'securityTypeProbe');
+                expect(updated.type).toBe('Text');
+                expect(updated.data1).toBe('');
+                const guest = await request.newContext({ baseURL });
+                try {
+                    expect((await openForm(guest, textForm)).html).not.toContain('BFNG-TYPE-TRANSITION-MARKER');
+                } finally {
+                    await guest.dispose();
+                }
+            } finally {
+                await saveTree(admin, textForm, (tree) => {
+                    const remove = (node) => {
+                        if (node.children) node.children = node.children.filter((child) => child.properties?.bfName !== 'securityTypeProbe');
+                        for (const child of node.children ?? []) remove(child);
+                    };
+                    remove(tree);
+                });
+                db('component-rules', '{}');
+            }
+        });
+
+        test('structured text values are rejected atomically and leave the public form usable', async ({ baseURL }) => {
+            db('component-rules', JSON.stringify({
+                'core.manage': { [MANAGER_GROUP]: 1 }, 'core.edit': { [MANAGER_GROUP]: 1 },
+                'breezingformsng.code': { [MANAGER_GROUP]: 0 },
+            }));
+            const before = dbJson('form', String(textForm));
+            const elements = dbJson('form-elements', String(textForm));
+            try {
+                for (const key of ['value', 'value_translationfr', 'choiceDefaultValue', 'uploadDirectory', 'list', 'group', 'image']) {
+                    await saveProperties(page, textForm, 'firstname', { [key]: ['unexpected'] }, 400);
+                    const after = dbJson('form', String(textForm));
+                    expect(after.template_code).toBe(before.template_code);
+                    expect(after.template_areas).toBe(before.template_areas);
+                    expect(after.version).toBe(before.version);
+                    expect(dbJson('form-elements', String(textForm))).toEqual(elements);
+                }
+                const guest = await request.newContext({ baseURL });
+                try {
+                    expect((await openForm(guest, textForm)).html).toContain('ff_nm_firstname');
+                } finally {
+                    await guest.dispose();
+                }
+            } finally {
                 db('component-rules', '{}');
             }
         });
@@ -681,6 +769,10 @@ test.describe('security, as the site really answers', () => {
         };
 
         const inconsistent = {
+            'an editor tree with a structured text value': (name) => ({ forms: [{ ...form(1, name), data: {
+                ...form(1, name).data,
+                template_code: { attributes: { id: 'root' }, properties: { type: 'root', title: ['unexpected'] }, children: [] },
+            } }] }),
             'two forms sharing a source id': (name) => ({ forms: [form(1, `${name}_a`), form(1, `${name}_b`)] }),
             'two entries of Integrator rules for one form': (name) => ({
                 forms: [form(1, name)],

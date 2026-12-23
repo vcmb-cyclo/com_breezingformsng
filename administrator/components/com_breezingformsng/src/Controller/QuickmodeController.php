@@ -323,6 +323,9 @@ class QuickmodeController extends BaseController
                         $app->getSession()->set('application.queue', $app->getMessageQueue());
                     }
                 }
+            } catch (\UnexpectedValueException $e) {
+                // Invalid value types are rejected transactionally, without logging submitted data.
+                $status = 400;
             } catch (\Throwable $e) {
                 Log::add($e->getMessage(), Log::WARNING, 'com_breezingformsng');
                 $status = 500;

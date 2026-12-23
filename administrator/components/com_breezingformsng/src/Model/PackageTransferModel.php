@@ -660,6 +660,22 @@ final class PackageTransferModel extends BaseDatabaseModel
             }
         }
 
+        foreach ($payload['forms'] ?? [] as $form) {
+            $stored = $form['data']['template_code'] ?? null;
+            if (!is_string($stored)) {
+                continue;
+            }
+            $json = base64_decode($stored, true);
+            $tree = $json === false ? null : json_decode($json, true);
+            if (is_array($tree)) {
+                try {
+                    FormCodeGuard::assertTreeValues($tree);
+                } catch (\UnexpectedValueException $exception) {
+                    throw new InvalidPackageException($exception);
+                }
+            }
+        }
+
         return $payload;
     }
 
