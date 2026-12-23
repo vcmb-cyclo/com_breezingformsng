@@ -327,7 +327,16 @@ final class FormCodeGuard
      */
     private function guardValues(array $properties, array $stored, array &$ignored): array
     {
-        self::assertProperties($properties);
+        // Rendering options also contain generated widgetOptions objects. The
+        // complete editor properties are validated at the tree boundary; here
+        // only values read as executable text are consumed.
+        $textKeys = [];
+        foreach (array_keys($properties) as $key) {
+            if (isset(self::VALUE_COLUMNS[$key]) || self::isTranslatedValue((string) $key)) {
+                $textKeys[] = $key;
+            }
+        }
+        self::assertScalarValues($properties, $textKeys);
         $options = (array) ($stored['options'] ?? []);
         $columns = self::VALUE_COLUMNS;
 
@@ -384,14 +393,7 @@ final class FormCodeGuard
     /** @param array<string, mixed> $properties */
     public static function assertProperties(array $properties): void
     {
-        $keys = [...array_keys(self::VALUE_COLUMNS), ...array_keys(self::ELEMENT_TREE_PROPERTIES),
-            'filepath', 'submittedScriptCode', 'type', 'bfType', 'bfName', 'label', 'name', 'title', 'dbId', 'placeholder', 'hint'];
-        foreach (array_keys($properties) as $key) {
-            if (self::isTranslatedValue((string) $key) || preg_match('/^(placeholder|hint)_translation.*$/D', (string) $key) === 1) {
-                $keys[] = (string) $key;
-            }
-        }
-        self::assertScalarValues($properties, $keys);
+        QuickmodePropertySchema::assertProperties($properties);
     }
 
     /** @param array<string, mixed> $tree */
