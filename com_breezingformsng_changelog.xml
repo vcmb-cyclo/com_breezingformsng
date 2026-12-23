@@ -3,6 +3,18 @@
     <changelog>
         <element>com_breezingformsng</element>
         <type>component</type>
+        <version>6.1.5-RC14</version>
+        <fix>
+            <item>Reject arrays and objects in placeholder and hint text, including translations and imported editor trees, without changing the saved form or breaking public rendering.</item>
+        </fix>
+        <security>
+            <item>After updating from versions before RC13, review existing element defaults, choice lists, translations and choice default values for unexpected PHP, especially on sites where form editors lack Manage Code permission. Previously stored PHP is preserved to keep authorised dynamic defaults working; updating does not remove previously injected code.</item>
+            <item>Thanks to Yuji Takada, MEGA WAVE INC., for the follow-up testing and recommendations.</item>
+        </security>
+    </changelog>
+    <changelog>
+        <element>com_breezingformsng</element>
+        <type>component</type>
         <version>6.1.5-RC13</version>
         <security>
             <item>Close the remaining PHP permission bypass through newly created elements and element type changes, including upload paths, allowed extensions and payment images. Keep stored authorised dynamic defaults working.</item>

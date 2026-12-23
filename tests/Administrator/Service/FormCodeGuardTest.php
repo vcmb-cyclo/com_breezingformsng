@@ -80,7 +80,8 @@ final class FormCodeGuardTest extends TestCase
         $guard = new FormCodeGuard();
         foreach (
             ['value', 'list', 'group', 'uploadDirectory', 'allowedFileExtensions', 'image', 'mailbackfile',
-            'choiceDefaultValue', 'value_translationfr-FR', 'initCode', 'filepath'] as $key
+            'choiceDefaultValue', 'value_translationfr-FR', 'initCode', 'filepath', 'placeholder', 'hint',
+            'placeholder_translationfr-FR', 'hint_translationde-DE'] as $key
         ) {
             foreach ([['unexpected'], (object) ['unexpected' => 'value']] as $invalid) {
                 foreach ([false, true] as $permission) {
@@ -95,6 +96,19 @@ final class FormCodeGuardTest extends TestCase
         }
         $this->expectException(\UnexpectedValueException::class);
         $guard->applyToElement(['data1' => ['unexpected']], null, true);
+    }
+
+    public function testPlaceholderAndHintStringsRemainEditable(): void
+    {
+        $values = ['placeholder' => 'Your name', 'hint' => 'A helpful explanation',
+            'placeholder_translationfr-FR' => 'Votre nom', 'hint_translationfr-FR' => 'Une explication utile'];
+        foreach ([false, true] as $permission) {
+            $tree = ['properties' => ['type' => 'element', 'dbId' => 7] + $values];
+            $result = (new FormCodeGuard())->applyToTree($tree, [], null, [], $permission);
+            foreach ($values as $key => $value) {
+                self::assertSame($value, $result['tree']['properties'][$key]);
+            }
+        }
     }
 
     public function testImportsGuardColumnsAndBothCopiesOfMetadata(): void

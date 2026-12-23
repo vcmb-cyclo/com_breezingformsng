@@ -385,9 +385,9 @@ final class FormCodeGuard
     public static function assertProperties(array $properties): void
     {
         $keys = [...array_keys(self::VALUE_COLUMNS), ...array_keys(self::ELEMENT_TREE_PROPERTIES),
-            'filepath', 'submittedScriptCode', 'type', 'bfType', 'bfName', 'label', 'name', 'title', 'dbId'];
+            'filepath', 'submittedScriptCode', 'type', 'bfType', 'bfName', 'label', 'name', 'title', 'dbId', 'placeholder', 'hint'];
         foreach (array_keys($properties) as $key) {
-            if (self::isTranslatedValue((string) $key)) {
+            if (self::isTranslatedValue((string) $key) || preg_match('/^(placeholder|hint)_translation.*$/D', (string) $key) === 1) {
                 $keys[] = (string) $key;
             }
         }

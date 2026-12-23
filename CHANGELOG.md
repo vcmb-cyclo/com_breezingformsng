@@ -2,6 +2,18 @@
 
 Historical GitHub prerelease notes: [6.1.0 RCs](docs/release-archive/6.1.0-RC.md) and [6.1.1 RCs](docs/release-archive/6.1.1-RC.md). The Git tags remain available for code comparisons.
 
+## 6.1.5-RC14
+
+### Fixed
+
+- Reject arrays and objects in placeholder and hint text, including translations and imported editor trees, without changing the saved form or breaking public rendering.
+
+### Security
+
+- After updating from versions before RC13, review existing element defaults, choice lists, translations and choice default values for unexpected PHP, especially on sites where form editors lack Manage Code permission. Previously stored PHP is preserved to keep authorised dynamic defaults working; updating does not remove previously injected code.
+
+Thanks to Yuji Takada, MEGA WAVE INC., for the follow-up testing and recommendations.
+
 ## 6.1.5-RC13
 
 ### Security
