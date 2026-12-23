@@ -2,6 +2,14 @@
 
 Historical GitHub prerelease notes: [6.1.0 RCs](docs/release-archive/6.1.0-RC.md) and [6.1.1 RCs](docs/release-archive/6.1.1-RC.md). The Git tags remain available for code comparisons.
 
+## 6.1.5-RC16
+
+### Fixed
+
+- Reject malformed editor property containers and unknown node types before saving, restoring a version or importing a form, so a list-shaped properties value cannot silently remove an element. Rejected changes preserve the saved form.
+
+Thanks to Yuji Takada, MEGA WAVE INC., for the follow-up testing and report.
+
 ## 6.1.5-RC15
 
 ### Fixed

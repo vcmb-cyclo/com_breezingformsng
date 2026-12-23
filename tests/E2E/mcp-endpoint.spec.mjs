@@ -219,6 +219,22 @@ test.describe('MCP endpoint', () => {
         const formId = created.structuredContent.id;
         expect(formId).toBeGreaterThan(0);
 
+        // The real API boundary refuses structured text before the writer can
+        // alter the editor tree, rendering metadata, elements or history.
+        const beforeInvalid = formRow(formId);
+        const beforeElements = JSON.parse(db('form-elements', String(formId)));
+        for (const placeholder of [['x'], { unexpected: 'value' }]) {
+            const response = await send({ id: 80, method: 'tools/call', params: {
+                name: 'bfng_manage_form_fields', arguments: { id: formId, update: [{ name: 'email', placeholder }] },
+            } });
+            expect(response.status()).toBe(200);
+            const refused = await response.json();
+            expect(Boolean(refused.error || refused.result?.isError), JSON.stringify(refused)).toBe(true);
+            const after = formRow(formId);
+            for (const key of ['template_code', 'template_areas', 'version', 'history']) expect(after[key]).toBe(beforeInvalid[key]);
+            expect(JSON.parse(db('form-elements', String(formId)))).toEqual(beforeElements);
+        }
+
         const changedFields = await callTool(9, 'bfng_manage_form_fields', {
             id: formId,
             add_pages: 1,

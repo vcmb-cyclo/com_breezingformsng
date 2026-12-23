@@ -144,6 +144,68 @@ test.describe('security, as the site really answers', () => {
         await admin.close();
     });
 
+    test('list-shaped properties are refused for every node kind without changing the saved form', async ({ baseURL }) => {
+        test.setTimeout(120000);
+        const before = dbJson('form', String(textForm));
+        const elements = dbJson('form-elements', String(textForm));
+        for (const kind of ['root', 'page', 'section', 'element']) {
+            await saveTree(admin, textForm, (tree) => {
+                const replace = (node) => {
+                    if (node.properties?.type === kind) node.properties = ['x'];
+                    for (const child of node.children ?? []) replace(child);
+                };
+                replace(tree);
+            }, 400);
+            const after = dbJson('form', String(textForm));
+            for (const key of ['template_code', 'template_areas', 'version', 'history']) expect(after[key]).toBe(before[key]);
+            expect(dbJson('form-elements', String(textForm))).toEqual(elements);
+        }
+        const guest = await request.newContext({ baseURL });
+        try {
+            expect((await openForm(guest, textForm)).html).toContain('ff_nm_firstname');
+        } finally {
+            await guest.dispose();
+        }
+    });
+
+    test('history restores a valid form and rolls back malformed historical properties', async () => {
+        test.setTimeout(120000);
+        const history = dbJson('form-history', String(textForm))[0];
+        expect(history).toBeTruthy();
+        const originalData = history.version_data;
+        const restore = async () => {
+            await admin.goto(`${ADMIN}?option=com_breezingformsng&task=quickmode.display&form=${textForm}`);
+            await admin.waitForFunction(() => window.BFQMApp && window.BFQMApp.selectedTreeElement);
+            const csrf = await admin.evaluate(() => Joomla.getOptions('csrf.token'));
+            await admin.request.get(`${ADMIN}?option=com_breezingformsng&task=quickmode.close&form=${textForm}&${csrf}=1`);
+            return admin.request.get(`${ADMIN}?option=com_breezingformsng&task=form.loadhistory&version_id=${history.version_id}&${csrf}=1`, { maxRedirects: 0 });
+        };
+        await saveProperties(admin, textForm, 'firstname', { placeholder: 'Changed since the historical version' });
+        await restore();
+        const restoredTree = JSON.parse(Buffer.from(dbJson('form', String(textForm)).template_code, 'base64').toString());
+        expect(JSON.stringify(restoredTree)).not.toContain('Changed since the historical version');
+        try {
+            for (const properties of [['x'], { type: 'root', description: ['invalid'] }]) {
+                const columns = JSON.parse(originalData);
+                const tree = JSON.parse(Buffer.from(columns.template_code, 'base64').toString());
+                tree.properties = properties;
+                columns.template_code = Buffer.from(JSON.stringify(tree)).toString('base64');
+                columns.title = 'Must be rolled back';
+                db('history-data', String(history.version_id), JSON.stringify(columns));
+                const before = dbJson('form', String(textForm));
+                const elements = dbJson('form-elements', String(textForm));
+                await restore();
+                const after = dbJson('form', String(textForm));
+                for (const key of ['title', 'template_code', 'template_areas', 'version', 'history']) expect(after[key]).toBe(before[key]);
+                expect(dbJson('form-elements', String(textForm))).toEqual(elements);
+            }
+        } finally {
+            db('history-data', String(history.version_id), originalData);
+            const csrf = await admin.evaluate(() => Joomla.getOptions('csrf.token'));
+            await admin.request.get(`${ADMIN}?option=com_breezingformsng&task=quickmode.close&form=${textForm}&${csrf}=1`);
+        }
+    });
+
     test('QuickMode refuses a save after another edit and rolls back its checkout', async () => {
         const formId = String(textForm);
         const url = `${ADMIN}?option=com_breezingformsng&task=quickmode.display&form=${formId}`;
@@ -389,6 +451,11 @@ test.describe('security, as the site really answers', () => {
                         expect(dbJson('form-elements', String(textForm))).toEqual(elements);
                     }
                 }
+                await saveTree(page, textForm, (tree) => {
+                    tree.children[0].properties = ['x'];
+                }, 400);
+                expect(dbJson('form', String(textForm)).template_code).toBe(before.template_code);
+                expect(dbJson('form-elements', String(textForm))).toEqual(elements);
                 const guest = await request.newContext({ baseURL });
                 try {
                     expect((await openForm(guest, textForm)).html).toContain('ff_nm_firstname');
@@ -761,20 +828,64 @@ test.describe('security, as the site really answers', () => {
         };
 
         // As a script sends it, without the page: the server alone decides.
-        const directly = async (payload) => {
+        const directly = async (payload, filename = 'integrity.json') => {
             await admin.goto(`${ADMIN}?option=com_breezingformsng&view=packages&layout=import`);
 
-            return admin.evaluate(async (json) => {
+            return admin.evaluate(async ({ contents, filename }) => {
                 const form = document.getElementById('bf-package-import');
                 const data = new FormData(form);
-                data.set('package_file', new File([json], 'integrity.json', { type: 'application/json' }));
+                data.set('package_file', new File([contents], filename));
                 const html = await (await fetch(form.action, { method: 'POST', body: data, credentials: 'same-origin' })).text();
 
                 return html.match(/"joomla\.messages":(\[.*?\]),"system\.paths"/s)?.[1] ?? '';
-            }, JSON.stringify(payload));
+            }, { contents: typeof payload === 'string' ? payload : JSON.stringify(payload), filename });
         };
 
+        test('legacy XML imports a valid editor form and refuses malformed properties before creating anything', async () => {
+            test.setTimeout(120000);
+            const stored = dbJson('form', String(textForm));
+            const elements = dbJson('form-elements', String(textForm));
+            const xmlText = (value) => String(value ?? '').replaceAll('\\', '\\\\')
+                .replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
+            const xml = (name, mutate) => {
+                const tree = JSON.parse(Buffer.from(stored.template_code, 'base64').toString());
+                tree.properties.name = name;
+                tree.properties.title = name;
+                mutate(tree);
+                const template = Buffer.from(Buffer.from(JSON.stringify(tree)).toString('base64')).toString('base64');
+                const processed = Buffer.from(stored.template_code_processed).toString('base64');
+                const rows = elements.map((element) => `<element id="${element.id}">${Object.entries(element)
+                    .filter(([key]) => !['id', 'form'].includes(key))
+                    .map(([key, value]) => `<${key}>${xmlText(value)}</${key}>`).join('')}</element>`).join('');
+                return `<?xml version="1.0"?><FacileFormsPackage id="${name}" type="autoincrement" version="1.7.5">
+                    <name>${name}</name><form id="1"><name>${name}</name><title>${name}</title><package>${name}</package>
+                    <published>1</published><emailntf>0</emailntf><pages>1</pages>
+                    <template_code>${template}</template_code><template_code_processed>${processed}</template_code_processed>
+                    <template_areas>${xmlText(stored.template_areas)}</template_areas>${rows}</form></FacileFormsPackage>`;
+            };
+            const validName = `e2e_xml_${Date.now()}`;
+            expect(await directly(xml(validName, () => {}), 'legacy.xml')).toContain('imported');
+            const imported = dbJson('package-form', validName);
+            expect(Number(imported.id)).toBeGreaterThan(0);
+            expect(dbJson('form-elements', String(imported.id))).toHaveLength(elements.length);
+            const validTree = JSON.parse(Buffer.from(dbJson('form', String(imported.id)).template_code, 'base64').toString());
+            expect(validTree.properties.name).toBe(validName);
+            const before = dbJson('forms-count').all;
+            for (const [index, properties] of [['x'], { type: 'root', description: ['invalid'] }].entries()) {
+                const name = `e2e_xml_bad_${index}_${String(Date.now()).slice(-7)}`;
+                const messages = await directly(xml(name, (tree) => { tree.properties = properties; }), 'legacy.xml');
+                expect(messages).toContain("The file 'legacy.xml' is not a valid BFNG package.");
+                expect(dbJson('forms-count').all).toBe(before);
+                expect(dbJson('package-form', name)).toBeNull();
+                expect(dbJson('form', String(textForm)).template_code).toBe(stored.template_code);
+            }
+        });
+
         const inconsistent = {
+            'an editor tree with list-shaped properties': (name) => ({ forms: [{ ...form(1, name), data: {
+                ...form(1, name).data,
+                template_code: { attributes: { id: 'root' }, properties: ['x'], children: [] },
+            } }] }),
             'an editor tree with a structured text value': (name) => ({ forms: [{ ...form(1, name), data: {
                 ...form(1, name).data,
                 template_code: { attributes: { id: 'root' }, properties: { type: 'root', title: ['unexpected'] }, children: [] },

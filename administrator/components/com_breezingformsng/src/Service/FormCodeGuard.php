@@ -399,7 +399,10 @@ final class FormCodeGuard
     /** @param array<string, mixed> $tree */
     public static function assertTreeValues(array $tree): void
     {
-        if (is_array($tree['properties'] ?? null)) {
+        if (array_key_exists('properties', $tree)) {
+            if (!is_array($tree['properties'])) {
+                throw new \UnexpectedValueException('Editor properties must be an object.');
+            }
             self::assertProperties($tree['properties']);
         }
         foreach ((array) ($tree['children'] ?? []) as $child) {

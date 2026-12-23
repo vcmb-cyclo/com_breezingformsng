@@ -18,6 +18,10 @@ final class QuickmodePropertySchema
     /** @param array<string, mixed> $properties */
     public static function assertProperties(array $properties): void
     {
+        if (array_is_list($properties) || !in_array($properties['type'] ?? null, ['root', 'page', 'section', 'element'], true)) {
+            throw new \UnexpectedValueException('Editor properties must describe a known node type.');
+        }
+
         foreach ($properties as $key => $value) {
             if ($key === 'validityPages') {
                 if (($properties['type'] ?? '') !== 'page' || !is_array($value) || !array_is_list($value)) {
