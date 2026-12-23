@@ -368,7 +368,7 @@ test.describe('security, as the site really answers', () => {
         });
 
         test('structured text values are rejected atomically and leave the public form usable', async ({ baseURL }) => {
-            test.setTimeout(120000);
+            test.setTimeout(180000);
             db('component-rules', JSON.stringify({
                 'core.manage': { [MANAGER_GROUP]: 1 }, 'core.edit': { [MANAGER_GROUP]: 1 },
                 'breezingformsng.code': { [MANAGER_GROUP]: 0 },
@@ -377,7 +377,8 @@ test.describe('security, as the site really answers', () => {
             const elements = dbJson('form-elements', String(textForm));
             try {
                 const invalidProperties = ['value', 'value_translationfr', 'choiceDefaultValue', 'uploadDirectory', 'list', 'group', 'image',
-                    'placeholder', 'hint', 'placeholder_translationfr', 'hint_translationfr'];
+                    'placeholder', 'hint', 'placeholder_translationfr', 'hint_translationfr',
+                    'size', 'labelPosition', 'width', 'description', 'futureTextProperty'];
                 for (const key of invalidProperties) {
                     for (const value of [['unexpected'], { unexpected: 'value' }]) {
                         await saveProperties(page, textForm, 'firstname', { [key]: value }, 400);

@@ -1,0 +1,66 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Vcmb\Component\BreezingformsNG\Tests\Administrator\Service;
+
+use PHPUnit\Framework\TestCase;
+use Vcmb\Component\BreezingformsNG\Administrator\Service\FormCodeGuard;
+use Vcmb\Component\BreezingformsNG\Administrator\Service\QuickmodePropertySchema;
+
+final class QuickmodePropertySchemaTest extends TestCase
+{
+    public function testTreeContainersAndGeneratedWidgetStructuresRemainSupported(): void
+    {
+        $tree = ['attributes' => ['id' => 'root'], 'data' => ['state' => ['opened' => true]],
+            'properties' => ['type' => 'root', 'description' => 'Introduction'], 'children' => [
+                ['properties' => ['type' => 'page', 'validityPages' => ['before']], 'children' => [
+                    ['properties' => ['type' => 'section', 'description' => 'Section']],
+                ]],
+            ]];
+        $original = $tree;
+        FormCodeGuard::assertTreeValues($tree);
+        self::assertSame($original, $tree);
+        $areas = (string) json_encode([['elements' => [['name' => 'address', 'options' => [
+            'widget' => 'address', 'widgetOptions' => ['fill' => ['street' => 'address'], 'countries' => ['fr']],
+        ]]]]]);
+        self::assertSame($areas, (new FormCodeGuard())->applyToAreas($areas, []));
+    }
+
+    public function testScalarPropertiesAndExplicitPageListsArePreserved(): void
+    {
+        $properties = ['type' => 'page', 'validityPages' => ['before', 'after', 'full'],
+            'description' => '<p>Introduction</p>', 'width' => 100, 'required' => false,
+            'futureProperty' => null, 'description_translationfr' => 'Bonjour'];
+        QuickmodePropertySchema::assertProperties($properties);
+        self::assertSame(['before', 'after', 'full'], $properties['validityPages']);
+    }
+
+    public function testEveryPropertyRejectsUnspecifiedCompositeValues(): void
+    {
+        foreach (['size', 'labelPosition', 'width', 'description', 'newUnknownKey', 'description_translationfr'] as $key) {
+            foreach ([['bad'], ['nested' => ['bad']], (object) ['bad' => true]] as $value) {
+                try {
+                    QuickmodePropertySchema::assertProperties(['type' => 'section', $key => $value]);
+                    self::fail('Accepted composite property: ' . $key);
+                } catch (\UnexpectedValueException $e) {
+                    self::assertNotEmpty($e->getMessage());
+                }
+            }
+        }
+    }
+
+    public function testCompositeExceptionsValidateTheirContentsAndNodeKind(): void
+    {
+        foreach (['bad', ['before' => 'after'], [['before']], ['unknown']] as $value) {
+            try {
+                QuickmodePropertySchema::assertProperties(['type' => 'page', 'validityPages' => $value]);
+                self::fail('Accepted invalid validityPages');
+            } catch (\UnexpectedValueException $e) {
+                self::assertNotEmpty($e->getMessage());
+            }
+        }
+        $this->expectException(\UnexpectedValueException::class);
+        QuickmodePropertySchema::assertProperties(['type' => 'element', 'validityPages' => []]);
+    }
+}

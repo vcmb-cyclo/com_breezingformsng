@@ -2,6 +2,14 @@
 
 Historical GitHub prerelease notes: [6.1.0 RCs](docs/release-archive/6.1.0-RC.md) and [6.1.1 RCs](docs/release-archive/6.1.1-RC.md). The Git tags remain available for code comparisons.
 
+## 6.1.5-RC15
+
+### Fixed
+
+- Validate every form editor property before saving or importing: reject unexpected arrays and objects, including unknown and translated properties, while preserving supported page validity lists and generated widget options. Malformed requests leave saved forms unchanged and public forms usable.
+
+Thanks to Yuji Takada, MEGA WAVE INC., for the follow-up testing and recommendation to validate all editor properties.
+
 ## 6.1.5-RC14
 
 ### Fixed
