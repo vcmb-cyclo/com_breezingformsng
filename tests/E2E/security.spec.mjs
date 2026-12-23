@@ -368,6 +368,7 @@ test.describe('security, as the site really answers', () => {
         });
 
         test('structured text values are rejected atomically and leave the public form usable', async ({ baseURL }) => {
+            test.setTimeout(120000);
             db('component-rules', JSON.stringify({
                 'core.manage': { [MANAGER_GROUP]: 1 }, 'core.edit': { [MANAGER_GROUP]: 1 },
                 'breezingformsng.code': { [MANAGER_GROUP]: 0 },
@@ -375,13 +376,17 @@ test.describe('security, as the site really answers', () => {
             const before = dbJson('form', String(textForm));
             const elements = dbJson('form-elements', String(textForm));
             try {
-                for (const key of ['value', 'value_translationfr', 'choiceDefaultValue', 'uploadDirectory', 'list', 'group', 'image']) {
-                    await saveProperties(page, textForm, 'firstname', { [key]: ['unexpected'] }, 400);
-                    const after = dbJson('form', String(textForm));
-                    expect(after.template_code).toBe(before.template_code);
-                    expect(after.template_areas).toBe(before.template_areas);
-                    expect(after.version).toBe(before.version);
-                    expect(dbJson('form-elements', String(textForm))).toEqual(elements);
+                const invalidProperties = ['value', 'value_translationfr', 'choiceDefaultValue', 'uploadDirectory', 'list', 'group', 'image',
+                    'placeholder', 'hint', 'placeholder_translationfr', 'hint_translationfr'];
+                for (const key of invalidProperties) {
+                    for (const value of [['unexpected'], { unexpected: 'value' }]) {
+                        await saveProperties(page, textForm, 'firstname', { [key]: value }, 400);
+                        const after = dbJson('form', String(textForm));
+                        expect(after.template_code).toBe(before.template_code);
+                        expect(after.template_areas).toBe(before.template_areas);
+                        expect(after.version).toBe(before.version);
+                        expect(dbJson('form-elements', String(textForm))).toEqual(elements);
+                    }
                 }
                 const guest = await request.newContext({ baseURL });
                 try {
