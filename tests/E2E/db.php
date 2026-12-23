@@ -18,6 +18,16 @@ $forms = $config->dbprefix . 'facileforms_forms';
 $id = (int) ($argv[2] ?? 0);
 
 switch ($argv[1] ?? '') {
+    case 'form-history':
+        echo json_encode($db->query("SELECT version_id, version_data FROM {$config->dbprefix}history WHERE item_id = 'com_breezingformsng.form.{$id}' ORDER BY version_id DESC")->fetch_all(MYSQLI_ASSOC));
+        break;
+    case 'history-data':
+        // Only historical form fixtures in this disposable Joomla may be changed.
+        $statement = $db->prepare("UPDATE {$config->dbprefix}history SET version_data = ? WHERE version_id = ? AND item_id LIKE 'com_breezingformsng.form.%'");
+        $versionData = $argv[3];
+        $statement->bind_param('si', $versionData, $id);
+        $statement->execute();
+        break;
     case 'form-elements':
         echo json_encode($db->query("SELECT * FROM {$config->dbprefix}facileforms_elements WHERE form = {$id} ORDER BY id")->fetch_all(MYSQLI_ASSOC));
         break;

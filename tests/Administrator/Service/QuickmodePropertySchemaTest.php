@@ -10,6 +10,19 @@ use Vcmb\Component\BreezingformsNG\Administrator\Service\QuickmodePropertySchema
 
 final class QuickmodePropertySchemaTest extends TestCase
 {
+    public function testMalformedPropertyContainersAndUnknownTypesAreRejected(): void
+    {
+        foreach ([['x'], [], ['label' => 'Missing type'], ['type' => 'unknown'], ['type' => ['element']], null, 'x'] as $properties) {
+            $tree = ['properties' => ['type' => 'root'], 'children' => [['properties' => $properties]]];
+            try {
+                FormCodeGuard::assertTreeValues($tree);
+                self::fail('Accepted malformed properties.');
+            } catch (\UnexpectedValueException $e) {
+                self::assertNotEmpty($e->getMessage());
+            }
+        }
+    }
+
     public function testTreeContainersAndGeneratedWidgetStructuresRemainSupported(): void
     {
         $tree = ['attributes' => ['id' => 'root'], 'data' => ['state' => ['opened' => true]],
