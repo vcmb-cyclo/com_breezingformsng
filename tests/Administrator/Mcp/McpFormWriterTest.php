@@ -77,7 +77,7 @@ final class McpFormWriterTest extends TestCase
     public static function badFieldsProvider(): iterable
     {
         yield 'name starting with a digit' => [[['type' => 'text', 'name' => '1bad', 'label' => 'L']], 'Field names must start'];
-        yield 'unknown type' => [[['type' => 'file', 'name' => 'up', 'label' => 'L']], 'Supported field types'];
+        yield 'unknown type' => [[['type' => 'password', 'name' => 'up', 'label' => 'L']], 'Supported field types'];
         yield 'markup in the label' => [[['type' => 'text', 'name' => 'a', 'label' => '<b>L</b>']], 'plain text'];
         yield 'duplicate names' => [[
             ['type' => 'text', 'name' => 'a', 'label' => 'L'],
@@ -140,6 +140,86 @@ final class McpFormWriterTest extends TestCase
         self::assertSame('start', $this->db->log[0]);
         self::assertContains('commit', $this->db->log);
         self::assertNotContains('rollback', $this->db->log);
+    }
+
+    public function testCreateBuildsSeveralPagesWithTheirIntrosAndSections(): void
+    {
+        $saved = [];
+        $this->quickmode->expects(self::once())->method('save')->willReturnCallback(
+            function (int $id, array $tree) use (&$saved): int {
+                $saved = $tree;
+
+                return 43;
+            }
+        );
+
+        $this->writer->create([
+            'name' => 'multi',
+            'title' => 'Multi',
+            'pages' => 3,
+            'page_intros' => [['page' => 2, 'intro' => 'Second page']],
+            'fields' => [
+                ['type' => 'text', 'name' => 'a', 'label' => 'A', 'section' => 'Identity'],
+                ['type' => 'text', 'name' => 'b', 'label' => 'B', 'page' => 2, 'section' => 'Identity'],
+                ['type' => 'text', 'name' => 'c', 'label' => 'C', 'page' => 2],
+            ],
+        ], McpTestDoubles::user(['core.create']));
+
+        self::assertCount(3, $saved['children']);
+        self::assertSame('bfQuickModePage2', $saved['children'][1]['attributes']['id']);
+        self::assertSame('Second page', $saved['children'][1]['properties']['pageIntro']);
+        self::assertSame([], $saved['children'][2]['children'], 'A page without field is created empty.');
+        self::assertSame('section', $saved['children'][0]['children'][0]['properties']['type']);
+        self::assertSame('section', $saved['children'][1]['children'][0]['properties']['type'], 'A section does not run over a page.');
+        self::assertSame('c', $saved['children'][1]['children'][1]['properties']['bfName']);
+    }
+
+    public function testCreateAddsCalendarFileSeparatorAndSignatureFields(): void
+    {
+        $saved = [];
+        $this->quickmode->expects(self::once())->method('save')->willReturnCallback(
+            function (int $id, array $tree) use (&$saved): int {
+                $saved = $tree;
+
+                return 44;
+            }
+        );
+
+        $this->writer->create([
+            'name' => 'simple',
+            'title' => 'Simple',
+            'fields' => [
+                ['type' => 'calendar', 'name' => 'day', 'label' => 'Day'],
+                ['type' => 'file', 'name' => 'doc', 'label' => 'Document', 'allowed_extensions' => 'PDF, .docx'],
+                ['type' => 'separator', 'name' => 'line', 'label' => 'Line'],
+                ['type' => 'signature', 'name' => 'sign', 'label' => 'Signature', 'hint' => 'Sign here'],
+            ],
+        ], McpTestDoubles::user(['core.create']));
+
+        $properties = array_column($saved['children'][0]['children'], 'properties');
+        self::assertSame(['bfCalendar', 'bfFile', 'bfSeparator', 'bfSignature'], array_column($properties, 'bfType'));
+        self::assertSame('pdf,docx', $properties[1]['allowedFileExtensions']);
+        self::assertSame('Sign here', $properties[3]['hint']);
+    }
+
+    /** @return iterable<string, array{array<string, mixed>, string}> */
+    public static function badSimpleFields(): iterable
+    {
+        yield 'executable extension' => [['type' => 'file', 'name' => 'f', 'label' => 'F', 'allowed_extensions' => 'pdf,php'], 'is not allowed through MCP'];
+        yield 'svg extension' => [['type' => 'file', 'name' => 'f', 'label' => 'F', 'allowed_extensions' => 'svg'], 'is not allowed through MCP'];
+        yield 'extensions on a calendar' => [['type' => 'calendar', 'name' => 'c', 'label' => 'C', 'allowed_extensions' => 'pdf'], 'Only file fields support allowed extensions'];
+        yield 'required calendar' => [['type' => 'calendar', 'name' => 'c', 'label' => 'C', 'required' => true], 'can use the required setting'];
+        yield 'placeholder on a signature' => [['type' => 'signature', 'name' => 's', 'label' => 'S', 'placeholder' => 'x'], 'do not support a placeholder'];
+    }
+
+    /** @param array<string, mixed> $field */
+    #[DataProvider('badSimpleFields')]
+    public function testCreateRefusesBadCalendarFileSeparatorAndSignatureSettings(array $field, string $message): void
+    {
+        $this->quickmode->expects(self::never())->method('save');
+
+        $this->expectRefusal($message);
+        $this->writer->create(['name' => 'simple', 'title' => 'Simple', 'fields' => [$field]], McpTestDoubles::user(['core.create']));
     }
 
     public function testCreateRollsBackAndRethrowsWhenTheSaveFails(): void
@@ -526,6 +606,135 @@ final class McpFormWriterTest extends TestCase
         }
 
         self::assertSame('turn on element message if Email is yes', $saved['properties']['toggleFields']);
+    }
+
+    public function testManageFieldsKeepsHiddenFieldsAndButtonsAndEditsTheOthers(): void
+    {
+        $saved = [];
+        $this->options->method('getForm')->willReturn(self::storedForm());
+        $this->quickmode->method('getTemplateCode')->willReturn(self::templateWithHiddenAndButton());
+        $this->forms->method('checkout')->willReturn(true);
+        $this->quickmode->method('save')->willReturnCallback(
+            function (int $id, array $tree) use (&$saved): int {
+                $saved = $tree;
+
+                throw new \RuntimeException('Tree captured.');
+            }
+        );
+
+        try {
+            $this->writer->manageFields(
+                ['id' => 7, 'update' => [['name' => 'email', 'label' => 'Courriel']]],
+                McpTestDoubles::user(['core.edit'])
+            );
+            self::fail('The form was not saved.');
+        } catch (\RuntimeException $e) {
+            self::assertSame('Tree captured.', $e->getMessage());
+        }
+
+        $types = array_column(array_column($saved['children'][0]['children'], 'properties'), 'bfType');
+        self::assertContains('bfHidden', $types);
+        self::assertContains('bfSubmitButton', $types);
+        self::assertContains('bfCalendar', $types);
+        self::assertContains('bfFile', $types);
+        self::assertContains('bfSeparator', $types);
+    }
+
+    public function testManageFieldsRefusesToChangeTheValueOfAHiddenField(): void
+    {
+        $this->options->method('getForm')->willReturn(self::storedForm());
+        $this->quickmode->method('getTemplateCode')->willReturn(self::templateWithHiddenAndButton());
+        $this->quickmode->expects(self::never())->method('save');
+
+        $this->expectRefusal('Only the label');
+        $this->writer->manageFields(
+            ['id' => 7, 'update' => [['name' => 'secret', 'default_value' => 'X']]],
+            McpTestDoubles::user(['core.edit'])
+        );
+    }
+
+    public function testManageFieldsChangesTheLabelOfAButtonAndItsDisplayedText(): void
+    {
+        $saved = [];
+        $this->options->method('getForm')->willReturn(self::storedForm());
+        $this->quickmode->method('getTemplateCode')->willReturn(self::templateWithHiddenAndButton());
+        $this->forms->method('checkout')->willReturn(true);
+        $this->quickmode->method('save')->willReturnCallback(
+            function (int $id, array $tree) use (&$saved): int {
+                $saved = $tree;
+
+                throw new \RuntimeException('Tree captured.');
+            }
+        );
+
+        try {
+            $this->writer->manageFields(
+                ['id' => 7, 'update' => [['name' => 'send', 'label' => 'Envoyer']]],
+                McpTestDoubles::user(['core.edit'])
+            );
+            self::fail('The form was not saved.');
+        } catch (\RuntimeException $e) {
+            self::assertSame('Tree captured.', $e->getMessage());
+        }
+
+        $button = array_values(array_filter(
+            $saved['children'][0]['children'],
+            static fn (array $node): bool => ($node['properties']['bfName'] ?? '') === 'send'
+        ))[0]['properties'];
+        self::assertSame('Envoyer', $button['label']);
+        self::assertSame('Envoyer', $button['value']);
+    }
+
+    public function testManageFieldsChangesTheHintAndExtensionsOfAnUpload(): void
+    {
+        $saved = [];
+        $this->options->method('getForm')->willReturn(self::storedForm());
+        $this->quickmode->method('getTemplateCode')->willReturn(self::templateWithHiddenAndButton());
+        $this->forms->method('checkout')->willReturn(true);
+        $this->quickmode->method('save')->willReturnCallback(
+            function (int $id, array $tree) use (&$saved): int {
+                $saved = $tree;
+
+                throw new \RuntimeException('Tree captured.');
+            }
+        );
+
+        try {
+            $this->writer->manageFields(
+                ['id' => 7, 'update' => [['name' => 'upload', 'hint' => 'PDF only', 'allowed_extensions' => 'pdf']]],
+                McpTestDoubles::user(['core.edit'])
+            );
+            self::fail('The form was not saved.');
+        } catch (\RuntimeException $e) {
+            self::assertSame('Tree captured.', $e->getMessage());
+        }
+
+        $upload = array_values(array_filter(
+            $saved['children'][0]['children'],
+            static fn (array $node): bool => ($node['properties']['bfName'] ?? '') === 'upload'
+        ))[0]['properties'];
+        self::assertSame('PDF only', $upload['hint']);
+        self::assertSame('pdf', $upload['allowedFileExtensions']);
+    }
+
+    private static function templateWithHiddenAndButton(): string
+    {
+        $tree = json_decode(self::quickmodeTemplate(), true, 512, JSON_THROW_ON_ERROR);
+        foreach (['bfHidden' => ['secret', 12], 'bfSubmitButton' => ['send', 13], 'bfCalendar' => ['day', 14], 'bfFile' => ['upload', 15], 'bfSeparator' => ['line', 16]] as $type => [$name, $dbId]) {
+            $node = $tree['children'][0]['children'][0];
+            $node['attributes']['id'] = 'bfQuickModeElement' . $dbId . '_' . $name;
+            $node['properties']['bfType'] = $type;
+            $node['properties']['bfName'] = $name;
+            $node['properties']['dbId'] = $dbId;
+            $node['properties']['orderNumber'] = $dbId;
+            if ($type === 'bfFile' || $type === 'bfSeparator') {
+                // An upload field or a separator has no value property.
+                unset($node['properties']['value']);
+            }
+            $tree['children'][0]['children'][] = $node;
+        }
+
+        return json_encode($tree, JSON_THROW_ON_ERROR);
     }
 
     private static function templateWithVisibility(): string

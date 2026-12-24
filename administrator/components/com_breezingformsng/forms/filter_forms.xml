@@ -9,14 +9,14 @@
 			hint="JSEARCH_FILTER"
 		/>
 		<field
-			name="package"
-			type="Packagefilter"
-			source="forms"
-			label="COM_BREEZINGFORMSNG_FORMS_PACKAGE"
+			name="category_id"
+			type="category"
+			extension="com_breezingformsng"
+			published="0,1"
+			label="JCATEGORY"
 			class="js-select-submit-on-change"
 			>
-			<option value="">COM_BREEZINGFORMSNG_ALL_PACKAGES</option>
-			<option value="__none__">COM_BREEZINGFORMSNG_NO_PACKAGE</option>
+			<option value="">JOPTION_SELECT_CATEGORY</option>
 		</field>
 		<field
 			name="published"

@@ -27,8 +27,9 @@ use Vcmb\Component\BreezingformsNG\Administrator\Service\PackageListRows;
  * - showPackage: each row names the package of its item (export, where every item is listed).
  * - url:        the object editor linked from the object name.
  * - tips:      a tooltip on each list, from COM_BREEZINGFORMSNG_PACKAGE_TRANSFER_<KIND>_TIP.
+ * - categories: optional, the categories by kind (export): a list offers to tick the items of one category.
  *
- * @var array{id: string, fieldName: string, rows: array<string, list<array<string, mixed>>>, tracked: bool, showPackage: bool, tips: bool} $displayData
+ * @var array{id: string, fieldName: string, rows: array<string, list<array<string, mixed>>>, tracked: bool, showPackage: bool, tips: bool, categories?: array<string, list<array{id: int, title: string, level: int, ids: list<int>}>>} $displayData
  */
 
 $labels = [
@@ -51,8 +52,19 @@ $filterLabel = Text::_('COM_BREEZINGFORMSNG_PACKAGE_TRANSFER_UPDATE_FILTER');
                     <?php if ($displayData['tracked']) : ?>
                         <span class="small text-body-secondary" data-bf-delta></span>
                     <?php endif; ?>
+                    <?php $categories = $displayData['categories'][$section] ?? []; ?>
+                    <?php if ($rows !== [] && $categories !== []) : ?>
+                        <select class="form-select form-select-sm w-auto ms-auto" data-bf-category
+                            aria-label="<?= $escape(Text::_('COM_BREEZINGFORMSNG_PACKAGE_TRANSFER_SELECT_CATEGORY')); ?>"
+                            title="<?= $escape(Text::_('COM_BREEZINGFORMSNG_PACKAGE_TRANSFER_SELECT_CATEGORY_TIP')); ?>">
+                            <option value=""><?= Text::_('COM_BREEZINGFORMSNG_PACKAGE_TRANSFER_SELECT_CATEGORY'); ?></option>
+                            <?php foreach ($categories as $category) : ?>
+                                <option value="<?= $escape(implode(',', $category['ids'])); ?>"><?= $escape(str_repeat('– ', max(0, $category['level'] - 1)) . $category['title']); ?></option>
+                            <?php endforeach; ?>
+                        </select>
+                    <?php endif; ?>
                     <?php if ($rows !== []) : ?>
-                        <span class="ms-auto">
+                        <span class="<?= $categories === [] ? 'ms-auto' : ''; ?>">
                             <button class="btn btn-sm btn-link" type="button" data-bf-all><?= Text::_('COM_BREEZINGFORMSNG_PACKAGE_TRANSFER_UPDATE_ALL'); ?></button>
                             <button class="btn btn-sm btn-link" type="button" data-bf-none><?= Text::_('COM_BREEZINGFORMSNG_PACKAGE_TRANSFER_UPDATE_NONE'); ?></button>
                         </span>
@@ -76,7 +88,7 @@ $filterLabel = Text::_('COM_BREEZINGFORMSNG_PACKAGE_TRANSFER_UPDATE_FILTER');
                                 data-bf-search="<?= $escape($row['package'] . ' ' . $shown); ?>">
                                 <input class="form-check-input m-0 flex-shrink-0" type="checkbox"
                                     name="<?= $escape(sprintf($displayData['fieldName'], $section)); ?>" value="<?= $row['id']; ?>"
-                                    data-bf-package="<?= $escape($row['package']); ?>"<?= $displayData['tracked'] ? ' data-bf-saved="' . ($row['saved'] ? '1' : '0') . '"' : ''; ?><?= $row['checked'] ? ' checked' : ''; ?>>
+                                    data-bf-package="<?= $escape($row['package']); ?>" data-bf-catid="<?= (int) $row['catid']; ?>"<?= $displayData['tracked'] ? ' data-bf-saved="' . ($row['saved'] ? '1' : '0') . '"' : ''; ?><?= $row['checked'] ? ' checked' : ''; ?>>
                                 <a class="bf-package-object-link flex-grow-1 text-break" data-bf-title href="<?= $escape($row['url']); ?>" target="_blank" rel="noopener"><?= $escape($shown); ?></a>
                                 <?php if ($displayData['tracked']) : ?>
                                     <span class="badge bg-success d-none" data-bf-flag="attach"><?= Text::_('COM_BREEZINGFORMSNG_PACKAGE_TRANSFER_UPDATE_TO_ATTACH'); ?></span>

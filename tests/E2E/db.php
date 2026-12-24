@@ -18,6 +18,17 @@ $forms = $config->dbprefix . 'facileforms_forms';
 $id = (int) ($argv[2] ?? 0);
 
 switch ($argv[1] ?? '') {
+    case 'category-items':
+        $package = $db->real_escape_string($argv[2] ?? '');
+        $items = [];
+        foreach (['forms', 'scripts', 'pieces'] as $list) {
+            $items[$list] = $db->query("SELECT i.id, i.name, i.package, i.catid, c.title AS category_title, c.extension FROM {$config->dbprefix}facileforms_{$list} i LEFT JOIN {$config->dbprefix}categories c ON c.id = i.catid WHERE i.package = '{$package}' ORDER BY i.id")->fetch_all(MYSQLI_ASSOC);
+        }
+        echo json_encode($items, JSON_THROW_ON_ERROR);
+        break;
+    case 'category-trash':
+        $db->query("UPDATE {$config->dbprefix}categories SET published = -2 WHERE id = {$id} AND extension IN ('com_breezingformsng', 'com_breezingformsng.scripts', 'com_breezingformsng.pieces')");
+        break;
     case 'form-history':
         echo json_encode($db->query("SELECT version_id, version_data FROM {$config->dbprefix}history WHERE item_id = 'com_breezingformsng.form.{$id}' ORDER BY version_id DESC")->fetch_all(MYSQLI_ASSOC));
         break;

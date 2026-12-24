@@ -17,30 +17,30 @@ function memoryStorage(initial = {}) {
 	return { data, getItem: (k) => (k in data ? data[k] : null), setItem: (k, v) => { data[k] = String(v); } };
 }
 
-test('hides the Package and audit columns by default', () => {
+test('hides the audit columns by default', () => {
 	const storage = memoryStorage();
 	run(storage);
-	assert.equal(storage.data[KEY], '4,9,10,12');
+	assert.equal(storage.data[KEY], '9,10,12');
 });
 
-test('hides Description, Package and audit columns of scripts and pieces by default', () => {
+test('hides Description and audit columns of scripts and pieces by default', () => {
 	const storage = memoryStorage();
 	run(storage);
-	assert.equal(storage.data['joomla-tablecolumns-bfng-scripts'], '5,7,8,9,11');
-	assert.equal(storage.data['joomla-tablecolumns-bfng-pieces'], '5,7,8,9,11');
+	assert.equal(storage.data['joomla-tablecolumns-bfng-scripts'], '7,8,9,11');
+	assert.equal(storage.data['joomla-tablecolumns-bfng-pieces'], '7,8,9,11');
 	assert.equal(storage.data['joomla-tablecolumns-bfng-integrator'], '7,8,10');
-	assert.equal(storage.data['joomla-tablecolumns-bfng-menus'], '5');
+	assert.equal(storage.data['joomla-tablecolumns-bfng-menus'], '');
 });
 
-test('hides Package once for a scripts choice stored while it was shown', () => {
+test('shows the category once for a choice stored while the column held the package', () => {
 	const key = 'joomla-tablecolumns-bfng-scripts';
-	const storage = memoryStorage({ [key]: '8,9,11' });
-	run(storage);
-	assert.equal(storage.data[key], '8,9,11,5');
-	// Shown again by the user: it stays shown.
-	storage.data[key] = '8,9,11';
+	const storage = memoryStorage({ [key]: '5,8,9,11' });
 	run(storage);
 	assert.equal(storage.data[key], '8,9,11');
+	// Hidden again by the user: it stays hidden.
+	storage.data[key] = '5,8,9,11';
+	run(storage);
+	assert.equal(storage.data[key], '5,8,9,11');
 });
 
 test('hides the new audit columns once for a choice stored before them', () => {

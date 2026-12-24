@@ -1,19 +1,17 @@
-// Default of the Columns menu of the lists: Package of the forms, scripts,
-// pieces and menus, Description of scripts and pieces, and the audit columns
-// Created, Created by and Modified by hidden, until
+// Default of the Columns menu of the lists: Description of scripts and pieces,
+// and the audit columns Created, Created by and Modified by hidden, until
 // the user makes a choice, which table-columns.js then stores. A forms choice
 // stored before these columns existed is moved once: Modified went from 9 to 11.
-// A scripts or pieces choice stored while Package was shown hides it once.
 // Storage can be unavailable (blocked site data, private mode): the lists then
 // keep working.
 try {
 	const keyOf = (table) => `joomla-tablecolumns-bfng-${table}`;
 	const defaults = {
-		forms: ['4', '9', '10', '12'],
-		scripts: ['5', '7', '8', '9', '11'],
-		pieces: ['5', '7', '8', '9', '11'],
+		forms: ['9', '10', '12'],
+		scripts: ['7', '8', '9', '11'],
+		pieces: ['7', '8', '9', '11'],
 		integrator: ['7', '8', '10'],
-		menus: ['5'],
+		menus: [],
 	};
 	const marker = `${keyOf('forms')}-audit`;
 	const layout = '2';
@@ -26,13 +24,15 @@ try {
 		window.localStorage.setItem(keyOf('forms'), [...kept, '9', '10', '12'].join(','));
 	}
 
-	['scripts', 'pieces'].forEach((table) => {
-		const done = `${keyOf(table)}-package`;
+	// A choice stored while the column held the package shows the category once.
+	Object.entries({ forms: '4', scripts: '5', pieces: '5' }).forEach(([table, column]) => {
+		const done = `${keyOf(table)}-category`;
 		const choice = window.localStorage.getItem(keyOf(table));
 
 		if (choice !== null && window.localStorage.getItem(done) === null) {
-			const hidden = choice.split(',').filter((index) => index !== '' && index !== '5');
-			window.localStorage.setItem(keyOf(table), [...hidden, '5'].join(','));
+			window.localStorage.setItem(keyOf(table), choice.split(',')
+				.filter((index) => index !== '' && index !== column)
+				.join(','));
 		}
 
 		window.localStorage.setItem(done, '1');

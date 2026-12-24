@@ -12,6 +12,7 @@ namespace Vcmb\Component\BreezingformsNG\Administrator\Model;
 
 \defined('_JEXEC') or die;
 
+use Vcmb\Component\BreezingformsNG\Administrator\Service\Categories\FormCategory;
 use Joomla\CMS\Factory;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\MVC\Model\BaseDatabaseModel;
@@ -805,11 +806,11 @@ class QuickmodeModel extends BaseDatabaseModel
 
             $columns = [
                 'package', 'template_code', 'template_areas', 'published', 'name', 'title', 'description',
-                'class1', 'width', 'height', 'pages', 'emailntf', 'emailadr',
+                'class1', 'width', 'height', 'pages', 'emailntf', 'emailadr', 'catid',
             ];
             $placeholders = [
                 ':package', ':templateCode', ':templateAreas', ':published', ':name', ':title', ':description',
-                ':class1', ':width', ':height', ':pages', ':emailntf', ':emailadr',
+                ':class1', ':width', ':height', ':pages', ':emailntf', ':emailadr', ':catid',
             ];
 
             if ($hasScriptCond) {
@@ -830,6 +831,7 @@ class QuickmodeModel extends BaseDatabaseModel
 
             // The package selected when opening the editor applies only to the initial insert.
             $package    = $initialPackage;
+            $catid      = (new FormCategory($this->db))->resolve(0);
             $class1     = 'content_outline';
             $width      = 400;
             $height     = 500;
@@ -839,6 +841,7 @@ class QuickmodeModel extends BaseDatabaseModel
                 ->columns($this->db->quoteName($columns))
                 ->values(implode(', ', $placeholders))
                 ->bind(':package', $package, ParameterType::STRING)
+                ->bind(':catid', $catid, ParameterType::INTEGER)
                 ->bind(':templateCode', $templateCode, ParameterType::STRING)
                 ->bind(':templateAreas', $templateAreas, ParameterType::STRING)
                 ->bind(':published', $published, ParameterType::INTEGER)

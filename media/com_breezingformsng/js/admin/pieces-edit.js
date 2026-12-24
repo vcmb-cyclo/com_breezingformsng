@@ -100,6 +100,7 @@ function checkIdentifier(value)
 					title: getFieldValue('title'),
 					type: getFieldValue('type'),
 					package: getFieldValue('package'),
+					catid: getFieldValue('catid'),
 					name: getFieldValue('name'),
 					published: getFieldValue('published'),
 					description: getFieldValue('description'),

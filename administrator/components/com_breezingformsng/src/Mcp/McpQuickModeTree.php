@@ -39,6 +39,12 @@ use Vcmb\Component\BreezingformsNG\Site\Service\Submission\RequiredAnswerValidat
  */
 final class McpQuickModeTree
 {
+    /** Field types the MCP editor can add, change and remove. */
+    public const EDITABLE_TYPES = ['bfTextfield', 'bfTextarea', 'bfNumberInput', 'bfSelect', 'bfRadioGroup', 'bfCheckboxGroup', 'bfCheckbox'];
+
+    /** Types kept untouched when saving: they never block the other fields of the form. */
+    public const PRESERVED_TYPES = ['bfHidden', 'bfSubmitButton', 'bfCalendar', 'bfCalendarResponsive', 'bfFile', 'bfSeparator'];
+
     public function __construct(
         private readonly FormOptionsModel $options,
         private readonly QuickmodeModel $quickmode,
@@ -47,27 +53,51 @@ final class McpQuickModeTree
     }
 
     /**
-     * @param list<array{type: string, name: string, label: string, placeholder: string, hint: string, size: string, width: string, height: string, default_value: string, max_length: int, min: string, max: string, step: string, readonly: bool, widget: string, options: list<array{label: string, value: string, selected: bool}>, multiple: bool, checked: bool, value: string, required: bool, required_message: string, page: int, section: string, section_description: string}> $fields
+     * @param list<array{type: string, name: string, label: string, placeholder: string, hint: string, size: string, width: string, height: string, default_value: string, max_length: int, min: string, max: string, step: string, readonly: bool, widget: string, options: list<array{label: string, value: string, selected: bool}>, multiple: bool, checked: bool, value: string, required: bool, required_message: string, page: int, section: string, section_description: string, extensions: string}> $fields
+     * @param array<int, string> $pageIntros Plain-text intro of each page, by page number.
      * @return array<string, mixed>
      */
-    public function create(string $name, string $title, string $description, array $fields, string $pageIntro): array
+    public function create(string $name, string $title, string $description, array $fields, string $pageIntro, array $pageIntros = [], int $pageCount = 0): array
     {
-        $nodes = [];
+        $highest = max(1, $pageCount, ...array_map(static fn (array $field): int => $field['page'], $fields), ...array_keys($pageIntros));
+        if ($highest > 10) {
+            throw new ToolException('A form can be created with at most 10 pages.');
+        }
+        $pageIntros[1] = $pageIntros[1] ?? $pageIntro;
+        $nodesByPage = array_fill(1, $highest, []);
         $sections = [];
         foreach ($fields as $index => $field) {
             $node = $this->element($field, $index + 1);
             if ($field['section'] !== '') {
-                // Consecutive fields with the same title share one section.
-                $previous = $index > 0 ? $fields[$index - 1]['section'] : '';
+                // Consecutive fields of a page with the same title share one section.
+                $previousNodes = $nodesByPage[$field['page']];
+                $previous = $previousNodes === [] ? '' : (string) ($previousNodes[array_key_last($previousNodes)]['sectionTitle'] ?? '');
                 if (mb_strtolower($previous) !== mb_strtolower($field['section'])) {
                     $id = 'bfQuickModeSection' . (count($sections) + 1);
                     $sections[$id] = $this->section($id, $field['section'], $field['section_description']);
                 }
                 $node['section'] = array_key_last($sections);
+                $node['sectionTitle'] = $field['section'];
             }
-            $nodes[] = $node;
+            $nodesByPage[$field['page']][] = $node;
         }
-        $children = $this->nest($nodes, $sections);
+        $pages = [];
+        foreach ($nodesByPage as $number => $nodes) {
+            foreach ($nodes as $key => $node) {
+                unset($nodes[$key]['sectionTitle']);
+            }
+            $pages[] = [
+                'attributes' => [
+                    'class' => 'bfQuickModePageClass',
+                    'id' => 'bfQuickModePage' . $number,
+                    'mdata' => '{"deletable":true,"type":"page"}',
+                ],
+                'state' => 'open',
+                'data' => ['title' => trim(Text::_('COM_BREEZINGFORMSNG_PAGE')) . ' ' . $number],
+                'properties' => ['type' => 'page', 'pageNumber' => $number, 'pageIntro' => $pageIntros[$number] ?? ''],
+                'children' => $this->nest($nodes, $sections),
+            ];
+        }
 
         return [
             // The editor chooses the properties panel from the class: a node without it shows an empty panel.
@@ -94,22 +124,12 @@ final class McpQuickModeTree
                 'pagingPrevLabel' => Text::_('COM_BREEZINGFORMSNG_PROCESS_PAGEPREV'),
                 'useDefaultErrors' => true,
             ],
-            'children' => [[
-                'attributes' => [
-                    'class' => 'bfQuickModePageClass',
-                    'id' => 'bfQuickModePage1',
-                    'mdata' => '{"deletable":true,"type":"page"}',
-                ],
-                'state' => 'open',
-                'data' => ['title' => trim(Text::_('COM_BREEZINGFORMSNG_PAGE')) . ' 1'],
-                'properties' => ['type' => 'page', 'pageNumber' => 1, 'pageIntro' => $pageIntro],
-                'children' => $children,
-            ]],
+            'children' => $pages,
         ];
     }
 
     /**
-     * @param array{type: string, name: string, label: string, placeholder: string, hint: string, size: string, width: string, height: string, default_value: string, max_length: int, min: string, max: string, step: string, readonly: bool, widget: string, options: list<array{label: string, value: string, selected: bool}>, multiple: bool, checked: bool, value: string, required: bool, required_message: string, page: int, section: string, section_description: string} $field
+     * @param array{type: string, name: string, label: string, placeholder: string, hint: string, size: string, width: string, height: string, default_value: string, max_length: int, min: string, max: string, step: string, readonly: bool, widget: string, options: list<array{label: string, value: string, selected: bool}>, multiple: bool, checked: bool, value: string, required: bool, required_message: string, page: int, section: string, section_description: string, extensions: string} $field
      * @return array<string, mixed>
      */
     public function element(array $field, int $order): array
@@ -122,8 +142,15 @@ final class McpQuickModeTree
             'radio' => 'bfRadioGroup',
             'checkbox_group' => 'bfCheckboxGroup',
             'checkbox' => 'bfCheckbox',
+            'calendar' => 'bfCalendar',
+            'file' => 'bfFile',
+            'separator' => 'bfSeparator',
+            'signature' => 'bfSignature',
             default => throw new ToolException('Unsupported field type.'),
         };
+        if (in_array($field['type'], McpFormInputNormalizer::SIMPLE_TYPES, true)) {
+            return $this->simpleElement($type, $field, $order);
+        }
         $properties = [
             'type' => 'element',
             'bfType' => $type,
@@ -192,6 +219,81 @@ final class McpQuickModeTree
                 $properties['required'] = true;
                 $properties[RequiredAnswerValidator::MARKER] = true;
             }
+        }
+
+        return [
+            'attributes' => [
+                'class' => 'bfQuickModeElementClass',
+                'id' => 'bfQuickModeElement' . $order . '_' . strtolower($field['name']),
+                'mdata' => '{"deletable":true,"type":"element"}',
+            ],
+            'data' => ['title' => $field['label']],
+            'properties' => $properties,
+            'children' => [],
+        ];
+    }
+
+    /**
+     * A calendar, an upload, a separator or a signature, with the settings the editor gives a new one. The scripts
+     * and the required option are not set.
+     *
+     * @param array<string, mixed> $field
+     * @return array<string, mixed>
+     */
+    private function simpleElement(string $type, array $field, int $order): array
+    {
+        $properties = [
+            'type' => 'element',
+            'bfType' => $type,
+            'label' => $field['label'],
+            'labelPosition' => 'left',
+            'bfName' => $field['name'],
+            'orderNumber' => $order,
+            'tabIndex' => 0,
+            'logging' => $type !== 'bfSeparator',
+            'hideLabel' => $type === 'bfSeparator',
+            'required' => false,
+            'hint' => $field['hint'],
+            'off' => false,
+            'readonly' => false,
+            'hideInMailback' => $type === 'bfSeparator',
+            'validationId' => 0,
+            'validationCode' => '',
+            'validationMessage' => '',
+            'validationFunctionName' => '',
+            'validationCondition' => 0,
+            'initId' => 0,
+            'initCode' => '',
+            'initFunctionName' => '',
+            'initCondition' => 0,
+            'actionId' => 0,
+            'actionCode' => '',
+            'actionFunctionName' => '',
+            'actionCondition' => 0,
+            'dbId' => 0,
+        ];
+        if ($type === 'bfCalendar') {
+            $properties += [
+                'value' => '', 'format' => '%Y-%m-%d', 'size' => '', 'showTime' => false, 'timeFormat' => true,
+                'singleHeader' => false, 'todayButton' => true, 'weekNumbers' => true, 'minYear' => '', 'maxYear' => '',
+                'firstDay' => '1',
+            ];
+        } elseif ($type === 'bfFile') {
+            $properties += [
+                'uploadDirectory' => '{ff_uploads}', 'timestamp' => false, 'allowedFileExtensions' => $field['extensions'],
+                'attachToUserMail' => false, 'attachToAdminMail' => true, 'html5' => false, 'flashUploader' => false,
+                'flashUploaderMulti' => false, 'flashUploaderBytes' => 0, 'flashUploaderTransparent' => true,
+                'flashUploaderWidth' => 64, 'flashUploaderHeight' => 64, 'useUrl' => false, 'useUrlDownloadDirectory' => '',
+                'resize_target_width' => 0, 'resize_target_height' => 0, 'resize_type' => '', 'resize_bgcolor' => '#ffffff',
+                'dropZone' => true,
+            ];
+        } elseif ($type === 'bfSeparator') {
+            $properties += [
+                'borderWidth' => '1', 'borderColor' => '#cccccc', 'marginTop' => '16', 'marginBottom' => '16',
+                'marginLeft' => '0', 'marginRight' => '0', 'text' => '',
+            ];
+        } else {
+            $properties['mailback'] = 1;
         }
 
         return [
@@ -418,15 +520,16 @@ final class McpQuickModeTree
                 }
                 $nodeId = $node['attributes']['id'] ?? null;
                 $requiredProperties = [
-                    'type', 'bfType', 'value', 'label', 'bfName', 'orderNumber', 'tabIndex', 'logging',
+                    'type', 'bfType', 'label', 'bfName', 'orderNumber', 'tabIndex', 'logging',
                     'validationId', 'validationCode', 'validationMessage', 'validationFunctionName', 'validationCondition',
                     'initId', 'initCode', 'initFunctionName', 'initCondition', 'actionId', 'actionFunctionName', 'dbId',
                 ];
                 if (
                     !is_string($nodeId) || isset($quickmodeIds[$nodeId])
                     || ($properties['type'] ?? null) !== 'element'
-                    || !in_array($properties['bfType'] ?? null, ['bfTextfield', 'bfTextarea', 'bfNumberInput', 'bfSelect', 'bfRadioGroup', 'bfCheckboxGroup', 'bfCheckbox'], true)
+                    || !in_array($properties['bfType'] ?? null, [...self::EDITABLE_TYPES, ...self::PRESERVED_TYPES], true)
                     || array_diff($requiredProperties, array_keys($properties)) !== []
+                    || (in_array($properties['bfType'], self::EDITABLE_TYPES, true) && !array_key_exists('value', $properties))
                     || !is_array($node['children'] ?? null) || $node['children'] !== []
                 ) {
                     throw new ToolException('This form contains an unsupported field or nested structure the MCP field editor cannot safely preserve.');
@@ -436,8 +539,9 @@ final class McpQuickModeTree
                 if (
                     $dbId <= 0 || isset($elementIds[$dbId]) || $fieldName === '' || mb_strlen($fieldName) > 255
                     || preg_match('/[\x00-\x1F\x7F]/u', $fieldName)
-                    || !(is_string($properties['value'])
-                        || ($properties['bfType'] === 'bfNumberInput' && (is_int($properties['value']) || is_float($properties['value']))))
+                    || (in_array($properties['bfType'], self::EDITABLE_TYPES, true)
+                        && !(is_string($properties['value'])
+                            || ($properties['bfType'] === 'bfNumberInput' && (is_int($properties['value']) || is_float($properties['value'])))))
                     || !is_string($properties['label'])
                     || mb_strlen($properties['label']) > 255
                     || mb_strlen($this->input->stringValue($properties['placeholder'] ?? '')) > 255

@@ -42,7 +42,7 @@ $author = static function (mixed $value) use ($authorNames, $view): string {
 ?>
 <form action="<?= Route::_('index.php?option=com_breezingformsng&view=pieces'); ?>" method="post" name="adminForm" id="adminForm" class="bf-list-filters">
   <div id="j-main-container" class="j-main-container">
-    <?= LayoutHelper::render('joomla.searchtools.default', ['view' => $this, 'options' => ['selectorFieldName' => 'package']]); ?>
+    <?= LayoutHelper::render('joomla.searchtools.default', ['view' => $this]); ?>
 
     <?php if ($this->items === []): ?>
       <div class="alert alert-info">
@@ -59,7 +59,7 @@ $author = static function (mixed $value) use ($authorNames, $view): string {
             <th scope="col" class="w-1 text-center"><?= HTMLHelper::_('searchtools.sort', 'JSTATUS', 'published', $listDirn, $listOrder); ?></th>
             <th scope="col"><?= HTMLHelper::_('searchtools.sort', 'COM_BREEZINGFORMSNG_PIECES_TITLE', 'title', $listDirn, $listOrder); ?></th>
             <th scope="col"><?= HTMLHelper::_('searchtools.sort', 'COM_BREEZINGFORMSNG_PIECES_NAME', 'name', $listDirn, $listOrder); ?></th>
-            <th scope="col" class="d-none"><?= HTMLHelper::_('searchtools.sort', 'COM_BREEZINGFORMSNG_PIECES_PACKAGE', 'package', $listDirn, $listOrder); ?></th>
+            <th scope="col"><?= HTMLHelper::_('searchtools.sort', 'JCATEGORY', 'category_title', $listDirn, $listOrder); ?></th>
             <th scope="col"><?= HTMLHelper::_('searchtools.sort', 'COM_BREEZINGFORMSNG_PIECES_TYPE', 'type', $listDirn, $listOrder); ?></th>
             <th scope="col" class="d-none"><?= HTMLHelper::_('searchtools.sort', 'COM_BREEZINGFORMSNG_PIECES_DESCRIPTION', 'description', $listDirn, $listOrder); ?></th>
             <th scope="col" class="d-none text-nowrap"><?= HTMLHelper::_('searchtools.sort', 'COM_BREEZINGFORMSNG_FORMS_CREATED', 'created', $listDirn, $listOrder); ?></th>
@@ -113,7 +113,7 @@ $author = static function (mixed $value) use ($authorNames, $view): string {
               <?php else: ?>
                 <td><?= $this->escape((string) $row->name); ?></td>
               <?php endif; ?>
-              <td class="d-none"><?= $this->escape((string) $row->package); ?></td>
+              <td><?= $this->escape((string) $row->category_title); ?></td>
               <td><?= isset(PieceModel::TYPES[$row->type]) ? Text::_(PieceModel::TYPES[$row->type]) : '???'; ?></td>
               <td class="d-none"><?= $this->escape($shorten((string) $row->description)); ?></td>
               <td class="d-none text-nowrap"><?= $row->created ? HTMLHelper::_('date', $row->created, 'Y-m-d H:i') : '-'; ?></td>

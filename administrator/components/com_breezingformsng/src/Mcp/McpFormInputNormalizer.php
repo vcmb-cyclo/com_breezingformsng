@@ -18,6 +18,14 @@ use Vcmb\Component\BreezingformsNG\Site\Service\Submission\RequiredAnswerValidat
 final class McpFormInputNormalizer
 {
     /** Widgets that are safe to configure as bounded text fields through MCP. */
+    /** Field types created from a label and a hint only (an upload also takes its extensions). */
+    public const SIMPLE_TYPES = ['calendar', 'file', 'separator', 'signature'];
+
+    public const DEFAULT_EXTENSIONS = 'pdf,jpg,jpeg,png,doc,docx,odt';
+
+    /** @var list<string> */
+    public const SAFE_EXTENSIONS = ['pdf', 'jpg', 'jpeg', 'png', 'gif', 'webp', 'doc', 'docx', 'odt', 'rtf', 'txt', 'csv', 'xls', 'xlsx', 'ods', 'ppt', 'pptx', 'odp', 'zip'];
+
     private const EDITABLE_WIDGETS = ['email', 'url', 'phone', 'datetime', 'country', 'address'];
 
     /** @var array<string, int> The id of each standard validation script, by name. */
@@ -58,7 +66,7 @@ final class McpFormInputNormalizer
     }
 
     /**
-     * @return list<array{type: string, name: string, label: string, placeholder: string, hint: string, size: string, width: string, height: string, default_value: string, max_length: int, min: string, max: string, step: string, readonly: bool, widget: string, options: list<array{label: string, value: string, selected: bool}>, multiple: bool, checked: bool, value: string, required: bool, required_message: string, page: int, section: string, section_description: string}>
+     * @return list<array{type: string, name: string, label: string, placeholder: string, hint: string, size: string, width: string, height: string, default_value: string, max_length: int, min: string, max: string, step: string, readonly: bool, widget: string, options: list<array{label: string, value: string, selected: bool}>, multiple: bool, checked: bool, value: string, required: bool, required_message: string, page: int, section: string, section_description: string, extensions: string}>
      * @throws ToolException
      */
     public function normalizeFields(mixed $fields): array
@@ -86,8 +94,20 @@ final class McpFormInputNormalizer
             $maxLength = $field['max_length'] ?? 0;
             $readOnly = $field['readonly'] ?? false;
             $widget = $this->normalizeEditableWidget($field['widget'] ?? '');
-            if (!in_array($type, ['text', 'textarea', 'number', 'select', 'radio', 'checkbox_group', 'checkbox'], true)) {
-                throw new ToolException('Supported field types are text, textarea, number, select, radio, checkbox_group and checkbox.');
+            if (!in_array($type, ['text', 'textarea', 'number', 'select', 'radio', 'checkbox_group', 'checkbox', ...self::SIMPLE_TYPES], true)) {
+                throw new ToolException('Supported field types are text, textarea, number, select, radio, checkbox_group, checkbox, calendar, file, separator and signature.');
+            }
+            if (in_array($type, self::SIMPLE_TYPES, true) && $placeholder !== '') {
+                throw new ToolException('Calendar, file, separator and signature fields do not support a placeholder.');
+            }
+            $extensions = '';
+            if (array_key_exists('allowed_extensions', $field)) {
+                if ($type !== 'file') {
+                    throw new ToolException('Only file fields support allowed extensions.');
+                }
+            }
+            if ($type === 'file') {
+                $extensions = $this->normalizeExtensions($field['allowed_extensions'] ?? self::DEFAULT_EXTENSIONS);
             }
             if (
                 mb_strlen($defaultValue) > 4000
@@ -239,10 +259,40 @@ final class McpFormInputNormalizer
                 'page' => $page,
                 'section' => $section,
                 'section_description' => $sectionDescription,
+                'extensions' => $extensions,
             ];
         }
 
         return $normalized;
+    }
+
+    /**
+     * The extensions an upload field accepts, from a closed list of document and image types: nothing that a server
+     * could run or a browser could execute.
+     *
+     * @throws ToolException
+     */
+    public function normalizeExtensions(mixed $extensions): string
+    {
+        if (!is_string($extensions) || mb_strlen($extensions) > 200) {
+            throw new ToolException('Allowed extensions must be a comma-separated text.');
+        }
+        $list = [];
+        foreach (explode(',', strtolower($extensions)) as $extension) {
+            $extension = ltrim(trim($extension), '.');
+            if ($extension === '') {
+                continue;
+            }
+            if (!in_array($extension, self::SAFE_EXTENSIONS, true)) {
+                throw new ToolException(sprintf('The extension "%s" is not allowed through MCP. Allowed: %s.', $extension, implode(', ', self::SAFE_EXTENSIONS)));
+            }
+            $list[$extension] = true;
+        }
+        if ($list === []) {
+            throw new ToolException('Give at least one allowed extension.');
+        }
+
+        return implode(',', array_keys($list));
     }
 
     /** Whether MCP may replace or remove this widget: none, or one it can configure itself. */

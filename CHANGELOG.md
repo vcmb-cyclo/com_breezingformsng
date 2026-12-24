@@ -2,6 +2,23 @@
 
 Historical GitHub prerelease notes: [6.1.0 RCs](docs/release-archive/6.1.0-RC.md) and [6.1.1 RCs](docs/release-archive/6.1.1-RC.md). The Git tags remain available for code comparisons.
 
+## 6.1.6-RC1
+
+### Added
+
+- Organize forms, scripts and pieces with native Joomla categories, category filters, creation shortcuts and category-based export selection.
+- Create multipage forms through MCP and manage calendar, file upload, separator and signature fields with restricted upload extensions.
+
+### Changed
+
+- Migrate existing package assignments into categories during updates and imports while preserving package identifiers and existing items.
+- Include categories in the dashboard trash and move their items to Uncategorised when a category is permanently deleted.
+
+### Fixed
+
+- Preserve the complete installation and update summary across Joomla redirects and grouped extension updates, and report summary display failures.
+- Preserve hidden fields, submit buttons, separators, calendars and file uploads when editing other fields through MCP.
+
 ## 6.1.5
 
 ### Added

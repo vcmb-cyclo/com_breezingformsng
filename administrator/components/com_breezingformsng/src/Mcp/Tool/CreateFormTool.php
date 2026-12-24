@@ -36,7 +36,7 @@ final class CreateFormTool implements McpTool
     #[\Override]
     public function description(): string
     {
-        return 'Creates an unpublished BreezingForms NG form with an optional plain-text first-page introduction and up to 30 text, textarea, number, select, radio, checkbox-group or checkbox fields, optionally grouped in titled sections (give consecutive fields the same section title; a section is a framed group with its title as legend). Text fields can use safe email, URL, phone, date/time, country or address widgets. '
+        return 'Creates an unpublished BreezingForms NG form with up to 10 pages, an optional plain-text introduction for each page and up to 30 text, textarea, number, select, radio, checkbox-group or checkbox fields, optionally grouped in titled sections (give consecutive fields the same section title; a section is a framed group with its title as legend). Text fields can use safe email, URL, phone, date/time, country or address widgets. '
             . 'Text, textarea, number, select and radio fields can use the standard non-empty validation; custom scripts, other validations, integrations, file uploads, payments and notification destinations are not configured.';
     }
 
@@ -50,6 +50,22 @@ final class CreateFormTool implements McpTool
                 'title' => ['type' => 'string', 'minLength' => 1, 'maxLength' => 255, 'description' => 'Title shown to administrators and visitors.'],
                 'description' => ['type' => 'string', 'maxLength' => 10000, 'default' => '', 'description' => 'Optional form description.'],
                 'page_intro' => ['type' => 'string', 'maxLength' => 1000, 'default' => '', 'description' => 'Optional plain-text introduction for the first page. Markup and module/plugin syntax are rejected.'],
+                'pages' => ['type' => 'integer', 'minimum' => 1, 'maximum' => 10, 'description' => 'Optional number of pages; by default the highest page given to a field, or 1. Pages without field are created empty.'],
+                'page_intros' => [
+                    'type' => 'array',
+                    'maxItems' => 10,
+                    'default' => [],
+                    'description' => 'Optional plain-text introduction of pages, by page number (page 1 can also use page_intro). Markup and module/plugin syntax are rejected.',
+                    'items' => [
+                        'type' => 'object',
+                        'properties' => [
+                            'page' => ['type' => 'integer', 'minimum' => 1, 'maximum' => 10, 'description' => 'Page number, starting at 1.'],
+                            'intro' => ['type' => 'string', 'maxLength' => 1000, 'description' => 'Plain-text intro; an empty string means none.'],
+                        ],
+                        'required' => ['page', 'intro'],
+                        'additionalProperties' => false,
+                    ],
+                ],
                 'fields' => [
                     'type' => 'array',
                     'maxItems' => 30,
@@ -58,7 +74,7 @@ final class CreateFormTool implements McpTool
                     'items' => [
                         'type' => 'object',
                         'properties' => [
-                            'type' => ['type' => 'string', 'enum' => ['text', 'textarea', 'number', 'select', 'radio', 'checkbox_group', 'checkbox'], 'description' => 'Field type.'],
+                            'type' => ['type' => 'string', 'enum' => ['text', 'textarea', 'number', 'select', 'radio', 'checkbox_group', 'checkbox', 'calendar', 'file', 'separator', 'signature'], 'description' => 'Field type. Calendar, file (upload), separator and signature take only a name, label, hint, page and section; an upload also takes allowed_extensions.'],
                             'widget' => ['type' => 'string', 'enum' => ['email', 'url', 'phone', 'datetime', 'country', 'address'], 'description' => 'Optional email, URL, phone, date/time, country or address widget for a text field. Widget-specific options are not configured through MCP.'],
                             'name' => ['type' => 'string', 'minLength' => 1, 'maxLength' => 100, 'description' => 'Field name, starting with a letter; letters, numbers and underscores only.'],
                             'label' => ['type' => 'string', 'minLength' => 1, 'maxLength' => 255, 'description' => 'Plain-text field label.'],
@@ -78,6 +94,8 @@ final class CreateFormTool implements McpTool
                             'value' => ['type' => 'string', 'maxLength' => 255, 'description' => 'Submitted value for a checkbox field; defaults to "1".'],
                             'required' => ['type' => 'boolean', 'description' => 'Make a text, textarea, number, select, radio or checkbox field required; a required checkbox must be ticked. A required radio field needs at least two choices.'],
                             'required_message' => ['type' => 'string', 'maxLength' => 255, 'description' => 'Optional plain-text message shown when a required field is empty.'],
+                            'page' => ['type' => 'integer', 'minimum' => 1, 'maximum' => 10, 'default' => 1, 'description' => 'Page of the field, starting at 1; pages are created up to the highest number used.'],
+                            'allowed_extensions' => ['type' => 'string', 'maxLength' => 200, 'description' => 'Comma-separated extensions an upload field accepts, from: pdf, jpg, jpeg, png, gif, webp, doc, docx, odt, rtf, txt, csv, xls, xlsx, ods, ppt, pptx, odp, zip. Default: pdf,jpg,jpeg,png,doc,docx,odt. File fields only.'],
                             'section' => ['type' => 'string', 'maxLength' => 255, 'description' => 'Optional title of a section (a titled visual separation inside the page) that holds this field. Consecutive fields with the same title share one section.'],
                             'section_description' => ['type' => 'string', 'maxLength' => 1000, 'description' => 'Optional plain-text description of the section, used when the section is created; needs section.'],
                             'options' => [

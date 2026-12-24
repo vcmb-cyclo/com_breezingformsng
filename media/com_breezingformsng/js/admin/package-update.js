@@ -117,6 +117,24 @@
                 refresh();
             });
 
+            var category = section.querySelector('[data-bf-category]');
+
+            // Shortcut: ticks the items of a category and of its sub-categories, then goes back to
+            // its prompt. Items already ticked stay ticked; a box can still be unticked one by one.
+            if (category) {
+                category.addEventListener('change', function () {
+                    var ids = category.value === '' ? [] : category.value.split(',');
+
+                    boxesOf(section).forEach(function (box) {
+                        if (!box.disabled && ids.indexOf(box.getAttribute('data-bf-catid')) !== -1) {
+                            box.checked = true;
+                        }
+                    });
+                    category.value = '';
+                    refresh();
+                });
+            }
+
             if (filter) {
                 filter.addEventListener('input', function () {
                     var needle = filter.value.trim().toLowerCase();

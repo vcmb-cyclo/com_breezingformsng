@@ -105,7 +105,8 @@ docker exec "${web_container}" sed -i \
     -e "s/public \$error_reporting = '[^']*'/public \$error_reporting = 'maximum'/" \
     -e "s/public \$mailonline = [^;]*;/public \$mailonline = false;/" \
     /var/www/html/configuration.php
-docker exec "${web_container}" chown www-data:www-data /var/www/html/configuration.php
+# CLI setup runs as root; web requests and realistic reinstalls must remain writable.
+docker exec "${web_container}" chown -R www-data:www-data /var/www/html
 
 if [[ "${E2E_SETUP_ONLY:-0}" == "1" ]]; then
     echo "E2E site ready: http://localhost:${port}/, container ${web_container}"

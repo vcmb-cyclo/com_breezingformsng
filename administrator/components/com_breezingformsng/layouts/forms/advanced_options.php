@@ -207,6 +207,21 @@ $indicatorTip = static fn (string $details): string => ' title="' . htmlspecialc
       <input type="hidden" id="jf_ordering" name="ordering" value="<?= (int) ($formOptions->ordering ?? 0); ?>">
 
       <div class="row mb-3">
+        <label class="col-sm-3 col-form-label" for="jf_catid"<?= $labelTip('COM_BREEZINGFORMSNG_FORMS_CATEGORY_TIP'); ?>><?= Text::_('JCATEGORY'); ?></label>
+        <div class="col-sm-9">
+          <select class="form-select" id="jf_catid" name="catid">
+            <?= HTMLHelper::_(
+                'select.options',
+                HTMLHelper::_('category.options', 'com_breezingformsng'),
+                'value',
+                'text',
+                (int) ($formOptions->catid ?? 0)
+            ); ?>
+          </select>
+        </div>
+      </div>
+
+      <div class="row mb-3">
         <label class="col-sm-3 col-form-label" for="jf_package"<?= $labelTip('COM_BREEZINGFORMSNG_FORMS_PACKAGE_TIP'); ?>><?= Text::_('COM_BREEZINGFORMSNG_FORMS_PACKAGE'); ?></label>
         <div class="col-sm-9">
           <select class="form-select" id="jf_package" name="package">

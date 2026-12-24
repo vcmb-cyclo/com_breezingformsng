@@ -119,6 +119,7 @@ class FormsController extends AdminController
         $data = $input->post->getArray([
             'id'                       => 'INT',
             'package'                  => 'STRING',
+            'catid'                    => 'INT',
             'title'                    => 'STRING',
             'name'                     => 'STRING',
             'description'              => 'STRING',

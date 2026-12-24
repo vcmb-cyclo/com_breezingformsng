@@ -40,6 +40,8 @@ final class HtmlView extends BaseHtmlView
     public array $packages = [];
     /** @var array<string, list<array<string, mixed>>> */
     public array $choices = [];
+    /** @var array<string, list<array{id: int, title: string, level: int, ids: list<int>}>> */
+    public array $categories = [];
     /** @var array<array<string, mixed>> */
     public array $profiles = [];
     /** Package preselected in the list, after a save. */
@@ -162,6 +164,7 @@ final class HtmlView extends BaseHtmlView
                 $app->setUserState(PackagesController::EXPORT_DRAFT_STATE, null);
                 $this->isNewPackage = ($this->draft['new'] ?? $this->isNewPackage) === true;
                 $this->listRows = PackageListRows::forExport($this->choices, $this->draft['select'] ?? []);
+                $this->categories = $model->getExportCategories();
             }
         }
 

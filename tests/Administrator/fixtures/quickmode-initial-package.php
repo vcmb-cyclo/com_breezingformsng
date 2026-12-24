@@ -92,6 +92,12 @@ namespace {
             return '';
         }
 
+        /** No category on this fake site. */
+        public function loadColumn(): array
+        {
+            return [];
+        }
+
         public function loadObjectList(): array
         {
             return (int) $GLOBALS['argv'][1] > 0 ? [(object) ['id' => 7]] : [];
@@ -99,6 +105,7 @@ namespace {
     }
 
     require dirname(__DIR__, 3) . '/components/com_breezingformsng/src/Service/Submission/SofortOnlyFormDetector.php';
+    require dirname(__DIR__, 3) . '/administrator/components/com_breezingformsng/src/Service/Categories/FormCategory.php';
     require dirname(__DIR__, 3) . '/administrator/components/com_breezingformsng/src/Model/QuickmodeModel.php';
     $class = new \ReflectionClass(\Vcmb\Component\BreezingformsNG\Administrator\Model\QuickmodeModel::class);
     $model = $class->newInstanceWithoutConstructor();
