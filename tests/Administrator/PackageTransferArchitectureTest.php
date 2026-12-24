@@ -197,8 +197,8 @@ final class PackageTransferArchitectureTest extends TestCase
         self::assertStringContainsString('FormsAdvancedOptionsHtml::packageNames($package)', $layout);
         // A form keeps a package missing from the list instead of losing it on save.
         self::assertStringContainsString('$packages[$current] = $current;', $helper);
-        // The list shows the package name; the identifier stays the stored value.
-        self::assertStringContainsString('$name . \' (\' . $id . \')\'', $helper);
+        // The list shows the package title alone; the identifier stays the stored value.
+        self::assertStringContainsString('$packages[$id] = $title !== \'\' ? $title : ($name !== \'\' ? $name : $id);', $helper);
         self::assertStringContainsString('as $packageId => $packageLabel', $layout);
 
         foreach (['en-GB', 'fr-FR', 'de-DE', 'it-IT', 'es-ES', 'hu-HU', 'nl-NL', 'tr-TR'] as $language) {
@@ -249,7 +249,7 @@ final class PackageTransferArchitectureTest extends TestCase
         $component = __DIR__ . '/../../administrator/components/com_breezingformsng';
         $model = (string) file_get_contents($component . '/src/Model/PackageTransferModel.php');
 
-        self::assertStringContainsString('$this->withIntegratorRuleCounts($this->loadChoices("#__facileforms_forms", true))', $model);
+        self::assertStringContainsString('$this->withIntegratorRuleCounts($this->loadChoices("#__facileforms_forms", true, true))', $model);
         self::assertStringContainsString("'COUNT(*) AS '", $model);
         self::assertStringContainsString("\$db->quoteName('published') . ' > -2'", $model);
 

@@ -24,6 +24,8 @@ if (!class_exists('Vcmb\\Component\\BreezingformsNG\\Administrator\\Extension\\B
     );
 }
 
+use Joomla\CMS\Categories\CategoryFactoryInterface;
+use Joomla\CMS\Extension\Service\Provider\CategoryFactory;
 use Joomla\CMS\Application\CMSApplication;
 use Joomla\CMS\Cache\CacheControllerFactoryInterface;
 use Joomla\CMS\Component\Router\RouterFactoryInterface;
@@ -77,6 +79,7 @@ return new class implements ServiceProviderInterface
             return $application;
         };
 
+        $container->registerServiceProvider(new CategoryFactory($namespace));
         $container->registerServiceProvider(new MVCFactory($namespace));
         $container->registerServiceProvider(new ComponentDispatcherFactory($namespace));
         $container->registerServiceProvider(new RouterFactory($namespace));
@@ -255,6 +258,7 @@ return new class implements ServiceProviderInterface
                     self::getService($container, ComponentDispatcherFactoryInterface::class)
                 );
 
+                $component->setCategoryFactory(self::getService($container, CategoryFactoryInterface::class));
                 $component->setMVCFactory(self::getService($container, MVCFactoryInterface::class));
                 $component->setRouterFactory(self::getService($container, RouterFactoryInterface::class));
 

@@ -10,7 +10,7 @@ Work on a branch and merge it into `main` through a pull request. A release is a
 
 Check each point and fix what fails before tagging:
 
-Before every push to a branch with a pull request, run `composer lint:php`: CI fails on PHPCS warnings, which `python3 scripts/check-phpcs-changed.py origin/main` does not report.
+Run all verification in GitHub Actions. Local builds or tests require Gilles's explicit authorization under `AGENTS.md`; a GitHub release request does not authorize local verification. CI must check PHPCS warnings as well as errors before merging or publishing.
 
 | Check | How |
 |---|---|
@@ -23,7 +23,7 @@ Before every push to a branch with a pull request, run `composer lint:php`: CI f
 | Protected features are intact | The Piranha easter egg (five-click trigger, replay, final frame, close with X or Escape) and the XLSX export, including the libraries they need. The package check looks for the WebP and PhpSpreadsheet files. |
 | Dependencies are clean | `composer audit` and `npm audit --omit=dev` report nothing new, and the open Dependabot alerts are understood. |
 
-Optional but recommended: build and try the package yourself first (the same steps the workflow runs).
+The following commands describe the CI steps. Do not execute them locally without the corresponding explicit authorization:
 
 ```bash
 scripts/build-package.sh                        # writes build/com_breezingformsng-<version>.zip

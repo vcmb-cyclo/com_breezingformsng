@@ -17,7 +17,7 @@ use Joomla\Database\ParameterType;
 class FormsModel extends ListModel
 {
     private const array SORTS = [
-        'id', 'title', 'name', 'package', 'pages', 'debug_mode', 'published', 'ordering', 'modified',
+        'id', 'title', 'name', 'category_title', 'pages', 'debug_mode', 'published', 'ordering', 'modified',
         'modified_by', 'created', 'created_by',
     ];
 
@@ -26,7 +26,7 @@ class FormsModel extends ListModel
      */
     public function __construct($config = [], ?MVCFactoryInterface $factory = null)
     {
-        $config['filter_fields'] ??= self::SORTS;
+        $config['filter_fields'] ??= [...self::SORTS, 'category_id'];
 
         parent::__construct($config, $factory);
     }
@@ -44,7 +44,7 @@ class FormsModel extends ListModel
     protected function getStoreId($id = '')
     {
         $id .= ':' . $this->getState('filter.search');
-        $id .= ':' . $this->getState('filter.package');
+        $id .= ':' . $this->getState('filter.category_id');
         $id .= ':' . $this->getState('filter.published');
 
         return parent::getStoreId($id);
@@ -63,12 +63,32 @@ class FormsModel extends ListModel
                 'modified_by', 'created', 'created_by', 'checked_out', 'checked_out_time',
             ]))
             ->select('(' . $editor . ') AS ' . $db->quoteName('editor'))
+            // Sub-queries keep the unqualified columns of the form unambiguous.
+            ->select('(' . $db->createQuery()
+                ->select($db->quoteName('category.title'))
+                ->from($db->quoteName('#__categories', 'category'))
+                ->where($db->quoteName('category.id') . ' = ' . $db->quoteName('#__facileforms_forms.catid'))
+                . ') AS ' . $db->quoteName('category_title'))
             // Only a flag: the processed template of a legacy form can be large.
             ->select('CASE WHEN TRIM(' . $db->quoteName('template_code_processed') . ") = 'QuickMode' THEN 1 ELSE 0 END AS "
                 . $db->quoteName('is_quickmode'))
             ->from($db->quoteName('#__facileforms_forms'));
 
-        PackageFilter::apply($db, $query, 'package', (string) $this->getState('filter.package'));
+        $category = (int) $this->getState('filter.category_id');
+
+        if ($category > 0) {
+            // The chosen category and everything under it.
+            $branch = $db->createQuery()
+                ->select($db->quoteName('child.id'))
+                ->from($db->quoteName('#__categories', 'child'))
+                ->from($db->quoteName('#__categories', 'parent'))
+                ->where($db->quoteName('parent.id') . ' = :category')
+                ->where($db->quoteName('child.extension') . ' = ' . $db->quoteName('parent.extension'))
+                ->where($db->quoteName('child.lft') . ' >= ' . $db->quoteName('parent.lft'))
+                ->where($db->quoteName('child.rgt') . ' <= ' . $db->quoteName('parent.rgt'));
+            $query->where($db->quoteName('catid') . ' IN (' . $branch . ')')
+                ->bind(':category', $category, ParameterType::INTEGER);
+        }
 
         $published = (string) $this->getState('filter.published');
 

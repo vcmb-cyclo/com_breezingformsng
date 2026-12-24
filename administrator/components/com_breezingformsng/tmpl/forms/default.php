@@ -13,7 +13,6 @@ use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Layout\LayoutHelper;
 
-$pkg = $this->pkg;
 $listOrder = $this->escape((string) $this->state->get('list.ordering'));
 $listDirn  = $this->escape((string) $this->state->get('list.direction'));
 $pagination = $this->pagination;
@@ -53,7 +52,7 @@ $author = function (mixed $value) use ($authorNames): string {
         <th class="text-center"><?= HTMLHelper::_('searchtools.sort', 'JGRID_HEADING_ID', 'id', $listDirn, $listOrder); ?></th>
         <th class="bfng-form-title"><?= HTMLHelper::_('searchtools.sort', 'COM_BREEZINGFORMSNG_FORMS_TITLE', 'title', $listDirn, $listOrder); ?></th>
         <th class="bfng-form-name"><?= HTMLHelper::_('searchtools.sort', 'COM_BREEZINGFORMSNG_FORMS_NAME', 'name', $listDirn, $listOrder); ?></th>
-        <th class="d-none"><?= HTMLHelper::_('searchtools.sort', 'COM_BREEZINGFORMSNG_FORMS_PACKAGE', 'package', $listDirn, $listOrder); ?></th>
+        <th><?= HTMLHelper::_('searchtools.sort', 'JCATEGORY', 'category_title', $listDirn, $listOrder); ?></th>
         <th class="text-center"><?= HTMLHelper::_('searchtools.sort', 'COM_BREEZINGFORMSNG_FORMS_PAGES', 'pages', $listDirn, $listOrder); ?></th>
         <th class="text-center w-10" title="<?= $this->escape(Text::_('COM_BREEZINGFORMSNG_FORMS_COLUMN_DEBUG_TIP')); ?>"><?= HTMLHelper::_('searchtools.sort', 'COM_BREEZINGFORMSNG_FORMS_COLUMN_DEBUG', 'debug_mode', $listDirn, $listOrder); ?></th>
         <th class="text-center w-10"><?= HTMLHelper::_('searchtools.sort', 'JPUBLISHED', 'published', $listDirn, $listOrder); ?></th>
@@ -75,13 +74,13 @@ $author = function (mixed $value) use ($authorNames): string {
               <?php if ((int) $form->checked_out > 0): ?>
                 <?= HTMLHelper::_('jgrid.checkedout', $i, (string) $form->editor, $form->checked_out_time, 'forms.', $canManageCheckin || (int) $form->checked_out === $userId); ?>
               <?php endif; ?>
-              <a href="index.php?option=com_breezingformsng&task=quickmode.display&form=<?= (int) $form->id; ?>&pkg=<?= rawurlencode($pkg); ?>"
+              <a href="index.php?option=com_breezingformsng&task=quickmode.display&form=<?= (int) $form->id; ?>"
                  title="<?= Text::_('COM_BREEZINGFORMSNG_FORMS_OPEN_EDITOR'); ?>">
                 <?= htmlspecialchars($form->title); ?>
               </a>
             </td>
             <td class="bfng-form-name"><?= htmlspecialchars($form->name); ?></td>
-            <td class="d-none"><?= htmlspecialchars((string) $form->package); ?></td>
+            <td><?= $this->escape((string) $form->category_title); ?></td>
             <td class="text-center"><?= (int) $form->pages; ?></td>
             <td class="text-center">
                 <?php if ((int) $form->published === -2 || !$user->authorise('core.edit', 'com_breezingformsng')) : ?>

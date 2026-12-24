@@ -36,7 +36,7 @@ final class ManageFormFieldsTool implements DestructiveMcpTool
     #[\Override]
     public function description(): string
     {
-        return 'Adds, updates, removes or reorders text, textarea, number, select, radio, checkbox-group and checkbox fields on compatible QuickMode forms. Text fields can use safe email, URL, phone, date/time, country or address widgets. '
+        return 'Adds, updates, removes or reorders text, textarea, number, select, radio, checkbox-group and checkbox fields on compatible QuickMode forms; adds calendar, file upload, separator and signature fields; the label and hint of these four, and of existing hidden fields and buttons (label only), can be changed. Text fields can use safe email, URL, phone, date/time, country or address widgets. '
             . 'Pages can be added, have plain-text intro text updated or empty pages removed; new fields can target existing or new pages, and existing fields can move between pages. Updates can change safe field names, text/textarea type, labels, placeholders, help hints, dimensions, default values, maximum lengths, read-only and required state, checkbox values, select multiplicity or choice options. Renaming requires no submissions, scripts, validations, templates or integrations that could refer to the field. '
             . 'Fields of a page, or pages, can be reordered with a complete order and the expected_version of the form, also when it has submissions; a reorder that would break a visibility rule is refused. '
             . 'Existing custom scripts and settings are preserved; the required option uses only the standard non-empty validation. Fields cannot be removed after submissions exist. '
@@ -50,7 +50,7 @@ final class ManageFormFieldsTool implements DestructiveMcpTool
         $newField = [
             'type' => 'object',
             'properties' => [
-                'type' => ['type' => 'string', 'enum' => ['text', 'textarea', 'number', 'select', 'radio', 'checkbox_group', 'checkbox'], 'description' => 'Field type.'],
+                'type' => ['type' => 'string', 'enum' => ['text', 'textarea', 'number', 'select', 'radio', 'checkbox_group', 'checkbox', 'calendar', 'file', 'separator', 'signature'], 'description' => 'Field type. Calendar, file (upload), separator and signature take only a name, label, hint, page and section; an upload also takes allowed_extensions.'],
                 'widget' => ['type' => 'string', 'enum' => ['email', 'url', 'phone', 'datetime', 'country', 'address'], 'description' => 'Optional widget for a text field. Widget-specific options are not configured through MCP.'],
                 'name' => ['type' => 'string', 'minLength' => 1, 'maxLength' => 100, 'description' => 'Unique field name.'],
                 'label' => ['type' => 'string', 'minLength' => 1, 'maxLength' => 255, 'description' => 'Plain-text field label.'],
@@ -71,6 +71,7 @@ final class ManageFormFieldsTool implements DestructiveMcpTool
                 'required' => ['type' => 'boolean', 'description' => 'Make a text, textarea, number, select, radio or checkbox field required; a required checkbox must be ticked. A required radio field needs at least two choices.'],
                 'required_message' => ['type' => 'string', 'maxLength' => 255, 'description' => 'Optional plain-text required message.'],
                 'page' => ['type' => 'integer', 'minimum' => 1, 'description' => 'Existing or newly added QuickMode page number, starting at 1; defaults to the first page.'],
+                'allowed_extensions' => ['type' => 'string', 'maxLength' => 200, 'description' => 'Comma-separated extensions an upload field accepts, from: pdf, jpg, jpeg, png, gif, webp, doc, docx, odt, rtf, txt, csv, xls, xlsx, ods, ppt, pptx, odp, zip. Default: pdf,jpg,jpeg,png,doc,docx,odt. File fields only.'],
                 'section' => ['type' => 'string', 'maxLength' => 255, 'description' => 'Optional title of a section (a titled visual separation inside the page) that holds this field. Consecutive fields with the same title share one section.'],
                 'section_description' => ['type' => 'string', 'maxLength' => 1000, 'description' => 'Optional plain-text description of the section, used when the section is created; needs section.'],
                 'options' => self::choiceOptionsSchema(),
@@ -103,6 +104,7 @@ final class ManageFormFieldsTool implements DestructiveMcpTool
                 'required' => ['type' => 'boolean', 'description' => 'Whether a text, textarea, number, select, radio or checkbox field is required; a required checkbox must be ticked. A required radio field needs at least two choices.'],
                 'required_message' => ['type' => 'string', 'maxLength' => 255, 'description' => 'New plain-text required message.'],
                 'page' => ['type' => 'integer', 'minimum' => 1, 'description' => 'Move the field to an existing or newly added QuickMode page number, starting at 1.'],
+                'allowed_extensions' => ['type' => 'string', 'maxLength' => 200, 'description' => 'New comma-separated extensions of a file (upload) field, from the same list as when adding one.'],
                 'section' => ['type' => 'string', 'maxLength' => 255, 'description' => 'Move the field into the section of that title on its page (created at the end of the page if missing); an empty string takes it out of its section.'],
                 'options' => self::choiceOptionsSchema(false),
             ],

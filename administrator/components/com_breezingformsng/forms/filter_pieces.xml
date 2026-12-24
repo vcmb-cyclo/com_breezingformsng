@@ -1,16 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <form addfieldprefix="Vcmb\Component\BreezingformsNG\Administrator\Field">
-	<field
-		name="package"
-		type="Packagefilter"
-		source="pieces"
-		filtermode="selector"
-		label="COM_BREEZINGFORMSNG_PIECES_PACKAGE"
-		class="js-select-submit-on-change"
-		>
-		<option value="">COM_BREEZINGFORMSNG_ALL_PACKAGES</option>
-		<option value="__none__">COM_BREEZINGFORMSNG_NO_PACKAGE</option>
-	</field>
 	<fields name="filter">
 		<field
 			name="search"
@@ -19,6 +8,16 @@
 			label="JSEARCH_FILTER"
 			hint="JSEARCH_FILTER"
 		/>
+		<field
+			name="category_id"
+			type="category"
+			extension="com_breezingformsng.pieces"
+			published="0,1"
+			label="JCATEGORY"
+			class="js-select-submit-on-change"
+			>
+			<option value="">JOPTION_SELECT_CATEGORY</option>
+		</field>
 		<field
 			name="published"
 			type="status"

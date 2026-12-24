@@ -94,10 +94,33 @@ final class McpFormWriter
         $description = trim($this->stringValue($arguments['description'] ?? ''));
         $pageIntro = $this->normalizePageIntro($arguments['page_intro'] ?? '');
         $fields = $this->normalizeFields($arguments['fields'] ?? []);
+        $pageCount = $arguments['pages'] ?? 0;
+        if (!is_int($pageCount) || $pageCount < 0 || $pageCount > 10) {
+            throw new ToolException('The number of pages must be between 1 and 10.');
+        }
+        $pageIntros = [];
+        $introItems = $arguments['page_intros'] ?? [];
+        if (!is_array($introItems) || !array_is_list($introItems) || count($introItems) > 10) {
+            throw new ToolException('Page intros must be a list of at most 10 items.');
+        }
+        foreach ($introItems as $item) {
+            if (
+                !is_array($item) || !is_int($item['page'] ?? null) || $item['page'] < 1 || $item['page'] > 10
+                || !array_key_exists('intro', $item) || isset($pageIntros[$item['page']])
+            ) {
+                throw new ToolException('Each page intro must give a different page number from 1 to 10 and its intro text.');
+            }
+            $pageIntros[$item['page']] = $this->normalizePageIntro($item['intro']);
+        }
+        foreach ($fields as $field) {
+            if ($field['page'] > 10) {
+                throw new ToolException('A form can be created with at most 10 pages.');
+            }
+        }
         $warnings = [];
         $this->db->transactionStart();
         try {
-            $id = $this->quickmode->save(0, $this->quickmodeTree($name, $title, $description, $fields, $pageIntro), 0, false);
+            $id = $this->quickmode->save(0, $this->quickmodeTree($name, $title, $description, $fields, $pageIntro, $pageIntros, $pageCount), 0, false);
             $warnings = $this->codeWarnings();
             $versioned = $this->recordVersion($id);
             $this->db->transactionCommit();
@@ -437,6 +460,45 @@ final class McpFormWriter
                 throw new ToolException('A field can be updated only once per call.');
             }
             unset($change['name']);
+            if (!in_array($current[$key]['bfType'] ?? '', McpQuickModeTree::EDITABLE_TYPES, true)) {
+                // Only the label, and for a calendar, an upload, a separator or a signature the hint (and the extensions of an upload):
+                // the value of a hidden field may be PHP code, and a button carries its actions.
+                $type = $this->stringValue($current[$key]['bfType'] ?? '');
+                $allowedKeys = ['label'];
+                if (in_array($type, ['bfCalendar', 'bfFile', 'bfSeparator', 'bfSignature'], true)) {
+                    $allowedKeys[] = 'hint';
+                }
+                if ($type === 'bfFile') {
+                    $allowedKeys[] = 'allowed_extensions';
+                }
+                if ($change === [] || array_diff(array_keys($change), $allowedKeys) !== []) {
+                    throw new ToolException('Only the label of a hidden field, a button, a calendar, a file upload, a separator or a signature can be changed through MCP (and the hint or allowed extensions of the last four); edit anything else in the QuickMode editor.');
+                }
+                $simple = [];
+                if (array_key_exists('label', $change)) {
+                    if (!is_string($change['label'])) {
+                        throw new ToolException('Field labels are required and field text is limited to 255 characters.');
+                    }
+                    $label = trim($change['label']);
+                    if ($label === '' || mb_strlen($label) > 255) {
+                        throw new ToolException('Field labels are required and field text is limited to 255 characters.');
+                    }
+                    $this->assertPlainText($label);
+                    $simple['label'] = $label;
+                }
+                if (array_key_exists('hint', $change)) {
+                    if (!is_string($change['hint']) || mb_strlen($change['hint']) > 1000) {
+                        throw new ToolException('Field hints must be plain text limited to 1000 characters.');
+                    }
+                    $simple['hint'] = trim($change['hint']);
+                    $this->assertPlainText($simple['hint']);
+                }
+                if (array_key_exists('allowed_extensions', $change)) {
+                    $simple['allowed_extensions'] = $this->input->normalizeExtensions($change['allowed_extensions']);
+                }
+                $updateByName[$key] = $simple;
+                continue;
+            }
             if (array_key_exists('new_name', $change)) {
                 if (!is_string($change['new_name'])) {
                     throw new ToolException('A new field name must be text.');
@@ -657,6 +719,9 @@ final class McpFormWriter
             if (isset($updateByName[$key])) {
                 throw new ToolException('A field cannot be updated and removed in the same call.');
             }
+            if (!in_array($current[$key]['bfType'] ?? '', McpQuickModeTree::EDITABLE_TYPES, true)) {
+                throw new ToolException('Hidden fields, buttons, calendars, file uploads and separators cannot be removed through MCP; edit them in the QuickMode editor.');
+            }
             $removeByName[$key] = $name;
         }
 
@@ -731,9 +796,16 @@ final class McpFormWriter
                     }
                     if (array_key_exists('label', $change)) {
                         $node['data']['title'] = $change['label'];
+                        if (($node['properties']['bfType'] ?? '') === 'bfSubmitButton') {
+                            // The text shown on a button is its value.
+                            $node['properties']['value'] = $change['label'];
+                        }
                     }
                     if (array_key_exists('hint', $change)) {
                         $node['properties']['hint'] = $change['hint'];
+                    }
+                    if (array_key_exists('allowed_extensions', $change)) {
+                        $node['properties']['allowedFileExtensions'] = $change['allowed_extensions'];
                     }
                     if (array_key_exists('widget', $change)) {
                         $node['properties']['widget'] = $change['widget'];
@@ -1110,21 +1182,22 @@ final class McpFormWriter
         }
     }
 
-    /** @return list<array{type: string, name: string, label: string, placeholder: string, hint: string, size: string, width: string, height: string, default_value: string, max_length: int, min: string, max: string, step: string, readonly: bool, widget: string, options: list<array{label: string, value: string, selected: bool}>, multiple: bool, checked: bool, value: string, required: bool, required_message: string, page: int, section: string, section_description: string}> */
+    /** @return list<array{type: string, name: string, label: string, placeholder: string, hint: string, size: string, width: string, height: string, default_value: string, max_length: int, min: string, max: string, step: string, readonly: bool, widget: string, options: list<array{label: string, value: string, selected: bool}>, multiple: bool, checked: bool, value: string, required: bool, required_message: string, page: int, section: string, section_description: string, extensions: string}> */
     private function normalizeFields(mixed $fields): array
     {
         return $this->input->normalizeFields($fields);
     }
 
-    /** @param list<array{type: string, name: string, label: string, placeholder: string, hint: string, size: string, width: string, height: string, default_value: string, max_length: int, min: string, max: string, step: string, readonly: bool, widget: string, options: list<array{label: string, value: string, selected: bool}>, multiple: bool, checked: bool, value: string, required: bool, required_message: string, page: int, section: string, section_description: string}> $fields
+    /** @param list<array{type: string, name: string, label: string, placeholder: string, hint: string, size: string, width: string, height: string, default_value: string, max_length: int, min: string, max: string, step: string, readonly: bool, widget: string, options: list<array{label: string, value: string, selected: bool}>, multiple: bool, checked: bool, value: string, required: bool, required_message: string, page: int, section: string, section_description: string, extensions: string}> $fields
+     *  @param array<int, string> $pageIntros
      *  @return array<string, mixed>
      */
-    private function quickmodeTree(string $name, string $title, string $description, array $fields, string $pageIntro): array
+    private function quickmodeTree(string $name, string $title, string $description, array $fields, string $pageIntro, array $pageIntros, int $pageCount): array
     {
-        return $this->tree->create($name, $title, $description, $fields, $pageIntro);
+        return $this->tree->create($name, $title, $description, $fields, $pageIntro, $pageIntros, $pageCount);
     }
 
-    /** @param array{type: string, name: string, label: string, placeholder: string, hint: string, size: string, width: string, height: string, default_value: string, max_length: int, min: string, max: string, step: string, readonly: bool, widget: string, options: list<array{label: string, value: string, selected: bool}>, multiple: bool, checked: bool, value: string, required: bool, required_message: string, page: int, section: string, section_description: string} $field
+    /** @param array{type: string, name: string, label: string, placeholder: string, hint: string, size: string, width: string, height: string, default_value: string, max_length: int, min: string, max: string, step: string, readonly: bool, widget: string, options: list<array{label: string, value: string, selected: bool}>, multiple: bool, checked: bool, value: string, required: bool, required_message: string, page: int, section: string, section_description: string, extensions: string} $field
      *  @return array<string, mixed>
      */
     private function elementNode(array $field, int $order): array

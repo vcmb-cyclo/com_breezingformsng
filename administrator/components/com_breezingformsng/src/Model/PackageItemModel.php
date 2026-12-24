@@ -26,6 +26,7 @@ use Joomla\CMS\Versioning\VersionableModelTrait;
 use Joomla\Database\ParameterType;
 use Joomla\Utilities\ArrayHelper;
 use Vcmb\Component\BreezingformsNG\Administrator\Service\AuditUserNames;
+use Vcmb\Component\BreezingformsNG\Administrator\Service\Categories\FormCategory;
 use Vcmb\Component\BreezingformsNG\Administrator\Service\FormVersioning;
 use Vcmb\Component\BreezingformsNG\Administrator\Service\ItemName;
 use Vcmb\Component\BreezingformsNG\Administrator\Service\VersionOrigin;
@@ -75,6 +76,23 @@ abstract class PackageItemModel extends AdminModel implements VersionableModelIn
         parent::__construct($config, $factory, $formFactory);
 
         $this->typeAlias = 'com_breezingformsng.' . $this->getName();
+    }
+
+    /**
+     * An item without a category shows the default one: the list of the screen
+     * would otherwise take, and save, its first category.
+     */
+    #[\Override]
+    public function getItem($pk = null)
+    {
+        $item = parent::getItem($pk);
+
+        if (\is_object($item) && (int) ($item->catid ?? 0) === 0) {
+            $item->catid = (new FormCategory($this->getDatabase(), 'com_breezingformsng.' . $this->getName() . 's'))
+                ->resolve(0);
+        }
+
+        return $item;
     }
 
     /**

@@ -3,6 +3,23 @@
     <changelog>
         <element>com_breezingformsng</element>
         <type>component</type>
+        <version>6.1.6-RC1</version>
+        <addition>
+            <item>Organize forms, scripts and pieces with native Joomla categories, category filters, creation shortcuts and category-based export selection.</item>
+            <item>Create multipage forms through MCP and manage calendar, file upload, separator and signature fields with restricted upload extensions.</item>
+        </addition>
+        <change>
+            <item>Migrate existing package assignments into categories during updates and imports while preserving package identifiers and existing items.</item>
+            <item>Include categories in the dashboard trash and move their items to Uncategorised when a category is permanently deleted.</item>
+        </change>
+        <fix>
+            <item>Preserve the complete installation and update summary across Joomla redirects and grouped extension updates, and report summary display failures.</item>
+            <item>Preserve hidden fields, submit buttons, separators, calendars and file uploads when editing other fields through MCP.</item>
+        </fix>
+    </changelog>
+    <changelog>
+        <element>com_breezingformsng</element>
+        <type>component</type>
         <version>6.1.5</version>
         <addition>
             <item>Add decimal precision and percentage display options to Number fields.</item>

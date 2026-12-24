@@ -40,7 +40,7 @@ final class FormVersioning
      * and the retired run mode.
      */
     private const KEPT_COLUMNS = [
-        'id', 'package', 'ordering', 'published', 'version', 'runmode',
+        'id', 'package', 'catid', 'ordering', 'published', 'version', 'runmode',
         'checked_out', 'checked_out_time', 'created', 'created_by', 'modified', 'modified_by',
         'template_code', 'template_areas', 'template_code_processed',
     ];

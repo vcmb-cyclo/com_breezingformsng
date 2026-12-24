@@ -454,9 +454,13 @@ docker exec -e MYSQL_PWD=joomla "${db_container}" mysql -N -ujoomla joomla -e "
         ADD \`archived\` TINYINT(1) NOT NULL DEFAULT '0',
         DROP \`state\`, DROP \`checked_out\`, DROP \`checked_out_time\`;
     UPDATE \`${table_prefix}facileforms_records\` SET \`archived\` = 1 WHERE id = ${fixture_record_id};
-    ALTER TABLE \`${table_prefix}facileforms_forms\` DROP \`debug_mode\`, DROP \`version\`;
-    ALTER TABLE \`${table_prefix}facileforms_scripts\` DROP \`unit_tests\`;
-    ALTER TABLE \`${table_prefix}facileforms_pieces\` DROP \`unit_tests\`;
+    INSERT INTO \`${table_prefix}facileforms_packages\` (id, name, title) VALUES ('bfng-smoke-category', 'bfng-smoke-category', 'Migrated smoke category');
+    UPDATE \`${table_prefix}facileforms_forms\` SET package = 'bfng-smoke-category' WHERE id = ${fixture_form_id};
+    INSERT INTO \`${table_prefix}facileforms_scripts\` (name, title, package) VALUES ('bfng-category-script', 'Category script', 'bfng-smoke-category');
+    INSERT INTO \`${table_prefix}facileforms_pieces\` (name, title, package) VALUES ('bfng-category-piece', 'Category piece', 'bfng-smoke-category');
+    ALTER TABLE \`${table_prefix}facileforms_forms\` DROP \`debug_mode\`, DROP \`version\`, DROP \`catid\`;
+    ALTER TABLE \`${table_prefix}facileforms_scripts\` DROP \`unit_tests\`, DROP \`catid\`;
+    ALTER TABLE \`${table_prefix}facileforms_pieces\` DROP \`unit_tests\`, DROP \`catid\`;
     ALTER TABLE \`${table_prefix}facileforms_transfer_operations\` DROP \`created\`;
     INSERT INTO \`${table_prefix}facileforms_transfer_operations\` (operation) VALUES ('00000000000000000000000000000001');
     UPDATE \`${table_prefix}facileforms_forms\` SET script1code = 'index.php?option=com_breezingforms&view=form' WHERE id = ${fixture_form_id};
@@ -480,6 +484,14 @@ if docker exec "${web_container}" test -e "${old_pdf_library}"; then
     echo "Obsolete TCPDF library was not removed during update." >&2
     exit 1
 fi
+
+for list in forms scripts pieces; do
+    category_extension='com_breezingformsng'
+    [[ "${list}" == 'forms' ]] || category_extension="com_breezingformsng.${list}"
+    filed="$(docker exec -e MYSQL_PWD=joomla "${db_container}" mysql -N -ujoomla joomla -e \
+        "SELECT COUNT(*) FROM ${table_prefix}facileforms_${list} i INNER JOIN ${table_prefix}categories c ON c.id = i.catid WHERE i.package = 'bfng-smoke-category' AND c.extension = '${category_extension}' AND c.title = 'Migrated smoke category';")"
+    [[ "${filed}" == '1' ]] || { echo "Package-to-category migration failed for ${list}." >&2; exit 1; }
+done
 
 migrated_column_count="$(
     docker exec -e MYSQL_PWD=joomla "${db_container}" mysql -N -ujoomla joomla \

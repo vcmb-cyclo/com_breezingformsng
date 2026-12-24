@@ -50,7 +50,7 @@ $mayTransferTemplates = $this->mayTransferTemplates;
                     </div>
                     <div<?= $this->selectedPackage === '' && !$this->isNewPackage ? ' class="d-none"' : ''; ?> id="bf-package-details">
                         <?= LayoutHelper::render('packages.metadata', ['values' => $this->draft['metadata'] ?? [], 'tips' => true]); ?>
-                        <?= LayoutHelper::render('packages.item-lists', ['id' => 'bf-selections', 'fieldName' => '%s[]', 'rows' => $this->listRows, 'tracked' => false, 'showPackage' => true, 'tips' => true]); ?>
+                        <?= LayoutHelper::render('packages.item-lists', ['id' => 'bf-selections', 'fieldName' => '%s[]', 'rows' => $this->listRows, 'categories' => $this->categories, 'tracked' => false, 'showPackage' => true, 'tips' => true]); ?>
                         <fieldset class="mt-4" id="bf-package-options">
                             <legend class="form-label fs-6"><?= Text::_('COM_BREEZINGFORMSNG_PACKAGE_TRANSFER_EXPORT_OPTIONS'); ?></legend>
                             <div class="form-check form-switch">

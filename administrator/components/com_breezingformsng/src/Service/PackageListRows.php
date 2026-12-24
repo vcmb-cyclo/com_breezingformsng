@@ -16,7 +16,7 @@ namespace Vcmb\Component\BreezingformsNG\Administrator\Service;
  * The rows of the checkbox lists of the package screens (manage and export): one row
  * per item, with what the shared layout `packages.item-lists` needs to draw it.
  *
- * @phpstan-type Row array{id: int, title: string, rules: int, package: string, saved: bool, checked: bool, url: string}
+ * @phpstan-type Row array{id: int, title: string, rules: int, package: string, saved: bool, checked: bool, url: string, catid: int}
  */
 final class PackageListRows
 {
@@ -108,6 +108,7 @@ final class PackageListRows
             'saved' => $saved,
             'checked' => $checked ?? ($draft !== null ? in_array($id, $draft, true) : $saved),
             'url' => self::editUrl($section, $id, $package),
+            'catid' => (int) ($item['catid'] ?? 0),
         ];
     }
 }

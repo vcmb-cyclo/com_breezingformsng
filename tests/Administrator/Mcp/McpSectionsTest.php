@@ -149,12 +149,12 @@ final class McpSectionsTest extends TestCase
 
     public function testCreateGroupsConsecutiveFieldsInASectionLikeTheEditor(): void
     {
-        $tree = $this->tree->create('f', 'F', '', [
+        $tree = $this->tree->create('f', 'F', '', (new McpFormInputNormalizer($this->db))->normalizeFields([
             self::field('lead'),
             self::field('first', 'Identity', 'Who you are'),
             self::field('last', 'Identity'),
             self::field('email', 'Contact'),
-        ], '');
+        ]), '');
 
         $page = $tree['children'][0];
         self::assertSame(['lead', '[Identity]', '  first', '  last', '[Contact]', '  email'], self::outline($page));

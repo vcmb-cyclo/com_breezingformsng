@@ -87,6 +87,10 @@ class HtmlView extends BaseHtmlView
             ->url(Uri::base() . 'index.php?option=com_breezingformsng&view=dashboard')
             ->text('JTOOLBAR_BACK')
             ->icon('fa-solid fa-arrow-left');
+        $toolbar->linkButton('categories')
+            ->url(Uri::base() . 'index.php?option=com_categories&view=categories&extension=com_breezingformsng.pieces')
+            ->text('COM_BREEZINGFORMSNG_LIST_CATEGORIES')
+            ->icon('fa-solid fa-folder');
         $user = $this->getCurrentUser();
         $this->canEdit = AreaAccess::isAllowed($user, AreaAccess::CODE);
         $this->canOpen = $user->authorise('core.edit', 'com_breezingformsng');

@@ -9,6 +9,7 @@ namespace Vcmb\Component\BreezingformsNG\Administrator\Model;
 
 \defined('_JEXEC') or die;
 
+use Vcmb\Component\BreezingformsNG\Administrator\Service\Categories\FormCategory;
 use Joomla\CMS\Factory;
 use Joomla\CMS\Access\Exception\NotAllowed;
 use Joomla\CMS\Language\Text;
@@ -147,7 +148,7 @@ class FormOptionsModel extends BaseDatabaseModel
         }
 
         $cols = [
-            'package', 'title', 'name', 'description',
+            'package', 'catid', 'title', 'name', 'description',
             'class1', 'width', 'widthmode', 'height', 'heightmode', 'pages',
             'published', 'ordering', 'runmode', 'prevmode', 'prevwidth', 'autoheight',
             'emailntf', 'emaillog', 'emailxml', 'dblog', 'emailadr',
@@ -179,7 +180,7 @@ class FormOptionsModel extends BaseDatabaseModel
             }
 
             $val = $data[$col] ?? '';
-            $sets[$col] = in_array($col, ['width', 'widthmode', 'height', 'heightmode', 'pages',
+            $sets[$col] = in_array($col, ['catid', 'width', 'widthmode', 'height', 'heightmode', 'pages',
                 'published', 'ordering', 'runmode', 'prevmode', 'prevwidth', 'autoheight',
                 'emailntf', 'emaillog', 'emailxml', 'dblog', 'email_custom_html', 'mb_email_custom_html',
                 'email_type', 'mb_email_type', 'mb_emailntf', 'mb_emaillog', 'mb_emailxml',
@@ -189,6 +190,11 @@ class FormOptionsModel extends BaseDatabaseModel
                 'mailchimp_double_optin', 'mailchimp_send_errors', 'mailchimp_delete_member',
                 'salesforce_enabled', 'dropbox_submission_enabled',
             ], true) ? (int) $val : (string) $val;
+        }
+
+        // Only a category of the forms is stored; a new form without one takes the default.
+        if (isset($sets['catid'])) {
+            $sets['catid'] = (new FormCategory($db))->resolve((int) $sets['catid']);
         }
 
         if ($id > 0) {

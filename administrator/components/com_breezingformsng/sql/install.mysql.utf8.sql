@@ -73,6 +73,7 @@ CREATE TABLE IF NOT EXISTS `#__facileforms_forms` (
   `dropbox_submission_types` varchar(255) NOT NULL DEFAULT 'pdf',
   `autoheight` tinyint(1) NOT NULL DEFAULT '0',
   `package` varchar(30) NOT NULL DEFAULT '',
+  `catid` int unsigned NOT NULL DEFAULT '0',
   `template_code` longtext,
   `template_code_processed` longtext,
   `template_areas` longtext,
@@ -139,6 +140,7 @@ CREATE TABLE IF NOT EXISTS `#__facileforms_forms` (
   PRIMARY KEY (`id`),
   KEY `double_opt` (`double_opt`),
   KEY `opt_mail` (`opt_mail`),
+  KEY `idx_catid` (`catid`),
   KEY `name` (`name`),
   KEY `published` (`published`),
   KEY `ordering` (`ordering`),
@@ -199,6 +201,7 @@ CREATE TABLE IF NOT EXISTS `#__facileforms_scripts` (
   `id` int(11) NOT NULL AUTO_INCREMENT,
   `published` tinyint(1) NOT NULL DEFAULT '0',
   `package` varchar(30) NOT NULL DEFAULT '',
+  `catid` int unsigned NOT NULL DEFAULT '0',
   `name` varchar(30) NOT NULL DEFAULT '',
   `title` varchar(50) NOT NULL DEFAULT '',
   `description` text,
@@ -212,6 +215,7 @@ CREATE TABLE IF NOT EXISTS `#__facileforms_scripts` (
   `checked_out` int unsigned NULL DEFAULT NULL,
   `checked_out_time` datetime NULL DEFAULT NULL,
   PRIMARY KEY (`id`),
+  KEY `idx_catid` (`catid`),
   KEY `idx_checkout` (`checked_out`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
@@ -219,6 +223,7 @@ CREATE TABLE IF NOT EXISTS `#__facileforms_pieces` (
   `id` int(11) NOT NULL AUTO_INCREMENT,
   `published` tinyint(1) NOT NULL DEFAULT '0',
   `package` varchar(30) NOT NULL DEFAULT '',
+  `catid` int unsigned NOT NULL DEFAULT '0',
   `name` varchar(255) NOT NULL DEFAULT '',
   `title` varchar(255) NOT NULL DEFAULT '',
   `description` text,
@@ -232,6 +237,7 @@ CREATE TABLE IF NOT EXISTS `#__facileforms_pieces` (
   `checked_out` int unsigned NULL DEFAULT NULL,
   `checked_out_time` datetime NULL DEFAULT NULL,
   PRIMARY KEY (`id`),
+  KEY `idx_catid` (`catid`),
   KEY `name` (`name`),
   KEY `published` (`published`),
   KEY `idx_checkout` (`checked_out`)
