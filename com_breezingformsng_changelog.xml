@@ -3,6 +3,15 @@
     <changelog>
         <element>com_breezingformsng</element>
         <type>component</type>
+        <version>6.1.5-RC17</version>
+        <fix>
+            <item>Apply the editor's complete node validation to JSON and legacy XML package imports. Reject missing properties, malformed child lists and invalid child nodes before creating or replacing forms, preventing missing elements and public form errors after import. Valid forms and existing data are preserved.</item>
+            <item>Thanks to Yuji Takada, MEGA WAVE INC., for the follow-up testing and report.</item>
+        </fix>
+    </changelog>
+    <changelog>
+        <element>com_breezingformsng</element>
+        <type>component</type>
         <version>6.1.5-RC16</version>
         <fix>
             <item>Reject malformed editor property containers and unknown node types before saving, restoring a version or importing a form, so a list-shaped properties value cannot silently remove an element. Rejected changes preserve the saved form.</item>

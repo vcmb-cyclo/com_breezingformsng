@@ -15,6 +15,33 @@ namespace Vcmb\Component\BreezingformsNG\Administrator\Service;
  */
 final class QuickmodePropertySchema
 {
+    /** The same node contract at the editor-save and package-import boundaries. */
+    public static function assertTree(mixed $node): void
+    {
+        if (
+            !is_array($node)
+            || !is_array($node['attributes'] ?? null)
+            || !is_string($node['attributes']['id'] ?? null)
+            || !is_array($node['properties'] ?? null)
+        ) {
+            throw new \UnexpectedValueException('QuickMode tree node has an invalid shape.');
+        }
+
+        self::assertProperties($node['properties']);
+
+        if (!array_key_exists('children', $node)) {
+            return;
+        }
+
+        if (!is_array($node['children']) || !array_is_list($node['children'])) {
+            throw new \UnexpectedValueException('QuickMode tree children must be a list.');
+        }
+
+        foreach ($node['children'] as $child) {
+            self::assertTree($child);
+        }
+    }
+
     /** @param array<string, mixed> $properties */
     public static function assertProperties(array $properties): void
     {

@@ -21,6 +21,7 @@ use Vcmb\Component\BreezingformsNG\Administrator\Service\FormCodeGuard;
 use Vcmb\Component\BreezingformsNG\Administrator\Service\FormVersioning;
 use Vcmb\Component\BreezingformsNG\Administrator\Service\LegacyXmlPackage;
 use Vcmb\Component\BreezingformsNG\Administrator\Service\PackageTemplateCode;
+use Vcmb\Component\BreezingformsNG\Administrator\Service\QuickmodePropertySchema;
 use Vcmb\Component\BreezingformsNG\Administrator\Service\SqlDate;
 use Vcmb\Component\BreezingformsNG\Site\Service\Integration\IntegratorCriteriaPolicy;
 
@@ -669,7 +670,7 @@ final class PackageTransferModel extends BaseDatabaseModel
             $tree = $json === false ? null : json_decode($json, true);
             if (is_array($tree)) {
                 try {
-                    FormCodeGuard::assertTreeValues($tree);
+                    QuickmodePropertySchema::assertTree($tree);
                 } catch (\UnexpectedValueException $exception) {
                     throw new InvalidPackageException($exception);
                 }
