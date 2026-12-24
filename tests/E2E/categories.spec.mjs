@@ -54,9 +54,10 @@ test('categories retain imported items, filter and export them, and preserve the
         expect(rows[0].extension).toBe(`com_breezingformsng${list === 'forms' ? '' : `.${list}`}`);
         await page.goto(`${ADMIN}?option=com_breezingformsng&view=${list}&filter[category_id]=${rows[0].catid}`);
         await expect(page.locator(`#${list.slice(0, -1)}List tbody`)).toContainText(name);
+        await expect(page.locator(`#${list.slice(0, -1)}List tbody tr`)).toHaveCount(1);
     }
 
-    await page.goto(`${ADMIN}?option=com_breezingformsng&view=packages&layout=export`);
+    await page.goto(`${ADMIN}?option=com_breezingformsng&view=packages&layout=export&package_new=1`);
     for (const [list, rows] of Object.entries(before)) {
         const section = page.locator(`[data-bf-section="${list}"]`);
         await section.locator('[data-bf-none]').click();
