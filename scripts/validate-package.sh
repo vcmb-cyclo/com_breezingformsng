@@ -15,6 +15,7 @@ required=(
     "com_breezingformsng_changelog.xml"
     "breezingformsng.xml"
     "script.php"
+    "administrator/components/com_breezingformsng/src/Service/InstallSummary.php"
     "administrator/components/com_breezingformsng/modules/mod_breezingformsng/mod_breezingformsng.xml"
     "administrator/components/com_breezingformsng/modules/mod_breezingformsng/services/provider.php"
     "administrator/components/com_breezingformsng/modules/mod_breezingformsng/src/Dispatcher/Dispatcher.php"

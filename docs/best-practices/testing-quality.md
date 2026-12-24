@@ -39,6 +39,8 @@ Ne jamais prétendre avoir exécuté une commande non exécutée. Ne pas introdu
 
 ## Tests de bout en bout et sécurité
 
+- La série CI dédiée « Installation and update summary (Joomla 6) » effectue une installation ZIP vierge, une réinstallation et les mises à jour Joomla de BF seul puis groupées. Elle vérifie le bilan complet après redirection (logo/version, extensions et états, nouveautés, exemples et liens), puis sa consommation après rechargement. Elle utilise Joomla 6 natif sans plugin de compatibilité et ne doit pas être exécutée sur un site local existant.
+
 - MUST désactiver la visite guidée Joomla avant toute navigation des tests navigateur : bloquer `**/plg_system_guidedtours/**` pour chaque nouvelle page, ou désactiver le plugin dans l'environnement de test jetable.
 - `tests/E2E/security.spec.mjs` vérifie sur un Joomla jetable (`scripts/joomla-e2e.sh`) les droits, les jetons CSRF et l'import de paquets ; chaque protection doit être cassée une fois pour prouver que le test échoue pour la bonne raison.
 - `tests/E2E/container-log.mjs` échoue si un parcours ajoute un avertissement ou une erreur PHP au journal du conteneur ; il est couvert par `npm run test:container-log`.
