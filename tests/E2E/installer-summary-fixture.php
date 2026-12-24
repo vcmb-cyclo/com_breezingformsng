@@ -26,6 +26,25 @@ $manifest = simplexml_load_string((string) $package->getFromName('breezingformsn
 $package->close();
 $version = (string) $manifest->version;
 
+if (in_array($argv[1] ?? '', ['pure', 'assert-pure'], true)) {
+    $selector = "type = 'plugin' AND ((folder = 'behaviour' AND element IN ('compat', 'compat6')) OR (folder = 'system' AND element = 'bfcompat'))";
+
+    if ($argv[1] === 'pure') {
+        $db->query("UPDATE {$prefix}extensions SET enabled = 0 WHERE {$selector}");
+    }
+
+    $states = $db->query("SELECT folder, element, enabled FROM {$prefix}extensions WHERE {$selector}")->fetch_all(MYSQLI_ASSOC);
+
+    foreach ($states as $state) {
+        if ((int) $state['enabled'] !== 0) {
+            throw new RuntimeException('Compatibility must be disabled: ' . $state['folder'] . '/' . $state['element']);
+        }
+    }
+
+    echo json_encode($states, JSON_THROW_ON_ERROR);
+    exit;
+}
+
 if (($argv[1] ?? '') === 'prepare') {
     if (!is_dir($directory)) {
         mkdir($directory, 0755, true);

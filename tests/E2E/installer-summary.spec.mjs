@@ -18,7 +18,7 @@ async function token(page, view = 'install') {
     return page.evaluate(() => Joomla.getOptions('csrf.token'));
 }
 
-async function upload(page, buffer, csrf) {
+async function upload(page, buffer, csrf, firstInstall = false) {
     const response = await page.request.post(`${ADMIN}?option=com_installer&task=install.install`, {
         multipart: {
             [csrf]: '1', installtype: 'upload',
@@ -28,6 +28,9 @@ async function upload(page, buffer, csrf) {
         timeout: 120000,
     });
     expect(response.status()).toBe(303);
+    // The package installs bfcompat enabled by default. Set this journey's pure mode
+    // before the next request can load that newly installed system plugin.
+    fixture(firstInstall ? 'pure' : 'assert-pure');
     await page.goto(new URL(response.headers().location, page.url()).href);
 }
 
@@ -59,7 +62,7 @@ test('ZIP installation, reinstall and single/grouped extension updates retain th
 
     for (const operation of ['first installation', 'reinstallation']) {
         await test.step(operation, async () => {
-            await upload(page, zip, await token(page));
+            await upload(page, zip, await token(page), operation === 'first installation');
             await assertSummary(page, version);
         });
     }
