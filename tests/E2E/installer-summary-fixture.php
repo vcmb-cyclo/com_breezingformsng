@@ -70,7 +70,7 @@ foreach ($elements as [$file, $element, $type, $release]) {
 
     $extensionId = (int) $extension['extension_id'];
     $details = $url . '/' . $file . '.xml';
-    $statement = $db->prepare("INSERT INTO {$prefix}updates (name, element, type, version, detailsurl, infourl, extension_id, update_site_id, client_id) VALUES (?, ?, ?, ?, ?, '', ?, 0, 0)");
+    $statement = $db->prepare("INSERT INTO {$prefix}updates (name, element, type, version, detailsurl, infourl, description, data, extension_id, update_site_id, client_id) VALUES (?, ?, ?, ?, ?, '', '', '', ?, 0, 0)");
     $statement->bind_param('sssssi', $element, $element, $type, $release, $details, $extensionId);
     $statement->execute();
     $ids[] = $db->insert_id;
