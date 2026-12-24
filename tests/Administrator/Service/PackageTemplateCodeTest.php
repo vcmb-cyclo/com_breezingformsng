@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Vcmb\Component\BreezingformsNG\Tests\Administrator\Service;
 
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Vcmb\Component\BreezingformsNG\Administrator\Service\PackageTemplateCode;
 
@@ -13,6 +14,36 @@ use Vcmb\Component\BreezingformsNG\Administrator\Service\PackageTemplateCode;
  */
 final class PackageTemplateCodeTest extends TestCase
 {
+    /** @return iterable<string, array{mixed}> */
+    public static function invalidEditorTemplates(): iterable
+    {
+        foreach (['this is not a tree', '"text"', 'null', 'true', '42', '', '{broken json'] as $index => $code) {
+            yield 'encoded non-tree ' . $index => [base64_encode($code)];
+        }
+        yield 'invalid base64' => ['not base64!'];
+        yield 'missing template' => [null];
+        yield 'unencoded number' => [42];
+    }
+
+    #[DataProvider('invalidEditorTemplates')]
+    public function testEditorFormsCannotImportANonTree(mixed $stored): void
+    {
+        $this->expectException(\UnexpectedValueException::class);
+        PackageTemplateCode::assertFormTree($stored, ' QuickMode ');
+    }
+
+    public function testValidEditorAndHistoricalTextTemplatesRemainSupported(): void
+    {
+        $tree = ['attributes' => ['id' => 'root'], 'properties' => ['type' => 'root'], 'children' => []];
+        $stored = base64_encode((string) json_encode($tree));
+        PackageTemplateCode::assertFormTree($stored, 'QuickMode');
+        foreach (['', '<p>EasyMode layout</p>', 'legacy template text'] as $code) {
+            PackageTemplateCode::assertFormTree(base64_encode($code), '');
+        }
+        PackageTemplateCode::assertFormTree(null, null);
+        self::assertSame($tree, json_decode((string) base64_decode($stored), true));
+    }
+
     public function testQuickModeCodeIsAStructureInTheFile(): void
     {
         $structure = ['attributes' => ['id' => 'bfQuickModeRoot'], 'properties' => ['title' => 'Inscription é/è'], 'children' => [[], ['a' => 1.5]]];

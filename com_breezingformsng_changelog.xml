@@ -3,6 +3,45 @@
     <changelog>
         <element>com_breezingformsng</element>
         <type>component</type>
+        <version>6.1.5</version>
+        <addition>
+            <item>Add decimal precision and percentage display options to Number fields.</item>
+            <item>Prefill radio groups, checkbox lists and select lists from default values or user custom fields, including multiple selections; offer username and profile birth date in the available values picker.</item>
+            <item>Copy and paste pages and whole forms from the form tree, including fragments copied from another site, and add a Show names option.</item>
+            <item>Add an element Scripts tab and clearer validation, script, piece and database-storage indicators with explanatory tooltips.</item>
+            <item>Add a hidden input validation repair tool with an affected-field preview, private backup and restore action.</item>
+            <item>Show how many forms use each script or piece, and manage scripts, pieces and integration rules from the Libraries screen with dashboard creation shortcuts.</item>
+        </addition>
+        <change>
+            <item>Open new forms directly in the editor, reorganize General settings, and organize script and piece editing into tabs.</item>
+            <item>Reorganize the dashboard with compact sections, Maintenance first and expanded release information.</item>
+            <item>Group and sort available user values alphabetically, improve column packing and keep the picker open until explicitly closed or an outside click.</item>
+            <item>Show validation choices with searchable script titles, descriptions and an extended scenario list.</item>
+            <item>Keep tree indicators in debug mode, distinguish inactive retained code from active code, and mark only unlogged values with an orange logging warning.</item>
+            <item>Simplify tree spacing, hide unavailable undo and redo actions, and keep the current element visible after deletion.</item>
+        </change>
+        <fix>
+            <item>Keep an empty forms list usable without JavaScript column-menu errors, including when no search results match.</item>
+            <item>Reject malformed editor templates before JSON or legacy XML package imports, including plain text in place of a required form tree, missing properties and malformed children. Rejected files cannot create or replace forms, and mixed packages are refused as a whole; supported Classic and EasyMode text templates remain accepted.</item>
+            <item>Validate editor properties and supported page validity lists before saving, restoring history or importing, preserving saved forms and element identities when changes are rejected.</item>
+            <item>Prevent obsolete hidden-input validations from blocking submissions while preserving visible-field validation and initialization scripts, and keep nullable template data unchanged during repairs.</item>
+            <item>Keep radio selections and choice defaults consistent through saving, undo and redo, and show their modified state accurately.</item>
+            <item>Avoid false unsaved-change warnings after selecting or moving elements.</item>
+            <item>Keep form introductions visible when the initial field receives focus, align labels beside multiline controls and return profile birth dates without time components.</item>
+            <item>Improve radio and checkbox alignment and percentage-unit accessibility, preserve form packages and keep legacy forms on their supported editing paths.</item>
+        </fix>
+        <security>
+            <item>Require Manage Code permission to change PHP defaults, choice values and translations, including newly created elements and element type changes, while preserving authorized stored dynamic defaults.</item>
+            <item>Protect the final directory used by HTML5 uploads against guest access.</item>
+            <item>Require Manage Code permission to change static mailback attachments and restrict attached files to safe documents inside the Joomla media folder. Move existing attachments outside media and update their paths.</item>
+            <item>Require configuration permission for dashboard screens and their actions, including Statistics, Trash, Installation log, MCP, Extensions, Audit and Libraries.</item>
+            <item>After updating from versions before 6.1.5-RC13, review existing element defaults, choice lists, translations and choice defaults for unexpected PHP, especially where form editors lack Manage Code permission. Updating preserves stored PHP and does not remove previously injected code.</item>
+            <item>Thanks to Yuji Takada, MEGA WAVE INC., for responsible disclosure and follow-up testing.</item>
+        </security>
+    </changelog>
+    <changelog>
+        <element>com_breezingformsng</element>
+        <type>component</type>
         <version>6.1.5-RC17</version>
         <fix>
             <item>Apply the editor's complete node validation to JSON and legacy XML package imports. Reject missing properties, malformed child lists and invalid child nodes before creating or replacing forms, preventing missing elements and public form errors after import. Valid forms and existing data are preserved.</item>

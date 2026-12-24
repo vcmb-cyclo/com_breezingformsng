@@ -24,6 +24,24 @@ final class PackageTemplateCode
     /** The encoding of a template code kept as the database stores it. */
     public const STORED = 'stored';
 
+    /** Reject broken editor templates without rejecting Classic/EasyMode text. */
+    public static function assertFormTree(mixed $stored, mixed $processed): void
+    {
+        $editorForm = is_string($processed) && trim($processed) === 'QuickMode';
+        if (!is_string($stored)) {
+            if ($editorForm) {
+                throw new \UnexpectedValueException('The editor form must contain a valid tree.');
+            }
+            return;
+        }
+
+        $json = base64_decode($stored, true);
+        $tree = $json === false ? null : json_decode($json, true);
+        if ($editorForm || is_array($tree)) {
+            QuickmodePropertySchema::assertTree($tree);
+        }
+    }
+
     /**
      * @return array{0: string|array<mixed>, 1: ?string} The value for the file, and its encoding: null when in clear.
      */

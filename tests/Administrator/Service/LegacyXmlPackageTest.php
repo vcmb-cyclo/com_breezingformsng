@@ -13,6 +13,17 @@ use Vcmb\Component\BreezingformsNG\Administrator\Service\LegacyXmlPackage;
  */
 final class LegacyXmlPackageTest extends TestCase
 {
+    public function testAnEmptyEditorTemplateDoesNotLoseItsFormatMarker(): void
+    {
+        $xml = '<FacileFormsPackage id="probe"><form id="1"><name>probe</name><template_code></template_code>'
+            . '<template_code_processed>' . base64_encode('QuickMode') . '</template_code_processed></form></FacileFormsPackage>';
+        $form = LegacyXmlPackage::toPayload($xml)['forms'][0]['data'];
+        self::assertSame('', $form['template_code']);
+        self::assertSame('QuickMode', $form['template_code_processed']);
+        $this->expectException(\UnexpectedValueException::class);
+        \Vcmb\Component\BreezingformsNG\Administrator\Service\PackageTemplateCode::assertFormTree($form['template_code'], $form['template_code_processed']);
+    }
+
     private const QUICKMODE = '{"properties":{"type":"root"},"children":[{"properties":{"type":"element","dbId":101}}]}';
 
     public function testScriptsPiecesFormsAndMenusAreRead(): void

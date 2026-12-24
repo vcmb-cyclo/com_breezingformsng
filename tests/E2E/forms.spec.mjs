@@ -625,4 +625,38 @@ test.describe('forms', () => {
         expect(log).toContain('package e2e-runmode) was saved as "Backend only"');
         expect(log).toContain('published in the package: 1, before the import: 1');
     });
+
+    test('a real editor form executes the requested compatibility plugin mode', async ({ request }) => {
+        const mode = process.env.BFNG_COMPAT_MODE ?? 'pure';
+        expect(['pure', 'enabled']).toContain(mode);
+        const enabled = mode === 'enabled';
+        for (const [folder, element] of [['behaviour', 'compat6'], ['system', 'bfcompat']]) {
+            const plugin = JSON.parse(db('plugin', folder, element));
+            expect(plugin, `${folder}/${element} must be installed`).not.toBeNull();
+            expect(Number(plugin.enabled), `${folder}/${element}`).toBe(enabled ? 1 : 0);
+        }
+        // Use the form actually created/saved in this serial editor journey.
+        // A Classic database fixture is deliberately not publicly renderable.
+        db('set', String(formId), 'published', '1');
+        db('set', String(formId), 'piece1cond', '2');
+        db('set', String(formId), 'piece1code', `
+            $compat = [
+                'joomla_compat_loaded' => defined('JPATH_PLATFORM'),
+                'bf_compat_loaded' => class_exists('BFRequest'),
+                'legacy_translation' => class_exists('BFRequest') ? BFText::_('JYES') : null,
+            ];
+            echo '<script type="application/json" id="bfcompat-runtime-state">' . json_encode($compat) . '</script>';
+        `);
+        const response = await request.get(`index.php?option=com_breezingformsng&ff_form=${formId}`);
+        expect(response.status()).toBe(200);
+        const html = await response.text();
+        expect(html).toContain(`ff_form${formId}`);
+        const marker = html.match(/<script type="application\/json" id="bfcompat-runtime-state">(.*?)<\/script>/s);
+        expect(marker, 'the stored form piece must actually execute').not.toBeNull();
+        expect(JSON.parse(marker[1])).toEqual({
+            joomla_compat_loaded: enabled,
+            bf_compat_loaded: enabled,
+            legacy_translation: enabled ? 'Yes' : null,
+        });
+    });
 });

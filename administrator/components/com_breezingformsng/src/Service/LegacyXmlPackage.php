@@ -167,6 +167,10 @@ final class LegacyXmlPackage
             $data['template_code'] = $stored;
             $data['template_code_processed'] = $processed;
         } else {
+            $processed = base64_decode(self::text($node->template_code_processed), true);
+            if (is_string($processed) && trim($processed) === 'QuickMode') {
+                $data['template_code_processed'] = $processed;
+            }
             $data['template_areas'] = '';
         }
 

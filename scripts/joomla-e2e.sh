@@ -2,6 +2,10 @@
 # Installs the package on a throwaway Joomla and runs the browser journeys on it.
 
 set -euo pipefail
+source "$(dirname "${BASH_SOURCE[0]}")/joomla-compat-mode.sh"
+bfng_require_instance_authorization
+compat_mode="${BFNG_COMPAT_MODE:-pure}"
+[[ "${compat_mode}" == 'pure' || "${compat_mode}" == 'enabled' ]] || { echo 'Invalid BFNG_COMPAT_MODE' >&2; exit 1; }
 
 archive="${1:?Usage: scripts/joomla-e2e.sh path/to/package.zip}"
 joomla_image="${JOOMLA_IMAGE:-joomla:6.2.2-php8.4-apache}"
@@ -64,21 +68,19 @@ for _ in $(seq 1 90); do
 done
 
 docker exec "${web_container}" test -f /var/www/html/configuration.php
+table_prefix="$(docker exec "${web_container}" php -r 'require "/var/www/html/configuration.php"; echo (new JConfig())->dbprefix;')"
 
 for _ in $(seq 1 60); do
     docker exec "${web_container}" php -r 'exit(@file_get_contents("http://127.0.0.1/index.php") === false ? 1 : 0);' && break
     sleep 2
 done
 
+bfng_set_compat_mode "${web_container}" "${db_container}" "${table_prefix}" "${compat_mode}" 0
 docker cp "${archive}" "${web_container}:/tmp/com_breezingformsng.zip" >/dev/null
 docker exec -e HTTP_HOST=localhost "${web_container}" php /var/www/html/cli/joomla.php extension:install \
     --path=/tmp/com_breezingformsng.zip --live-site="http://localhost:${port}" --no-interaction
 
-# Exercise the component without the legacy compatibility plugins.
-table_prefix="$(docker exec "${web_container}" php -r 'require "/var/www/html/configuration.php"; echo (new JConfig())->dbprefix;')"
-[[ "${table_prefix}" =~ ^[a-zA-Z0-9_]+$ ]]
-docker exec -e MYSQL_PWD=joomla "${db_container}" mysql -ujoomla joomla -e \
-    "UPDATE \`${table_prefix}extensions\` SET enabled = 0 WHERE type = 'plugin' AND ((folder = 'behaviour' AND element = 'compat6') OR (folder = 'system' AND element = 'bfcompat'));"
+bfng_set_compat_mode "${web_container}" "${db_container}" "${table_prefix}" "${compat_mode}"
 
 # Exercise the new migration against an absent table, then rerun it without
 # losing an existing operation. This uses a separate prefix on the disposable DB.
@@ -103,6 +105,8 @@ if [[ "${E2E_SETUP_ONLY:-0}" == "1" ]]; then
     exit 0
 fi
 
-BFNG_E2E_URL="http://localhost:${port}/" BFNG_E2E_CONTAINER="${web_container}" \
+BFNG_COMPAT_MODE="${compat_mode}" BFNG_E2E_URL="http://localhost:${port}/" BFNG_E2E_CONTAINER="${web_container}" \
 BFNG_E2E_USER=journeyadmin BFNG_E2E_PASSWORD="${admin_password}" \
     npx playwright test --config=playwright.e2e.config.mjs "${@:2}"
+
+bfng_assert_compat_mode "${db_container}" "${table_prefix}" "${compat_mode}"

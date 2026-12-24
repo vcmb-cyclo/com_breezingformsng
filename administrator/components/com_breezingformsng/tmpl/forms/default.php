@@ -40,6 +40,9 @@ $author = function (mixed $value) use ($authorNames): string {
   <div id="j-main-container" class="j-main-container">
   <?= LayoutHelper::render('joomla.searchtools.default', ['view' => $this]); ?>
 
+  <?php if (empty($this->items)): ?>
+    <div class="alert alert-info" role="status"><?= Text::_('JGLOBAL_NO_MATCHING_RESULTS'); ?></div>
+  <?php endif; ?>
   <table class="table table-striped table-hover" id="formList" data-name="bfng-forms">
     <caption class="visually-hidden"><?= Text::_('COM_BREEZINGFORMSNG_MANAGEFORMS'); ?></caption>
     <thead>
@@ -62,9 +65,7 @@ $author = function (mixed $value) use ($authorNames): string {
       </tr>
     </thead>
     <tbody>
-      <?php if (empty($this->items)): ?>
-        <tr><td colspan="13" class="text-center"><?= Text::_('JGLOBAL_NO_MATCHING_RESULTS'); ?></td></tr>
-      <?php else: ?>
+      <?php if (!empty($this->items)): ?>
         <?php foreach ($this->items as $i => $form): ?>
                 <?php $debugLabel = Text::_((int) $form->debug_mode === 1 ? 'COM_BREEZINGFORMSNG_DEBUG_MODE_ENABLED' : 'COM_BREEZINGFORMSNG_DEBUG_MODE_DISABLED'); ?>
           <tr>
