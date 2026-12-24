@@ -21,6 +21,7 @@ use Joomla\Filesystem\File;
 use Vcmb\Component\BreezingformsNG\Administrator\Service\AreaAccess;
 use Vcmb\Component\BreezingformsNG\Administrator\Service\FormCodeGuard;
 use Vcmb\Component\BreezingformsNG\Administrator\Service\ItemName;
+use Vcmb\Component\BreezingformsNG\Administrator\Service\QuickmodePropertySchema;
 use Vcmb\Component\BreezingformsNG\Administrator\Service\QuickmodeThemePath;
 use Vcmb\Component\BreezingformsNG\Site\Service\Submission\SofortOnlyFormDetector;
 use Vcmb\Component\BreezingformsNG\Site\Service\Widget\WidgetOptions;
@@ -406,31 +407,7 @@ class QuickmodeModel extends BaseDatabaseModel
      */
     private function assertQuickModeTreeNode(mixed $dataObject): void
     {
-        if (
-            !is_array($dataObject)
-            || !isset($dataObject['attributes'])
-            || !is_array($dataObject['attributes'])
-            || !isset($dataObject['attributes']['id'])
-            || !is_string($dataObject['attributes']['id'])
-            || !isset($dataObject['properties'])
-            || !is_array($dataObject['properties'])
-        ) {
-            throw new \UnexpectedValueException('QuickMode tree node has an invalid shape.');
-        }
-
-        FormCodeGuard::assertProperties($dataObject['properties']);
-
-        if (!array_key_exists('children', $dataObject)) {
-            return;
-        }
-
-        if (!is_array($dataObject['children']) || !array_is_list($dataObject['children'])) {
-            throw new \UnexpectedValueException('QuickMode tree children must be a list.');
-        }
-
-        foreach ($dataObject['children'] as $child) {
-            $this->assertQuickModeTreeNode($child);
-        }
+        QuickmodePropertySchema::assertTree($dataObject);
     }
 
     /**

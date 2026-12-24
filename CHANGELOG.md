@@ -2,6 +2,14 @@
 
 Historical GitHub prerelease notes: [6.1.0 RCs](docs/release-archive/6.1.0-RC.md) and [6.1.1 RCs](docs/release-archive/6.1.1-RC.md). The Git tags remain available for code comparisons.
 
+## 6.1.5-RC17
+
+### Fixed
+
+- Apply the editor's complete node validation to JSON and legacy XML package imports. Reject missing properties, malformed child lists and invalid child nodes before creating or replacing forms, preventing missing elements and public form errors after import. Valid forms and existing data are preserved.
+
+Thanks to Yuji Takada, MEGA WAVE INC., for the follow-up testing and report.
+
 ## 6.1.5-RC16
 
 ### Fixed

@@ -841,7 +841,45 @@ test.describe('security, as the site really answers', () => {
             }, { contents: typeof payload === 'string' ? payload : JSON.stringify(payload), filename });
         };
 
-        test('legacy XML imports a valid editor form and refuses malformed properties before creating anything', async () => {
+        const findKind = (node, kind) => node.properties?.type === kind ? node
+            : (node.children ?? []).map((child) => findKind(child, kind)).find(Boolean);
+        const malformedTrees = [
+            ['list properties', (tree) => { tree.properties = ['x']; }],
+            ['structured description', (tree) => { tree.properties.description = ['invalid']; }],
+            ['missing element properties', (tree) => { delete findKind(tree, 'element').properties; }],
+            ['section children as text', (tree) => { findKind(tree, 'section').children = 'x'; }],
+            ['page children as an object', (tree) => { findKind(tree, 'page').children = { a: 'x' }; }],
+            ['non-node child', (tree) => { findKind(tree, 'section').children = ['x']; }],
+            ['null children', (tree) => { findKind(tree, 'section').children = null; }],
+            ['missing node id', (tree) => { delete findKind(tree, 'element').attributes.id; }],
+        ];
+
+        test('JSON import refuses malformed nodes before creating or replacing any form', async () => {
+            test.setTimeout(180000);
+            const stored = dbJson('form', String(textForm));
+            const elements = dbJson('form-elements', String(textForm));
+            const before = dbJson('forms-count').all;
+            for (const [problem, mutate] of malformedTrees) {
+                const tree = JSON.parse(Buffer.from(stored.template_code, 'base64').toString());
+                mutate(tree);
+                const payload = packageOf('shape', (name) => ({ forms: [
+                    form(1, name),
+                    { ...form(2, stored.name), data: { ...form(2, stored.name).data,
+                        title: 'Must not replace the saved form', template_code: tree,
+                        template_areas: stored.template_areas, template_code_processed: stored.template_code_processed,
+                    }, elements: elements.map(({ id, ...element }) => ({ source_id: Number(id), ...element })) },
+                ] }));
+                const messages = await directly(payload);
+                expect(messages, problem).toContain("The file 'integrity.json' is not a valid BFNG package.");
+                expect(dbJson('forms-count').all, problem).toBe(before);
+                expect(dbJson('form', String(textForm)), problem).toEqual(stored);
+                expect(dbJson('form-elements', String(textForm)), problem).toEqual(elements);
+                expect(written(payload), problem).toEqual({ forms: 0, rules: 0 });
+            }
+            expect((await openForm(admin.request, textForm)).html).toContain('ff_nm_firstname');
+        });
+
+        test('legacy XML imports a valid editor form and refuses malformed nodes before creating anything', async () => {
             test.setTimeout(120000);
             const stored = dbJson('form', String(textForm));
             const elements = dbJson('form-elements', String(textForm));
@@ -870,14 +908,16 @@ test.describe('security, as the site really answers', () => {
             expect(dbJson('form-elements', String(imported.id))).toHaveLength(elements.length);
             const validTree = JSON.parse(Buffer.from(dbJson('form', String(imported.id)).template_code, 'base64').toString());
             expect(validTree.properties.name).toBe(validName);
+            expect((await openForm(admin.request, imported.id)).html).toContain('ff_nm_firstname');
             const before = dbJson('forms-count').all;
-            for (const [index, properties] of [['x'], { type: 'root', description: ['invalid'] }].entries()) {
+            for (const [index, [problem, mutate]] of malformedTrees.entries()) {
                 const name = `e2e_xml_bad_${index}_${String(Date.now()).slice(-7)}`;
-                const messages = await directly(xml(name, (tree) => { tree.properties = properties; }), 'legacy.xml');
-                expect(messages).toContain("The file 'legacy.xml' is not a valid BFNG package.");
+                const messages = await directly(xml(name, mutate), 'legacy.xml');
+                expect(messages, problem).toContain("The file 'legacy.xml' is not a valid BFNG package.");
                 expect(dbJson('forms-count').all).toBe(before);
                 expect(dbJson('package-form', name)).toBeNull();
-                expect(dbJson('form', String(textForm)).template_code).toBe(stored.template_code);
+                expect(dbJson('form', String(textForm)), problem).toEqual(stored);
+                expect(dbJson('form-elements', String(textForm)), problem).toEqual(elements);
             }
         });
 
