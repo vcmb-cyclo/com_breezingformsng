@@ -53,7 +53,7 @@ test('categories retain imported items, filter and export them, and preserve the
         expect(Number(rows[0].catid)).toBeGreaterThan(0);
         expect(rows[0].extension).toBe(`com_breezingformsng${list === 'forms' ? '' : `.${list}`}`);
         await page.goto(`${ADMIN}?option=com_breezingformsng&view=${list}&filter[category_id]=${rows[0].catid}`);
-        await expect(page.locator('table tbody')).toContainText(name);
+        await expect(page.locator(`#${list.slice(0, -1)}List tbody`)).toContainText(name);
     }
 
     await page.goto(`${ADMIN}?option=com_breezingformsng&view=packages&layout=export`);
