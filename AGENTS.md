@@ -59,6 +59,7 @@
 
 ## Protected features and release notes
 
+- Preserve the administrator installation/update summary screen (logo/version, installed extensions and enabled states, release notes, sample-form and navigation links). It MUST remain available after successful install, update and reinstall. Never remove, suppress or make it optional to reduce installer output or speed up tests. CLI/JSON responses must keep their native format; cover Joomla's update-manager path, ZIP installation and grouped updates in GitHub CI so the summary cannot silently disappear.
 - Never remove, disable or omit the About Piranha Easter Egg or its WebP animation. This also applies to package-size optimizations. Preserve its five-click logo trigger, replay from the beginning, final-frame display and user-controlled X/Escape closure.
 - Preserve XLSX spreadsheet exports and their required runtime dependencies when reducing package size.
 - For every release, including every RC and stable version, create a non-empty entry for the exact release version in both `CHANGELOG.md` and `com_breezingformsng_changelog.xml` before building, tagging or publishing it. Review the complete diff and commit history from the previous release; for a stable release, aggregate the full cycle since the previous stable tag, including all RC changes.

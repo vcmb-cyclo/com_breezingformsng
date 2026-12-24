@@ -5048,15 +5048,15 @@ class com_breezingformsngInstallerScript implements InstallerScriptInterface
     }
 
     /**
-     * The summary screen, shown by Joomla under its installation message. The command line has
-     * no use for it, and nothing here may fail a finished installation.
+     * Deliver the summary through Joomla's message queue so it survives redirects and
+     * subsequent installations in a grouped update. Never write HTML to CLI/JSON responses.
      */
     private function showInstallSummary(InstallerAdapter $adapter, string $version): void
     {
         try {
             $app = Factory::getApplication();
 
-            if (!$app->isClient('administrator')) {
+            if (!$app->isClient('administrator') || $app->getInput()->getCmd('format', 'html') !== 'html') {
                 return;
             }
 
@@ -5071,7 +5071,7 @@ class com_breezingformsngInstallerScript implements InstallerScriptInterface
             $media = Uri::root(true) . '/media/com_breezingformsng';
             $index = 'index.php?option=com_breezingformsng&view=';
 
-            echo InstallSummary::render(
+            $summary = InstallSummary::render(
                 $version,
                 $this->installedExtensionStates(),
                 is_file($changelog)
@@ -5086,8 +5086,11 @@ class com_breezingformsngInstallerScript implements InstallerScriptInterface
                     'support' => 'https://github.com/vcmb-cyclo/com_breezingformsng/issues',
                 ]
             );
+            $app->enqueueMessage($summary, 'message');
+            $this->log('Installation summary queued for version ' . $version . '.', Log::INFO);
         } catch (\Throwable $e) {
             $this->log('The installation summary could not be shown: ' . $e->getMessage(), Log::WARNING);
+            Factory::getApplication()->enqueueMessage(Text::_('COM_BREEZINGFORMSNG_INSTALL_SUMMARY_UNAVAILABLE'), 'warning');
         }
     }
 

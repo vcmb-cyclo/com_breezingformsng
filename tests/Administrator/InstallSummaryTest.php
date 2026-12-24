@@ -126,7 +126,7 @@ final class InstallSummaryTest extends TestCase
 
         $keys = [
             'EXTENSIONS', 'ENABLED', 'DISABLED', 'NEWS', 'SECURITY', 'ADDITION', 'CHANGE', 'FIX', 'SAMPLES',
-            'SAMPLES_BUTTON', 'FORMS_BUTTON', 'SITE_BUTTON', 'SUPPORT_BUTTON', 'MODULE',
+            'SAMPLES_BUTTON', 'FORMS_BUTTON', 'SITE_BUTTON', 'SUPPORT_BUTTON', 'MODULE', 'UNAVAILABLE',
         ];
 
         foreach ($keys as $key) {

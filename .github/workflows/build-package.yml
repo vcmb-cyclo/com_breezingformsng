@@ -393,7 +393,7 @@ jobs:
           fi
 
   e2e:
-    name: ${{ matrix.mode == 'enabled' && 'Compatibility plugins enabled (Joomla 6)' || format('Browser journeys (shard {0}/6)', matrix.shard) }}
+    name: ${{ matrix.shard == 'installer' && 'Installation and update summary (Joomla 6)' || matrix.mode == 'enabled' && 'Compatibility plugins enabled (Joomla 6)' || format('Browser journeys (shard {0}/6)', matrix.shard) }}
     needs: package
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -408,6 +408,7 @@ jobs:
           - { shard: 5, mode: pure }
           - { shard: 6, mode: pure }
           - { shard: compat, mode: enabled }
+          - { shard: installer, mode: pure }
 
     steps:
       - name: Checkout repository
@@ -439,8 +440,11 @@ jobs:
       - name: Run the browser journeys
         env:
           BFNG_COMPAT_MODE: ${{ matrix.mode }}
+          BFNG_INSTALLER_JOURNEY: ${{ matrix.shard == 'installer' && '1' || '0' }}
         run: |
-          if [[ "$BFNG_COMPAT_MODE" == 'enabled' ]]; then
+          if [[ "$BFNG_INSTALLER_JOURNEY" == '1' ]]; then
+            scripts/joomla-e2e.sh "$(ls build/*.zip)" installer-summary.spec.mjs
+          elif [[ "$BFNG_COMPAT_MODE" == 'enabled' ]]; then
             scripts/joomla-e2e.sh "$(ls build/*.zip)" \
               forms.spec.mjs package-upload.spec.mjs
           else

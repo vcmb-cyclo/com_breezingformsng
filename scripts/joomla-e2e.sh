@@ -77,10 +77,17 @@ done
 
 bfng_set_compat_mode "${web_container}" "${db_container}" "${table_prefix}" "${compat_mode}" 0
 docker cp "${archive}" "${web_container}:/tmp/com_breezingformsng.zip" >/dev/null
-docker exec -e HTTP_HOST=localhost "${web_container}" php /var/www/html/cli/joomla.php extension:install \
-    --path=/tmp/com_breezingformsng.zip --live-site="http://localhost:${port}" --no-interaction
+if [[ "${BFNG_INSTALLER_JOURNEY:-0}" != '1' ]]; then
+    docker exec -e HTTP_HOST=localhost "${web_container}" php /var/www/html/cli/joomla.php extension:install \
+        --path=/tmp/com_breezingformsng.zip --live-site="http://localhost:${port}" --no-interaction
 
-bfng_set_compat_mode "${web_container}" "${db_container}" "${table_prefix}" "${compat_mode}"
+    bfng_set_compat_mode "${web_container}" "${db_container}" "${table_prefix}" "${compat_mode}"
+else
+    # This dedicated CI journey performs the first installation through Joomla's web installer.
+    [[ "${compat_mode}" == 'pure' ]]
+    docker exec "${web_container}" sh -c 'printf "%s\n" "upload_max_filesize=128M" "post_max_size=128M" > /usr/local/etc/php/conf.d/bfng-installer-journey.ini'
+    docker exec "${web_container}" apache2ctl -k graceful
+fi
 
 # Exercise the new migration against an absent table, then rerun it without
 # losing an existing operation. This uses a separate prefix on the disposable DB.
