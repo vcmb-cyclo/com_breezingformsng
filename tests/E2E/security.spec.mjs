@@ -844,6 +844,11 @@ test.describe('security, as the site really answers', () => {
         const findKind = (node, kind) => node.properties?.type === kind ? node
             : (node.children ?? []).map((child) => findKind(child, kind)).find(Boolean);
         const malformedTrees = [
+            ['plain text instead of a tree', () => 'this is not a tree'],
+            ['empty template', () => ''],
+            ['JSON number instead of a tree', () => 42],
+            ['JSON boolean instead of a tree', () => true],
+            ['JSON null instead of a tree', () => null],
             ['list properties', (tree) => { tree.properties = ['x']; }],
             ['structured description', (tree) => { tree.properties.description = ['invalid']; }],
             ['missing element properties', (tree) => { delete findKind(tree, 'element').properties; }],
@@ -861,11 +866,12 @@ test.describe('security, as the site really answers', () => {
             const before = dbJson('forms-count').all;
             for (const [problem, mutate] of malformedTrees) {
                 const tree = JSON.parse(Buffer.from(stored.template_code, 'base64').toString());
-                mutate(tree);
+                const mutated = mutate(tree);
+                const template = mutated === undefined ? tree : mutated;
                 const payload = packageOf('shape', (name) => ({ forms: [
                     form(1, name),
                     { ...form(2, stored.name), data: { ...form(2, stored.name).data,
-                        title: 'Must not replace the saved form', template_code: tree,
+                        title: 'Must not replace the saved form', template_code: template,
                         template_areas: stored.template_areas, template_code_processed: stored.template_code_processed,
                     }, elements: elements.map(({ id, ...element }) => ({ source_id: Number(id), ...element })) },
                 ] }));
@@ -889,8 +895,10 @@ test.describe('security, as the site really answers', () => {
                 const tree = JSON.parse(Buffer.from(stored.template_code, 'base64').toString());
                 tree.properties.name = name;
                 tree.properties.title = name;
-                mutate(tree);
-                const template = Buffer.from(Buffer.from(JSON.stringify(tree)).toString('base64')).toString('base64');
+                const mutated = mutate(tree);
+                const result = mutated === undefined ? tree : mutated;
+                const code = typeof result === 'string' ? result : JSON.stringify(result);
+                const template = Buffer.from(Buffer.from(code).toString('base64')).toString('base64');
                 const processed = Buffer.from(stored.template_code_processed).toString('base64');
                 const rows = elements.map((element) => `<element id="${element.id}">${Object.entries(element)
                     .filter(([key]) => !['id', 'form'].includes(key))

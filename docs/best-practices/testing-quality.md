@@ -6,6 +6,15 @@
 - Aucun lancement de Docker, processus en arrière-plan, navigateur, capture/PNG ou scénario mobile sans demande explicite. Le produit est utilisé sur ordinateur.
 - Un seul agent par défaut. Ne pas multiplier les scénarios, recherches, relances et reconstructions. Les matrices ci-dessous concernent la couverture CI ; elles ne déclenchent pas de travail local.
 
+## Modes Joomla 6 et compatibilité (consigne Gilles, 2026-12-24)
+
+- Depuis BF 6.1.0, le mode de référence de tous les sites et tests ordinaires est Joomla 6 natif, sans aucun plugin de compatibilité Joomla ou BF : `behaviour/compat`, `behaviour/compat6` et `system/bfcompat` désactivés.
+- Sur les sites locaux de Gilles, une activation résiduelle est un oubli historique : désactiver ces plugins, sans restaurer leur ancien état activé. Leur activation exige une demande explicite de test du mode compatibilité.
+- La CI conserve six groupes E2E en mode pur et une série distincte « Compatibility plugins enabled (Joomla 6) ». Celle-ci active `compat6` et `bfcompat`, vérifie leur exécution pendant une requête publique et rejoue édition, import, rendu et soumission. Les deux modes doivent réussir avant publication.
+- Installation, mise à jour, migration et réinstallation restent en mode pur. Les scripts contrôlent l'état réel après chaque installation et à la fin ; les parcours E2E le contrôlent aussi après les tests. Un cache de plugins ne doit pas masquer l'état demandé.
+- Les tests unitaires et d'analyse statique n'activent aucun plugin Joomla ; les tests explicites des anciennes façades BF ne remplacent pas la suite fonctionnelle du plugin activé.
+- Les scripts de création d'environnements sont réservés aux environnements jetables déclarés dans GitHub Actions. En local, ils refusent toute création sans autorisation formelle de Gilles pour cette création précise. Ne jamais positionner `BFNG_LOCAL_INSTANCE_AUTHORIZATION=GILLES_FORMALLY_AUTHORIZED_THIS_CREATION` pour contourner cette exigence. Une autorisation de test local sur une instance existante ne suffit pas.
+
 ## Avant modification
 - MUST inventorier scénario existant, risques de régression et tests disponibles.
 - SHOULD identifier une reproduction du bogue avant correction.

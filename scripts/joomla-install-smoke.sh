@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 
 set -euo pipefail
+source "$(dirname "${BASH_SOURCE[0]}")/joomla-compat-mode.sh"
+bfng_require_instance_authorization
 
 archive="${1:?Usage: scripts/joomla-install-smoke.sh path/to/package.zip}"
 contentbuilder_archive="${CONTENTBUILDER_ARCHIVE:-}"
@@ -123,20 +125,7 @@ table_prefix="$(
     '
 )"
 
-# The component must not depend on Joomla's Backward Compatibility plugin:
-# disable it before installing, so every check below runs without it.
-docker exec -e MYSQL_PWD=joomla "${db_container}" mysql -N -ujoomla joomla \
-    -e "UPDATE \`${table_prefix}extensions\` SET enabled = 0 WHERE type = 'plugin' AND folder = 'behaviour' AND element = 'compat6';"
-
-compat_enabled_count="$(
-    docker exec -e MYSQL_PWD=joomla "${db_container}" mysql -N -ujoomla joomla \
-        -e "SELECT COUNT(*) FROM \`${table_prefix}extensions\` WHERE type = 'plugin' AND folder = 'behaviour' AND element = 'compat6' AND enabled = 1;"
-)"
-
-if [[ "${compat_enabled_count}" -ne 0 ]]; then
-    echo "Joomla's Backward Compatibility plugin could not be disabled." >&2
-    exit 1
-fi
+bfng_set_compat_mode "${web_container}" "${db_container}" "${table_prefix}" pure 0
 
 docker cp "${archive}" "${web_container}:${container_archive}" >/dev/null
 
@@ -154,9 +143,7 @@ docker exec -e HTTP_HOST=localhost "${web_container}" php /var/www/html/cli/joom
     --live-site=http://localhost \
     --no-interaction
 
-# Test the component without either legacy compatibility plugin.
-docker exec -e MYSQL_PWD=joomla "${db_container}" mysql -N -ujoomla joomla \
-    -e "UPDATE \`${table_prefix}extensions\` SET enabled = 0 WHERE type = 'plugin' AND folder = 'system' AND element = 'bfcompat';"
+bfng_set_compat_mode "${web_container}" "${db_container}" "${table_prefix}" pure
 
 for theme_file in themes/default/theme.css themes/aqua/theme.css themes-bootstrap5/vcmb_j5b/theme.css; do
     if ! docker exec "${web_container}" test -f "/var/www/html/media/com_breezingformsng/${theme_file}"; then
@@ -488,6 +475,7 @@ docker exec -e HTTP_HOST=localhost "${web_container}" php /var/www/html/cli/joom
     --path="${container_archive}" \
     --live-site=http://localhost \
     --no-interaction
+bfng_assert_compat_mode "${db_container}" "${table_prefix}" pure
 if docker exec "${web_container}" test -e "${old_pdf_library}"; then
     echo "Obsolete TCPDF library was not removed during update." >&2
     exit 1
@@ -686,3 +674,5 @@ docker exec "${web_container}" php -r '
 echo 'Module installation, update, inline and iframe rendering passed.'
 
 echo "Joomla installation, update, migration, database maintenance and frontend smoke tests passed."
+
+bfng_assert_compat_mode "${db_container}" "${table_prefix}" pure

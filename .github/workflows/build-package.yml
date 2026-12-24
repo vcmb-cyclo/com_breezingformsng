@@ -393,14 +393,21 @@ jobs:
           fi
 
   e2e:
-    name: Browser journeys (shard ${{ matrix.shard }}/6)
+    name: ${{ matrix.mode == 'enabled' && 'Compatibility plugins enabled (Joomla 6)' || format('Browser journeys (shard {0}/6)', matrix.shard) }}
     needs: package
     runs-on: ubuntu-latest
     timeout-minutes: 20
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3, 4, 5, 6]
+        include:
+          - { shard: 1, mode: pure }
+          - { shard: 2, mode: pure }
+          - { shard: 3, mode: pure }
+          - { shard: 4, mode: pure }
+          - { shard: 5, mode: pure }
+          - { shard: 6, mode: pure }
+          - { shard: compat, mode: enabled }
 
     steps:
       - name: Checkout repository
@@ -430,7 +437,15 @@ jobs:
           npx playwright install --with-deps chromium
 
       - name: Run the browser journeys
-        run: scripts/joomla-e2e.sh "$(ls build/*.zip)" --shard=${{ matrix.shard }}/6
+        env:
+          BFNG_COMPAT_MODE: ${{ matrix.mode }}
+        run: |
+          if [[ "$BFNG_COMPAT_MODE" == 'enabled' ]]; then
+            scripts/joomla-e2e.sh "$(ls build/*.zip)" \
+              forms.spec.mjs package-upload.spec.mjs
+          else
+            scripts/joomla-e2e.sh "$(ls build/*.zip)" --shard=${{ matrix.shard }}/6
+          fi
 
       - name: Upload the journey traces
         if: failure()

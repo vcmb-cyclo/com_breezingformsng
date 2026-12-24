@@ -4,6 +4,8 @@
 # Joomla, and checks that nothing the administrator set is lost.
 
 set -euo pipefail
+source "$(dirname "${BASH_SOURCE[0]}")/joomla-compat-mode.sh"
+bfng_require_instance_authorization
 
 old_archive="${1:?Usage: scripts/joomla-rename-migration.sh old-package.zip new-package.zip}"
 new_archive="${2:?Usage: scripts/joomla-rename-migration.sh old-package.zip new-package.zip}"
@@ -43,6 +45,7 @@ install_package() {
     docker cp "$1" "${web_container}:/tmp/package.zip" >/dev/null
     docker exec -e HTTP_HOST=localhost "${web_container}" php /var/www/html/cli/joomla.php extension:install \
         --path=/tmp/package.zip --live-site="http://localhost" --no-interaction
+    bfng_set_compat_mode "${web_container}" "${db_container}" "${prefix}" pure
 }
 
 docker network create "${network}" >/dev/null
@@ -71,6 +74,7 @@ done
 
 prefix="$(docker exec "${web_container}" php -r 'require "/var/www/html/configuration.php"; echo (new JConfig())->dbprefix;')"
 [[ "${prefix}" =~ ^[a-zA-Z0-9_]+$ ]]
+bfng_set_compat_mode "${web_container}" "${db_container}" "${prefix}" pure 0
 
 # 1. The package that carries the old names, with what an administrator sets on them.
 install_package "${old_archive}"
@@ -130,3 +134,5 @@ docker exec "${web_container}" sh -c '
     test -f /var/www/html/plugins/content/breezingformsng/breezingformsng.xml'
 
 echo "The module and the content plugin were renamed by the update without losing their settings."
+
+bfng_assert_compat_mode "${db_container}" "${prefix}" pure

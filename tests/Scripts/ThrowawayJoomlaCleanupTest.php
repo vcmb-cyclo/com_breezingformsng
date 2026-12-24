@@ -77,6 +77,14 @@ final class ThrowawayJoomlaCleanupTest extends TestCase
         );
     }
 
+    #[DataProvider('scripts')]
+    public function testLocalCreationWithoutFormalAuthorizationNeverCallsDocker(string $script, string $prefix, string $keep): void
+    {
+        [$calls, $errors] = $this->runScript($script, ['GITHUB_ACTIONS' => 'false', 'BFNG_LOCAL_INSTANCE_AUTHORIZATION' => '']);
+        self::assertSame([], $calls);
+        self::assertStringContainsString('Instance creation refused', $errors);
+    }
+
     /**
      * @param array<string, string> $environment
      *
@@ -93,6 +101,7 @@ final class ThrowawayJoomlaCleanupTest extends TestCase
                 'PATH' => $this->directory . ':' . getenv('PATH'),
                 'DOCKER_CALLS' => $this->directory . '/calls',
                 'GITHUB_RUN_ID' => 'test',
+                'GITHUB_ACTIONS' => 'true',
             ]
         );
         self::assertIsResource($process);
@@ -102,6 +111,7 @@ final class ThrowawayJoomlaCleanupTest extends TestCase
 
         $mask = static fn (string $text): string => (string) preg_replace('/(-test)-\d+/', '$1-PID', $text);
 
-        return [array_map($mask, file($this->directory . '/calls', FILE_IGNORE_NEW_LINES) ?: []), $mask($errors)];
+        $callsFile = $this->directory . '/calls';
+        return [array_map($mask, is_file($callsFile) ? (file($callsFile, FILE_IGNORE_NEW_LINES) ?: []) : []), $mask($errors)];
     }
 }

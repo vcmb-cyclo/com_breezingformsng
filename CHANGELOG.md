@@ -2,6 +2,47 @@
 
 Historical GitHub prerelease notes: [6.1.0 RCs](docs/release-archive/6.1.0-RC.md) and [6.1.1 RCs](docs/release-archive/6.1.1-RC.md). The Git tags remain available for code comparisons.
 
+## 6.1.5
+
+### Added
+
+- Add decimal precision and percentage display options to Number fields.
+- Prefill radio groups, checkbox lists and select lists from default values or user custom fields, including multiple selections; offer username and profile birth date in the available values picker.
+- Copy and paste pages and whole forms from the form tree, including fragments copied from another site, and add a Show names option.
+- Add an element Scripts tab and clearer validation, script, piece and database-storage indicators with explanatory tooltips.
+- Add a hidden input validation repair tool with an affected-field preview, private backup and restore action.
+- Show how many forms use each script or piece, and manage scripts, pieces and integration rules from the Libraries screen with dashboard creation shortcuts.
+
+### Changed
+
+- Open new forms directly in the editor, reorganize General settings, and organize script and piece editing into tabs.
+- Reorganize the dashboard with compact sections, Maintenance first and expanded release information.
+- Group and sort available user values alphabetically, improve column packing and keep the picker open until explicitly closed or an outside click.
+- Show validation choices with searchable script titles, descriptions and an extended scenario list.
+- Keep tree indicators in debug mode, distinguish inactive retained code from active code, and mark only unlogged values with an orange logging warning.
+- Simplify tree spacing, hide unavailable undo and redo actions, and keep the current element visible after deletion.
+
+### Fixed
+
+- Keep an empty forms list usable without JavaScript column-menu errors, including when no search results match.
+- Reject malformed editor templates before JSON or legacy XML package imports, including plain text in place of a required form tree, missing properties and malformed children. Rejected files cannot create or replace forms, and mixed packages are refused as a whole; supported Classic and EasyMode text templates remain accepted.
+- Validate editor properties and supported page validity lists before saving, restoring history or importing, preserving saved forms and element identities when changes are rejected.
+- Prevent obsolete hidden-input validations from blocking submissions while preserving visible-field validation and initialization scripts, and keep nullable template data unchanged during repairs.
+- Keep radio selections and choice defaults consistent through saving, undo and redo, and show their modified state accurately.
+- Avoid false unsaved-change warnings after selecting or moving elements.
+- Keep form introductions visible when the initial field receives focus, align labels beside multiline controls and return profile birth dates without time components.
+- Improve radio and checkbox alignment and percentage-unit accessibility, preserve form packages and keep legacy forms on their supported editing paths.
+
+### Security
+
+- Require Manage Code permission to change PHP defaults, choice values and translations, including newly created elements and element type changes, while preserving authorized stored dynamic defaults.
+- Protect the final directory used by HTML5 uploads against guest access.
+- Require Manage Code permission to change static mailback attachments and restrict attached files to safe documents inside the Joomla media folder. Move existing attachments outside media and update their paths.
+- Require configuration permission for dashboard screens and their actions, including Statistics, Trash, Installation log, MCP, Extensions, Audit and Libraries.
+- After updating from versions before 6.1.5-RC13, review existing element defaults, choice lists, translations and choice defaults for unexpected PHP, especially where form editors lack Manage Code permission. Updating preserves stored PHP and does not remove previously injected code.
+
+Thanks to Yuji Takada, MEGA WAVE INC., for responsible disclosure and follow-up testing.
+
 ## 6.1.5-RC17
 
 ### Fixed

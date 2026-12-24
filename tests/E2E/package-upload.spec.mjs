@@ -32,6 +32,9 @@ test('a file rejected by the form size limit is identified as too large', async 
         mimeType: 'application/json',
         buffer: Buffer.from('x'.repeat(100)),
     });
+    // Let the asynchronous server preview finish before the direct upload:
+    // two concurrent posts must not race Joomla's session/token persistence.
+    await expect(page.locator('joomla-toolbar-button[task="packages.import"] button')).toBeEnabled();
     await Promise.all([
         page.waitForNavigation(),
         page.locator('#bf-package-import').evaluate((form) => form.submit()),
