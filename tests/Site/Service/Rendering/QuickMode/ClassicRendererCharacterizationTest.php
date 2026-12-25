@@ -649,6 +649,8 @@ final class ClassicRendererCharacterizationTest extends TestCase
     private function makeRenderer(): ClassicRenderer
     {
         $processor = (new ReflectionClass(HTML_facileFormsProcessor::class))->newInstanceWithoutConstructor();
+        $processor->mayUpload = true;
+        $processor->mayPay = true;
         $processor->rowcount = 0;
         $processor->rows = [];
         $processor->app = new CMSApplication();

@@ -400,7 +400,7 @@ final class FormsAdvancedOptionsHtml
     {
         $vars['copyCodeButton'] = static fn (string $editorId): string => self::copyCodeButton($editorId);
         $application = Factory::getApplication();
-        $vars['canConfigureAccess'] = $application->getIdentity()->authorise('core.admin', 'com_breezingformsng');
+        $vars['canConfigureAccess'] = $application->getIdentity()?->authorise('core.admin', 'com_breezingformsng') === true;
         if ($vars['canConfigureAccess']) {
             $vars['accessForm'] = (new FormAccessSettings(Factory::getContainer()->get(DatabaseInterface::class)))
                 ->form($vars['f'], Factory::getContainer()->get(FormFactoryInterface::class));

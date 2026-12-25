@@ -42,6 +42,8 @@ class HtmlView extends BaseHtmlView
     public bool $canEditState = false;
     public \DateTimeZone $timezone;
 
+    public bool $canEditValues = false;
+
     public function display($tpl = null)
     {
         // Any controller can display a view: the screen checks the right itself.
@@ -72,6 +74,7 @@ class HtmlView extends BaseHtmlView
         $this->item = $item;
         $this->form = $form;
         $user = $this->getCurrentUser();
+        $this->canEditValues = $user->authorise('core.edit', 'com_breezingformsng');
         $this->canEditState = $user->authorise('core.edit.state', 'com_breezingformsng');
         // Dates are stored in UTC and shown in the time zone of the user.
         $this->timezone = $user->getTimezone();

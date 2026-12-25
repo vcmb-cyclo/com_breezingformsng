@@ -1322,7 +1322,7 @@ final class SubmissionEngine
             );
 
             $app = $this->processor->app;
-            if ($antiSpamRefusal !== null || ($antiSpam->hasRateLimit() && $app->getIdentity()->guest)) {
+            if ($antiSpamRefusal !== null || ($antiSpam->hasRateLimit() && ($app->getIdentity()->guest ?? true))) {
                 $antiSpamRefusal = (new \Vcmb\Component\BreezingformsNG\Site\Service\Security\AntiSpam\SpamCounters(
                     $this->processor->database
                 ))->filter(

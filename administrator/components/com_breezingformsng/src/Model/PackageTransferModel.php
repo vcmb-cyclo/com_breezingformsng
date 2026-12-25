@@ -38,7 +38,10 @@ final class PackageTransferModel extends BaseDatabaseModel
         return $this->formAccessPackage ??= new FormAccessPackage($this->getDatabase());
     }
 
-    /** @param array<string, mixed> $row @return array<string, mixed> */
+    /**
+     * @param array<string, mixed> $row
+     * @return array<string, mixed>
+     */
     private function portableRow(string $table, array $row): array
     {
         $data = $this->without($row, ['catid']);

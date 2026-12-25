@@ -101,12 +101,16 @@ $ff_comsite = $runtimeContext['componentUrl'];
 $ff_otherparams = $runtimeContext['otherParameters'];
 
 // context handed over by the including application (module/plugin or MVC template)
+$embeddingClass = isset($this) ? get_class($this) : '';
+$reference = (string) ($formReference ?? '');
 $bfEngineContext = [
-    'embedded' => match (true) {
-        ($this ?? null) instanceof \Vcmb\Module\BreezingformsNG\Site\Dispatcher\Dispatcher => 'id:' . (int) $formId,
-        ($this ?? null) instanceof \Vcmb\Plugin\Content\BreezingformsNG\Extension\Breezingforms => 'id:' . (int) $form->id,
-        ($this ?? null) instanceof \CB\Component\Contentbuilderng\Site\View\Edit\HtmlView,
-        ($this ?? null) instanceof \CB\Component\Contentbuilderng\Administrator\View\Edit\HtmlView => ctype_digit($formReference) ? 'id:' . (int) $formReference : 'name:' . $formReference,
+    'embedded' => match ($embeddingClass) {
+        \Vcmb\Module\BreezingformsNG\Site\Dispatcher\Dispatcher::class => 'id:' . (int) ($formId ?? 0),
+        \Vcmb\Plugin\Content\BreezingformsNG\Extension\Breezingforms::class => 'id:' . (int) ($form->id ?? 0),
+        'CB\Component\Contentbuilderng\Site\View\Edit\HtmlView',
+        'CB\Component\Contentbuilderng\Administrator\View\Edit\HtmlView' => ctype_digit($reference)
+            ? 'id:' . (int) $reference
+            : 'name:' . $reference,
         default => '',
     },
     'ff_applic' => $ff_applic,

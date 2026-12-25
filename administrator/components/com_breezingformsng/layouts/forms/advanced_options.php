@@ -54,6 +54,8 @@ HTMLHelper::_('bootstrap.tab');
  * @var \stdClass $formOptions
  * @psalm-suppress UndefinedGlobalVariable
  */
+/** @var bool $canConfigureAccess */
+/** @var \Joomla\CMS\Form\Form $accessForm */
 $formOptions = $f;
 /**
  * @var string $package

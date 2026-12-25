@@ -15,6 +15,8 @@ final class SubmitrulesField extends RulesField
 {
     protected $type = 'Submitrules';
 
+    /** @return array<string, mixed> */
+    #[\Override]
     protected function getLayoutData()
     {
         $data = parent::getLayoutData();
@@ -25,6 +27,7 @@ final class SubmitrulesField extends RulesField
         return $data;
     }
 
+    #[\Override]
     protected function getInput()
     {
         $db = $this->getDatabase();
@@ -43,6 +46,7 @@ final class SubmitrulesField extends RulesField
         }
 
         $groups = [];
+        /** @var \stdClass $group */
         foreach ($this->getUserGroups() as $group) {
             $groups[$group->id] = [
                 'path' => $group->path,

@@ -123,7 +123,10 @@ final class FormAccessPackage
         return $category['actions'] === [FormAccess::UPLOAD => $public, FormAccess::PAY => $public];
     }
 
-    /** @param array<string, mixed> $rules */
+    /**
+     * @param array<string, mixed> $rules
+     * @return array<string, mixed>
+     */
     private function actions(array $rules): array
     {
         $result = [];
@@ -162,7 +165,7 @@ final class FormAccessPackage
             if ((int) $level['id'] === $id) {
                 $ids = json_decode((string) $level['rules'], true, 512, JSON_THROW_ON_ERROR);
                 $groups = array_map(fn($group): array => $this->groupPath((int) $group), $ids);
-                usort($groups, static fn(array $a, array $b): int => strcmp(json_encode($a), json_encode($b)));
+                usort($groups, static fn(array $a, array $b): int => strcmp(json_encode($a, JSON_THROW_ON_ERROR), json_encode($b, JSON_THROW_ON_ERROR)));
 
                 return ['title' => (string) $level['title'], 'groups' => $groups];
             }
@@ -187,19 +190,25 @@ final class FormAccessPackage
         $this->unresolved();
     }
 
-    /** @param array<int|string, mixed> $rules @return list<array{group: list<string>, allow: bool}> */
+    /**
+     * @param array<int|string, mixed> $rules
+     * @return list<array{group: list<string>, allow: bool}>
+     */
     private function portableRules(array $rules): array
     {
         $portable = [];
         foreach ($rules as $id => $grant) {
             $portable[] = ['group' => $this->groupPath((int) $id), 'allow' => (bool) $grant];
         }
-        usort($portable, static fn(array $a, array $b): int => strcmp(json_encode($a['group']), json_encode($b['group'])));
+        usort($portable, static fn(array $a, array $b): int => strcmp(json_encode($a['group'], JSON_THROW_ON_ERROR), json_encode($b['group'], JSON_THROW_ON_ERROR)));
 
         return $portable;
     }
 
-    /** @param array<mixed> $rules @return array<int, bool> */
+    /**
+     * @param array<mixed> $rules
+     * @return array<int, bool>
+     */
     private function resolveRules(array $rules): array
     {
         $result = [];
@@ -270,7 +279,7 @@ final class FormAccessPackage
         if ($this->levels === null) {
             $query = $this->db->createQuery()->select($this->db->quoteName(['id', 'title', 'rules']))
                 ->from($this->db->quoteName('#__viewlevels'))->order($this->db->quoteName('id'));
-            $this->levels = $this->db->setQuery($query)->loadAssocList();
+            $this->levels = array_values($this->db->setQuery($query)->loadAssocList() ?? []);
         }
 
         return $this->levels;

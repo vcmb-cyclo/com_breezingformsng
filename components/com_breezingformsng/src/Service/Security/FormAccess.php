@@ -54,18 +54,18 @@ final class FormAccess
         return $this->paths[$categoryId] = $this->db->setQuery($query)->loadAssocList();
     }
 
-    public function assertCanOpen(object $form, User $user): void
+    public function assertCanOpen(\stdClass|\Vcmb\Component\BreezingformsNG\Site\Table\FormTable $form, ?User $user): void
     {
-        if ((int) $form->published !== 1 || !FormAccessPolicy::allows(
+        if ($user === null || (int) $form->published !== 1 || !FormAccessPolicy::allows(
             (int) $form->access,
-            array_map('intval', $user->getAuthorisedViewLevels()),
+            array_values(array_map('intval', $user->getAuthorisedViewLevels())),
             $this->categories((int) $form->catid)
         )) {
             throw new NotAllowed(Text::_('JERROR_ALERTNOAUTHOR'), 403);
         }
     }
 
-    public function allows(object $form, User $user, string $action): bool
+    public function allows(\stdClass|\Vcmb\Component\BreezingformsNG\Site\Table\FormTable $form, ?User $user, string $action): bool
     {
         $path = $this->categories((int) $form->catid);
         $asset = (int) ($path[array_key_last($path)]['asset_id'] ?? 0);
@@ -73,8 +73,11 @@ final class FormAccess
         return $this->granted($asset, (string) ($form->acl_rules ?? '{}'), $user, $action);
     }
 
-    public function granted(int $asset, string $local, User $user, string $action): bool
+    public function granted(int $asset, string $local, ?User $user, string $action): bool
     {
+        if ($user === null) {
+            return false;
+        }
         if ($user->authorise('core.admin')) {
             return true;
         }
@@ -87,7 +90,7 @@ final class FormAccess
         return $rules->allow($action, $user->getAuthorisedGroups()) === true;
     }
 
-    public function requireAction(object $form, User $user, string $action): void
+    public function requireAction(\stdClass|\Vcmb\Component\BreezingformsNG\Site\Table\FormTable $form, ?User $user, string $action): void
     {
         $this->assertCanOpen($form, $user);
         if (!$this->allows($form, $user, $action)) {

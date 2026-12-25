@@ -46,6 +46,7 @@ final class SpamCounters
         return $reason;
     }
 
+    /** @return list<int> */
     public function totals(): array
     {
         $query = $this->db->createQuery()

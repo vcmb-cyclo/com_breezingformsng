@@ -6,7 +6,9 @@ Historical GitHub prerelease notes: [6.1.0 RCs](docs/release-archive/6.1.0-RC.md
 
 ### Added
 
-- Restrict forms to authorised menu items or integrations, allow direct access or inherit the category mode. Apply hourly limits to guest IP addresses across sessions and show 24-hour spam rejection totals on the dashboard. Set form access levels and inherit permissions for uploads, payments and viewing, exporting or deleting responses from Joomla categories.
+- Choose whether a form accepts direct links, requires an authorised menu item, allows integrations or inherits its category setting.
+- Set access levels per form and review inherited permissions for uploads, payments and viewing, exporting or deleting responses. Collapse the sidebar to see more groups.
+- Apply hourly submission limits to guest IP addresses across sessions and review blocked submissions for the last 24 hours on the dashboard.
 
 ### Security
 

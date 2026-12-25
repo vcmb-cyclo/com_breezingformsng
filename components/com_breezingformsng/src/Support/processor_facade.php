@@ -242,9 +242,9 @@ class HTML_facileFormsProcessor
     public $provider = null;     // visitors provider
     /** @var string|null */
     public $submitted = null;     // submit date/time
-    /** @var FormTable Loaded first thing in the constructor. */
     public bool $mayUpload = false;
     public bool $mayPay = false;
+    /** @var FormTable Loaded first thing in the constructor. */
     public $formrow;     // form row
     /** @var int|string|null */
     public $form = null;     // form #

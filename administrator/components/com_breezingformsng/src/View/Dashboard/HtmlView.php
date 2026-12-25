@@ -73,6 +73,7 @@ class HtmlView extends BaseHtmlView
     public bool $canCreate = false;
 
     /** Who may use the maintenance, package and information tools of the dashboard. */
+    /** @var list<int> */
     public array $spamTotals = [];
     public bool $canUseAdminTools = false;
 

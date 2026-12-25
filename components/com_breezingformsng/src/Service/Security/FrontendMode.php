@@ -9,7 +9,6 @@ namespace Vcmb\Component\BreezingformsNG\Site\Service\Security;
 use Joomla\CMS\Access\Exception\NotAllowed;
 use Joomla\CMS\Application\CMSApplication;
 use Joomla\CMS\Language\Text;
-use Joomla\Registry\Registry;
 
 final class FrontendMode
 {
@@ -19,19 +18,20 @@ final class FrontendMode
     public static function validate(mixed $value): string
     {
         if (!in_array($value, ['inherit', 'direct', 'embed', 'menu'], true)) {
-            throw new \InvalidArgumentException(Text::_('JERROR_ALERTNOAUTHOR'));
+            throw new \InvalidArgumentException('Invalid form access mode.');
         }
 
         return $value;
     }
 
+    /** @param list<array<string, mixed>> $path */
     public static function resolve(string $mode, array $path): string
     {
         foreach (array_reverse($path) as $category) {
             if ($mode !== 'inherit') {
                 break;
             }
-            $mode = (new Registry((string) ($category['params'] ?? '')))->get('bf_mode', 'inherit');
+            $mode = json_decode((string) (($category['params'] ?? '') ?: '{}'), true, 512, JSON_THROW_ON_ERROR)['bf_mode'] ?? 'inherit';
         }
 
         return $mode === 'inherit' ? 'direct' : self::validate($mode);
@@ -49,7 +49,7 @@ final class FrontendMode
             && trim((string) $item->getParams()->get('ff_com_name')) === $name;
     }
 
-    public static function check(CMSApplication $app, FormAccess $access, object $form, string $embedded = '', ?string $upload = null): void
+    public static function check(CMSApplication $app, FormAccess $access, \stdClass|\Vcmb\Component\BreezingformsNG\Site\Table\FormTable $form, string $embedded = '', ?string $upload = null): void
     {
         $id = (int) $form->id;
         $mode = self::resolve($form->bf_mode, $access->categories((int) $form->catid));
@@ -60,10 +60,11 @@ final class FrontendMode
 
         $session = $app->getSession();
         $input = $app->getInput();
-        $user = (int) $app->getIdentity()->id;
+        $identity = $app->getIdentity() ?? throw new NotAllowed(Text::_('JERROR_ALERTNOAUTHOR'), 403);
+        $user = (int) $identity->id;
         $contexts = array_filter((array) $session->get('bfng.contexts', []),
             static fn(array $entry): bool => $entry['until'] > time() && $entry['user'] === $user);
-        $menu = $app->isClient('site') ? (int) ($app->getMenu()->getActive()?->id ?? 0) : 0;
+        $menu = $app->isClient('site') ? (int) ($app->getMenu()->getActive()->id ?? 0) : 0;
         $name = (string) $form->name;
 
         if ($upload === null && self::menu($app, $menu, $name)) {

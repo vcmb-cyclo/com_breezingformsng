@@ -273,7 +273,7 @@ $ff_request = array();
             $ok = false;
         } // if
 
-    if ($ok) {
+    if ($ok && isset($form)) {
         if ($previewFormId === null) {
             $access = new FormAccess($this->database);
             $access->assertCanOpen((object) $form, $this->application->getIdentity());

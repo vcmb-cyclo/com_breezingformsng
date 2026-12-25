@@ -6,6 +6,7 @@ declare(strict_types=1);
 
 use Joomla\CMS\Language\Text;
 
+/** @var array{categories: array<mixed>, groups: array<mixed>, html: string} $displayData */
 $policy = [
     'categories' => $displayData['categories'],
     'groups' => $displayData['groups'],
