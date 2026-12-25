@@ -23,6 +23,11 @@ final class RecordsNavigationModelDouble extends RecordsModel
     {
     }
 
+    protected function restrictResponses(\Joomla\Database\QueryInterface $query): void
+    {
+        // Navigation fixtures represent an administrator with access to every response.
+    }
+
     public function getDatabase(): DatabaseInterface
     {
         return $this->database;

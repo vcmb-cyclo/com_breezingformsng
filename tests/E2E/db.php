@@ -461,6 +461,9 @@ switch ($argv[1] ?? '') {
         $db->query("UPDATE {$extensions} SET params = '" . $db->real_escape_string(json_encode($params)) . "' WHERE {$where}");
         echo 'ok';
         break;
+    case 'read-component-rules':
+        echo $db->query("SELECT rules FROM {$config->dbprefix}assets WHERE name = 'com_breezingformsng'")->fetch_row()[0];
+        break;
     case 'component-rules':
         // component-rules <json>: the permissions of the component, as the Permissions tab stores them.
         $db->query("UPDATE {$config->dbprefix}assets SET rules = '" . $db->real_escape_string($argv[2] ?? '{}') . "' WHERE name = 'com_breezingformsng'");

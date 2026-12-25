@@ -234,6 +234,7 @@ class RecordsModel extends ListModel
 
     private function applyFilters(QueryInterface $query): void
     {
+        $this->restrictResponses($query);
         $db = $this->getDatabase();
         $formId = (int) $this->getState('filter.form');
         $searchTerm = trim((string) $this->getState('filter.search'));
@@ -314,5 +315,10 @@ class RecordsModel extends ListModel
             ->bind(':searchLike6', $like, ParameterType::STRING)
             ->bind(':searchLike7', $like, ParameterType::STRING)
             ->bind(':searchLike8', $like, ParameterType::STRING);
+    }
+
+    protected function restrictResponses(QueryInterface $query): void
+    {
+        (new \Vcmb\Component\BreezingformsNG\Administrator\Service\RecordAccess($this->getDatabase(), $this->getCurrentUser()))->restrict($query, 'records.form');
     }
 }

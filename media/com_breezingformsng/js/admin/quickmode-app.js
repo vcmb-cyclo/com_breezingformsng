@@ -16,6 +16,84 @@ import { installQuickmodeElementController, registerQuickmodeElementCode } from 
 
     var jQuery = window.JQuery;
 
+    function initFormPermissions() {
+        const panel = document.querySelector('#pane-permissions [data-bf-policy]');
+        if (!panel) return;
+        const {categories, groups, labels} = JSON.parse(panel.dataset.bfPolicy);
+        const category = document.getElementById('jf_catid');
+        const fields = new Map();
+        for (const select of panel.querySelectorAll('select[name]')) {
+            const match = select.name.match(/\[([^\]]+)\]\[(\d+)\]$/);
+            if (!match) continue;
+            const [, action, id] = match;
+            fields.set(action + ':' + id, {action, id, select});
+        }
+
+        function refresh() {
+            const inherited = categories[category.value];
+            for (const {action, id, select} of fields.values()) {
+                const group = groups[id];
+                let allowed = false;
+                let locked = !inherited;
+                for (const ancestor of group.path) {
+                    const base = inherited?.[action]?.[ancestor];
+                    const local = fields.get(action + ':' + ancestor)?.select.value;
+                    if (base === false || base === 0 || (String(ancestor) !== id && local === '0')) locked = true;
+                    if (base === true || base === 1 || local === '1') allowed = true;
+                }
+                const granted = group.super || (!locked && allowed && select.value !== '0');
+                let state = granted ? 'inheritAllow' : 'inheritDeny';
+                if (select.value !== '') state = granted ? 'allow' : 'deny';
+                if (locked) state = 'locked';
+                if (group.super) state = 'admin';
+                const badge = select.closest('tr').querySelector('output > span');
+                badge.className = granted ? 'badge bg-success' : 'badge bg-danger';
+                badge.textContent = labels[state];
+                if (group.super || locked) {
+                    const icon = document.createElement('span');
+                    icon.className = 'icon-lock icon-white';
+                    icon.setAttribute('aria-hidden', 'true');
+                    badge.prepend(icon, ' ');
+                }
+            }
+        }
+
+        panel.addEventListener('change', refresh);
+        category.addEventListener('change', refresh);
+        document.getElementById('tab-general').addEventListener('shown.bs.tab', refresh);
+        document.getElementById('bfAclFilter').addEventListener('input', event => {
+            const term = event.target.value.trim().toLocaleLowerCase();
+            panel.querySelectorAll('[role="tablist"] button[aria-controls]').forEach(button => {
+                button.hidden = !button.textContent.toLocaleLowerCase().includes(term);
+            });
+        });
+        refresh();
+    }
+
+    function initTreeToggle(nav) {
+        const button = document.getElementById('bfToggleTree');
+        const tree = document.getElementById('bfQuickModeLeft');
+        if (!button || !tree) return;
+        let outsidePermissions = tree.hidden;
+        function collapse(hidden) {
+            tree.hidden = hidden;
+            button.setAttribute('aria-expanded', String(!hidden));
+            button.title = hidden ? button.dataset.show : button.dataset.hide;
+            button.setAttribute('aria-label', button.title);
+            button.querySelector('.tbody-icon > span').className = hidden ? 'fa-solid fa-chevron-right fa-sm text-muted' : 'fa-solid fa-chevron-left fa-sm text-muted';
+        }
+        collapse(tree.hidden);
+        button.addEventListener('click', () => collapse(!tree.hidden));
+        nav?.addEventListener('shown.bs.tab', event => {
+            if (event.target.id === 'tab-general') {
+                outsidePermissions = tree.hidden;
+                collapse(true);
+            } else if (event.relatedTarget?.id === 'tab-general') {
+                collapse(outsidePermissions);
+            }
+        });
+    }
+
             var app = null;
 
             function BF_QuickModeApp() {
@@ -150,11 +228,13 @@ import { installQuickmodeElementController, registerQuickmodeElementCode } from 
                     button.dataset.bfngOptionTab = '';
                     editorNav.appendChild(button.parentElement);
                 });
-                // General, the first of the options, closes the bar.
+                // Keep General last in the main editor bar.
                 if (optionTabs.length) {
                     editorNav.appendChild(optionTabs[0].parentElement);
                 }
                 document.getElementById('bfOptionsFormTabs')?.remove();
+                initTreeToggle(editorNav);
+                initFormPermissions();
                 editorNav?.addEventListener('show.bs.tab', function (event) {
                     var inOptions = event.target.id === 'fragment-3-tab' || 'bfngOptionTab' in event.target.dataset;
                     optionsPane.classList.toggle('active', inOptions);

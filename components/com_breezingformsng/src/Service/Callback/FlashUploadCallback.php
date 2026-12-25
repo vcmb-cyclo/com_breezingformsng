@@ -58,7 +58,7 @@ final class FlashUploadCallback
             $formId = $input->getInt('form', -1);
             $itemName = $input->getString('itemName', '');
             $query = $db->createQuery()
-            ->select(['form.id', 'form.template_code_processed', 'form.template_code', 'element.data2'])
+            ->select(['form.id', 'form.name', 'form.bf_mode', 'form.published', 'form.catid', 'form.access', 'form.acl_rules', 'form.template_code_processed', 'form.template_code', 'element.data2'])
             ->from($db->quoteName('#__facileforms_forms', 'form'))
             ->from($db->quoteName('#__facileforms_elements', 'element'))
             ->where('form.id = :formId')
@@ -72,6 +72,15 @@ final class FlashUploadCallback
             $objectList = $db->loadObjectList();
             $formIdCount = count($objectList);
             if ($formIdCount > 0) {
+                \Vcmb\Component\BreezingformsNG\Site\Service\Security\FrontendMode::check(
+                    $this->application,
+                    new \Vcmb\Component\BreezingformsNG\Site\Service\Security\FormAccess($db),
+                    $objectList[0],
+                    '',
+                    $input->getString('bfFlashUploadTicket', '')
+                );
+                (new \Vcmb\Component\BreezingformsNG\Site\Service\Security\FormAccess($db))
+                    ->requireAction($objectList[0], $this->application->getIdentity(), \Vcmb\Component\BreezingformsNG\Site\Service\Security\FormAccess::UPLOAD);
                 $name = \bf_sanitizeFilename($input->getString('name', 'unknown'));
                 $allowedExtensions = array_values(array_filter(
                     explode(',', strtolower(str_replace(' ', '', trim((string) $objectList[0]->data2)))),

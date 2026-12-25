@@ -290,6 +290,7 @@ class BootstrapRenderer
         $this->toggleFields = $this->parseToggleFields(isset($this->rootMdata['toggleFields']) ? $this->rootMdata['toggleFields'] : '[]');
 
         $this->flashUploadTicket = bin2hex(random_bytes(16));
+        \Vcmb\Component\BreezingformsNG\Site\Service\Security\FrontendMode::bindUpload($this->p->app, (int) $this->p->form, $this->flashUploadTicket);
 
         $this->cancelImagePath = Uri::root(true) . '/components/com_breezingformsng/themes/quickmode-bootstrap' . '5' . '/cancel.png';
         if (isset($this->rootMdata['themebootstrap'])) {
@@ -424,6 +425,12 @@ class BootstrapRenderer
         if (isset($dataObject['attributes']) && isset($dataObject['properties'])) {
             $this->assertQuickModeProcessNode($dataObject);
             $mdata = $this->normalizeBootstrapStyleFieldData($this->quickModeNodeProperties($dataObject));
+            if (
+                (($mdata['bfType'] ?? '') === 'bfFile' && !$this->p->mayUpload)
+                || (in_array($mdata['bfType'] ?? '', ['bfStripe', 'bfPayPal'], true) && !$this->p->mayPay)
+            ) {
+                return;
+            }
             HTMLHelper::_('bootstrap.tooltip', '.hasTooltip');
 
             $options = array('type' => 'normal', 'displayType' => 'breaks');

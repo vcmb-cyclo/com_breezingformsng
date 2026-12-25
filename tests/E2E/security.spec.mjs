@@ -29,6 +29,7 @@ test.describe('security, as the site really answers', () => {
     let textForm;
     let fileForm;
     let record;
+    let originalRules;
 
     const login = async (page, username, password) => {
         await page.goto(ADMIN);
@@ -130,6 +131,7 @@ test.describe('security, as the site really answers', () => {
     }, expectedStatus);
 
     test.beforeAll(async ({ browser }) => {
+        originalRules = db('read-component-rules');
         // Two QuickMode forms are built through the editor.
         test.setTimeout(240000);
         admin = await browser.newPage();
@@ -141,6 +143,7 @@ test.describe('security, as the site really answers', () => {
     });
 
     test.afterAll(async () => {
+        db('component-rules', originalRules);
         await admin.close();
     });
 
@@ -321,7 +324,7 @@ test.describe('security, as the site really answers', () => {
             for (const ruleId of integratorFixtures) {
                 db('delete-integrator-rule', String(ruleId));
             }
-            db('component-rules', '{}');
+            db('component-rules', originalRules);
             await page.close();
         });
 
@@ -620,7 +623,19 @@ test.describe('security, as the site really answers', () => {
         });
 
         test('the same user, once allowed, does change the state: the denials above come from the permissions', async () => {
-            db('component-rules', JSON.stringify({ 'core.manage': { [MANAGER_GROUP]: 1 }, 'core.edit.state': { [MANAGER_GROUP]: 1 } }));
+            const rights = {
+                'core.manage': { [MANAGER_GROUP]: 1 },
+                'core.edit.state': { [MANAGER_GROUP]: 1 },
+            };
+            db('component-rules', JSON.stringify(rights));
+            const denied = await ajax('records.setState', { record_id: String(record.id), state: '2', [csrf]: '1' });
+            expect(denied.status).toBe(403);
+            expect(dbJson('record', String(record.id)).state).toBe('1');
+
+            db('component-rules', JSON.stringify({
+                ...rights,
+                'breezingformsng.viewrecords': { [MANAGER_GROUP]: 1 },
+            }));
 
             const answer = await ajax('records.setState', { record_id: String(record.id), state: '2', [csrf]: '1' });
 
@@ -1046,7 +1061,7 @@ test.describe('security, as the site really answers', () => {
             for (const column of CODE) {
                 db('set', String(textForm), column, '');
             }
-            db('component-rules', '{}');
+            db('component-rules', originalRules);
             await page.close();
         });
 
@@ -1388,7 +1403,7 @@ test.describe('security, as the site really answers', () => {
         });
 
         test.afterAll(async () => {
-            db('component-rules', '{}');
+            db('component-rules', originalRules);
             await page.close();
         });
 

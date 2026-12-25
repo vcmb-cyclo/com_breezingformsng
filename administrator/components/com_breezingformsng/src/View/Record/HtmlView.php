@@ -42,10 +42,12 @@ class HtmlView extends BaseHtmlView
     public bool $canEditState = false;
     public \DateTimeZone $timezone;
 
+    public bool $canEditValues = false;
+
     public function display($tpl = null)
     {
         // Any controller can display a view: the screen checks the right itself.
-        if (!$this->getCurrentUser()->authorise('core.edit', 'com_breezingformsng')) {
+        if (!$this->getCurrentUser()->authorise('core.manage', 'com_breezingformsng')) {
             throw new NotAllowed(Text::_('JERROR_ALERTNOAUTHOR'), 403);
         }
 
@@ -72,6 +74,7 @@ class HtmlView extends BaseHtmlView
         $this->item = $item;
         $this->form = $form;
         $user = $this->getCurrentUser();
+        $this->canEditValues = $user->authorise('core.edit', 'com_breezingformsng');
         $this->canEditState = $user->authorise('core.edit.state', 'com_breezingformsng');
         // Dates are stored in UTC and shown in the time zone of the user.
         $this->timezone = $user->getTimezone();
@@ -134,24 +137,32 @@ class HtmlView extends BaseHtmlView
         $toolbar = $document->getToolbar() ?? throw new \RuntimeException('The toolbar is not available.');
         $user = $this->getCurrentUser();
 
-        $toolbar->apply('record.apply');
-
-        $exportDropdown = $toolbar->dropdownButton('export-options');
-
-        if (!$exportDropdown instanceof DropdownButton) {
-            throw new \RuntimeException(Text::_('JERROR_AN_ERROR_HAS_OCCURRED'));
+        if ($user->authorise('core.edit', 'com_breezingformsng')) {
+            $toolbar->apply('record.apply');
         }
 
-        $exportDropdown->toggleSplit(false);
-        $exportDropdown
-            ->text(Text::_('COM_BREEZINGFORMSNG_EXPORT_DOWNLOAD'))
-            ->icon('icon-download')
-            ->buttonClass('btn btn-action');
-        $exportChild = $exportDropdown->getChildToolbar();
-        $exportChild->standardButton('exportPdf')->text(Text::_('COM_BREEZINGFORMSNG_PDF'))->task('records.exportPdf')->icon('icon-download')->listCheck(false);
-        $exportChild->standardButton('exportCsv')->text(Text::_('COM_BREEZINGFORMSNG_CSV'))->task('records.exportCsv')->icon('icon-download')->listCheck(false);
-        $exportChild->standardButton('exportXlsx')->text(Text::_('COM_BREEZINGFORMSNG_XLSX'))->task('records.exportXlsx')->icon('icon-download')->listCheck(false);
-        $exportChild->standardButton('exportXml')->text(Text::_('COM_BREEZINGFORMSNG_XML'))->task('records.exportXml')->icon('icon-download')->listCheck(false);
+        $recordAccess = new \Vcmb\Component\BreezingformsNG\Administrator\Service\RecordAccess(
+            \Joomla\CMS\Factory::getContainer()->get(\Joomla\Database\DatabaseInterface::class),
+            $user
+        );
+        if ($recordAccess->canExport((int) $this->item->id)) {
+            $exportDropdown = $toolbar->dropdownButton('export-options');
+
+            if (!$exportDropdown instanceof DropdownButton) {
+                throw new \RuntimeException(Text::_('JERROR_AN_ERROR_HAS_OCCURRED'));
+            }
+
+            $exportDropdown->toggleSplit(false);
+            $exportDropdown
+                ->text(Text::_('COM_BREEZINGFORMSNG_EXPORT_DOWNLOAD'))
+                ->icon('icon-download')
+                ->buttonClass('btn btn-action');
+            $exportChild = $exportDropdown->getChildToolbar();
+            $exportChild->standardButton('exportPdf')->text(Text::_('COM_BREEZINGFORMSNG_PDF'))->task('records.exportPdf')->icon('icon-download')->listCheck(false);
+            $exportChild->standardButton('exportCsv')->text(Text::_('COM_BREEZINGFORMSNG_CSV'))->task('records.exportCsv')->icon('icon-download')->listCheck(false);
+            $exportChild->standardButton('exportXlsx')->text(Text::_('COM_BREEZINGFORMSNG_XLSX'))->task('records.exportXlsx')->icon('icon-download')->listCheck(false);
+            $exportChild->standardButton('exportXml')->text(Text::_('COM_BREEZINGFORMSNG_XML'))->task('records.exportXml')->icon('icon-download')->listCheck(false);
+        }
 
         $state = (int) ($this->item->state ?? RecordState::PUBLISHED);
 

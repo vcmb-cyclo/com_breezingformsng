@@ -47,6 +47,9 @@ class RecordModel extends AdminModel
             return $this->items[$pk];
         }
 
+        if ($pk > 0) {
+            (new \Vcmb\Component\BreezingformsNG\Administrator\Service\RecordAccess($this->getDatabase(), $this->getCurrentUser()))->check([$pk]);
+        }
         $item = $pk > 0 ? parent::getItem($pk) : false;
 
         if (!$item instanceof \stdClass) {
@@ -566,6 +569,9 @@ class RecordModel extends AdminModel
      */
     public function save($data)
     {
+        if (!$this->getCurrentUser()->authorise('core.edit', 'com_breezingformsng')) {
+            throw new \Joomla\CMS\Access\Exception\NotAllowed(Text::_('JERROR_ALERTNOAUTHOR'), 403);
+        }
         $recordId = self::intValue($data['id'] ?? 0);
 
         $values = [];
@@ -579,6 +585,7 @@ class RecordModel extends AdminModel
 
         try {
             $this->lockRecords([$recordId]);
+            (new \Vcmb\Component\BreezingformsNG\Administrator\Service\RecordAccess($this->getDatabase(), $this->getCurrentUser()))->check([$recordId]);
 
             if ($recordId < 1 || !isset($this->getFormIds([$recordId])[$recordId])) {
                 throw new \OutOfBoundsException(Text::_('JLIB_APPLICATION_ERROR_NOT_EXIST'));
@@ -624,6 +631,7 @@ class RecordModel extends AdminModel
      */
     public function publish(&$pks, $value = 1)
     {
+        (new \Vcmb\Component\BreezingformsNG\Administrator\Service\RecordAccess($this->getDatabase(), $this->getCurrentUser()))->check((array) $pks, (int) $value === RecordState::TRASHED ? \Vcmb\Component\BreezingformsNG\Site\Service\Security\FormAccess::DELETERECORDS : \Vcmb\Component\BreezingformsNG\Site\Service\Security\FormAccess::VIEWRECORDS);
         if (!RecordState::isValid((int) $value)) {
             throw new \InvalidArgumentException(Text::_('JLIB_APPLICATION_ERROR_EDITSTATE_NOT_PERMITTED'));
         }
@@ -649,6 +657,7 @@ class RecordModel extends AdminModel
 
         try {
             $this->lockRecords($ids);
+            (new \Vcmb\Component\BreezingformsNG\Administrator\Service\RecordAccess($this->getDatabase(), $this->getCurrentUser()))->check($ids, \Vcmb\Component\BreezingformsNG\Site\Service\Security\FormAccess::DELETERECORDS);
             $records = $this->getFormsAndStates($ids);
             $refusal = RecordState::deletionRefusal($ids, array_column($records, 'state', 'id'));
 
@@ -708,6 +717,7 @@ class RecordModel extends AdminModel
             ->from($db->quoteName('#__facileforms_records'))
             ->where($db->quoteName('state') . ' = :trashed')
             ->bind(':trashed', $trashed, ParameterType::INTEGER);
+        (new \Vcmb\Component\BreezingformsNG\Administrator\Service\RecordAccess($this->getDatabase(), $this->getCurrentUser()))->restrict($query, 'form', \Vcmb\Component\BreezingformsNG\Site\Service\Security\FormAccess::DELETERECORDS);
         $db->setQuery($query);
         $trashedIds = self::intList($db->loadColumn());
 
@@ -787,6 +797,7 @@ class RecordModel extends AdminModel
      */
     public function setFlagsBatch(array $ids, string $column, int $value = 1): void
     {
+        (new \Vcmb\Component\BreezingformsNG\Administrator\Service\RecordAccess($this->getDatabase(), $this->getCurrentUser()))->check($ids);
         if (!in_array($column, ['viewed', 'exported'], true)) {
             return;
         }
@@ -810,6 +821,7 @@ class RecordModel extends AdminModel
      */
     public function setFlagSingle(int $recordId, string $column, int $value): bool
     {
+        (new \Vcmb\Component\BreezingformsNG\Administrator\Service\RecordAccess($this->getDatabase(), $this->getCurrentUser()))->check([$recordId]);
         $col = preg_replace('/^bfrecord_/', '', $column);
         if (!in_array($col, ['viewed', 'exported'], true)) {
             return false;
@@ -851,6 +863,7 @@ class RecordModel extends AdminModel
      */
     public function getSubrecords(int $recordId): array
     {
+        (new \Vcmb\Component\BreezingformsNG\Administrator\Service\RecordAccess($this->getDatabase(), $this->getCurrentUser()))->check([$recordId]);
         return $this->getSubrecordsByRecordIds([$recordId])[$recordId] ?? [];
     }
 
@@ -862,6 +875,7 @@ class RecordModel extends AdminModel
      */
     public function getSubrecordsByRecordIds(array $recordIds): array
     {
+        (new \Vcmb\Component\BreezingformsNG\Administrator\Service\RecordAccess($this->getDatabase(), $this->getCurrentUser()))->check($recordIds);
         $recordIds = array_values(array_filter(
             self::intList($recordIds),
             static fn (int $recordId): bool => $recordId > 0

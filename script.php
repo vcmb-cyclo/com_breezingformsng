@@ -2799,6 +2799,24 @@ class com_breezingformsngInstallerScript implements InstallerScriptInterface
     }
 
     /** Forms, scripts and pieces without a category are filed by package: see CategoryFiler. */
+    /** Preserve existing public forms while allowing categories and forms to restrict submissions. */
+    private function setFormAccessDefaults(): void
+    {
+        $asset = new \Joomla\CMS\Table\Asset(self::getDatabase());
+        if (!$asset->loadByName(self::TARGET_COMPONENT)) {
+            throw new \RuntimeException('The BreezingForms component asset is missing.');
+        }
+        $rules = json_decode((string) $asset->rules, true, 512, JSON_THROW_ON_ERROR);
+        if (!isset($rules['breezingformsng.upload']) && !isset($rules['breezingformsng.pay'])) {
+            $rules['breezingformsng.upload'] = [1 => true];
+            $rules['breezingformsng.pay'] = [1 => true];
+            $asset->rules = json_encode($rules, JSON_THROW_ON_ERROR);
+            if (!$asset->check() || !$asset->store()) {
+                throw new \RuntimeException('Unable to initialise frontend submission permissions.');
+            }
+        }
+    }
+
     private function migratePackagesToCategories(): void
     {
         try {
@@ -4227,6 +4245,30 @@ class com_breezingformsngInstallerScript implements InstallerScriptInterface
             }
         }
 
+        $db->setQuery('CREATE TABLE IF NOT EXISTS ' . $db->quoteName('#__bfng_spam_counts') . ' (
+            bucket BIGINT UNSIGNED NOT NULL,
+            form_id INT UNSIGNED NOT NULL,
+            counter_key VARCHAR(64) CHARACTER SET ascii NOT NULL,
+            hits BIGINT UNSIGNED NOT NULL DEFAULT 0,
+            PRIMARY KEY (bucket, form_id, counter_key)
+        ) ENGINE=InnoDB')->execute();
+
+        // Additive and replayable: existing forms inherit their category without changing stored data.
+        if (isset($tables[$formsTable])) {
+            if (!isset($tables[$formsTable]['access'])) {
+                $db->setQuery('ALTER TABLE ' . $db->quoteName($formsTable)
+                    . " ADD `access` INT UNSIGNED NOT NULL DEFAULT '0'")->execute();
+            }
+            if (!isset($tables[$formsTable]['bf_mode'])) {
+                $db->setQuery('ALTER TABLE ' . $db->quoteName($formsTable)
+                    . " ADD bf_mode VARCHAR(12) NOT NULL DEFAULT 'inherit'")->execute();
+            }
+            if (!isset($tables[$formsTable]['acl_rules'])) {
+                $db->setQuery('ALTER TABLE ' . $db->quoteName($formsTable)
+                    . ' ADD `acl_rules` TEXT DEFAULT NULL')->execute();
+            }
+        }
+
         // Joomla category of a form, a script or a piece. 0 = not filed yet. Replayable.
         foreach ([$formsTable, $scriptsTable, $piecesTable] as $filedTable) {
             if (isset($tables[$filedTable]) && !isset($tables[$filedTable]['catid'])) {
@@ -4994,6 +5036,7 @@ class com_breezingformsngInstallerScript implements InstallerScriptInterface
             $this->consolidateStandardLibraryCopies();
             // Once the library is in place, so that its scripts and pieces are filed too.
             $this->migratePackagesToCategories();
+            $this->setFormAccessDefaults();
             $this->copyComponentImageAssets();
             $this->removeRenamedBundleFolders();
             $this->installPlugins();

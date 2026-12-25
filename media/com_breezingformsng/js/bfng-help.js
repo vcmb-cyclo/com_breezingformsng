@@ -183,6 +183,10 @@
     };
 
     const start = () => {
+        for (const tip of document.querySelectorAll('#pane-permissions [data-bf-policy] tr [role="tooltip"]')) {
+            const label = tip.closest('tr').cells[0].querySelector('label');
+            if (label) label.title = tip.textContent.trim();
+        }
         if (window.bootstrap?.Tooltip) {
             document.querySelectorAll(SOURCES).forEach(attach);
         }

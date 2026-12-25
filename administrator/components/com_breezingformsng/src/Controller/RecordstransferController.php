@@ -264,6 +264,8 @@ class RecordstransferController extends BaseController
 
         $recordModel = $model->getRecordModel();
         $db = $model->getConnection();
+        (new \Vcmb\Component\BreezingformsNG\Administrator\Service\RecordAccess($db, $user))
+            ->check($transfer['ids'], \Vcmb\Component\BreezingformsNG\Site\Service\Security\FormAccess::EXPORTRECORDS);
         $transferer = new RecordTransfer($db, $recordModel);
 
         try {
