@@ -29,6 +29,7 @@ test.describe('security, as the site really answers', () => {
     let textForm;
     let fileForm;
     let record;
+    let originalRules;
 
     const login = async (page, username, password) => {
         await page.goto(ADMIN);
@@ -130,6 +131,7 @@ test.describe('security, as the site really answers', () => {
     }, expectedStatus);
 
     test.beforeAll(async ({ browser }) => {
+        originalRules = db('read-component-rules');
         // Two QuickMode forms are built through the editor.
         test.setTimeout(240000);
         admin = await browser.newPage();
@@ -141,6 +143,7 @@ test.describe('security, as the site really answers', () => {
     });
 
     test.afterAll(async () => {
+        db('component-rules', originalRules);
         await admin.close();
     });
 
@@ -321,7 +324,7 @@ test.describe('security, as the site really answers', () => {
             for (const ruleId of integratorFixtures) {
                 db('delete-integrator-rule', String(ruleId));
             }
-            db('component-rules', '{}');
+            db('component-rules', originalRules);
             await page.close();
         });
 
@@ -1058,7 +1061,7 @@ test.describe('security, as the site really answers', () => {
             for (const column of CODE) {
                 db('set', String(textForm), column, '');
             }
-            db('component-rules', '{}');
+            db('component-rules', originalRules);
             await page.close();
         });
 
@@ -1400,7 +1403,7 @@ test.describe('security, as the site really answers', () => {
         });
 
         test.afterAll(async () => {
-            db('component-rules', '{}');
+            db('component-rules', originalRules);
             await page.close();
         });
 

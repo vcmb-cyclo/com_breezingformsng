@@ -27,9 +27,6 @@ import { installQuickmodeElementController, registerQuickmodeElementCode } from 
             if (!match) continue;
             const [, action, id] = match;
             fields.set(action + ':' + id, {action, id, select});
-            const cell = select.closest('tr').cells[0];
-            const tip = cell.querySelector('[role="tooltip"]');
-            if (tip) cell.querySelector('label').title = tip.textContent.trim();
         }
 
         function refresh() {
