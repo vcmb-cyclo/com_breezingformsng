@@ -69,21 +69,21 @@ final class FormRenderer
         $page = 1;  // page to display
         $inframe = 0;  // run in iframe
         $border = 0;  // show a border around the form (1)
-$align = 1;  // 0-left 1-center 2-right (1)
-$left = 0;  // left margin in px (1)
-$top = 0;  // top margin in px (1)
-$suffix = '';  // CSS class suffix
-$parprv = '';  // private parameters
-$runmode = $previewFormId === null ? _FF_RUNMODE_FRONTEND : _FF_RUNMODE_PREVIEW;
-$pagetitle = true;  // set page title
-$editable = 0;
-$editable_override = 0;
-$menu_item_title = '';
-$menu_item_show_page_heading = 0;
-$menu_item_page_heading = '';
-$menu_item_meta_description = '';
-$menu_item_meta_keywords = '';
-$menu_item_robots = '';
+        $align = 1;  // 0-left 1-center 2-right (1)
+        $left = 0;  // left margin in px (1)
+        $top = 0;  // top margin in px (1)
+        $suffix = '';  // CSS class suffix
+        $parprv = '';  // private parameters
+        $runmode = $previewFormId === null ? _FF_RUNMODE_FRONTEND : _FF_RUNMODE_PREVIEW;
+        $pagetitle = true;  // set page title
+        $editable = 0;
+        $editable_override = 0;
+        $menu_item_title = '';
+        $menu_item_show_page_heading = 0;
+        $menu_item_page_heading = '';
+        $menu_item_meta_description = '';
+        $menu_item_meta_keywords = '';
+        $menu_item_robots = '';
 
 // check for plain form
 
