@@ -461,8 +461,10 @@ float:left;
     {
         $this->assertQuickModeProcessNode($dataObject);
         $mdata = $this->normalizeClassicFieldData($this->quickModeNodeProperties($dataObject));
-        if ((($mdata['bfType'] ?? '') === 'bfFile' && !$this->p->mayUpload)
-            || (in_array($mdata['bfType'] ?? '', ['bfStripe', 'bfPayPal'], true) && !$this->p->mayPay)) {
+        if (
+            (($mdata['bfType'] ?? '') === 'bfFile' && !$this->p->mayUpload)
+            || (in_array($mdata['bfType'] ?? '', ['bfStripe', 'bfPayPal'], true) && !$this->p->mayPay)
+        ) {
             return;
         }
 

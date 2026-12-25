@@ -62,23 +62,29 @@ final class FrontendMode
         $input = $app->getInput();
         $identity = $app->getIdentity() ?? throw new NotAllowed(Text::_('JERROR_ALERTNOAUTHOR'), 403);
         $user = (int) $identity->id;
-        $contexts = array_filter((array) $session->get('bfng.contexts', []),
-            static fn(array $entry): bool => $entry['until'] > time() && $entry['user'] === $user);
+        $contexts = array_filter(
+            (array) $session->get('bfng.contexts', []),
+            static fn(array $entry): bool => $entry['until'] > time() && $entry['user'] === $user
+        );
         $menu = $app->isClient('site') ? (int) ($app->getMenu()->getActive()->id ?? 0) : 0;
         $name = (string) $form->name;
 
         if ($upload === null && self::menu($app, $menu, $name)) {
             $source = $menu;
-        } elseif ($upload === null && $mode === 'embed' && $embedded !== ''
-            && ($embedded === 'name:' . $name || $embedded === 'id:' . $id)) {
+        } elseif (
+            $upload === null && $mode === 'embed' && $embedded !== ''
+            && ($embedded === 'name:' . $name || $embedded === 'id:' . $id)
+        ) {
             $source = 0;
         } else {
             $token = $upload === null ? $input->getString('bfng_context', '')
                 : ((array) $session->get('bfng.uploadContexts', []))[$upload] ?? '';
             $entry = $contexts[$token] ?? null;
-            if (!$entry || $entry['form'] !== $id || $entry['category'] !== (int) $form->catid
+            if (
+                !$entry || $entry['form'] !== $id || $entry['category'] !== (int) $form->catid
                 || ($entry['menu'] === 0 ? $mode !== 'embed' : !self::menu($app, $entry['menu'], $name))
-                || ($upload === null && $input->getMethod() !== 'POST' && !$input->getInt('ff_frame'))) {
+                || ($upload === null && $input->getMethod() !== 'POST' && !$input->getInt('ff_frame'))
+            ) {
                 throw new NotAllowed(Text::_('JERROR_ALERTNOAUTHOR'), 403);
             }
             self::$tokens[$id] = $token;

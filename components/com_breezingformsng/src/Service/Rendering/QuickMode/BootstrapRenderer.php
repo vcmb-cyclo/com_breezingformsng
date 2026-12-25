@@ -425,8 +425,10 @@ class BootstrapRenderer
         if (isset($dataObject['attributes']) && isset($dataObject['properties'])) {
             $this->assertQuickModeProcessNode($dataObject);
             $mdata = $this->normalizeBootstrapStyleFieldData($this->quickModeNodeProperties($dataObject));
-            if ((($mdata['bfType'] ?? '') === 'bfFile' && !$this->p->mayUpload)
-                || (in_array($mdata['bfType'] ?? '', ['bfStripe', 'bfPayPal'], true) && !$this->p->mayPay)) {
+            if (
+                (($mdata['bfType'] ?? '') === 'bfFile' && !$this->p->mayUpload)
+                || (in_array($mdata['bfType'] ?? '', ['bfStripe', 'bfPayPal'], true) && !$this->p->mayPay)
+            ) {
                 return;
             }
             HTMLHelper::_('bootstrap.tooltip', '.hasTooltip');

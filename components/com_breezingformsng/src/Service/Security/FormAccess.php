@@ -56,11 +56,13 @@ final class FormAccess
 
     public function assertCanOpen(\stdClass|\Vcmb\Component\BreezingformsNG\Site\Table\FormTable $form, ?User $user): void
     {
-        if ($user === null || (int) $form->published !== 1 || !FormAccessPolicy::allows(
-            (int) $form->access,
-            array_values(array_map('intval', $user->getAuthorisedViewLevels())),
-            $this->categories((int) $form->catid)
-        )) {
+        if (
+            $user === null || (int) $form->published !== 1 || !FormAccessPolicy::allows(
+                (int) $form->access,
+                array_values(array_map('intval', $user->getAuthorisedViewLevels())),
+                $this->categories((int) $form->catid)
+            )
+        ) {
             throw new NotAllowed(Text::_('JERROR_ALERTNOAUTHOR'), 403);
         }
     }

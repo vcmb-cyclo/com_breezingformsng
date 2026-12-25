@@ -35,8 +35,10 @@ final class RecordAccess
         foreach ($db->setQuery($forms)->loadObjectList() as $form) {
             $asset = (int) $form->asset_id;
             $rules = (string) ($form->acl_rules ?? '{}');
-            if ($access->granted($asset, $rules, $this->user, FormAccess::VIEWRECORDS)
-                && ($action === FormAccess::VIEWRECORDS || $access->granted($asset, $rules, $this->user, $action))) {
+            if (
+                $access->granted($asset, $rules, $this->user, FormAccess::VIEWRECORDS)
+                && ($action === FormAccess::VIEWRECORDS || $access->granted($asset, $rules, $this->user, $action))
+            ) {
                 $ids[] = (int) $form->id;
             }
         }

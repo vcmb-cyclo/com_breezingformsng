@@ -50,10 +50,12 @@ final class FormAccessPackage
     public function import(string $json): array
     {
         $policy = json_decode($json, true, 512, JSON_THROW_ON_ERROR);
-        if (!is_array($policy) || ($policy['version'] ?? null) !== 1
+        if (
+            !is_array($policy) || ($policy['version'] ?? null) !== 1
             || !array_key_exists('access', $policy) || !is_array($policy['actions'] ?? null)
             || array_diff(array_keys($policy['actions']), FormAccess::ACTIONS) !== []
-            || !is_array($policy['category'] ?? null)) {
+            || !is_array($policy['category'] ?? null)
+        ) {
             $this->unresolved();
         }
 

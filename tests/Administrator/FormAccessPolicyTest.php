@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+namespace Vcmb\Component\BreezingformsNG\Tests\Administrator;
+
 use PHPUnit\Framework\TestCase;
 use Vcmb\Component\BreezingformsNG\Site\Service\Security\FormAccessPolicy;
 use Vcmb\Component\BreezingformsNG\Administrator\Service\FormAccessPackage;

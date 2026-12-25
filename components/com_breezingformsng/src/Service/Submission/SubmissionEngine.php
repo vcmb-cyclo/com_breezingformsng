@@ -1240,13 +1240,17 @@ final class SubmissionEngine
             $access = new \Vcmb\Component\BreezingformsNG\Site\Service\Security\FormAccess($this->processor->database);
             $formRow = $this->processor->formrow;
             $access->assertCanOpen($formRow, $this->processor->app->getIdentity());
-            if (\Vcmb\Component\BreezingformsNG\Site\Service\Security\FrontendMode::token((int) $formRow->id) === ''
-                && \Vcmb\Component\BreezingformsNG\Site\Service\Security\FrontendMode::resolve($formRow->bf_mode, $access->categories((int) $formRow->catid)) !== 'direct') {
+            if (
+                \Vcmb\Component\BreezingformsNG\Site\Service\Security\FrontendMode::token((int) $formRow->id) === ''
+                && \Vcmb\Component\BreezingformsNG\Site\Service\Security\FrontendMode::resolve($formRow->bf_mode, $access->categories((int) $formRow->catid)) !== 'direct'
+            ) {
                 throw new \Joomla\CMS\Access\Exception\NotAllowed(Text::_('JERROR_ALERTNOAUTHOR'), 403);
             }
             $input = $this->processor->app->getInput();
-            if ((!$this->processor->mayPay && $input->getString('ff_payment_method', '') !== '')
-                || (!$this->processor->mayUpload && $input->files->getArray() !== [])) {
+            if (
+                (!$this->processor->mayPay && $input->getString('ff_payment_method', '') !== '')
+                || (!$this->processor->mayUpload && $input->files->getArray() !== [])
+            ) {
                 throw new \Joomla\CMS\Access\Exception\NotAllowed(Text::_('JERROR_ALERTNOAUTHOR'), 403);
             }
         }

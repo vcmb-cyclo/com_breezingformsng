@@ -141,10 +141,11 @@ class HtmlView extends BaseHtmlView
             $toolbar->apply('record.apply');
         }
 
-        if ((new \Vcmb\Component\BreezingformsNG\Administrator\Service\RecordAccess(
+        $recordAccess = new \Vcmb\Component\BreezingformsNG\Administrator\Service\RecordAccess(
             \Joomla\CMS\Factory::getContainer()->get(\Joomla\Database\DatabaseInterface::class),
             $user
-        ))->canExport((int) $this->item->id)) {
+        );
+        if ($recordAccess->canExport((int) $this->item->id)) {
             $exportDropdown = $toolbar->dropdownButton('export-options');
 
             if (!$exportDropdown instanceof DropdownButton) {

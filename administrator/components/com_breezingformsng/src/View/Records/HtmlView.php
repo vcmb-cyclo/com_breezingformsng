@@ -107,10 +107,11 @@ class HtmlView extends BaseHtmlView
         $toolbar = $document->getToolbar() ?? throw new \RuntimeException('The toolbar is not available.');
         $user = $this->getCurrentUser();
 
-        if ((new \Vcmb\Component\BreezingformsNG\Administrator\Service\RecordAccess(
+        $recordAccess = new \Vcmb\Component\BreezingformsNG\Administrator\Service\RecordAccess(
             \Joomla\CMS\Factory::getContainer()->get(\Joomla\Database\DatabaseInterface::class),
             $user
-        ))->canExport()) {
+        );
+        if ($recordAccess->canExport()) {
             $exportDropdown = $toolbar->dropdownButton('export-options');
 
             if (!$exportDropdown instanceof DropdownButton) {

@@ -542,9 +542,11 @@ final class PackageTransferModel extends BaseDatabaseModel
 
         foreach ($payload['forms'] ?? [] as $form) {
             $policy = $form['data'][FormAccessPackage::FIELD] ?? null;
-            if ($policy !== null && (!is_string($policy)
+            if (
+                $policy !== null && (!is_string($policy)
                 || (!FormAccessPackage::isPublic($policy)
-                    && !$this->getCurrentUser()->authorise('core.admin', 'com_breezingformsng')))) {
+                    && !$this->getCurrentUser()->authorise('core.admin', 'com_breezingformsng')))
+            ) {
                 throw new NotAllowed(Text::_('COM_BREEZINGFORMSNG_PACKAGE_ACCESS_UNRESOLVED'), 403);
             }
         }

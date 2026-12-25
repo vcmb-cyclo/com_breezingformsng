@@ -60,15 +60,15 @@ final class FormRenderer
         $plg_editable = self::intValue($context['plg_editable'] ?? 0);
         $plg_editable_override = self::intValue($context['plg_editable_override'] ?? 0);
 
-// declare local vars
-// (1) only used in component space and not plain form)
-$plainform = 0;  // running as plain form by index.php?tmpl=component
-$formid = null;  // form id number
-$formname = null;  // form name
-$task = 'view'; // either 'view' or 'submit'
-$page = 1;  // page to display
-$inframe = 0;  // run in iframe
-$border = 0;  // show a border around the form (1)
+        // declare local vars
+        // (1) only used in component space and not plain form)
+        $plainform = 0;  // running as plain form by index.php?tmpl=component
+        $formid = null;  // form id number
+        $formname = null;  // form name
+        $task = 'view'; // either 'view' or 'submit'
+        $page = 1;  // page to display
+        $inframe = 0;  // run in iframe
+        $border = 0;  // show a border around the form (1)
 $align = 1;  // 0-left 1-center 2-right (1)
 $left = 0;  // left margin in px (1)
 $top = 0;  // top margin in px (1)
@@ -229,7 +229,7 @@ $ff_request = array();
     $page = max(1, $page);
 
     // load form
-    $ok = true;
+    $form = null;
     if (is_numeric($formid)) {
         $formIdInt = (int) $formid;
         $query = $this->database->createQuery()
@@ -243,7 +243,6 @@ $ff_request = array();
         $forms = $this->loadFormRows();
         if (count($forms) < 1) {
             echo '[Form ' . intval($formid) . ' not found!]';
-            $ok = false;
         } else
             $form = $forms[0];
     } else
@@ -259,7 +258,6 @@ $ff_request = array();
             $forms = $this->loadFormRows();
             if (count($forms) < 1) {
                 echo '[Form ' . htmlentities(self::stringValue($formname), ENT_QUOTES, 'UTF-8') . ' not found!]';
-                $ok = false;
             } else
                 $form = $forms[0];
         } else {
@@ -270,10 +268,9 @@ $ff_request = array();
                 echo '[No form id or name provided!]';
             }
 
-            $ok = false;
         } // if
 
-    if ($ok && isset($form)) {
+    if ($form !== null) {
         if ($previewFormId === null) {
             $access = new FormAccess($this->database);
             $access->assertCanOpen((object) $form, $this->application->getIdentity());

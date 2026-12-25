@@ -101,6 +101,8 @@ $ff_comsite = $runtimeContext['componentUrl'];
 $ff_otherparams = $runtimeContext['otherParameters'];
 
 // context handed over by the including application (module/plugin or MVC template)
+// The module, content plugin and CB templates include this file in their own object scope.
+/** @var object|null $this */
 $embeddingClass = isset($this) ? get_class($this) : '';
 $reference = (string) ($formReference ?? '');
 $bfEngineContext = [

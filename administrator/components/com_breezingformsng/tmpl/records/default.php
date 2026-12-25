@@ -102,7 +102,7 @@ $deletedFormMark = static fn (\stdClass $rec): string => $rec->form_id === null
                   <a href="index.php?option=com_breezingformsng&amp;task=record.edit&amp;id=<?= $recId; ?>" title="<?= $headerTitle('JACTION_EDIT'); ?>">
                     <?= $deletedFormMark($rec); ?><?= $this->escape((string) $rec->form_title); ?>
                   </a>
-                  <?php else: ?>
+                <?php else : ?>
                     <a href="index.php?option=com_breezingformsng&amp;view=record&amp;layout=view&amp;id=<?= $recId; ?>">
                       <?= $deletedFormMark($rec); ?><?= $this->escape((string) $rec->form_title); ?>
                     </a>

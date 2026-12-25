@@ -73,8 +73,11 @@ final class FlashUploadCallback
             $formIdCount = count($objectList);
             if ($formIdCount > 0) {
                 \Vcmb\Component\BreezingformsNG\Site\Service\Security\FrontendMode::check(
-                    $this->application, new \Vcmb\Component\BreezingformsNG\Site\Service\Security\FormAccess($db),
-                    $objectList[0], '', $input->getString('bfFlashUploadTicket', '')
+                    $this->application,
+                    new \Vcmb\Component\BreezingformsNG\Site\Service\Security\FormAccess($db),
+                    $objectList[0],
+                    '',
+                    $input->getString('bfFlashUploadTicket', '')
                 );
                 (new \Vcmb\Component\BreezingformsNG\Site\Service\Security\FormAccess($db))
                     ->requireAction($objectList[0], $this->application->getIdentity(), \Vcmb\Component\BreezingformsNG\Site\Service\Security\FormAccess::UPLOAD);
