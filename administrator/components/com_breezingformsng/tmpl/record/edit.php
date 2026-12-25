@@ -239,7 +239,9 @@ $paginationNav = static function (string $spacing) use ($pages, $pageLink, $posi
     </table>
     <div id="record-section-values" class="collapse show bf-record-values">
       <div class="card-body">
-        <?= $this->form->renderFieldset('values'); ?>
+        <fieldset <?= $this->getCurrentUser()->authorise('core.edit', 'com_breezingformsng') ? '' : 'disabled'; ?>>
+          <?= $this->form->renderFieldset('values'); ?>
+        </fieldset>
       </div>
     </div>
   </div>

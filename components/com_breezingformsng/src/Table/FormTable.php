@@ -34,6 +34,12 @@ final class FormTable extends Table
 	public $version = null;     // version number, +1 at each save
 	/** @var int|string|null */
 	public $runmode = null;     // 0-any/1-foreground/2-background
+    public $catid = 0;
+    public $bf_mode = 'inherit';
+    /** @var int|string 0 inherits the category access level. */
+    public $access = 0;
+    /** @var string|null Native Joomla action rules scoped to this form. */
+    public $acl_rules = null;
 	/** @var string|null */
 	public $name = null;     // form name (identifier)
 	/** @var string|null */

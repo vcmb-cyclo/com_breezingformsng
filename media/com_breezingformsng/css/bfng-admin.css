@@ -42,6 +42,7 @@
   box-shadow: 0 0 0 .12rem rgba(var(--bs-danger-rgb, 220, 53, 69), .25);
 }
 #bfFormDebugToggle.active .fa-bug { color: #fff; }
+#bfToggleTree > .tbody-icon { transform: scale(.75); }
 
 #newStuffBar { display: flex; flex-wrap: wrap; gap: var(--bfng-space-4); }
 
@@ -1408,6 +1409,20 @@ body:has(#bfQuickModeWrapper) section#content { padding-block: 0 !important; }
     column-gap: var(--bfng-space-5);
     align-content: start;
   }
+  #bfOptionsFieldsWrap #pane-general { column-gap: 2rem; }
+  #bfOptionsFieldsWrap #pane-general > .row.mb-3:not(.bfng-long-label) {
+    --bs-gutter-x: 0;
+    display: grid;
+    grid-template-columns: minmax(0, 7rem) minmax(0, 1fr);
+    column-gap: .75rem;
+    margin-inline: 0;
+  }
+  #bfOptionsFieldsWrap #pane-general > .row.mb-3:not(.bfng-long-label) > :is(.col-sm-3, .col-sm-9) {
+    width: auto;
+    min-width: 0;
+    padding-inline: 0;
+    white-space: normal;
+  }
   /* A pane of the inner tabs stays hidden until it is chosen. */
   #bfOptionsFieldsWrap .tab-pane:not(.active):has(> .row.mb-3),
   #bfOptionsFieldsWrap joomla-tab-element:not([active]):has(> .row.mb-3) { display: none; }
@@ -1452,3 +1467,11 @@ body:has(#bfQuickModeWrapper) > .tooltip { pointer-events: none; }
 #fragment-5 :is(.bfInitFormEntryLabel, .bfActionLabel) {
   margin-inline: .35em 1.25em;
 }
+
+/* Keep Joomla's group navigation usable in the QuickMode workspace. */
+#bfQuickModeWrapper #bfQuickModeLeft[hidden] { display: none !important; }
+#pane-permissions :is(#access, #bf_mode, #bfAclFilter) { width: auto; max-width: 100%; }
+#pane-permissions [role="tablist"] { max-height: 55dvh; overflow-y: auto; }
+main:fullscreen #pane-permissions [role="tablist"] { max-height: calc(100dvh - 15rem); }
+#pane-permissions table.table { display: table; width: 100%; }
+#pane-permissions output .badge { white-space: normal; }

@@ -234,6 +234,7 @@ class RecordsModel extends ListModel
 
     private function applyFilters(QueryInterface $query): void
     {
+        (new \Vcmb\Component\BreezingformsNG\Administrator\Service\RecordAccess($this->getDatabase(), $this->getCurrentUser()))->restrict($query, 'records.form');
         $db = $this->getDatabase();
         $formId = (int) $this->getState('filter.form');
         $searchTerm = trim((string) $this->getState('filter.search'));

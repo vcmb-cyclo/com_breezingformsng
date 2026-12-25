@@ -15,6 +15,8 @@ namespace Vcmb\Component\BreezingformsNG\Administrator\Helper;
 \defined('_JEXEC') or die;
 
 use Joomla\CMS\Factory;
+use Joomla\CMS\Form\FormFactoryInterface;
+use Vcmb\Component\BreezingformsNG\Administrator\Service\FormAccessSettings;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\MVC\Factory\MVCFactoryServiceInterface;
 use Joomla\Database\DatabaseInterface;
@@ -397,6 +399,12 @@ final class FormsAdvancedOptionsHtml
     public static function render(array $vars): void
     {
         $vars['copyCodeButton'] = static fn (string $editorId): string => self::copyCodeButton($editorId);
+        $application = Factory::getApplication();
+        $vars['canConfigureAccess'] = $application->getIdentity()->authorise('core.admin', 'com_breezingformsng');
+        if ($vars['canConfigureAccess']) {
+            $vars['accessForm'] = (new FormAccessSettings(Factory::getContainer()->get(DatabaseInterface::class)))
+                ->form($vars['f'], Factory::getContainer()->get(FormFactoryInterface::class));
+        }
         extract($vars, EXTR_SKIP);
 
         require JPATH_ADMINISTRATOR . '/components/com_breezingformsng/layouts/forms/advanced_options.php';

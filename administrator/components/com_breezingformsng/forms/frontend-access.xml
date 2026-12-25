@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<form addfieldprefix="Vcmb\Component\BreezingformsNG\Administrator\Field">
+    <field name="category_asset_id" type="hidden" filter="unset" />
+    <field name="access" type="accesslevel" default="0" filter="uint"
+        label="JFIELD_ACCESS_LABEL" description="COM_BREEZINGFORMSNG_FORM_ACCESS_DESC">
+        <option value="0">COM_BREEZINGFORMSNG_FORM_ACCESS_INHERIT</option>
+    </field>
+    <field name="rules" type="submitrules" component="com_breezingformsng" section="form"
+        hiddenLabel="true" label="JCONFIG_PERMISSIONS_LABEL" filter="rules" />
+    <field name="bf_mode" type="list" default="inherit" filter="cmd"
+           label="COM_BREEZINGFORMSNG_MODE" description="COM_BREEZINGFORMSNG_MODE_DESC">
+        <option value="inherit">COM_BREEZINGFORMSNG_MODE_INHERIT</option>
+        <option value="menu">COM_BREEZINGFORMSNG_MODE_MENU</option>
+        <option value="embed">COM_BREEZINGFORMSNG_MODE_EMBED</option>
+        <option value="direct">COM_BREEZINGFORMSNG_MODE_DIRECT</option>
+    </field>
+</form>

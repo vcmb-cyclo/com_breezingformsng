@@ -102,6 +102,13 @@ $ff_otherparams = $runtimeContext['otherParameters'];
 
 // context handed over by the including application (module/plugin or MVC template)
 $bfEngineContext = [
+    'embedded' => match (true) {
+        ($this ?? null) instanceof \Vcmb\Module\BreezingformsNG\Site\Dispatcher\Dispatcher => 'id:' . (int) $formId,
+        ($this ?? null) instanceof \Vcmb\Plugin\Content\BreezingformsNG\Extension\Breezingforms => 'id:' . (int) $form->id,
+        ($this ?? null) instanceof \CB\Component\Contentbuilderng\Site\View\Edit\HtmlView,
+        ($this ?? null) instanceof \CB\Component\Contentbuilderng\Administrator\View\Edit\HtmlView => ctype_digit($formReference) ? 'id:' . (int) $formReference : 'name:' . $formReference,
+        default => '',
+    },
     'ff_applic' => $ff_applic,
     'module_id' => $xModuleId,
     'params' => $params ?? null,

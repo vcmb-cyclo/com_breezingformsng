@@ -283,6 +283,16 @@ HTMLHelper::_('bootstrap.collapse');
     <?php echo HTMLHelper::_('form.token'); ?>
 </form>
 
+    <?php if ($this->spamTotals) : ?>
+        <div class="card card-body p-3 mt-3 mb-2">
+            <strong class="d-flex align-items-center gap-2 mb-1">
+                <span class="bf-tile__icon fa-solid fa-shield-halved" aria-hidden="true"></span>
+                <?= Text::_('COM_BREEZINGFORMSNG_ANTISPAM_TITLE'); ?> · 24 h
+            </strong>
+            <span><?= Text::sprintf('COM_BREEZINGFORMSNG_SPAM_TOTALS', ...$this->spamTotals); ?></span>
+        </div>
+    <?php endif; ?>
+
 <?php
 /** @psalm-suppress MissingFile Joomla resolves this administrator component path at runtime. */
 require __DIR__ . '/tools.php';

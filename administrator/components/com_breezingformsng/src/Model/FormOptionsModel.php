@@ -20,6 +20,7 @@ use Joomla\Database\ParameterType;
 use Joomla\Event\Event;
 use Vcmb\Component\BreezingformsNG\Administrator\Service\AreaAccess;
 use Vcmb\Component\BreezingformsNG\Administrator\Service\FormCodeGuard;
+use Vcmb\Component\BreezingformsNG\Administrator\Service\FormAccessSettings;
 use Vcmb\Component\BreezingformsNG\Administrator\Service\ItemName;
 use Vcmb\Component\BreezingformsNG\Site\Service\Submission\SofortOnlyFormDetector;
 
@@ -147,8 +148,27 @@ class FormOptionsModel extends BaseDatabaseModel
             throw new \RuntimeException(Text::_($nameProblem));
         }
 
+        // Only the validated native rules input can write the stored permission column.
+        unset($data['acl_rules']);
+        // Changing frontend access is an ACL operation, independent of editing the form content.
+        if (!$user->authorise('core.admin', 'com_breezingformsng')) {
+            unset($data['access'], $data['rules'], $data['bf_mode']);
+            if ($id > 0) {
+                unset($data['catid']);
+            }
+        }
+        if ($id === 0 || isset($data['bf_mode'])) {
+            $data['bf_mode'] = \Vcmb\Component\BreezingformsNG\Site\Service\Security\FrontendMode::validate($data['bf_mode'] ?? 'inherit');
+        }
+        if (array_key_exists('access', $data)) {
+            (new FormAccessSettings($db))->validateLevel((int) $data['access']);
+        }
+        if (isset($data['rules'])) {
+            $data['acl_rules'] = FormAccessSettings::encodeRules($data['rules']);
+        }
+
         $cols = [
-            'package', 'catid', 'title', 'name', 'description',
+            'package', 'catid', 'access', 'bf_mode', 'acl_rules', 'title', 'name', 'description',
             'class1', 'width', 'widthmode', 'height', 'heightmode', 'pages',
             'published', 'ordering', 'runmode', 'prevmode', 'prevwidth', 'autoheight',
             'emailntf', 'emaillog', 'emailxml', 'dblog', 'emailadr',
@@ -179,8 +199,8 @@ class FormOptionsModel extends BaseDatabaseModel
                 continue;
             }
 
-            $val = $data[$col] ?? '';
-            $sets[$col] = in_array($col, ['catid', 'width', 'widthmode', 'height', 'heightmode', 'pages',
+            $val = $data[$col] ?? ($col === 'acl_rules' ? '{}' : '');
+            $sets[$col] = in_array($col, ['catid', 'access', 'width', 'widthmode', 'height', 'heightmode', 'pages',
                 'published', 'ordering', 'runmode', 'prevmode', 'prevwidth', 'autoheight',
                 'emailntf', 'emaillog', 'emailxml', 'dblog', 'email_custom_html', 'mb_email_custom_html',
                 'email_type', 'mb_email_type', 'mb_emailntf', 'mb_emaillog', 'mb_emailxml',

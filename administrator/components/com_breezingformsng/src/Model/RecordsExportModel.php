@@ -40,6 +40,7 @@ class RecordsExportModel extends BaseDatabaseModel
             ->from($db->quoteName('#__facileforms_records'))
             ->order($db->quoteName('submitted') . ' DESC');
 
+        (new \Vcmb\Component\BreezingformsNG\Administrator\Service\RecordAccess($this->getDatabase(), $this->getCurrentUser()))->restrict($query, 'form', \Vcmb\Component\BreezingformsNG\Site\Service\Security\FormAccess::EXPORTRECORDS);
         if ($ids) {
             $query->whereIn($db->quoteName('id'), $ids, ParameterType::INTEGER);
         } else {
@@ -83,6 +84,7 @@ class RecordsExportModel extends BaseDatabaseModel
             ->select('COUNT(*)')
             ->from($db->quoteName('#__facileforms_records'));
 
+        (new \Vcmb\Component\BreezingformsNG\Administrator\Service\RecordAccess($this->getDatabase(), $this->getCurrentUser()))->restrict($query, 'form', \Vcmb\Component\BreezingformsNG\Site\Service\Security\FormAccess::EXPORTRECORDS);
         if ($ids) {
             $query->whereIn($db->quoteName('id'), $ids, ParameterType::INTEGER);
         } else {

@@ -12,6 +12,7 @@ namespace Vcmb\Component\BreezingformsNG\Site\Service;
 \defined('_JEXEC') or die;
 
 use Exception;
+use Vcmb\Component\BreezingformsNG\Site\Service\Security\FormAccess;
 use HTML_facileFormsProcessor;
 use Joomla\CMS\Application\CMSApplication;
 use Joomla\CMS\Cache\CacheControllerFactoryInterface;
@@ -273,6 +274,11 @@ $ff_request = array();
         } // if
 
     if ($ok) {
+        if ($previewFormId === null) {
+            $access = new FormAccess($this->database);
+            $access->assertCanOpen((object) $form, $this->application->getIdentity());
+            \Vcmb\Component\BreezingformsNG\Site\Service\Security\FrontendMode::check($this->application, $access, (object) $form, (string) ($context['embedded'] ?? ''));
+        }
 
         $session = $this->application->getSession();
         $contentId = $this->application->getInput()->getInt('ff_contentid', 0);
@@ -373,6 +379,10 @@ $ff_request = array();
                 . '&amp;format=html'
                 . '&amp;tmpl=component'
                 . '&amp;ff_frame=1';
+            $contextToken = \Vcmb\Component\BreezingformsNG\Site\Service\Security\FrontendMode::token((int) $form['id']);
+            if ($contextToken !== '') {
+                $url .= '&amp;bfng_context=' . $contextToken;
+            }
             if ($page != 1)
                 $url .= '&amp;ff_page=' . htmlentities((string) $page, ENT_QUOTES, 'UTF-8');
             if ($border)

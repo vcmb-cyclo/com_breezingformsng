@@ -172,6 +172,7 @@ $indicatorTip = static fn (string $details): string => ' title="' . htmlspecialc
       <button class="nav-link active" id="tab-general" data-bs-toggle="tab" data-bs-target="#pane-general"
               type="button" role="tab"><?= Text::_('COM_BREEZINGFORMSNG_FORMS_TAB_GENERAL'); ?><?php if ($entryCounts['general'] > 0): ?> <span class="bfng-tab-count"><?= $entryCounts['general']; ?></span><?php endif; ?></button>
     </li>
+
     <li class="nav-item" role="presentation">
       <button class="nav-link" id="tab-email" data-bs-toggle="tab" data-bs-target="#pane-email"
               type="button" role="tab"><?= Text::_('COM_BREEZINGFORMSNG_FORMS_TAB_EMAIL'); ?><?php if ($entryCounts['email'] > 0): ?> <span class="bfng-tab-count"><?= $entryCounts['email']; ?></span><?php endif; ?></button>
@@ -209,7 +210,7 @@ $indicatorTip = static fn (string $details): string => ' title="' . htmlspecialc
       <div class="row mb-3">
         <label class="col-sm-3 col-form-label" for="jf_catid"<?= $labelTip('COM_BREEZINGFORMSNG_FORMS_CATEGORY_TIP'); ?>><?= Text::_('JCATEGORY'); ?></label>
         <div class="col-sm-9">
-          <select class="form-select" id="jf_catid" name="catid">
+          <select class="form-select" id="jf_catid" name="catid" <?= !$canConfigureAccess && !empty($formOptions->id) ? 'disabled' : ''; ?>>
             <?= HTMLHelper::_(
                 'select.options',
                 HTMLHelper::_('category.options', 'com_breezingformsng'),
@@ -220,6 +221,8 @@ $indicatorTip = static fn (string $details): string => ' title="' . htmlspecialc
           </select>
         </div>
       </div>
+
+
 
       <div class="row mb-3">
         <label class="col-sm-3 col-form-label" for="jf_package"<?= $labelTip('COM_BREEZINGFORMSNG_FORMS_PACKAGE_TIP'); ?>><?= Text::_('COM_BREEZINGFORMSNG_FORMS_PACKAGE'); ?></label>
@@ -300,8 +303,28 @@ $indicatorTip = static fn (string $details): string => ' title="' . htmlspecialc
         </div>
       </div>
 
-    </div><!-- /tab general -->
+    <?php if ($canConfigureAccess) : ?>
+    <div id="pane-permissions">
+      <div class="row gy-2 my-2">
+       <div class="col-lg-6 d-flex flex-wrap align-items-center gap-2">
+        <label for="access" data-bfng-help title="<?= htmlspecialchars(Text::_('COM_BREEZINGFORMSNG_FORM_ACCESS_DESC'), ENT_QUOTES, 'UTF-8'); ?>"><?= Text::_('JFIELD_ACCESS_LABEL'); ?></label>
+        <?= $accessForm->getInput('access'); ?>
+       </div>
+       <div class="col-lg-6 d-flex flex-wrap align-items-center gap-2">
+        <label for="bf_mode" data-bfng-help title="<?= htmlspecialchars(Text::_('COM_BREEZINGFORMSNG_MODE_DESC'), ENT_QUOTES, 'UTF-8'); ?>"><?= Text::_('COM_BREEZINGFORMSNG_MODE'); ?></label>
+        <?= $accessForm->getInput('bf_mode'); ?>
+       </div>
+      </div>
+      <details>
+        <summary class="rule-notes"><?= Text::_('JCONFIG_PERMISSIONS_LABEL'); ?></summary>
+        <input type="search" class="form-control ms-auto" autocomplete="off" id="bfAclFilter"
+               aria-label="<?= Text::_('JSEARCH_FILTER'); ?>" placeholder="<?= Text::_('JSEARCH_FILTER'); ?>">
+        <?= $accessForm->getInput('rules'); ?>
+      </details>
+    </div>
+    <?php endif; ?>
 
+    </div><!-- /tab general -->
     <!-- TAB: NOTIFICATIONS EMAIL -->
     <div class="tab-pane fade" id="pane-email" role="tabpanel">
       <ul class="nav nav-tabs" id="<?= $tabIdentifier; ?>-email" role="tablist">

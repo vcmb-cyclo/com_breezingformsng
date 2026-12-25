@@ -1,0 +1,1 @@
+-- Schema changes are applied idempotently by script.php; existing forms inherit their category access.

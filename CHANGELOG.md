@@ -2,6 +2,17 @@
 
 Historical GitHub prerelease notes: [6.1.0 RCs](docs/release-archive/6.1.0-RC.md) and [6.1.1 RCs](docs/release-archive/6.1.1-RC.md). The Git tags remain available for code comparisons.
 
+## 6.1.6-RC2
+
+### Added
+
+- Restrict forms to authorised menu items or integrations, allow direct access or inherit the category mode. Apply hourly limits to guest IP addresses across sessions and show 24-hour spam rejection totals on the dashboard. Set form access levels and inherit permissions for uploads, payments and viewing, exporting or deleting responses from Joomla categories.
+
+### Security
+
+- Enforce category publication and access restrictions when opening forms, submitting responses and uploading form files, including embedded forms.
+- Preserve form access restrictions in copies and portable exports, and refuse imports when their groups, audiences or restricted categories cannot be resolved safely.
+
 ## 6.1.6-RC1
 
 ### Added

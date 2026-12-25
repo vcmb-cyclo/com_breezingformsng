@@ -438,6 +438,7 @@ float:left;
         $this->toggleFields = $this->parseToggleFields(isset($this->rootMdata['toggleFields']) ? $this->rootMdata['toggleFields'] : '[]');
 
         $this->flashUploadTicket = bin2hex(random_bytes(16));
+        \Vcmb\Component\BreezingformsNG\Site\Service\Security\FrontendMode::bindUpload($this->p->app, (int) $this->p->form, $this->flashUploadTicket);
         $this->cancelImagePath = Uri::root(true) . '/media/com_breezingformsng/themes/cancel.png';
         $this->uploadImagePath = Uri::root(true) . '/media/com_breezingformsng/themes/upload.png';
         if (is_file(JPATH_SITE . '/media/com_breezingformsng/themes/' . $this->rootMdata['theme'] . '/img/cancel.png')) {
@@ -460,6 +461,10 @@ float:left;
     {
         $this->assertQuickModeProcessNode($dataObject);
         $mdata = $this->normalizeClassicFieldData($this->quickModeNodeProperties($dataObject));
+        if ((($mdata['bfType'] ?? '') === 'bfFile' && !$this->p->mayUpload)
+            || (in_array($mdata['bfType'] ?? '', ['bfStripe', 'bfPayPal'], true) && !$this->p->mayPay)) {
+            return;
+        }
 
         if (isset($dataObject['properties']['type'])) {
             $options = array('type' => 'normal', 'displayType' => 'breaks');
