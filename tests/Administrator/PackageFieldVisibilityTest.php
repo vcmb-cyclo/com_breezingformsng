@@ -39,13 +39,16 @@ final class PackageFieldVisibilityTest extends TestCase
         self::assertCount($shown ? 1 : 0, $xml->xpath('//field[@name="package"]') ?: []);
     }
 
-    #[DataProvider('editors')]
-    public function testTheViewScreensDoNotShowThePackage(string $form, bool $shown): void
+    /** @return iterable<string, array{string}> */
+    public static function codeItems(): iterable
     {
-        if ($shown) {
-            self::markTestSkipped('The menu editor keeps its package field.');
-        }
+        yield 'script' => ['script'];
+        yield 'piece' => ['piece'];
+    }
 
+    #[DataProvider('codeItems')]
+    public function testTheViewScreensDoNotShowThePackage(string $form): void
+    {
         foreach (['view', 'test'] as $screen) {
             $template = (string) file_get_contents(self::COMPONENT . "/tmpl/$form/$screen.php");
 
