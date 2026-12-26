@@ -50,6 +50,10 @@ test('the form editor stands two settings by line and holds without scrolling', 
     await holds('form');
     await page.locator('#tab-general:visible, #fragment-3-tab:visible').click();
     await holds('options');
+    const sidebar = page.locator('#bfToggleTree');
+    await expect(sidebar).toHaveAttribute('aria-expanded', 'false');
+    await sidebar.click();
+    await expect(sidebar).toHaveAttribute('aria-expanded', 'true');
     await (await node('page')).click();
     await holds('page');
     await (await node('element')).click();

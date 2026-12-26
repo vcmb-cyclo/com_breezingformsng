@@ -129,12 +129,12 @@ final class AdminControllerAccessTest extends TestCase
     }
 
     #[DataProvider('exportTasks')]
-    public function testExportingRecordsNeedsTheEditRight(string $task): void
+    public function testExportingRecordsNeedsBackendAccess(string $task): void
     {
-        $refused = $this->runTask('records', $task, 'valid', 'core.manage,core.create,core.edit.state,core.delete', []);
+        $refused = $this->runTask('records', $task, 'valid', 'core.create,core.edit,core.edit.state,core.delete', []);
 
         self::assertSame(self::NOT_ALLOWED, $refused['stopped']);
-        self::assertSame([], self::models($refused['events']), $task . ' reached a model without the edit right');
+        self::assertSame([], self::models($refused['events']), $task . ' reached a model without backend access');
     }
 
     public function testOnlyASuperUserCreatesTheTableOfARule(): void

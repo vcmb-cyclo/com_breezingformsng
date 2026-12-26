@@ -104,6 +104,7 @@ PHP);
         $database->method('quoteName')->willReturnArgument(0);
         $database->method('setQuery')->willReturnSelf();
         $database->method('loadObject')->willReturn((object) [
+            'published' => 1, 'access' => 1, 'catid' => 1, 'bf_mode' => 'direct',
             'id' => 10, 'name' => 'Contact', 'title' => 'Contact form', 'autoheight' => 0,
             'width' => 600, 'widthmode' => 0, 'height' => 400,
         ]);
@@ -111,6 +112,10 @@ PHP);
         $application = $this->createStub(CMSApplication::class);
         $application->method('isClient')->willReturn(true);
         $application->method('getInput')->willReturn($input);
+        $database->method('loadAssocList')->willReturn([['published' => 1, 'access' => 1]]);
+        $user = $this->createStub(\Joomla\CMS\User\User::class);
+        $user->method('getAuthorisedViewLevels')->willReturn([1]);
+        $application->method('getIdentity')->willReturn($user);
         $application->method('getSession')->willReturn($session);
         $plugin = new Breezingforms(['name' => 'breezingformsng', 'type' => 'content', 'params' => json_encode(['load_in_iframe' => $iframe])]);
         $plugin->setApplication($application);

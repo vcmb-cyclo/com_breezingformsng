@@ -242,6 +242,8 @@ class HTML_facileFormsProcessor
     public $provider = null;     // visitors provider
     /** @var string|null */
     public $submitted = null;     // submit date/time
+    public bool $mayUpload = false;
+    public bool $mayPay = false;
     /** @var FormTable Loaded first thing in the constructor. */
     public $formrow;     // form row
     /** @var int|string|null */
@@ -1174,6 +1176,15 @@ class HTML_facileFormsProcessor
         if ($this->formrow->published || $runmode === _FF_RUNMODE_PREVIEW) {
             $formId = (int) $this->form;
             $this->rows = (new FormElementLoader($this->database))->loadPublished($formId);
+            $access = new \Vcmb\Component\BreezingformsNG\Site\Service\Security\FormAccess($this->database);
+            $user = $application->getIdentity();
+            $this->mayUpload = $runmode === _FF_RUNMODE_PREVIEW
+                || $access->allows($this->formrow, $user, \Vcmb\Component\BreezingformsNG\Site\Service\Security\FormAccess::UPLOAD);
+            $this->mayPay = $runmode === _FF_RUNMODE_PREVIEW
+                || $access->allows($this->formrow, $user, \Vcmb\Component\BreezingformsNG\Site\Service\Security\FormAccess::PAY);
+            if (!$this->mayUpload) {
+                $this->rows = array_values(array_filter($this->rows, static fn($row) => $row->type !== 'File Upload'));
+            }
             $this->rowcount = count($this->rows);
         } // if
         $this->mospath = $ff_mospath;

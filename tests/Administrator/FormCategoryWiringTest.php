@@ -47,8 +47,8 @@ final class FormCategoryWiringTest extends TestCase
     {
         $transfer = (string) file_get_contents(self::COMPONENT . '/src/Model/PackageTransferModel.php');
 
-        self::assertSame(2, substr_count($transfer, "\$this->without(\$row, ['catid'])"));
-        self::assertStringContainsString("['id', 'catid', 'created'", $transfer);
+        self::assertSame(2, substr_count($transfer, "\$this->portableRow(\$table, \$row)"));
+        self::assertStringContainsString("['id', 'catid', 'access', 'bf_mode', 'acl_rules', 'created'", $transfer);
     }
 
     public function testTheUpdateFilesOnlyTheItemsWithoutACategory(): void

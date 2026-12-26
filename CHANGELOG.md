@@ -2,6 +2,19 @@
 
 Historical GitHub prerelease notes: [6.1.0 RCs](docs/release-archive/6.1.0-RC.md) and [6.1.1 RCs](docs/release-archive/6.1.1-RC.md). The Git tags remain available for code comparisons.
 
+## 6.1.6-RC2
+
+### Added
+
+- Choose whether a form accepts direct links, requires an authorised menu item, allows integrations or inherits its category setting.
+- Set access levels per form and review inherited permissions for uploads, payments and viewing, exporting or deleting responses. Collapse the sidebar to see more groups.
+- Apply hourly submission limits to guest IP addresses across sessions and review blocked submissions for the last 24 hours on the dashboard.
+
+### Security
+
+- Enforce category publication and access restrictions when opening forms, submitting responses and uploading form files, including embedded forms.
+- Preserve form access restrictions in copies and portable exports, and refuse imports when their groups, audiences or restricted categories cannot be resolved safely.
+
 ## 6.1.6-RC1
 
 ### Added

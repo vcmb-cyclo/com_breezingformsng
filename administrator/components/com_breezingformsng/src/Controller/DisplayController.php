@@ -94,6 +94,10 @@ class DisplayController extends BaseController
             $readOnly = $input->getCmd('layout', '') === 'view' && in_array($view, ['script', 'piece'], true);
 
             // An item is opened through its edit task, which holds its id.
+            if ($view === 'record' && $input->getCmd('layout') === 'view') {
+                $readOnly = true;
+                $input->set('layout', 'edit');
+            }
             if (!$readOnly && !$this->checkEditId('com_breezingformsng.edit.' . $view, $itemId)) {
                 $this->setMessage(Text::sprintf('JLIB_APPLICATION_ERROR_UNHELD_ID', $itemId), 'error');
                 $this->setRedirect(Route::_('index.php?option=com_breezingformsng&view=' . self::ITEM_VIEWS[$view], false));

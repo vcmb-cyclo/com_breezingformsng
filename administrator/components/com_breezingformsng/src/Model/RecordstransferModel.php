@@ -54,6 +54,7 @@ class RecordstransferModel extends BaseDatabaseModel
      */
     public function getRecords(array $ids): array
     {
+        (new \Vcmb\Component\BreezingformsNG\Administrator\Service\RecordAccess($this->getDatabase(), $this->getCurrentUser()))->check($ids, \Vcmb\Component\BreezingformsNG\Site\Service\Security\FormAccess::EXPORTRECORDS);
         $ids = array_values(array_unique(array_filter(array_map('intval', $ids))));
 
         if ($ids === []) {
@@ -120,6 +121,7 @@ class RecordstransferModel extends BaseDatabaseModel
      */
     public function getRecordValues(int $recordId, int $formId, string $recordName): array
     {
+        (new \Vcmb\Component\BreezingformsNG\Administrator\Service\RecordAccess($this->getDatabase(), $this->getCurrentUser()))->check([$recordId], \Vcmb\Component\BreezingformsNG\Site\Service\Security\FormAccess::EXPORTRECORDS);
         return (new RecordTransfer($this->getDatabase(), $this->getRecordModel()))
             ->valuesOfRecord($recordId, $formId, $recordName);
     }
@@ -147,6 +149,7 @@ class RecordstransferModel extends BaseDatabaseModel
      */
     public function getSourceElements(int $formId, array $recordIds): array
     {
+        (new \Vcmb\Component\BreezingformsNG\Administrator\Service\RecordAccess($this->getDatabase(), $this->getCurrentUser()))->check($recordIds, \Vcmb\Component\BreezingformsNG\Site\Service\Security\FormAccess::EXPORTRECORDS);
         if ($this->formExists($formId)) {
             return $this->getElements($formId);
         }

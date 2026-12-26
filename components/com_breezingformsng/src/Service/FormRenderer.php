@@ -12,6 +12,7 @@ namespace Vcmb\Component\BreezingformsNG\Site\Service;
 \defined('_JEXEC') or die;
 
 use Exception;
+use Vcmb\Component\BreezingformsNG\Site\Service\Security\FormAccess;
 use HTML_facileFormsProcessor;
 use Joomla\CMS\Application\CMSApplication;
 use Joomla\CMS\Cache\CacheControllerFactoryInterface;
@@ -59,30 +60,30 @@ final class FormRenderer
         $plg_editable = self::intValue($context['plg_editable'] ?? 0);
         $plg_editable_override = self::intValue($context['plg_editable_override'] ?? 0);
 
-// declare local vars
-// (1) only used in component space and not plain form)
-$plainform = 0;  // running as plain form by index.php?tmpl=component
-$formid = null;  // form id number
-$formname = null;  // form name
-$task = 'view'; // either 'view' or 'submit'
-$page = 1;  // page to display
-$inframe = 0;  // run in iframe
-$border = 0;  // show a border around the form (1)
-$align = 1;  // 0-left 1-center 2-right (1)
-$left = 0;  // left margin in px (1)
-$top = 0;  // top margin in px (1)
-$suffix = '';  // CSS class suffix
-$parprv = '';  // private parameters
-$runmode = $previewFormId === null ? _FF_RUNMODE_FRONTEND : _FF_RUNMODE_PREVIEW;
-$pagetitle = true;  // set page title
-$editable = 0;
-$editable_override = 0;
-$menu_item_title = '';
-$menu_item_show_page_heading = 0;
-$menu_item_page_heading = '';
-$menu_item_meta_description = '';
-$menu_item_meta_keywords = '';
-$menu_item_robots = '';
+        // declare local vars
+        // (1) only used in component space and not plain form)
+        $plainform = 0;  // running as plain form by index.php?tmpl=component
+        $formid = null;  // form id number
+        $formname = null;  // form name
+        $task = 'view'; // either 'view' or 'submit'
+        $page = 1;  // page to display
+        $inframe = 0;  // run in iframe
+        $border = 0;  // show a border around the form (1)
+        $align = 1;  // 0-left 1-center 2-right (1)
+        $left = 0;  // left margin in px (1)
+        $top = 0;  // top margin in px (1)
+        $suffix = '';  // CSS class suffix
+        $parprv = '';  // private parameters
+        $runmode = $previewFormId === null ? _FF_RUNMODE_FRONTEND : _FF_RUNMODE_PREVIEW;
+        $pagetitle = true;  // set page title
+        $editable = 0;
+        $editable_override = 0;
+        $menu_item_title = '';
+        $menu_item_show_page_heading = 0;
+        $menu_item_page_heading = '';
+        $menu_item_meta_description = '';
+        $menu_item_meta_keywords = '';
+        $menu_item_robots = '';
 
 // check for plain form
 
@@ -228,7 +229,7 @@ $ff_request = array();
     $page = max(1, $page);
 
     // load form
-    $ok = true;
+    $form = null;
     if (is_numeric($formid)) {
         $formIdInt = (int) $formid;
         $query = $this->database->createQuery()
@@ -242,7 +243,6 @@ $ff_request = array();
         $forms = $this->loadFormRows();
         if (count($forms) < 1) {
             echo '[Form ' . intval($formid) . ' not found!]';
-            $ok = false;
         } else
             $form = $forms[0];
     } else
@@ -258,7 +258,6 @@ $ff_request = array();
             $forms = $this->loadFormRows();
             if (count($forms) < 1) {
                 echo '[Form ' . htmlentities(self::stringValue($formname), ENT_QUOTES, 'UTF-8') . ' not found!]';
-                $ok = false;
             } else
                 $form = $forms[0];
         } else {
@@ -269,10 +268,14 @@ $ff_request = array();
                 echo '[No form id or name provided!]';
             }
 
-            $ok = false;
         } // if
 
-    if ($ok) {
+    if ($form !== null) {
+        if ($previewFormId === null) {
+            $access = new FormAccess($this->database);
+            $access->assertCanOpen((object) $form, $this->application->getIdentity());
+            \Vcmb\Component\BreezingformsNG\Site\Service\Security\FrontendMode::check($this->application, $access, (object) $form, (string) ($context['embedded'] ?? ''));
+        }
 
         $session = $this->application->getSession();
         $contentId = $this->application->getInput()->getInt('ff_contentid', 0);
@@ -373,6 +376,10 @@ $ff_request = array();
                 . '&amp;format=html'
                 . '&amp;tmpl=component'
                 . '&amp;ff_frame=1';
+            $contextToken = \Vcmb\Component\BreezingformsNG\Site\Service\Security\FrontendMode::token((int) $form['id']);
+            if ($contextToken !== '') {
+                $url .= '&amp;bfng_context=' . $contextToken;
+            }
             if ($page != 1)
                 $url .= '&amp;ff_page=' . htmlentities((string) $page, ENT_QUOTES, 'UTF-8');
             if ($border)

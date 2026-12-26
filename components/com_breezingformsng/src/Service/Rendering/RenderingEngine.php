@@ -820,6 +820,10 @@ final class RenderingEngine
         $context = $this->buildFormContext();
         $routing = $this->hiddenFormFieldsBuilder()->routing($input->getString('return', ''), $input->getString('tmpl', ''), nl());
         $technical = $this->buildContentBuilderTechnicalFields();
+        $contextToken = \Vcmb\Component\BreezingformsNG\Site\Service\Security\FrontendMode::token((int) $this->processor->form);
+        if (!$preview && $contextToken !== '') {
+            $technical .= '<input type="hidden" name="bfng_context" value="' . $contextToken . '">';
+        }
         if (!$preview) {
             $antiSpam = AntiSpamPolicy::fromProperties($rootMdata);
             if ($antiSpam->needsTicket() || $antiSpam->honeypot || $antiSpam->hasRateLimit()) {

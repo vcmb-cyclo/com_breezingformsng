@@ -206,7 +206,7 @@ The **Options** tab shows only for the form item, and only for a form that has b
 
 It contains its own tabs:
 
-- **General**: Version Note, Package, Published, Width, CSS Class, Height, **Save to database**.
+- **General** includes the version note, category, package, publication, dimensions, CSS class and database storage. Use **Sidebar** to hide the tree when working with many groups. Expand **Permissions** below the access settings to see Joomla’s calculated permissions. See [Form access and spam controls](05-form-access.md) or [the French guide](05-form-access.fr.md).
 - **Email Notifications**, with two sub-tabs:
   - **Administrator Notification**: Admin Email Notification, Admin Email Address(es), Custom Mail Subject, Alt. Mail From, Alt. From Name, Report, Attachment, and an e-mail body with a preview of the default mail. Tick **Send as HTML** to write an HTML body. Click a field name to insert it.
   - **User Confirmation**: User Email Notification, User Mail Subject, Alt. Mail From (User), Alt. From Name (User), and its own e-mail body.

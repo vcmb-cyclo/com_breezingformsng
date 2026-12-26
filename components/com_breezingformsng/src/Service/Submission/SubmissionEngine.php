@@ -343,6 +343,9 @@ final class SubmissionEngine
                 if (!in_array($row->name, $names)) {
                     switch ($row->type) {
                         case 'File Upload':
+                            if (!$this->processor->mayUpload) {
+                                break;
+                            }
                             // CONTENTBUILDER
                             if (
                                 $cbResult !== null
@@ -1233,6 +1236,24 @@ final class SubmissionEngine
      */
     public function submit()
     {
+        if ($this->processor->runmode !== _FF_RUNMODE_PREVIEW) {
+            $access = new \Vcmb\Component\BreezingformsNG\Site\Service\Security\FormAccess($this->processor->database);
+            $formRow = $this->processor->formrow;
+            $access->assertCanOpen($formRow, $this->processor->app->getIdentity());
+            if (
+                \Vcmb\Component\BreezingformsNG\Site\Service\Security\FrontendMode::token((int) $formRow->id) === ''
+                && \Vcmb\Component\BreezingformsNG\Site\Service\Security\FrontendMode::resolve($formRow->bf_mode, $access->categories((int) $formRow->catid)) !== 'direct'
+            ) {
+                throw new \Joomla\CMS\Access\Exception\NotAllowed(Text::_('JERROR_ALERTNOAUTHOR'), 403);
+            }
+            $input = $this->processor->app->getInput();
+            if (
+                (!$this->processor->mayPay && $input->getString('ff_payment_method', '') !== '')
+                || (!$this->processor->mayUpload && $input->files->getArray() !== [])
+            ) {
+                throw new \Joomla\CMS\Access\Exception\NotAllowed(Text::_('JERROR_ALERTNOAUTHOR'), 403);
+            }
+        }
         global $ff_config, $ff_comsite, $ff_mossite, $ff_otherparams;
 
         if (trim((string) $this->processor->formrow->template_code_processed) !== 'QuickMode') {
@@ -1303,6 +1324,19 @@ final class SubmissionEngine
                 $input->getString('bfng_antispam_website', ''),
                 $antiSpam
             );
+
+            $app = $this->processor->app;
+            if ($antiSpamRefusal !== null || ($antiSpam->hasRateLimit() && ($app->getIdentity()->guest ?? true))) {
+                $antiSpamRefusal = (new \Vcmb\Component\BreezingformsNG\Site\Service\Security\AntiSpam\SpamCounters(
+                    $this->processor->database
+                ))->filter(
+                    (int) $this->processor->form,
+                    $antiSpam->maxSubmissions,
+                    $input->server->getString('REMOTE_ADDR', ''),
+                    (string) $app->get('secret'),
+                    $antiSpamRefusal
+                );
+            }
 
             if ($antiSpamRefusal !== null) {
                 echo '<div class="alert alert-warning" role="alert" data-bfng-refusal>'
