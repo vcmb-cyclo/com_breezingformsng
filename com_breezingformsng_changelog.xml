@@ -5,7 +5,7 @@
         <type>component</type>
         <version>6.1.6-RC3</version>
         <addition>
-            <item>Save &amp; Close under Save on the response, script, piece, integration rule and form editor screens.</item>
+            <item>Save and Close under Save on the response, script, piece, integration rule and form editor screens.</item>
         </addition>
         <change>
             <item>The installation summary no longer has an Open forms button, and its buttons share one size.</item>

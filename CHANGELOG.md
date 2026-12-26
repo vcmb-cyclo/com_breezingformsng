@@ -6,7 +6,7 @@ Historical GitHub prerelease notes: [6.1.0 RCs](docs/release-archive/6.1.0-RC.md
 
 ### Added
 
-- Save & Close under Save on the response, script, piece, integration rule and form editor screens.
+- Save and Close under Save on the response, script, piece, integration rule and form editor screens.
 
 ### Changed
 
