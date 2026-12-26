@@ -139,7 +139,7 @@ final class ExportEngine
         }
 
         $names = array();
-        if ($this->savedRows() !== []) {
+        if (count($this->processor->savedata ?? [])) {
             $cbData = array();
 
             // CONTENTBUILDER file deletion/upgrade
@@ -198,23 +198,19 @@ final class ExportEngine
                             && is_array($_files_deleted[$_rec->recElementId])
                             && count($_files_deleted[$_rec->recElementId])
                         ) {
-                            $_i = 0;
-                            foreach ($this->savedRows() as $data) {
+                            foreach ($this->savedRows() as $_i => $data) {
                                 if ($data[_FF_DATA_ID] == $_rec->recElementId) {
                                     $_is_values = explode("\n", $_rec->recValue);
                                     $_j = 0;
                                     foreach ($_is_values as $_is_value) {
                                         if (!in_array($_j, $_files_deleted[$_rec->recElementId])) {
-                                            $this->processor->savedata[$_i][_FF_DATA_VALUE] .= $_is_value . "\n";
+                                            $data[_FF_DATA_VALUE] .= $_is_value . "\n";
                                         }
                                         $_j++;
                                     }
-                                    $this->processor->savedata[$_i][_FF_DATA_VALUE] = rtrim(
-                                        $this->processor->savedata[$_i][_FF_DATA_VALUE]
-                                    );
+                                    $this->processor->savedata[$_i][_FF_DATA_VALUE] = rtrim($data[_FF_DATA_VALUE]);
                                     break;
                                 }
-                                $_i++;
                             }
                         } else {
                             $next = count($this->processor->savedata ?? []);
@@ -537,8 +533,8 @@ final class ExportEngine
         }
 
         $integrate = new IntegratorRuntime((int) $this->processor->form, $this->processor->database);
-        if ($this->savedRows() !== []) {
-            foreach ($this->savedRows() as $data) {
+        if (count($this->processor->savedata ?? [])) {
+            foreach ($this->processor->savedata ?? [] as $data) {
                 $integrate->field($data);
             }
         }
@@ -627,7 +623,7 @@ final class ExportEngine
 
             // The files of one upload element are stored as a single value.
             $uploads = [];
-            foreach ($this->savedRows() as $data) {
+            foreach ($this->processor->savedata ?? [] as $data) {
                 if ($data[_FF_DATA_TYPE] == 'File Upload') {
                     $uploads[$data[_FF_DATA_ID]] ??= '';
                     $uploads[$data[_FF_DATA_ID]] .= $data[_FF_DATA_VALUE] . "\n";
@@ -635,7 +631,7 @@ final class ExportEngine
             }
 
             $storedUploads = [];
-            foreach ($this->savedRows() as $data) {
+            foreach ($this->processor->savedata ?? [] as $data) {
                 if (isset($storedUploads[$data[_FF_DATA_ID]])) {
                     continue;
                 }
