@@ -2,6 +2,21 @@
 
 Historical GitHub prerelease notes: [6.1.0 RCs](docs/release-archive/6.1.0-RC.md) and [6.1.1 RCs](docs/release-archive/6.1.1-RC.md). The Git tags remain available for code comparisons.
 
+## 6.1.6-RC3
+
+### Added
+
+- Save & Close under Save on the response, script, piece, integration rule and form editor screens.
+
+### Changed
+
+- The installation summary no longer has an Open forms button, and its buttons share one size.
+
+### Fixed
+
+- The Joomla sidebar stays open when you click a category count.
+- New forms, scripts and pieces go to a published category when Uncategorised is unpublished.
+
 ## 6.1.6-RC2
 
 ### Added
