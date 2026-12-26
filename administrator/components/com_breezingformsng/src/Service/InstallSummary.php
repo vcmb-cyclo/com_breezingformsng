@@ -110,8 +110,10 @@ final class InstallSummary
         }
 
         // The message area of the installer colours its links: the buttons keep their own text colour.
+        // It also puts an icon before an external link, which makes that button taller: one height for all.
         $button = static fn (string $url, string $label, string $class, bool $external): string =>
-            '<a class="btn text-white text-decoration-none ' . $class . '" href="' . $escape($url) . '"'
+            '<a class="btn text-white text-decoration-none d-inline-flex align-items-center ' . $class
+            . '" style="height:2rem" href="' . $escape($url) . '"'
             . ($external ? ' target="_blank" rel="noopener noreferrer"' : '') . '>' . $label . '</a>';
 
         return $html
