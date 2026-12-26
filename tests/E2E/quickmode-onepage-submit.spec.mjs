@@ -86,7 +86,7 @@ async function createForm(page, { thankYou = false, file = false, minFillSeconds
     }
 
     const reloaded = page.waitForEvent('load', { timeout: 45000 });
-    await page.locator('#toolbar-apply').click();
+    await page.locator('joomla-toolbar-button[task="save"] button').click();
     await reloaded;
     await page.waitForFunction(() => window.BFQMApp?.selectedTreeElement);
     const formId = Number(new URL(page.url()).searchParams.get('form'));

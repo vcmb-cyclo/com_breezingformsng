@@ -142,7 +142,7 @@ test('the HTML editor keeps Save visible and the page introduction has room for 
     }
 
     await page.setViewportSize({ width: 1280, height: 600 });
-    await Promise.all([page.waitForEvent('load', { timeout: 30000 }), page.locator('#toolbar-apply').click()]);
+    await Promise.all([page.waitForEvent('load', { timeout: 30000 }), page.locator('joomla-toolbar-button[task="save"] button').click()]);
     await ready();
     await page.locator('#bfQuickModePage1 > a').click();
     await expect(page.locator('#bfPageTitle')).toHaveValue('Introduction de la page');

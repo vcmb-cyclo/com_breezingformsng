@@ -94,7 +94,7 @@ for (const rendering of ['classic', 'bootstrap', 'onepage']) {
         }
 
         const reloaded = page.waitForEvent('load', { timeout: 45000 });
-        await page.locator('#toolbar-apply').click();
+        await page.locator('joomla-toolbar-button[task="save"] button').click();
         await reloaded;
         await ready(page);
         const formId = Number(new URL(page.url()).searchParams.get('form'));

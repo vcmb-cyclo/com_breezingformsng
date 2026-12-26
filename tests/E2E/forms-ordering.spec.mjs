@@ -17,7 +17,7 @@ test('ordering moves adjacent forms across packages and survives reload', async 
         await page.fill('#bfFormName', `${prefix}_${index}`);
         await page.locator('#bfNewPageButton').click();
         const reload = page.waitForEvent('load', { timeout: 45000 });
-        await page.locator('#toolbar-apply').click();
+        await page.locator('joomla-toolbar-button[task="save"] button').click();
         await reload;
         const id = Number(new URL(page.url()).searchParams.get('form'));
         expect(id).toBeGreaterThan(0);
