@@ -80,9 +80,6 @@ $modifiedAudit = $modifiedBy !== ''
           <strong><?php echo Text::_('COM_BREEZINGFORMSNG_TEST_PHP_PIECE_ID'); ?>:</strong> <?php echo (int) $row->id; ?>
         </div>
         <div class="col-sm-6 col-md-4">
-          <strong><?php echo Text::_('COM_BREEZINGFORMSNG_SCRIPTS_PACKAGE'); ?>:</strong> <?php echo htmlspecialchars($row->package, ENT_QUOTES); ?>
-        </div>
-        <div class="col-sm-6 col-md-4">
           <strong><?php echo Text::_('COM_BREEZINGFORMSNG_TEST_FUNCTION'); ?>:</strong> <?php echo htmlspecialchars($functionName, ENT_QUOTES); ?>
         </div>
       </div>
