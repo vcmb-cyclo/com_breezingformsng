@@ -56,7 +56,7 @@ test('a hidden element runs Page Entry on the first visible page of an open form
     await page.locator('#bfValidityCloseDate').fill('2099-01-01');
     await page.locator('[data-bfng-validity-page="before"]').selectOption('1');
     await page.locator('[data-bfng-validity-page="after"]').selectOption('2');
-    await Promise.all([page.waitForEvent('load', { timeout: 45000 }), page.locator('#toolbar-apply').click()]);
+    await Promise.all([page.waitForEvent('load', { timeout: 45000 }), page.locator('joomla-toolbar-button[task="save"] button').click()]);
     await ready();
     const formId = new URL(page.url()).searchParams.get('form');
     expect(Number(formId)).toBeGreaterThan(0);

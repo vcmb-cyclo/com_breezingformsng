@@ -3,6 +3,21 @@
     <changelog>
         <element>com_breezingformsng</element>
         <type>component</type>
+        <version>6.1.6-RC3</version>
+        <addition>
+            <item>Save &amp; Close under Save on the response, script, piece, integration rule and form editor screens.</item>
+        </addition>
+        <change>
+            <item>The installation summary no longer has an Open forms button, and its buttons share one size.</item>
+        </change>
+        <fix>
+            <item>The Joomla sidebar stays open when you click a category count.</item>
+            <item>New forms, scripts and pieces go to a published category when Uncategorised is unpublished.</item>
+        </fix>
+    </changelog>
+    <changelog>
+        <element>com_breezingformsng</element>
+        <type>component</type>
         <version>6.1.6-RC2</version>
         <addition>
             <item>Choose whether a form accepts direct links, requires an authorised menu item, allows integrations or inherits its category setting.</item>

@@ -17,6 +17,7 @@ use Joomla\CMS\Editor\Editor;
 use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\HTML\Helpers\Bootstrap;
 use Joomla\CMS\Uri\Uri;
+use Joomla\CMS\Toolbar\Toolbar;
 use Joomla\CMS\Toolbar\ToolbarHelper;
 use Joomla\CMS\Component\ComponentHelper;
 use Joomla\CMS\Language\LanguageHelper;
@@ -263,7 +264,14 @@ final class QuickmodeHtml
         ?>
 
         <div style="float:left; margin-right: 3px;">
-            <?php ToolbarHelper::apply('save', 'JTOOLBAR_APPLY'); ?>
+            <?php
+            /** @var \Joomla\CMS\Document\HtmlDocument $document */
+            $saveGroup = $document->getToolbar()?->dropdownButton('save-group');
+            $saveGroup?->configure(static function (Toolbar $childBar): void {
+                $childBar->apply('save', 'JTOOLBAR_APPLY');
+                $childBar->save('save_close');
+            });
+            ?>
             <?php
             if ($formId != 0) {
                 if (FormVersioning::isEnabled()) {

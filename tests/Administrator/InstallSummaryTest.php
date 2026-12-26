@@ -74,10 +74,10 @@ final class InstallSummaryTest extends TestCase
         self::assertStringContainsString('Fixed &lt;script&gt;.', $html);
         self::assertStringContainsString('INSTALL_SUMMARY_SAMPLES<', $html);
         self::assertStringContainsString('view=packages"', $html);
-        self::assertStringContainsString('view=forms"', $html);
+        self::assertStringNotContainsString('view=forms"', $html);
         self::assertSame(2, substr_count($html, 'rel="noopener noreferrer"'));
         // Readable in the message area of the installer, which colours its links.
-        self::assertSame(4, substr_count($html, '<a class="btn text-white '));
+        self::assertSame(3, substr_count($html, '<a class="btn text-white '));
         self::assertSame(substr_count($html, '<div'), substr_count($html, '</div>'));
     }
 
@@ -126,7 +126,7 @@ final class InstallSummaryTest extends TestCase
 
         $keys = [
             'EXTENSIONS', 'ENABLED', 'DISABLED', 'NEWS', 'SECURITY', 'ADDITION', 'CHANGE', 'FIX', 'SAMPLES',
-            'SAMPLES_BUTTON', 'FORMS_BUTTON', 'SITE_BUTTON', 'SUPPORT_BUTTON', 'MODULE', 'UNAVAILABLE',
+            'SAMPLES_BUTTON', 'SITE_BUTTON', 'SUPPORT_BUTTON', 'MODULE', 'UNAVAILABLE',
         ];
 
         foreach ($keys as $key) {

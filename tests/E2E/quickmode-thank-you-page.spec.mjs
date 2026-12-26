@@ -11,7 +11,7 @@ test('the labelled thank-you page choice and disabled state survive saving and r
     const save = async () => {
         await Promise.all([
             page.waitForEvent('load', { timeout: 45000 }),
-            page.locator('#toolbar-apply').click(),
+            page.locator('joomla-toolbar-button[task="save"] button').click(),
         ]);
         await ready();
         await root();

@@ -72,7 +72,7 @@ test.describe('security, as the site really answers', () => {
         await selectNode('section');
 
         const reloaded = page.waitForEvent('load', { timeout: 45000 });
-        await page.locator('#toolbar-apply').click();
+        await page.locator('joomla-toolbar-button[task="save"] button').click();
         await reloaded;
         await page.waitForFunction(() => window.BFQMApp && window.BFQMApp.selectedTreeElement);
 
@@ -224,7 +224,7 @@ test.describe('security, as the site really answers', () => {
             const response = admin.waitForResponse((answer) => answer.request().method() === 'POST'
                 && answer.request().postData()?.includes('task=quickmode.doAjaxSave')
                 && answer.status() === 409);
-            await admin.locator('#toolbar-apply').click();
+            await admin.locator('joomla-toolbar-button[task="save"] button').click();
             await response;
 
             const current = dbJson('form', formId);
