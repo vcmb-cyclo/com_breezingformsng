@@ -13,7 +13,7 @@ async function select(page, id) {
 }
 
 async function save(page) {
-    await Promise.all([page.waitForEvent('load'), page.locator('#toolbar-apply').click()]);
+    await Promise.all([page.waitForEvent('load'), page.locator('joomla-toolbar-button[task="save"] button').click()]);
     await ready(page);
 }
 

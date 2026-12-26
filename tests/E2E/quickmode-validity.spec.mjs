@@ -22,7 +22,7 @@ function ready(page) {
 
 async function save(page) {
     const reload = page.waitForEvent('load', { timeout: 45000 });
-    await page.locator('#toolbar-apply button').click();
+    await page.locator('joomla-toolbar-button[task="save"] button').click();
     await reload;
     await ready(page);
 }

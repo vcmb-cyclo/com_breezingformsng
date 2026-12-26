@@ -31,26 +31,30 @@ final class FormCategory
     }
 
     /**
-     * The requested category when it is one of the list, else the default
-     * one; 0 when the site has none.
+     * The requested category when it is one of the list, else a published one,
+     * Uncategorised first (the site refuses a form whose category is unpublished
+     * or missing); 0 when the site has none.
      */
     public function resolve(int $catid): int
     {
         $extension = $this->extension;
         $fallback = 'uncategorised';
-        $query = $this->db->createQuery()
-            ->select($this->db->quoteName('id'))
-            ->from($this->db->quoteName('#__categories'))
-            ->where($this->db->quoteName('extension') . ' = :extension')
-            ->where(
-                '(' . $this->db->quoteName('id') . ' = :catid OR '
-                . $this->db->quoteName('alias') . ' = :fallback)'
-            )
+        $db = $this->db;
+        $order = 'CASE WHEN ' . $db->quoteName('id') . ' = :requested THEN 0 WHEN '
+            . $db->quoteName('alias') . ' = :fallback THEN 1 ELSE 2 END';
+        $query = $db->createQuery()
+            ->select($db->quoteName('id'))
+            ->from($db->quoteName('#__categories'))
+            ->where($db->quoteName('extension') . ' = :extension')
+            ->where('(' . $db->quoteName('id') . ' = :catid OR ' . $db->quoteName('published') . ' = 1)')
+            ->order($order)
+            ->order($db->quoteName('lft'))
             ->bind(':extension', $extension)
             ->bind(':catid', $catid, ParameterType::INTEGER)
+            ->bind(':requested', $catid, ParameterType::INTEGER)
             ->bind(':fallback', $fallback);
-        $found = array_map('intval', $this->db->setQuery($query)->loadColumn() ?: []);
+        $found = array_map('intval', $db->setQuery($query)->loadColumn() ?: []);
 
-        return \in_array($catid, $found, true) ? $catid : ($found[0] ?? 0);
+        return $found[0] ?? 0;
     }
 }

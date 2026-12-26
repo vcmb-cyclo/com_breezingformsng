@@ -116,11 +116,10 @@ final class InstallSummary
 
         return $html
             . '<div class="alert alert-info mt-4"><p class="mb-2">' . $t('SAMPLES') . '</p>'
-            . $button($links['samples'], $t('SAMPLES_BUTTON'), 'btn-primary', false) . '</div>'
+            . $button($links['samples'], $t('SAMPLES_BUTTON'), 'btn-primary btn-sm', false) . '</div>'
             . '<div class="d-flex flex-wrap gap-2">'
-            . $button($links['forms'], $t('FORMS_BUTTON'), 'btn-primary btn-lg', false)
-            . $button($links['site'], $t('SITE_BUTTON'), 'btn-secondary', true)
-            . $button($links['support'], $t('SUPPORT_BUTTON'), 'btn-secondary', true)
+            . $button($links['site'], $t('SITE_BUTTON'), 'btn-secondary btn-sm', true)
+            . $button($links['support'], $t('SUPPORT_BUTTON'), 'btn-secondary btn-sm', true)
             . '</div></div></div></div></div>';
     }
 }

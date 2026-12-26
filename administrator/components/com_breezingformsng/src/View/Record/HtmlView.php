@@ -24,6 +24,7 @@ use Joomla\CMS\Language\Text;
 use Joomla\CMS\MVC\Factory\MVCFactoryServiceInterface;
 use Joomla\CMS\Pagination\Pagination;
 use Joomla\CMS\Session\Session;
+use Joomla\CMS\Toolbar\Toolbar;
 use Joomla\CMS\Toolbar\Button\DropdownButton;
 use Vcmb\Component\BreezingformsNG\Administrator\Helper\HelpButton;
 use Vcmb\Component\BreezingformsNG\Administrator\Helper\UnsavedChanges;
@@ -138,7 +139,11 @@ class HtmlView extends BaseHtmlView
         $user = $this->getCurrentUser();
 
         if ($user->authorise('core.edit', 'com_breezingformsng')) {
-            $toolbar->apply('record.apply');
+            $saveGroup = $toolbar->dropdownButton('save-group');
+            $saveGroup->configure(static function (Toolbar $childBar): void {
+                $childBar->apply('record.apply');
+                $childBar->save('record.save');
+            });
         }
 
         $recordAccess = new \Vcmb\Component\BreezingformsNG\Administrator\Service\RecordAccess(

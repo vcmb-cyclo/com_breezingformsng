@@ -5,7 +5,7 @@ import { expect, test } from '@playwright/test';
 const ADMIN = 'administrator/index.php';
 const ready = page => page.waitForFunction(() => window.BFQMApp?.selectedTreeElement);
 async function save(page) {
-    await Promise.all([page.waitForEvent('load'), page.locator('#toolbar-apply').click()]);
+    await Promise.all([page.waitForEvent('load'), page.locator('joomla-toolbar-button[task="save"] button').click()]);
     await ready(page);
 }
 async function chooseType(page, type) {
