@@ -593,6 +593,8 @@ final class OnePageRendererCharacterizationTest extends TestCase
     private function makeRenderer(): OnePageRenderer
     {
         $processor = (new ReflectionClass(HTML_facileFormsProcessor::class))->newInstanceWithoutConstructor();
+        $processor->mayUpload = true;
+        $processor->mayPay = true;
         $processor->rowcount = 0;
         $processor->rows = [];
         $processor->app = new CMSApplication();

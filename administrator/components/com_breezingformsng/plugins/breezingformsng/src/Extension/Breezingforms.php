@@ -26,6 +26,8 @@ use Joomla\CMS\Uri\Uri;
 use Joomla\Database\DatabaseAwareTrait;
 use Joomla\Event\SubscriberInterface;
 use RuntimeException;
+use Vcmb\Component\BreezingformsNG\Site\Service\Security\FrontendMode;
+use Vcmb\Component\BreezingformsNG\Site\Service\Security\FormAccess;
 use Vcmb\Component\BreezingformsNG\Administrator\Service\Categories\CategoryFiler;
 
 final class Breezingforms extends CMSPlugin implements SubscriberInterface
@@ -164,6 +166,10 @@ final class Breezingforms extends CMSPlugin implements SubscriberInterface
                     ['defer' => true]
                 );
             }
+            $access = new FormAccess($database);
+            $access->assertCanOpen($form, $app->getIdentity());
+            FrontendMode::check($app, $access, $form, 'id:' . (int) $form->id);
+            $values['bfng_context'] = FrontendMode::token((int) $form->id);
             $values['ff_frame'] = 1;
             $values['ff_task'] = 'view';
             $values['option'] = 'com_breezingformsng';

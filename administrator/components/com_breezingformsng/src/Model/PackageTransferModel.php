@@ -11,6 +11,8 @@ namespace Vcmb\Component\BreezingformsNG\Administrator\Model;
 
 use Vcmb\Component\BreezingformsNG\Administrator\Service\Categories\CategoryFiler;
 use Joomla\CMS\Date\Date;
+use Joomla\CMS\Access\Exception\NotAllowed;
+use Vcmb\Component\BreezingformsNG\Administrator\Service\FormAccessPackage;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Log\Log;
 use Joomla\CMS\MVC\Model\BaseDatabaseModel;
@@ -29,6 +31,27 @@ final class PackageTransferModel extends BaseDatabaseModel
 {
     /** Whether the import may write the code of the package: set by each import and comparison. */
     private bool $mayWriteCode = false;
+    private ?FormAccessPackage $formAccessPackage = null;
+
+    private function accessPackage(): FormAccessPackage
+    {
+        return $this->formAccessPackage ??= new FormAccessPackage($this->getDatabase());
+    }
+
+    /**
+     * @param array<string, mixed> $row
+     * @return array<string, mixed>
+     */
+    private function portableRow(string $table, array $row): array
+    {
+        $data = $this->without($row, ['catid']);
+        if ($table === '#__facileforms_forms') {
+            unset($data['access'], $data['bf_mode'], $data['acl_rules']);
+            $data[FormAccessPackage::FIELD] = $this->accessPackage()->export($row);
+        }
+
+        return $data;
+    }
 
     /** Value of the "New package" choice of the export list: reserved, never a package identifier. */
     public const NEW_PACKAGE_CHOICE = '__new__';
@@ -515,6 +538,17 @@ final class PackageTransferModel extends BaseDatabaseModel
 
         if ($selection !== null) {
             $payload = $this->selectFromPayload($payload, $selection);
+        }
+
+        foreach ($payload['forms'] ?? [] as $form) {
+            $policy = $form['data'][FormAccessPackage::FIELD] ?? null;
+            if (
+                $policy !== null && (!is_string($policy)
+                || (!FormAccessPackage::isPublic($policy)
+                    && !$this->getCurrentUser()->authorise('core.admin', 'com_breezingformsng')))
+            ) {
+                throw new NotAllowed(Text::_('COM_BREEZINGFORMSNG_PACKAGE_ACCESS_UNRESOLVED'), 403);
+            }
         }
 
         // Templates and Integrator rules are PHP code: without the permission to
@@ -1611,7 +1645,7 @@ final class PackageTransferModel extends BaseDatabaseModel
 
         // Category ids belong to one site: they never travel in a package file.
         return array_map(
-            fn(array $row): array => $this->without($row, ['catid']),
+            fn(array $row): array => $this->portableRow($table, $row),
             $this->assocRows($db->setQuery($query)->loadAssocList())
         );
     }
@@ -1832,6 +1866,7 @@ final class PackageTransferModel extends BaseDatabaseModel
                 $query = $db->createQuery()->delete($db->quoteName('#__facileforms_elements'))->where($db->quoteName('form') . ' = ' . $id);
                 $db->setQuery($query)->execute();
             } else {
+                $data['catid'] ??= (new \Vcmb\Component\BreezingformsNG\Administrator\Service\Categories\FormCategory($db))->resolve(0);
                 $object = (object) $data;
                 $db->insertObject('#__facileforms_forms', $object, 'id');
                 $id = (int) $db->insertid();
@@ -2049,8 +2084,19 @@ final class PackageTransferModel extends BaseDatabaseModel
     private function prepareFormData(array $source, string $package, array $scriptIds, array $pieceIds): array
     {
         // The version number belongs to the form of this site, not to the package.
-        $data = $this->only($source, $this->tableColumns('#__facileforms_forms'), ['id', 'catid', 'created', 'created_by', 'modified', 'modified_by', 'version']);
+        $data = $this->only($source, $this->tableColumns('#__facileforms_forms'), ['id', 'catid', 'access', 'bf_mode', 'acl_rules', 'created', 'created_by', 'modified', 'modified_by', 'version']);
         $data['package'] = $package;
+        if (isset($source[FormAccessPackage::FIELD])) {
+            if (!is_string($source[FormAccessPackage::FIELD])) {
+                throw new InvalidPackageException();
+            }
+            $access = $this->accessPackage()->import($source[FormAccessPackage::FIELD]);
+            // A delegated importer cannot change the permissions of an existing form.
+            if (!$this->getCurrentUser()->authorise('core.admin', 'com_breezingformsng')) {
+                unset($access['access'], $access['bf_mode'], $access['acl_rules'], $access['catid']);
+            }
+            $data = array_replace($data, $access);
+        }
         // Without the permission to write code, the form keeps the code it has, or none when it is new.
         if (!$this->mayWriteCode) {
             foreach (FormCodeGuard::CODE_COLUMNS as $column) {
@@ -2145,7 +2191,7 @@ final class PackageTransferModel extends BaseDatabaseModel
 
         // Category ids belong to one site: they never travel in a package file.
         return array_map(
-            fn(array $row): array => $this->without($row, ['catid']),
+            fn(array $row): array => $this->portableRow($table, $row),
             $this->assocRows($db->setQuery($query)->loadAssocList())
         );
     }
@@ -2782,7 +2828,7 @@ final class PackageTransferModel extends BaseDatabaseModel
             return $values;
         };
         $db = $this->getDatabase();
-        $kept = ['id', 'form', 'package', 'catid', 'checked_out', 'checked_out_time', 'created', 'created_by', 'modified', 'modified_by', 'version', 'ordering'];
+        $kept = ['id', 'form', 'package', 'catid', 'access', 'bf_mode', 'acl_rules', 'checked_out', 'checked_out_time', 'created', 'created_by', 'modified', 'modified_by', 'version', 'ordering'];
         $formBlanks = $blanks($db->getTableColumns('#__facileforms_forms'), $kept);
         $elementBlanks = $blanks($db->getTableColumns('#__facileforms_elements'), $kept);
         $menuBlanks = $blanks($db->getTableColumns('#__facileforms_compmenus'), [...$kept, 'parent']);

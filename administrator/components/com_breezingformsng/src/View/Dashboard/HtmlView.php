@@ -73,6 +73,8 @@ class HtmlView extends BaseHtmlView
     public bool $canCreate = false;
 
     /** Who may use the maintenance, package and information tools of the dashboard. */
+    /** @var list<int> */
+    public array $spamTotals = [];
     public bool $canUseAdminTools = false;
 
     public function display($tpl = null)
@@ -182,6 +184,9 @@ class HtmlView extends BaseHtmlView
         }
 
         if ($layout === 'default' && $this->canUseAdminTools) {
+            $this->spamTotals = (new \Vcmb\Component\BreezingformsNG\Site\Service\Security\AntiSpam\SpamCounters(
+                Factory::getContainer()->get(DatabaseInterface::class)
+            ))->totals();
             $toolbar->linkButton('dashboard_extensions')
                 ->url(Route::_('index.php?option=com_breezingformsng&task=dashboard.display&view=dashboard&layout=extensions', false))
                 ->text('COM_BREEZINGFORMSNG_ABOUT_EXTENSIONS')

@@ -299,7 +299,7 @@ class RecordsController extends AdminController
     {
         $user = $this->app->getIdentity();
 
-        if ($user === null || !$user->authorise('core.edit', $this->option)) {
+        if ($user === null || !$user->authorise('core.manage', $this->option)) {
             throw new NotAllowed(Text::_('JERROR_ALERTNOAUTHOR'), 403);
         }
     }

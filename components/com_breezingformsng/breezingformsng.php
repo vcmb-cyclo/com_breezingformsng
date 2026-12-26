@@ -101,7 +101,20 @@ $ff_comsite = $runtimeContext['componentUrl'];
 $ff_otherparams = $runtimeContext['otherParameters'];
 
 // context handed over by the including application (module/plugin or MVC template)
+// The module, content plugin and CB templates include this file in their own object scope.
+/** @var object|null $this */
+$embeddingClass = isset($this) ? get_class($this) : '';
+$reference = (string) ($formReference ?? '');
 $bfEngineContext = [
+    'embedded' => match ($embeddingClass) {
+        \Vcmb\Module\BreezingformsNG\Site\Dispatcher\Dispatcher::class => 'id:' . (int) ($formId ?? 0),
+        \Vcmb\Plugin\Content\BreezingformsNG\Extension\Breezingforms::class => 'id:' . (int) ($form->id ?? 0),
+        'CB\Component\Contentbuilderng\Site\View\Edit\HtmlView',
+        'CB\Component\Contentbuilderng\Administrator\View\Edit\HtmlView' => ctype_digit($reference)
+            ? 'id:' . (int) $reference
+            : 'name:' . $reference,
+        default => '',
+    },
     'ff_applic' => $ff_applic,
     'module_id' => $xModuleId,
     'params' => $params ?? null,

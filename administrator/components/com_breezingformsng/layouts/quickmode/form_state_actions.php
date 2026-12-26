@@ -13,6 +13,12 @@ defined('_JEXEC') or die;
 use Joomla\CMS\Language\Text;
 ?>
 <div id="bfFormStateActions" class="d-flex align-items-center gap-3 ms-auto">
+    <button type="button" id="bfToggleTree" class="d-inline-flex align-items-center gap-2 border-0 bg-transparent text-body p-0" aria-controls="bfQuickModeLeft"
+            aria-expanded="true" title="<?= Text::_('JTOGGLE_HIDE_SIDEBAR'); ?>"
+            data-hide="<?= Text::_('JTOGGLE_HIDE_SIDEBAR'); ?>" data-show="<?= Text::_('JTOGGLE_SHOW_SIDEBAR'); ?>">
+        <span class="fw-semibold"><?= Text::_('JTOGGLE_SIDEBAR_LABEL'); ?></span>
+        <span class="tbody-icon" aria-hidden="true"><span class="fa-solid fa-chevron-left fa-sm text-muted"></span></span>
+    </button>
     <?php if ($formId > 0) : // A form that is not saved yet has no state to change. ?>
     <div class="d-inline-flex align-items-center gap-2">
         <span id="bfFormNotPublishedNotice" class="bfng-badge bfng-badge--unpublished" role="status"<?php echo $debugMode && !$published ? '' : ' hidden'; ?>>

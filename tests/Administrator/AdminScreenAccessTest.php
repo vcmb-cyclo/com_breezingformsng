@@ -29,6 +29,22 @@ final class AdminScreenAccessTest extends TestCase
         yield 'record' => ['Record', '', 'getItem\\(\\)'];
     }
 
+    public function testBackendAccessAloneDoesNotGrantResponseAccess(): void
+    {
+        $src = __DIR__ . '/../../administrator/components/com_breezingformsng/src/';
+        $model = file_get_contents($src . 'Model/RecordModel.php');
+        $export = file_get_contents($src . 'Model/RecordsExportModel.php');
+        $policy = file_get_contents($src . 'Service/RecordAccess.php');
+        self::assertIsString($model);
+        self::assertIsString($export);
+        self::assertIsString($policy);
+        self::assertStringContainsString('->check([$pk])', $model);
+        self::assertStringContainsString('FormAccess::DELETERECORDS', $model);
+        self::assertStringContainsString('FormAccess::EXPORTRECORDS', $export);
+        self::assertStringContainsString('->granted($asset, $rules, $this->user, FormAccess::VIEWRECORDS)', $policy);
+        self::assertStringContainsString('->granted($asset, $rules, $this->user, $action)', $policy);
+    }
+
     #[DataProvider('screens')]
     public function testTheRightIsCheckedBeforeTheDataIsRead(string $view, string $action, string $read): void
     {
@@ -37,7 +53,7 @@ final class AdminScreenAccessTest extends TestCase
         );
         self::assertIsString($source);
 
-        $right = $action === '' ? "'core\\.edit'" : '\\$action';
+        $right = $action === '' ? "'core\\.manage'" : '\\$action';
 
         self::assertMatchesRegularExpression(
             '/' . ($action === '' ? '' : $action . '.*?')

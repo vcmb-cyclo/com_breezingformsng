@@ -3,6 +3,20 @@
     <changelog>
         <element>com_breezingformsng</element>
         <type>component</type>
+        <version>6.1.6-RC2</version>
+        <addition>
+            <item>Choose whether a form accepts direct links, requires an authorised menu item, allows integrations or inherits its category setting.</item>
+            <item>Set access levels per form and review inherited permissions for uploads, payments and viewing, exporting or deleting responses. Collapse the sidebar to see more groups.</item>
+            <item>Apply hourly submission limits to guest IP addresses across sessions and review blocked submissions for the last 24 hours on the dashboard.</item>
+        </addition>
+        <security>
+            <item>Enforce category publication and access restrictions when opening forms, submitting responses and uploading form files, including embedded forms.</item>
+            <item>Preserve form access restrictions in copies and portable exports, and refuse imports when their groups, audiences or restricted categories cannot be resolved safely.</item>
+        </security>
+    </changelog>
+    <changelog>
+        <element>com_breezingformsng</element>
+        <type>component</type>
         <version>6.1.6-RC1</version>
         <addition>
             <item>Organize forms, scripts and pieces with native Joomla categories, category filters, creation shortcuts and category-based export selection.</item>
@@ -187,12 +201,12 @@
         <element>com_breezingformsng</element>
         <type>component</type>
         <version>6.1.5-RC6</version>
-        <add>
+        <addition>
             <item>Add a "Decimals" option and a "Percentage" checkbox to the Number field.</item>
             <item>Copy and paste a page or a whole form from the form tree context menu.</item>
             <item>Add a "Show names" option to the form tree.</item>
             <item>Show how many forms use a piece or a script on its edit screen.</item>
-        </add>
+        </addition>
         <change>
             <item>Show the new current element in the right panel after a deletion in the tree.</item>
             <item>Remove the arrow at form level in the tree and bring the next levels closer.</item>
@@ -246,11 +260,11 @@
         <element>com_breezingformsng</element>
         <type>component</type>
         <version>6.1.5-RC2</version>
-        <add>
+        <addition>
             <item>Add a "V" marker in the form tree for fields with a validation, next to the "S" script marker, each with a tooltip.</item>
             <item>Add an "Extended scenario choice" checkbox to the validation list: the four most common validations by default, the whole library when checked.</item>
             <item>Show the number of rules on the Validation tab.</item>
-        </add>
+        </addition>
         <change>
             <item>Show custom fields in the value picker in columns of at most 12 lines, without empty columns or split groups.</item>
             <item>Show the counts on the tabs as small blue pills and remove the icons from the editor tabs.</item>
@@ -264,9 +278,9 @@
         <element>com_breezingformsng</element>
         <type>component</type>
         <version>6.1.5-RC1</version>
-        <add>
+        <addition>
             <item>Add a Scripts tab for form elements in the form editor, with an "S" marker in the tree for fields that have a script.</item>
-        </add>
+        </addition>
         <change>
             <item>Move Scripts, Pieces and Integrator into a "Development" section of the dashboard for a lighter administrator menu.</item>
             <item>Show custom fields in the value picker on 2 or 3 columns per group.</item>

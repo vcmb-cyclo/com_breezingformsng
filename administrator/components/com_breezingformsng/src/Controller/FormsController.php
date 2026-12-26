@@ -120,6 +120,7 @@ class FormsController extends AdminController
             'id'                       => 'INT',
             'package'                  => 'STRING',
             'catid'                    => 'INT',
+            'access'                   => 'INT',
             'title'                    => 'STRING',
             'name'                     => 'STRING',
             'description'              => 'STRING',
@@ -186,6 +187,16 @@ class FormsController extends AdminController
             'dropbox_submission_enabled' => 'INT',
             'dropbox_reset_auth'       => 'INT',
         ]);
+
+        if ($input->post->exists('bf_mode')) {
+            $data['bf_mode'] = $input->post->getCmd('bf_mode');
+        }
+        if (!$input->post->exists('access')) {
+            unset($data['access']);
+        }
+        if ($input->post->exists('rules')) {
+            $data['rules'] = $input->post->get('rules', [], 'array');
+        }
 
         // Only when the screen sends them: an empty list is not an absent one.
         if ($input->post->exists('salesforce_fields')) {
