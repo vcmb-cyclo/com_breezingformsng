@@ -37,20 +37,50 @@ final class FormCategory
     public function resolve(int $catid): int
     {
         $extension = $this->extension;
-        $fallback = 'uncategorised';
         $query = $this->db->createQuery()
-            ->select($this->db->quoteName('id'))
+            ->select($this->db->quoteName(['id', 'alias', 'published']))
             ->from($this->db->quoteName('#__categories'))
             ->where($this->db->quoteName('extension') . ' = :extension')
             ->where(
                 '(' . $this->db->quoteName('id') . ' = :catid OR '
-                . $this->db->quoteName('alias') . ' = :fallback)'
+                . $this->db->quoteName('published') . ' = 1)'
             )
+            ->order($this->db->quoteName('lft'))
             ->bind(':extension', $extension)
-            ->bind(':catid', $catid, ParameterType::INTEGER)
-            ->bind(':fallback', $fallback);
-        $found = array_map('intval', $this->db->setQuery($query)->loadColumn() ?: []);
+            ->bind(':catid', $catid, ParameterType::INTEGER);
 
-        return \in_array($catid, $found, true) ? $catid : ($found[0] ?? 0);
+        return self::pick($catid, $this->db->setQuery($query)->loadAssocList() ?: []);
+    }
+
+    /**
+     * The requested category if it exists; otherwise a published one, Uncategorised
+     * first: the site refuses a form whose category is unpublished or missing.
+     *
+     * @param list<array{id: int|string, alias: string, published: int|string}> $categories in tree order
+     */
+    public static function pick(int $catid, array $categories): int
+    {
+        $first = 0;
+        $uncategorised = null;
+
+        foreach ($categories as $category) {
+            $id = (int) $category['id'];
+
+            if ($catid > 0 && $id === $catid) {
+                return $id;
+            }
+
+            if ((int) $category['published'] !== 1) {
+                continue;
+            }
+
+            if ($category['alias'] === 'uncategorised') {
+                $uncategorised ??= $id;
+            }
+
+            $first = $first ?: $id;
+        }
+
+        return $uncategorised ?? $first;
     }
 }
