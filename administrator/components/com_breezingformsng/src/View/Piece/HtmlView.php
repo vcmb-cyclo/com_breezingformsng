@@ -22,6 +22,7 @@ use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Router\Route;
 use Joomla\CMS\Session\Session;
+use Joomla\CMS\Toolbar\Toolbar;
 use Vcmb\Component\BreezingformsNG\Administrator\Helper\HelpButton;
 use Vcmb\Component\BreezingformsNG\Administrator\Helper\UnsavedChanges;
 use Vcmb\Component\BreezingformsNG\Administrator\Model\PieceModel;
@@ -194,7 +195,11 @@ class HtmlView extends BaseHtmlView
         }
 
         if ($this->canEdit) {
-            $toolbar->apply('piece.apply');
+            $saveGroup = $toolbar->dropdownButton('save-group');
+            $saveGroup->configure(static function (Toolbar $childBar): void {
+                $childBar->apply('piece.apply');
+                $childBar->save('piece.save');
+            });
         }
 
         if ($saved && $this->canEdit) {

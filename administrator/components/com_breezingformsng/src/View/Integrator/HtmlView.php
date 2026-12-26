@@ -20,6 +20,7 @@ use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\MVC\Factory\MVCFactoryServiceInterface;
 use Joomla\CMS\Session\Session;
+use Joomla\CMS\Toolbar\Toolbar;
 use Joomla\CMS\Toolbar\ToolbarHelper;
 use Joomla\CMS\Uri\Uri;
 use Joomla\CMS\Pagination\Pagination;
@@ -269,7 +270,11 @@ class HtmlView extends \Vcmb\Component\BreezingformsNG\Administrator\View\Breezi
             'cancelTask' => 'integrator.display',
             'saveTask' => 'integrator.apply',
         ]);
-        $toolbar->apply('integrator.apply');
+        $saveGroup = $toolbar->dropdownButton('save-group');
+        $saveGroup->configure(static function (Toolbar $childBar): void {
+            $childBar->apply('integrator.apply');
+            $childBar->save('integrator.save');
+        });
 
         if ($this->rule !== null && FormVersioning::isEnabled()) {
             $toolbar->versions(IntegratorVersioning::TYPE_ALIAS, $id);
