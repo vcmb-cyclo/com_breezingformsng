@@ -186,26 +186,15 @@ final class PackageTransferArchitectureTest extends TestCase
         }
     }
 
-    public function testTheFormChoosesItsPackageFromAList(): void
+    public function testTheFormGeneralTabDoesNotOfferAPackage(): void
     {
         $component = __DIR__ . '/../../administrator/components/com_breezingformsng';
         $layout = (string) file_get_contents($component . '/layouts/forms/advanced_options.php');
-        $helper = (string) file_get_contents($component . '/src/Helper/FormsAdvancedOptionsHtml.php');
 
-        self::assertStringContainsString('<select class="form-select" id="jf_package" name="package">', $layout);
-        self::assertStringNotContainsString('id="jf_package" name="package" value=', $layout);
-        self::assertStringContainsString('FormsAdvancedOptionsHtml::packageNames($package)', $layout);
-        // A form keeps a package missing from the list instead of losing it on save.
-        self::assertStringContainsString('$packages[$current] = $current;', $helper);
-        // The list shows the package title alone; the identifier stays the stored value.
-        self::assertStringContainsString('$packages[$id] = $title !== \'\' ? $title : ($name !== \'\' ? $name : $id);', $helper);
-        self::assertStringContainsString('as $packageId => $packageLabel', $layout);
-
-        foreach (['en-GB', 'fr-FR', 'de-DE', 'it-IT', 'es-ES', 'hu-HU', 'nl-NL', 'tr-TR'] as $language) {
-            $ini = (string) file_get_contents($component . '/language/' . $language . '/com_breezingformsng.ini');
-
-            self::assertMatchesRegularExpression('/^COM_BREEZINGFORMSNG_FORMS_PACKAGE_HINT="[^"]+"\\s*$/m', $ini, $language);
-        }
+        // The category files the form; a form keeps the package it already has.
+        self::assertStringContainsString('id="jf_catid"', $layout);
+        self::assertStringNotContainsString('id="jf_package"', $layout);
+        self::assertStringNotContainsString('FormsAdvancedOptionsHtml::packageNames', $layout);
     }
 
     public function testARefusedSaveShowsTheScreenAgainWithTheUserInput(): void

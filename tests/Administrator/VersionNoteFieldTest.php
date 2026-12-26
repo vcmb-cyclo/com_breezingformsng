@@ -47,7 +47,7 @@ final class VersionNoteFieldTest extends TestCase
         self::assertIsString($script);
         self::assertStringContainsString('id="jf_version_note" name="version_note" maxlength="255"', $layout);
         // The note opens the "General" tab, on a whole line.
-        self::assertLessThan(strpos($layout, 'id="jf_package"'), strpos($layout, 'id="jf_version_note"'));
+        self::assertLessThan(strpos($layout, 'id="jf_catid"'), strpos($layout, 'id="jf_version_note"'));
         self::assertStringContainsString('row mb-3 bfng-wide-row', $layout);
         self::assertStringContainsString("post->getString('version_note', '')", $controller);
         self::assertStringContainsString('->record($id, mb_substr($versionNote, 0, 255))', $controller);
