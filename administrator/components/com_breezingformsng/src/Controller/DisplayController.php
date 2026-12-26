@@ -49,6 +49,7 @@ class DisplayController extends BaseController
         // sidebar highlights an entry from the URL, so go to the forms URL to keep Components > BFNG open.
         if ($task === '' && $act === '' && $view === '' && isset($input->get('filter', [], 'array')['category_id'])) {
             $query = Uri::getInstance()->getQuery(true);
+            $query = \is_array($query) ? $query : [];
             unset($query['option'], $query['view']);
             $this->app->redirect('index.php?option=com_breezingformsng&view=forms&' . http_build_query($query));
         }
