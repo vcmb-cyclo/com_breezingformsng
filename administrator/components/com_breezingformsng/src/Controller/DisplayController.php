@@ -13,6 +13,7 @@ use Joomla\CMS\Application\CMSApplication;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\MVC\Controller\BaseController;
 use Joomla\CMS\Router\Route;
+use Joomla\CMS\Uri\Uri;
 
 /** @property CMSApplication $app */
 class DisplayController extends BaseController
@@ -44,10 +45,12 @@ class DisplayController extends BaseController
         $task = $input->getCmd('task', '');
         $view = $input->getCmd('view', '');
 
-        // The item counts of the category manager link to the component with no view.
+        // The item counts of the category manager link to the component with no view. The Joomla
+        // sidebar highlights an entry from the URL, so go to the forms URL to keep Components > BFNG open.
         if ($task === '' && $act === '' && $view === '' && isset($input->get('filter', [], 'array')['category_id'])) {
-            $view = 'forms';
-            $input->set('view', $view);
+            $query = Uri::getInstance()->getQuery(true);
+            unset($query['option'], $query['view']);
+            $this->app->redirect('index.php?option=com_breezingformsng&view=forms&' . http_build_query($query));
         }
 
         // List screens must keep the main admin menu enabled; only the edit
