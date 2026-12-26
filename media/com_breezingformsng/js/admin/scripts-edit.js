@@ -99,7 +99,6 @@ function checkIdentifier(value, name)
 				return {
 					title: getFieldValue('title'),
 					type: getFieldValue('type'),
-					package: getFieldValue('package'),
 					catid: getFieldValue('catid'),
 					name: getFieldValue('name'),
 					published: getFieldValue('published'),
