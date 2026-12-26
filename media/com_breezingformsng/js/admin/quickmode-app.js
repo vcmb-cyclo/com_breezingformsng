@@ -606,7 +606,7 @@ import { installQuickmodeElementController, registerQuickmodeElementCode } from 
                     let pressbutton = JQuery(this).attr('task');
 
                     // Other toolbar actions keep their native behaviour.
-                    if (!['save', 'close', 'preview', 'preview_site'].includes(pressbutton)) {
+                    if (!['save', 'save_close', 'close', 'preview', 'preview_site'].includes(pressbutton)) {
                         return;
                     }
 
@@ -646,6 +646,7 @@ import { installQuickmodeElementController, registerQuickmodeElementCode } from 
                             location.href = closeUrl;
                             break;
                         case 'save':
+                        case 'save_close':
 
                             JQuery('#adminForm').get(0).onsubmit = function () {
                                 return false;
@@ -672,7 +673,7 @@ import { installQuickmodeElementController, registerQuickmodeElementCode } from 
                                 if (app.lostSofortOnlyPayment && !app.containsPayment(app.dataObject)) {
                                     JQuery('#jf_published').val('0');
                                 }
-                            });
+                            }, pressbutton === 'save_close');
 
                             break;
                         case 'preview':

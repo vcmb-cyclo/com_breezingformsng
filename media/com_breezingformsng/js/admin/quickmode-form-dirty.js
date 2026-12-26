@@ -132,16 +132,16 @@ document.addEventListener('DOMContentLoaded', function () {
         if (typeof document.querySelector !== 'function') {
             return;
         }
-        var toolbarButton = document.querySelector('joomla-toolbar-button[task="save"]');
         var editor = document.getElementById('bfQuickModeWrapper');
-
-        if (!toolbarButton || typeof toolbarButton.setDisabled !== 'function') {
-            return;
-        }
 
         // The editor locks itself during an AJAX save; the periodic dirty check
         // must not enable Save again while that request is in progress.
-        toolbarButton.setDisabled(!dirty || editor?.inert === true);
+        document.querySelectorAll('joomla-toolbar-button[task="save"], joomla-toolbar-button[task="save_close"]')
+            .forEach(function (toolbarButton) {
+                if (typeof toolbarButton.setDisabled === 'function') {
+                    toolbarButton.setDisabled(!dirty || editor?.inert === true);
+                }
+            });
     }
 
     function syncSaveChangeCount(count) {

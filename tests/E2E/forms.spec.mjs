@@ -70,7 +70,7 @@ test.describe('forms', () => {
 
     const saveQuickMode = async () => {
         const reloaded = page.waitForEvent('load', { timeout: 45000 });
-        await page.locator('#toolbar-apply button').click();
+        await page.locator('joomla-toolbar-button[task="save"] button').click();
         await reloaded;
         await page.waitForFunction(() => window.BFQMApp && window.BFQMApp.selectedTreeElement);
     };
@@ -403,7 +403,7 @@ test.describe('forms', () => {
             return name;
         });
 
-        await page.locator('#toolbar-apply button').click();
+        await page.locator('joomla-toolbar-button[task="save"] button').click();
         await expect(page.locator('joomla-alert[type="danger"], joomla-alert[type="error"]').first()).toBeVisible();
         expect(Number(formRow(formId).version)).toBe(before);
 
@@ -470,7 +470,7 @@ test.describe('forms', () => {
         await page.locator('label[for="bfElementTypeStripeAmountSourceField"]').click();
 
         // No field chosen: the save stops and says so.
-        await page.locator('#toolbar-apply').click();
+        await page.locator('joomla-toolbar-button[task="save"] button').click();
         await expect(page.locator('#system-message-container')).toContainText('paybutton');
 
         await page.selectOption('#bfElementTypeStripeAmountField', 'firstname');

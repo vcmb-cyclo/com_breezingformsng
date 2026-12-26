@@ -6,7 +6,7 @@ test('a fifth page keeps its HTML after a failed save and a successful retry', a
     const editor = '#bfPropertiesIntroModal';
     const ready = () => page.waitForFunction(() => window.BFQMApp?.selectedTreeElement);
     const save = async () => {
-        await Promise.all([page.waitForEvent('load', { timeout: 30000 }), page.locator('#toolbar-apply button').click()]);
+        await Promise.all([page.waitForEvent('load', { timeout: 30000 }), page.locator('joomla-toolbar-button[task="save"] button').click()]);
         await ready();
     };
     const addPage = async (number) => {
@@ -66,7 +66,7 @@ test('a fifth page keeps its HTML after a failed save and a successful retry', a
     };
     await page.route(saveUrl, blankSave);
     try {
-        await page.locator('#toolbar-apply button').click();
+        await page.locator('joomla-toolbar-button[task="save"] button').click();
         await expect(page.locator('#system-message-container')).toContainText(
             await page.evaluate(() => BFQMConfig.labels.COM_BREEZINGFORMSNG_QM_SAVE_FAILED)
         );

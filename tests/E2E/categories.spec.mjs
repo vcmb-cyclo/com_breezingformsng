@@ -22,7 +22,7 @@ test('categories retain imported items, filter and export them, and preserve the
     await page.locator('#bfFormName').fill(name);
     await page.locator('#bfFormTitle').fill(name);
     await page.locator('#bfNewPageButton').click();
-    await Promise.all([page.waitForEvent('load'), page.locator('#toolbar-apply').click()]);
+    await Promise.all([page.waitForEvent('load'), page.locator('joomla-toolbar-button[task="save"] button').click()]);
     const formId = new URL(page.url()).searchParams.get('form');
     expect(Number(formId)).toBeGreaterThan(0);
     db('set', formId, 'package', name);

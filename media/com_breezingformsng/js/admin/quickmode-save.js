@@ -29,6 +29,7 @@ export function createQuickmodeSave({ getApp, getLoadedSubmittedScript, config, 
     var randomAdd = Math.random();
     var chunks = [];
     var saveButtonClicked = false;
+    var closeWhenSaved = false;
 
     // A publication made from this page must not be taken for someone else's change.
     window.addEventListener('bfqm:published', function (event) {
@@ -234,6 +235,14 @@ export function createQuickmodeSave({ getApp, getLoadedSubmittedScript, config, 
                     try {
                         submitOptionsTab(function () {
                             window.dispatchEvent(new Event('bfqm:saved'));
+
+                            if (closeWhenSaved) {
+                                // quickmode.close checks the form in before going back to the list.
+                                location.href = 'index.php?option=com_breezingformsng&task=quickmode.close&form='
+                                    + encodeURIComponent(answer) + '&' + Joomla.getOptions('csrf.token') + '=1';
+                                return;
+                            }
+
                             var target = new URL(returnUrl, location.href);
                             if (target.pathname + target.search === location.pathname + location.search) {
                                 location.hash = target.hash;
@@ -273,12 +282,13 @@ export function createQuickmodeSave({ getApp, getLoadedSubmittedScript, config, 
         reset: function () {
             saveButtonClicked = false;
         },
-        start: function (form, beforeSerialize) {
+        start: function (form, beforeSerialize, closeAfterSave) {
             if (saveButtonClicked) {
                 return false;
             }
 
             saveButtonClicked = true;
+            closeWhenSaved = closeAfterSave === true;
             form.task.value = 'quickmode.display';
 
             if (beforeSerialize) {

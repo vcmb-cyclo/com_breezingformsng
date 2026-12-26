@@ -51,6 +51,16 @@ final class FormCategoryWiringTest extends TestCase
         self::assertStringContainsString("['id', 'catid', 'access', 'bf_mode', 'acl_rules', 'created'", $transfer);
     }
 
+    public function testTheDefaultCategoryIsAPublishedOne(): void
+    {
+        $category = (string) file_get_contents(self::COMPONENT . '/src/Service/Categories/FormCategory.php');
+
+        // The site refuses a form filed in an unpublished category.
+        self::assertStringContainsString("quoteName('published') . ' = 1)'", $category);
+        self::assertStringContainsString('WHEN', $category);
+        self::assertStringContainsString("'uncategorised'", $category);
+    }
+
     public function testTheUpdateFilesOnlyTheItemsWithoutACategory(): void
     {
         $script = (string) file_get_contents(self::ROOT . '/script.php');
