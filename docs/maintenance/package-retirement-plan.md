@@ -30,7 +30,7 @@ L'export choisit déjà ses éléments par cases, avec raccourci par catégorie 
 ## Étapes (une PR chacune, dans cet ordre)
 
 1. **Décider du comportement cible** (Gilles) : export par sélection et par catégorie seulement, menus rattachés à leurs formulaires. Aucun code.
-2. **Masquer l'interface** : retirer le champ « Package » des fiches script, pièce, menu, le tri et les filtres par package, l'option de l'éditeur. Les données et la base restent. Retour arrière : annuler la PR.
+2. **Masquer l'interface** (faite pour les scripts et les pièces ; les menus gardent leur champ « Package » pour l'instant) : retirer le champ « Package » des fiches script, pièce, menu, le tri et les filtres par package, l'option de l'éditeur. Les données et la base restent. Retour arrière : annuler la PR.
 3. **Export et import sans package** : l'export n'exige plus de package (nom de fichier libre, métadonnées facultatives) ; l'import lit les anciens fichiers et ignore leur package. Tests de compatibilité des anciens fichiers en CI.
 4. **Écran Packages** : renommer en « Export / Import », supprimer la gestion des fiches de package (création, mise à jour, suppression).
 5. **Code mort** : retirer `PackageFilter`, `PackagefilterField`, `getPackages`, les réglages `*pkg` de `FormConfiguration`, les tests devenus sans objet.
