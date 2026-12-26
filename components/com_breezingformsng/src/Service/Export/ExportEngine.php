@@ -194,7 +194,7 @@ final class ExportEngine
                         ) {
                             $_i = 0;
                             foreach ($this->processor->savedata ?? [] as $data) {
-                                if ($data[_FF_DATA_ID] == $_rec->recElementId) {
+                                if ((string) $data[_FF_DATA_ID] === (string) $_rec->recElementId) {
                                     $_is_values = explode("\n", $_rec->recValue);
                                     $_j = 0;
                                     foreach ($_is_values as $_is_value) {
@@ -481,7 +481,7 @@ final class ExportEngine
                     }
                     $config = array();
                     foreach ($this->processor->savedata ?? [] as $data) {
-                        if ($data[_FF_DATA_NAME] == 'cb_article_category_id') {
+                        if ($data[_FF_DATA_NAME] === 'cb_article_category_id') {
                             $config['bf_catid'] = intval($data[_FF_DATA_VALUE]);
                             break;
                         }
