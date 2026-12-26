@@ -254,7 +254,6 @@ class HtmlView extends BaseHtmlView
             'initialState' => ($this->canEditState ? [] : ['published' => (string) (int) ($item->published ?? 1)]) + [
                 'title' => (string) $item->title,
                 'type' => (string) ($item->type ?: 'Untyped'),
-                'package' => (string) $item->package,
                 'catid' => (string) (int) ($item->catid ?? 0),
                 'name' => (string) $item->name,
                 'description' => (string) $item->description,

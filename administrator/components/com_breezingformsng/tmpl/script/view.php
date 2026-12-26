@@ -54,10 +54,6 @@ $typeLabel = isset(ScriptModel::TYPES[$item->type]) ? Text::_(ScriptModel::TYPES
         <strong><?php echo Text::_('JGRID_HEADING_ID'); ?>:</strong> <?php echo (int) $item->id; ?>
       </div>
       <div class="col-sm-6 col-md-3">
-        <strong><?php echo Text::_('COM_BREEZINGFORMSNG_SCRIPTS_PACKAGE'); ?>:</strong>
-        <?php echo $escape($item->package); ?>
-      </div>
-      <div class="col-sm-6 col-md-3">
         <strong><?php echo Text::_('COM_BREEZINGFORMSNG_SCRIPTS_NAME'); ?>:</strong> <?php echo $escape($item->name); ?>
       </div>
       <div class="col-sm-6 col-md-3">

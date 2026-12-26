@@ -224,21 +224,6 @@ $indicatorTip = static fn (string $details): string => ' title="' . htmlspecialc
         </div>
       </div>
 
-
-
-      <div class="row mb-3">
-        <label class="col-sm-3 col-form-label" for="jf_package"<?= $labelTip('COM_BREEZINGFORMSNG_FORMS_PACKAGE_TIP'); ?>><?= Text::_('COM_BREEZINGFORMSNG_FORMS_PACKAGE'); ?></label>
-        <div class="col-sm-9">
-          <select class="form-select" id="jf_package" name="package">
-            <option value=""><?= Text::_('COM_BREEZINGFORMSNG_FORMS_NONE'); ?></option>
-            <?php foreach (FormsAdvancedOptionsHtml::packageNames($package) as $packageId => $packageLabel) : ?>
-              <option value="<?= htmlspecialchars($packageId, ENT_QUOTES, 'UTF-8'); ?>"<?= $packageId === $package ? ' selected' : ''; ?>><?= htmlspecialchars($packageLabel, ENT_QUOTES, 'UTF-8'); ?></option>
-            <?php endforeach; ?>
-          </select>
-          <div class="form-text"><?= Text::_('COM_BREEZINGFORMSNG_FORMS_PACKAGE_HINT'); ?></div>
-        </div>
-      </div>
-
       <?php
             // The same icon as above the tabs, saved at once.
             $isPublished = (bool) (int) ($formOptions->published ?? 1); ?>

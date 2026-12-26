@@ -60,9 +60,6 @@ $modifiedAudit = $modifiedBy !== ''
           <strong><?php echo Text::_('COM_BREEZINGFORMSNG_TEST_SCRIPT_ID'); ?>:</strong> <?php echo (int) $this->item->id; ?>
         </div>
         <div class="col-sm-6 col-md-3">
-          <strong><?php echo Text::_('COM_BREEZINGFORMSNG_SCRIPTS_PACKAGE'); ?>:</strong> <?php echo htmlspecialchars((string) $this->item->package, ENT_QUOTES); ?>
-        </div>
-        <div class="col-sm-6 col-md-3">
           <strong><?php echo Text::_('COM_BREEZINGFORMSNG_SCRIPTS_NAME'); ?>:</strong> <?php echo htmlspecialchars((string) $this->item->name, ENT_QUOTES); ?>
         </div>
         <div class="col-sm-6 col-md-3">
