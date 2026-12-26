@@ -65,6 +65,10 @@ use Vcmb\Component\BreezingformsNG\Site\Service\Integration\SubmissionIntegratio
  */
 final class ExportEngine
 {
+    // Positions in the submitted rows built by HTML_facileFormsProcessor.
+    private const DATA_ID = 0;
+    private const DATA_NAME = 1;
+
     private ?MailSender $mailSenderService = null;
     private ?SubmissionTimestampFormatter $submissionTimestampFormatterService = null;
 
@@ -194,7 +198,7 @@ final class ExportEngine
                         ) {
                             $_i = 0;
                             foreach ($this->processor->savedata ?? [] as $data) {
-                                if ((string) $data[_FF_DATA_ID] === (string) $_rec->recElementId) {
+                                if ((string) $data[self::DATA_ID] === (string) $_rec->recElementId) {
                                     $_is_values = explode("\n", $_rec->recValue);
                                     $_j = 0;
                                     foreach ($_is_values as $_is_value) {
@@ -213,8 +217,8 @@ final class ExportEngine
                         } else {
                             $next = count($this->processor->savedata ?? []);
                             $this->processor->savedata[$next] = array();
-                            $this->processor->savedata[$next][_FF_DATA_ID] = $_rec->recElementId;
-                            $this->processor->savedata[$next][_FF_DATA_NAME] = $_rec->recName;
+                            $this->processor->savedata[$next][self::DATA_ID] = $_rec->recElementId;
+                            $this->processor->savedata[$next][self::DATA_NAME] = $_rec->recName;
                             $this->processor->savedata[$next][_FF_DATA_TITLE] = strip_tags($_rec->recTitle);
                             $this->processor->savedata[$next][_FF_DATA_TYPE] = $_rec->recType;
                             $this->processor->savedata[$next][_FF_DATA_VALUE] = '';
@@ -234,27 +238,27 @@ final class ExportEngine
                 $cbNonEditableFields = ListSupportService::createFromRuntimeContext()
                     ->getListNonEditableElements($cbResult['data']['id']);
 
-                if (!in_array($data[_FF_DATA_ID], $cbNonEditableFields)) {
+                if (!in_array($data[self::DATA_ID], $cbNonEditableFields)) {
                     switch ($data[_FF_DATA_TYPE]) {
                         case 'Checkbox':
                         case 'Checkbox Group':
                         case 'Radio Button':
                         case 'Radio Group':
                         case 'Select List':
-                            if (!isset($cbData[$data[_FF_DATA_ID]])) {
-                                $cbData[$data[_FF_DATA_ID]] = array();
+                            if (!isset($cbData[$data[self::DATA_ID]])) {
+                                $cbData[$data[self::DATA_ID]] = array();
                             }
-                            $cbData[$data[_FF_DATA_ID]][] = $data[_FF_DATA_VALUE];
+                            $cbData[$data[self::DATA_ID]][] = $data[_FF_DATA_VALUE];
                             break;
                         case 'File Upload':
-                            if (!isset($cbData[$data[_FF_DATA_ID]])) {
-                                $cbData[$data[_FF_DATA_ID]] = '';
-                                $cbFileFields[] = $data[_FF_DATA_ID];
+                            if (!isset($cbData[$data[self::DATA_ID]])) {
+                                $cbData[$data[self::DATA_ID]] = '';
+                                $cbFileFields[] = $data[self::DATA_ID];
                             }
-                            $cbData[$data[_FF_DATA_ID]] .= $data[_FF_DATA_VALUE] . "\n";
+                            $cbData[$data[self::DATA_ID]] .= $data[_FF_DATA_VALUE] . "\n";
                             break;
                         default:
-                            $cbData[$data[_FF_DATA_ID]] = $data[_FF_DATA_VALUE];
+                            $cbData[$data[self::DATA_ID]] = $data[_FF_DATA_VALUE];
                     }
                 }
             } // foreach
@@ -481,7 +485,7 @@ final class ExportEngine
                     }
                     $config = array();
                     foreach ($this->processor->savedata ?? [] as $data) {
-                        if ($data[_FF_DATA_NAME] === 'cb_article_category_id') {
+                        if ($data[self::DATA_NAME] === 'cb_article_category_id') {
                             $config['bf_catid'] = intval($data[_FF_DATA_VALUE]);
                             break;
                         }
@@ -623,24 +627,24 @@ final class ExportEngine
             $uploads = [];
             foreach ($this->processor->savedata ?? [] as $data) {
                 if ($data[_FF_DATA_TYPE] == 'File Upload') {
-                    $uploads[$data[_FF_DATA_ID]] ??= '';
-                    $uploads[$data[_FF_DATA_ID]] .= $data[_FF_DATA_VALUE] . "\n";
+                    $uploads[$data[self::DATA_ID]] ??= '';
+                    $uploads[$data[self::DATA_ID]] .= $data[_FF_DATA_VALUE] . "\n";
                 }
             }
 
             $storedUploads = [];
             foreach ($this->processor->savedata ?? [] as $data) {
-                if (isset($storedUploads[$data[_FF_DATA_ID]])) {
+                if (isset($storedUploads[$data[self::DATA_ID]])) {
                     continue;
                 }
 
                 $subrecord->id = null;
-                $subrecord->element = $data[_FF_DATA_ID];
-                $subrecord->name = $data[_FF_DATA_NAME];
+                $subrecord->element = $data[self::DATA_ID];
+                $subrecord->name = $data[self::DATA_NAME];
                 $subrecord->title = strip_tags($data[_FF_DATA_TITLE]);
                 $subrecord->type = $data[_FF_DATA_TYPE];
-                $subrecord->value = isset($uploads[$data[_FF_DATA_ID]])
-                    ? trim($uploads[$data[_FF_DATA_ID]])
+                $subrecord->value = isset($uploads[$data[self::DATA_ID]])
+                    ? trim($uploads[$data[self::DATA_ID]])
                     : $data[_FF_DATA_VALUE];
 
                 if (!$subrecord->store()) {
@@ -651,7 +655,7 @@ final class ExportEngine
                 }
 
                 if ($data[_FF_DATA_TYPE] == 'File Upload') {
-                    $storedUploads[$data[_FF_DATA_ID]] = true;
+                    $storedUploads[$data[self::DATA_ID]] = true;
                 }
             }
 
@@ -933,16 +937,16 @@ final class ExportEngine
         }
 
         foreach ($_xmldata as $data) {
-            if (!in_array($data[_FF_DATA_NAME], $filter) && !in_array($data[_FF_DATA_NAME], $processed)) {
+            if (!in_array($data[self::DATA_NAME], $filter) && !in_array($data[self::DATA_NAME], $processed)) {
                 if ($translate) {
                     $title_translated = '';
-                    $this->processor->getFieldTranslated('label', $data[_FF_DATA_NAME], $title_translated);
+                    $this->processor->getFieldTranslated('label', $data[self::DATA_NAME], $title_translated);
                     $data[_FF_DATA_TITLE] = $title_translated != ''
                         ? $title_translated
                         : strip_tags($data[_FF_DATA_TITLE]);
                 }
                 $xmldata[] = $data;
-                //$processed[] = $data[_FF_DATA_NAME];
+                //$processed[] = $data[self::DATA_NAME];
             }
         }
 
@@ -1035,7 +1039,7 @@ final class ExportEngine
                 );
 
                 $fm = str_replace(
-                    '{' . strtolower($data[_FF_DATA_NAME]) . ':value}',
+                    '{' . strtolower($data[self::DATA_NAME]) . ':value}',
                     File::makeSafe(trim($value)),
                     $fm
                 );
@@ -1124,12 +1128,12 @@ final class ExportEngine
         $processed = array();
         if (count($xmldata)) {
             foreach ($xmldata as $data) {
-                if (!in_array($data[_FF_DATA_NAME], $filter) && !in_array($data[_FF_DATA_NAME], $processed)) {
+                if (!in_array($data[self::DATA_NAME], $filter) && !in_array($data[self::DATA_NAME], $processed)) {
                     $fields[strip_tags($data[_FF_DATA_TITLE])] = true;
                     $lines[$lineNum][strip_tags($data[_FF_DATA_TITLE])][] = is_array($data[_FF_DATA_VALUE])
                         ? implode('|', $data[_FF_DATA_VALUE])
                         : $data[_FF_DATA_VALUE];
-                    //$processed[] = $data[_FF_DATA_NAME];
+                    //$processed[] = $data[self::DATA_NAME];
                 }
             } // foreach
         }
@@ -1268,13 +1272,13 @@ final class ExportEngine
             foreach ($xmldata as $data) {
                 if ($translate) {
                     $title_translated = '';
-                    $this->processor->getFieldTranslated('label', $data[_FF_DATA_NAME], $title_translated);
+                    $this->processor->getFieldTranslated('label', $data[self::DATA_NAME], $title_translated);
                 }
 
-                if (!in_array($data[_FF_DATA_NAME], $filter) && !in_array($data[_FF_DATA_NAME], $processed)) {
+                if (!in_array($data[self::DATA_NAME], $filter) && !in_array($data[self::DATA_NAME], $processed)) {
                     $xml .= indent(2) . '<subrecord>' . nl() .
-                    indent(3) . '<element>' . $data[_FF_DATA_ID] . '</element>' . nl() .
-                    indent(3) . '<name>' . $data[_FF_DATA_NAME] . '</name>' . nl() .
+                    indent(3) . '<element>' . $data[self::DATA_ID] . '</element>' . nl() .
+                    indent(3) . '<name>' . $data[self::DATA_NAME] . '</name>' . nl() .
                     indent(3) . '<title>' . htmlspecialchars(
                         $title_translated != '' ? $title_translated : strip_tags($data[_FF_DATA_TITLE]),
                         ENT_QUOTES,
@@ -1287,7 +1291,7 @@ final class ExportEngine
                         'UTF-8'
                     ) . '</value>' . nl() .
                     indent(2) . '</subrecord>' . nl();
-                    //$processed[] = $data[_FF_DATA_NAME];
+                    //$processed[] = $data[self::DATA_NAME];
                 }
             } // foreach
         }
