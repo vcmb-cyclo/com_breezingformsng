@@ -68,6 +68,12 @@ final class ExportEngine
     private ?MailSender $mailSenderService = null;
     private ?SubmissionTimestampFormatter $submissionTimestampFormatterService = null;
 
+    /** @return array<int, array<int, mixed>> */
+    private function savedRows(): array
+    {
+        return $this->processor->savedata ?? [];
+    }
+
     public function __construct(
         private readonly HTML_facileFormsProcessor $processor,
         private readonly MailerFactoryInterface $mailerFactory,
@@ -192,23 +198,19 @@ final class ExportEngine
                             && is_array($_files_deleted[$_rec->recElementId])
                             && count($_files_deleted[$_rec->recElementId])
                         ) {
-                            $_i = 0;
-                            foreach ($this->processor->savedata ?? [] as $data) {
+                            foreach ($this->savedRows() as $_i => $data) {
                                 if ($data[_FF_DATA_ID] == $_rec->recElementId) {
                                     $_is_values = explode("\n", $_rec->recValue);
                                     $_j = 0;
                                     foreach ($_is_values as $_is_value) {
                                         if (!in_array($_j, $_files_deleted[$_rec->recElementId])) {
-                                            $this->processor->savedata[$_i][_FF_DATA_VALUE] .= $_is_value . "\n";
+                                            $data[_FF_DATA_VALUE] .= $_is_value . "\n";
                                         }
                                         $_j++;
                                     }
-                                    $this->processor->savedata[$_i][_FF_DATA_VALUE] = rtrim(
-                                        $this->processor->savedata[$_i][_FF_DATA_VALUE]
-                                    );
+                                    $this->processor->savedata[$_i][_FF_DATA_VALUE] = rtrim($data[_FF_DATA_VALUE]);
                                     break;
                                 }
-                                $_i++;
                             }
                         } else {
                             $next = count($this->processor->savedata ?? []);
@@ -480,7 +482,7 @@ final class ExportEngine
                         throw new Exception(Text::_('COM_CONTENTBUILDERNG_RECORD_NOT_FOUND'), 404);
                     }
                     $config = array();
-                    foreach ($this->processor->savedata ?? [] as $data) {
+                    foreach ($this->savedRows() as $data) {
                         if ($data[_FF_DATA_NAME] == 'cb_article_category_id') {
                             $config['bf_catid'] = intval($data[_FF_DATA_VALUE]);
                             break;
