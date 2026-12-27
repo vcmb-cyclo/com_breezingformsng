@@ -222,6 +222,59 @@ final class McpFormWriterTest extends TestCase
         $this->writer->create(['name' => 'simple', 'title' => 'Simple', 'fields' => [$field]], McpTestDoubles::user(['core.create']));
     }
 
+    public function testCreateSetsAValidationTheMailbackAndTheDatetimeOptions(): void
+    {
+        $saved = [];
+        $this->quickmode->expects(self::once())->method('save')->willReturnCallback(
+            function (int $id, array $tree) use (&$saved): int {
+                $saved = $tree;
+
+                return 45;
+            }
+        );
+
+        $this->writer->create([
+            'name' => 'valid',
+            'title' => 'Valid',
+            'fields' => [
+                ['type' => 'text', 'name' => 'mail', 'label' => 'Email', 'validation' => 'ff_validemail', 'validation_message' => 'Bad address', 'mailback' => true, 'required' => true],
+                ['type' => 'text', 'name' => 'born', 'label' => 'Born', 'widget' => 'datetime', 'widget_mode' => 'date', 'widget_max' => 'now'],
+                ['type' => 'text', 'name' => 'slot', 'label' => 'Slot', 'widget' => 'datetime', 'widget_min' => 'now', 'widget_step' => 15],
+            ],
+        ], McpTestDoubles::user(['core.create']));
+
+        $properties = array_column($saved['children'][0]['children'], 'properties');
+        self::assertSame('ff_validemail', $properties[0]['validationFunctionName']);
+        self::assertSame('Bad address', $properties[0]['validationMessage']);
+        self::assertTrue($properties[0]['mailback']);
+        self::assertTrue($properties[0]['required']);
+        self::assertSame('date', $properties[1]['widgetMode']);
+        self::assertSame('now', $properties[1]['widgetMax']);
+        self::assertSame(15, $properties[2]['widgetStep']);
+    }
+
+    /** @return iterable<string, array{array<string, mixed>}> */
+    public static function badValidationFields(): iterable
+    {
+        yield 'unknown validation' => [['type' => 'text', 'name' => 'a', 'label' => 'A', 'validation' => 'ff_anything']];
+        yield 'validation on a number' => [['type' => 'number', 'name' => 'a', 'label' => 'A', 'validation' => 'ff_integer']];
+        yield 'validation with a widget' => [['type' => 'text', 'name' => 'a', 'label' => 'A', 'widget' => 'phone', 'validation' => 'ff_integer']];
+        yield 'message without validation' => [['type' => 'text', 'name' => 'a', 'label' => 'A', 'validation_message' => 'x']];
+        yield 'mailback without email validation' => [['type' => 'text', 'name' => 'a', 'label' => 'A', 'validation' => 'ff_integer', 'mailback' => true]];
+        yield 'datetime options without the widget' => [['type' => 'text', 'name' => 'a', 'label' => 'A', 'widget_step' => 15]];
+        yield 'bad datetime bound' => [['type' => 'text', 'name' => 'a', 'label' => 'A', 'widget' => 'datetime', 'widget_mode' => 'date', 'widget_min' => 'tomorrow']];
+    }
+
+    /** @param array<string, mixed> $field */
+    #[DataProvider('badValidationFields')]
+    public function testCreateRefusesBadValidationMailbackAndDatetimeSettings(array $field): void
+    {
+        $this->quickmode->expects(self::never())->method('save');
+
+        $this->expectRefusal('');
+        $this->writer->create(['name' => 'valid', 'title' => 'Valid', 'fields' => [$field]], McpTestDoubles::user(['core.create']));
+    }
+
     public function testCreateRollsBackAndRethrowsWhenTheSaveFails(): void
     {
         $this->quickmode->method('save')->willThrowException(new \RuntimeException('disk full'));
