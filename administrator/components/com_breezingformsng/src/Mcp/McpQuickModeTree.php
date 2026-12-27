@@ -53,7 +53,7 @@ final class McpQuickModeTree
     }
 
     /**
-     * @param list<array{type: string, name: string, label: string, placeholder: string, hint: string, size: string, width: string, height: string, default_value: string, max_length: int, min: string, max: string, step: string, readonly: bool, widget: string, options: list<array{label: string, value: string, selected: bool}>, multiple: bool, checked: bool, value: string, required: bool, required_message: string, page: int, section: string, section_description: string, extensions: string}> $fields
+     * @param list<array{type: string, name: string, label: string, placeholder: string, hint: string, size: string, width: string, height: string, default_value: string, max_length: int, min: string, max: string, step: string, readonly: bool, widget: string, options: list<array{label: string, value: string, selected: bool}>, multiple: bool, checked: bool, value: string, required: bool, required_message: string, page: int, section: string, section_description: string, extensions: string, validation: string, validation_message: string, mailback: bool, widget_options: array<string, string|int>}> $fields
      * @param array<int, string> $pageIntros Plain-text intro of each page, by page number.
      * @return array<string, mixed>
      */
@@ -129,7 +129,7 @@ final class McpQuickModeTree
     }
 
     /**
-     * @param array{type: string, name: string, label: string, placeholder: string, hint: string, size: string, width: string, height: string, default_value: string, max_length: int, min: string, max: string, step: string, readonly: bool, widget: string, options: list<array{label: string, value: string, selected: bool}>, multiple: bool, checked: bool, value: string, required: bool, required_message: string, page: int, section: string, section_description: string, extensions: string} $field
+     * @param array{type: string, name: string, label: string, placeholder: string, hint: string, size: string, width: string, height: string, default_value: string, max_length: int, min: string, max: string, step: string, readonly: bool, widget: string, options: list<array{label: string, value: string, selected: bool}>, multiple: bool, checked: bool, value: string, required: bool, required_message: string, page: int, section: string, section_description: string, extensions: string, validation: string, validation_message: string, mailback: bool, widget_options: array<string, string|int>} $field
      * @return array<string, mixed>
      */
     public function element(array $field, int $order): array
@@ -183,6 +183,10 @@ final class McpQuickModeTree
             $properties['size'] = $field['size'];
             if ($field['widget'] !== '') {
                 $properties['widget'] = $field['widget'];
+                $properties = [...$properties, ...$field['widget_options']];
+            }
+            if ($field['mailback']) {
+                $properties['mailback'] = true;
             }
         } elseif ($type === 'bfTextarea') {
             $properties['maxlength'] = $field['max_length'];
@@ -219,6 +223,16 @@ final class McpQuickModeTree
                 $properties['required'] = true;
                 $properties[RequiredAnswerValidator::MARKER] = true;
             }
+        }
+
+        if ($field['validation'] !== '') {
+            // A library validation takes the place of the standard non-empty check; the required flag keeps the asterisk.
+            $properties['validationId'] = $this->input->requiredValidationScriptId($field['validation']);
+            $properties['validationCode'] = '';
+            $properties['validationFunctionName'] = $field['validation'];
+            $properties['validationCondition'] = 1;
+            $properties['validationMessage'] = $field['validation_message'] !== '' ? $field['validation_message'] : $field['required_message'];
+            $properties['required'] = $field['required'];
         }
 
         return [
