@@ -144,6 +144,20 @@ final class PackageSecretsTest extends TestCase
         $target['template_code'] = base64_encode(json_encode($tree));
 
         $this->expectException(\UnexpectedValueException::class);
+        $this->expectExceptionMessage('Stripe:pay');
         PackageSecrets::apply($this->form('foreign-credential-marker'), $target);
+    }
+
+    public function testRenamedPaymentFieldsAreReportedAsLostOnlyWhenTheTargetHoldsCredentials(): void
+    {
+        $target = $this->form('target-credential-marker');
+        $incoming = $this->form('');
+        $tree = json_decode(base64_decode($incoming['template_code']), true);
+        $tree['children'][0]['properties']['bfName'] = 'renamed';
+        $incoming['template_code'] = base64_encode(json_encode($tree));
+
+        self::assertSame(['Stripe:pay'], PackageSecrets::lostFields($incoming, $target));
+        self::assertSame([], PackageSecrets::lostFields($this->form(''), $target));
+        self::assertSame([], PackageSecrets::lostFields($incoming, $this->form('')));
     }
 }

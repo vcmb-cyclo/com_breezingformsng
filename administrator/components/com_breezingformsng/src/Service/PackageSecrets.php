@@ -69,6 +69,49 @@ final class PackageSecrets
     }
 
     /**
+     * Payment fields of the stored form that hold credentials and have no field of the same name and type
+     * in the incoming form: importing replaces the form, so those credentials are lost.
+     *
+     * @param array<string, mixed> $incoming
+     * @param array<string, mixed> $stored
+     * @return list<string> Fields as "Type:name".
+     */
+    public static function lostFields(array $incoming, array $stored): array
+    {
+        $lost = [];
+        foreach (['template_code', 'template_areas'] as $column) {
+            $storedTree = self::decode($stored[$column] ?? null, $column === 'template_code');
+            $incomingTree = self::decode($incoming[$column] ?? null, $column === 'template_code');
+            if ($storedTree === null || $incomingTree === null) {
+                continue;
+            }
+            $kept = [];
+            $held = [];
+            self::collect($storedTree, $held);
+            self::collect($incomingTree, $kept);
+            foreach ($held as $key => $values) {
+                if (!isset($kept[$key]) && array_filter($values, static fn (string $value): bool => $value !== '') !== []) {
+                    $lost[$key] = $key;
+                }
+            }
+        }
+
+        return array_values($lost);
+    }
+
+    /** @return array<mixed>|null The editor tree held in a template column, or null when it holds none. */
+    private static function decode(mixed $text, bool $encoded): ?array
+    {
+        if (!is_string($text) || $text === '') {
+            return null;
+        }
+        $json = $encoded ? base64_decode($text, true) : $text;
+        $tree = $json === false ? null : json_decode($json, true);
+
+        return is_array($tree) ? $tree : null;
+    }
+
+    /**
      * @param array<mixed> $node
      * @return array{string, string}|null
      */
@@ -100,7 +143,8 @@ final class PackageSecrets
                 $found[$property] = is_string($values[$property] ?? null) ? $values[$property] : '';
             }
             if (isset($credentials[$key]) && $credentials[$key] !== $found) {
-                throw new \UnexpectedValueException('Ambiguous payment field credentials.');
+                // The message is the field, so that the administrator can find it.
+                throw new \UnexpectedValueException($key);
             }
             $credentials[$key] = $found;
         }
