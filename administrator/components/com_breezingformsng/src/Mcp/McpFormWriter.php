@@ -651,7 +651,6 @@ final class McpFormWriter
                     $change['value'] = $this->normalizeCheckboxValue($change['value']);
                 }
             }
-            $change = $this->normalizeValidationChange($change, $current[$key]);
             if (array_key_exists('required', $change) || array_key_exists('required_message', $change)) {
                 $change['requiredConfig'] = $this->normalizeRequiredChange($change, $current[$key]);
                 unset($change['required'], $change['required_message']);
@@ -810,27 +809,6 @@ final class McpFormWriter
                     }
                     if (array_key_exists('widget', $change)) {
                         $node['properties']['widget'] = $change['widget'];
-                    }
-                    if (isset($change['widgetOptions'])) {
-                        $node['properties'] = [...$node['properties'], ...$change['widgetOptions']];
-                    }
-                    if (array_key_exists('mailback', $change)) {
-                        $node['properties']['mailback'] = $change['mailback'];
-                    }
-                    if (array_key_exists('validation', $change)) {
-                        if ($change['validation'] === '') {
-                            $node['properties']['validationId'] = 0;
-                            $node['properties']['validationCode'] = '';
-                            $node['properties']['validationFunctionName'] = '';
-                            $node['properties']['validationCondition'] = 0;
-                            $node['properties']['validationMessage'] = '';
-                        } else {
-                            $node['properties']['validationId'] = $this->requiredValidationScriptId($change['validation']);
-                            $node['properties']['validationCode'] = '';
-                            $node['properties']['validationFunctionName'] = $change['validation'];
-                            $node['properties']['validationCondition'] = 1;
-                            $node['properties']['validationMessage'] = $change['validation_message'];
-                        }
                     }
                     foreach (['size', 'width', 'height', 'min', 'max', 'step'] as $property) {
                         if (array_key_exists($property, $change)) {
@@ -1204,13 +1182,13 @@ final class McpFormWriter
         }
     }
 
-    /** @return list<array{type: string, name: string, label: string, placeholder: string, hint: string, size: string, width: string, height: string, default_value: string, max_length: int, min: string, max: string, step: string, readonly: bool, widget: string, options: list<array{label: string, value: string, selected: bool}>, multiple: bool, checked: bool, value: string, required: bool, required_message: string, page: int, section: string, section_description: string, extensions: string, validation: string, validation_message: string, mailback: bool, widget_options: array<string, string|int>}> */
+    /** @return list<array{type: string, name: string, label: string, placeholder: string, hint: string, size: string, width: string, height: string, default_value: string, max_length: int, min: string, max: string, step: string, readonly: bool, widget: string, options: list<array{label: string, value: string, selected: bool}>, multiple: bool, checked: bool, value: string, required: bool, required_message: string, page: int, section: string, section_description: string, extensions: string}> */
     private function normalizeFields(mixed $fields): array
     {
         return $this->input->normalizeFields($fields);
     }
 
-    /** @param list<array{type: string, name: string, label: string, placeholder: string, hint: string, size: string, width: string, height: string, default_value: string, max_length: int, min: string, max: string, step: string, readonly: bool, widget: string, options: list<array{label: string, value: string, selected: bool}>, multiple: bool, checked: bool, value: string, required: bool, required_message: string, page: int, section: string, section_description: string, extensions: string, validation: string, validation_message: string, mailback: bool, widget_options: array<string, string|int>}> $fields
+    /** @param list<array{type: string, name: string, label: string, placeholder: string, hint: string, size: string, width: string, height: string, default_value: string, max_length: int, min: string, max: string, step: string, readonly: bool, widget: string, options: list<array{label: string, value: string, selected: bool}>, multiple: bool, checked: bool, value: string, required: bool, required_message: string, page: int, section: string, section_description: string, extensions: string}> $fields
      *  @param array<int, string> $pageIntros
      *  @return array<string, mixed>
      */
@@ -1219,7 +1197,7 @@ final class McpFormWriter
         return $this->tree->create($name, $title, $description, $fields, $pageIntro, $pageIntros, $pageCount);
     }
 
-    /** @param array{type: string, name: string, label: string, placeholder: string, hint: string, size: string, width: string, height: string, default_value: string, max_length: int, min: string, max: string, step: string, readonly: bool, widget: string, options: list<array{label: string, value: string, selected: bool}>, multiple: bool, checked: bool, value: string, required: bool, required_message: string, page: int, section: string, section_description: string, extensions: string, validation: string, validation_message: string, mailback: bool, widget_options: array<string, string|int>} $field
+    /** @param array{type: string, name: string, label: string, placeholder: string, hint: string, size: string, width: string, height: string, default_value: string, max_length: int, min: string, max: string, step: string, readonly: bool, widget: string, options: list<array{label: string, value: string, selected: bool}>, multiple: bool, checked: bool, value: string, required: bool, required_message: string, page: int, section: string, section_description: string, extensions: string} $field
      *  @return array<string, mixed>
      */
     private function elementNode(array $field, int $order): array
@@ -1463,71 +1441,6 @@ final class McpFormWriter
         }
 
         return ['required' => $required, 'message' => $message, 'requested' => ($change['required'] ?? null) === true];
-    }
-
-    /**
-     * The library validation, the mailback setting and the date/time options of a change, checked against the field.
-     *
-     * @param array<string, mixed> $change
-     * @param array<string, mixed> $current
-     * @return array<string, mixed>
-     * @throws ToolException
-     */
-    private function normalizeValidationChange(array $change, array $current): array
-    {
-        $isText = ($current['bfType'] ?? '') === 'bfTextfield';
-        $widget = array_key_exists('widget', $change) ? $this->stringValue($change['widget']) : WidgetOptions::widget($current);
-        $function = $this->stringValue($current['validationFunctionName'] ?? '');
-        $isLibrary = in_array($function, McpFormInputNormalizer::LIBRARY_VALIDATIONS, true);
-        if (array_key_exists('validation_message', $change) && !array_key_exists('validation', $change)) {
-            throw new ToolException('A validation message is given together with the validation.');
-        }
-        if (array_key_exists('validation', $change)) {
-            $validation = $this->input->normalizeValidation($change['validation']);
-            if (!$isText || $widget !== '') {
-                throw new ToolException('A library validation can only be set on a text field without widget.');
-            }
-            $hasOther = !$isLibrary && (
-                $this->intValue($current['validationId'] ?? 0) !== 0
-                || $this->stringValue($current['validationCode'] ?? '') !== ''
-                || $function !== ''
-                || $this->intValue($current['validationCondition'] ?? 0) !== 0
-            );
-            if ($hasOther) {
-                throw new ToolException('This field already has another validation that MCP cannot replace.');
-            }
-            $message = $this->input->normalizeValidationMessage($change['validation_message'] ?? '');
-            if ($validation === '' && $message !== '') {
-                throw new ToolException('A validation message needs a validation.');
-            }
-            if ($validation === '' && !$isLibrary) {
-                unset($change['validation'], $change['validation_message']);
-            } else {
-                $change['validation'] = $validation;
-                $change['validation_message'] = $message;
-                if ($validation !== '') {
-                    $this->requiredValidationScriptId($validation);
-                }
-            }
-        }
-        if (array_key_exists('mailback', $change)) {
-            $target = array_key_exists('validation', $change) ? $change['validation'] : ($isLibrary ? $function : '');
-            if (!is_bool($change['mailback']) || !$isText || ($change['mailback'] && $target !== 'ff_validemail')) {
-                throw new ToolException('The mailback setting is only supported on a text field with the ff_validemail validation.');
-            }
-        }
-        if (array_key_exists('validation', $change) && $change['validation'] !== 'ff_validemail' && ($current['mailback'] ?? false)) {
-            $change['mailback'] = false;
-        }
-        $options = $this->input->normalizeDatetimeOptions($change, $widget);
-        foreach (['widget_mode', 'widget_min', 'widget_max', 'widget_step'] as $input) {
-            unset($change[$input]);
-        }
-        if ($options !== []) {
-            $change['widgetOptions'] = $options;
-        }
-
-        return $change;
     }
 
     /** @param array<string, mixed> $properties
