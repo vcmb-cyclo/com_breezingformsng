@@ -321,43 +321,43 @@ final class NotificationEngine
             }
 
             $body = str_replace('{BF_RECORD_ID:label}', Text::_('COM_BREEZINGFORMSNG_PROCESS_RECORDSAVEDID'), $body);
-            $body = str_replace('{BF_RECORD_ID:value}', $RECORD_ID, $body);
+            $body = str_replace('{BF_RECORD_ID:value}', MailTemplateValue::escape((string) $RECORD_ID, (bool) $this->processor->formrow->mb_email_custom_html), $body);
 
             $body = str_replace('{BF_FORM_ID:label}', Text::_('Form ID'), $body);
-            $body = str_replace('{BF_FORM_ID:value}', (string) $this->processor->form_id, $body);
+            $body = str_replace('{BF_FORM_ID:value}', MailTemplateValue::escape((string) $this->processor->form_id, (bool) $this->processor->formrow->mb_email_custom_html), $body);
 
             $body = str_replace('{BF_FORM:label}', Text::_('COM_BREEZINGFORMSNG_PROCESS_FORMID'), $body);
-            $body = str_replace('{BF_FORM:value}', $FORM, $body);
+            $body = str_replace('{BF_FORM:value}', MailTemplateValue::escape((string) $FORM, (bool) $this->processor->formrow->mb_email_custom_html), $body);
 
             $body = str_replace('{BF_TITLE:label}', Text::_('COM_BREEZINGFORMSNG_PROCESS_FORMTITLE'), $body);
-            $body = str_replace('{BF_TITLE:value}', $TITLE, $body);
+            $body = str_replace('{BF_TITLE:value}', MailTemplateValue::escape((string) $TITLE, (bool) $this->processor->formrow->mb_email_custom_html), $body);
 
             $body = str_replace('{BF_FORMNAME:label}', Text::_('COM_BREEZINGFORMSNG_PROCESS_FORMNAME'), $body);
-            $body = str_replace('{BF_FORMNAME:value}', $FORMNAME, $body);
+            $body = str_replace('{BF_FORMNAME:value}', MailTemplateValue::escape((string) $FORMNAME, (bool) $this->processor->formrow->mb_email_custom_html), $body);
 
             $body = str_replace('{BF_SUBMITTED:label}', Text::_('COM_BREEZINGFORMSNG_PROCESS_SUBMITTEDAT'), $body);
-            $body = str_replace('{BF_SUBMITTED:value}', $SUBMITTED, $body);
+            $body = str_replace('{BF_SUBMITTED:value}', MailTemplateValue::escape((string) $SUBMITTED, (bool) $this->processor->formrow->mb_email_custom_html), $body);
 
             $body = str_replace('{BF_IP:label}', Text::_('COM_BREEZINGFORMSNG_PROCESS_SUBMITTERIP'), $body);
-            $body = str_replace('{BF_IP:value}', $IP, $body);
+            $body = str_replace('{BF_IP:value}', MailTemplateValue::escape((string) $IP, (bool) $this->processor->formrow->mb_email_custom_html), $body);
 
             $body = str_replace('{BF_PROVIDER:label}', Text::_('COM_BREEZINGFORMSNG_PROCESS_PROVIDER'), $body);
-            $body = str_replace('{BF_PROVIDER:value}', $PROVIDER, $body);
+            $body = str_replace('{BF_PROVIDER:value}', MailTemplateValue::escape((string) $PROVIDER, (bool) $this->processor->formrow->mb_email_custom_html), $body);
 
             $body = str_replace('{BF_BROWSER:label}', Text::_('COM_BREEZINGFORMSNG_PROCESS_BROWSER'), $body);
-            $body = str_replace('{BF_BROWSER:value}', $BROWSER, $body);
+            $body = str_replace('{BF_BROWSER:value}', MailTemplateValue::escape((string) $BROWSER, (bool) $this->processor->formrow->mb_email_custom_html), $body);
 
             $body = str_replace('{BF_OPSYS:label}', Text::_('COM_BREEZINGFORMSNG_PROCESS_OPSYS'), $body);
-            $body = str_replace('{BF_OPSYS:value}', $OPSYS, $body);
+            $body = str_replace('{BF_OPSYS:value}', MailTemplateValue::escape((string) $OPSYS, (bool) $this->processor->formrow->mb_email_custom_html), $body);
 
             $body = str_replace('{BF_SUBMITTERID:label}', Text::_('COM_BREEZINGFORMSNG_PROCESS_SUBMITTERID'), $body);
-            $body = str_replace('{BF_SUBMITTERID:value}', $SUBMITTERID, $body);
+            $body = str_replace('{BF_SUBMITTERID:value}', MailTemplateValue::escape((string) $SUBMITTERID, (bool) $this->processor->formrow->mb_email_custom_html), $body);
 
             $body = str_replace('{BF_SUBMITTERUSERNAME:label}', Text::_('COM_BREEZINGFORMSNG_PROCESS_SUBMITTERUSERNAME'), $body);
-            $body = str_replace('{BF_SUBMITTERUSERNAME:value}', $SUBMITTERUSERNAME, $body);
+            $body = str_replace('{BF_SUBMITTERUSERNAME:value}', MailTemplateValue::escape((string) $SUBMITTERUSERNAME, (bool) $this->processor->formrow->mb_email_custom_html), $body);
 
             $body = str_replace('{BF_SUBMITTERFULLNAME:label}', Text::_('COM_BREEZINGFORMSNG_PROCESS_SUBMITTERFULLNAME'), $body);
-            $body = str_replace('{BF_SUBMITTERFULLNAME:value}', $SUBMITTERFULLNAME, $body);
+            $body = str_replace('{BF_SUBMITTERFULLNAME:value}', MailTemplateValue::escape((string) $SUBMITTERFULLNAME, (bool) $this->processor->formrow->mb_email_custom_html), $body);
 
             if (count($this->processor->savedata ?? [])) {
                 foreach ($this->processor->savedata ?? [] as $data) {
@@ -1081,43 +1081,43 @@ final class NotificationEngine
             }
 
             $body = str_replace('{BF_RECORD_ID:label}', Text::_('COM_BREEZINGFORMSNG_PROCESS_RECORDSAVEDID'), $body);
-            $body = str_replace('{BF_RECORD_ID:value}', $RECORD_ID, $body);
+            $body = str_replace('{BF_RECORD_ID:value}', MailTemplateValue::escape((string) $RECORD_ID, (bool) $this->processor->formrow->email_custom_html), $body);
 
             $body = str_replace('{BF_FORM_ID:label}', Text::_('Form ID'), $body);
-            $body = str_replace('{BF_FORM_ID:value}', (string) $this->processor->form_id, $body);
+            $body = str_replace('{BF_FORM_ID:value}', MailTemplateValue::escape((string) $this->processor->form_id, (bool) $this->processor->formrow->email_custom_html), $body);
 
             $body = str_replace('{BF_FORM:label}', Text::_('COM_BREEZINGFORMSNG_PROCESS_FORMID'), $body);
-            $body = str_replace('{BF_FORM:value}', $FORM, $body);
+            $body = str_replace('{BF_FORM:value}', MailTemplateValue::escape((string) $FORM, (bool) $this->processor->formrow->email_custom_html), $body);
 
             $body = str_replace('{BF_TITLE:label}', Text::_('COM_BREEZINGFORMSNG_PROCESS_FORMTITLE'), $body);
-            $body = str_replace('{BF_TITLE:value}', $TITLE, $body);
+            $body = str_replace('{BF_TITLE:value}', MailTemplateValue::escape((string) $TITLE, (bool) $this->processor->formrow->email_custom_html), $body);
 
             $body = str_replace('{BF_FORMNAME:label}', Text::_('COM_BREEZINGFORMSNG_PROCESS_FORMNAME'), $body);
-            $body = str_replace('{BF_FORMNAME:value}', $FORMNAME, $body);
+            $body = str_replace('{BF_FORMNAME:value}', MailTemplateValue::escape((string) $FORMNAME, (bool) $this->processor->formrow->email_custom_html), $body);
 
             $body = str_replace('{BF_SUBMITTED:label}', Text::_('COM_BREEZINGFORMSNG_PROCESS_SUBMITTEDAT'), $body);
-            $body = str_replace('{BF_SUBMITTED:value}', $SUBMITTED, $body);
+            $body = str_replace('{BF_SUBMITTED:value}', MailTemplateValue::escape((string) $SUBMITTED, (bool) $this->processor->formrow->email_custom_html), $body);
 
             $body = str_replace('{BF_IP:label}', Text::_('COM_BREEZINGFORMSNG_PROCESS_SUBMITTERIP'), $body);
-            $body = str_replace('{BF_IP:value}', $IP, $body);
+            $body = str_replace('{BF_IP:value}', MailTemplateValue::escape((string) $IP, (bool) $this->processor->formrow->email_custom_html), $body);
 
             $body = str_replace('{BF_PROVIDER:label}', Text::_('COM_BREEZINGFORMSNG_PROCESS_PROVIDER'), $body);
-            $body = str_replace('{BF_PROVIDER:value}', $PROVIDER, $body);
+            $body = str_replace('{BF_PROVIDER:value}', MailTemplateValue::escape((string) $PROVIDER, (bool) $this->processor->formrow->email_custom_html), $body);
 
             $body = str_replace('{BF_BROWSER:label}', Text::_('COM_BREEZINGFORMSNG_PROCESS_BROWSER'), $body);
-            $body = str_replace('{BF_BROWSER:value}', $BROWSER, $body);
+            $body = str_replace('{BF_BROWSER:value}', MailTemplateValue::escape((string) $BROWSER, (bool) $this->processor->formrow->email_custom_html), $body);
 
             $body = str_replace('{BF_OPSYS:label}', Text::_('COM_BREEZINGFORMSNG_PROCESS_OPSYS'), $body);
-            $body = str_replace('{BF_OPSYS:value}', $OPSYS, $body);
+            $body = str_replace('{BF_OPSYS:value}', MailTemplateValue::escape((string) $OPSYS, (bool) $this->processor->formrow->email_custom_html), $body);
 
             $body = str_replace('{BF_SUBMITTERID:label}', Text::_('COM_BREEZINGFORMSNG_PROCESS_SUBMITTERID'), $body);
-            $body = str_replace('{BF_SUBMITTERID:value}', $SUBMITTERID, $body);
+            $body = str_replace('{BF_SUBMITTERID:value}', MailTemplateValue::escape((string) $SUBMITTERID, (bool) $this->processor->formrow->email_custom_html), $body);
 
             $body = str_replace('{BF_SUBMITTERUSERNAME:label}', Text::_('COM_BREEZINGFORMSNG_PROCESS_SUBMITTERUSERNAME'), $body);
-            $body = str_replace('{BF_SUBMITTERUSERNAME:value}', $SUBMITTERUSERNAME, $body);
+            $body = str_replace('{BF_SUBMITTERUSERNAME:value}', MailTemplateValue::escape((string) $SUBMITTERUSERNAME, (bool) $this->processor->formrow->email_custom_html), $body);
 
             $body = str_replace('{BF_SUBMITTERFULLNAME:label}', Text::_('COM_BREEZINGFORMSNG_PROCESS_SUBMITTERFULLNAME'), $body);
-            $body = str_replace('{BF_SUBMITTERFULLNAME:value}', $SUBMITTERFULLNAME, $body);
+            $body = str_replace('{BF_SUBMITTERFULLNAME:value}', MailTemplateValue::escape((string) $SUBMITTERFULLNAME, (bool) $this->processor->formrow->email_custom_html), $body);
 
             if (count($this->processor->savedata ?? [])) {
                 foreach ($this->processor->savedata ?? [] as $data) {

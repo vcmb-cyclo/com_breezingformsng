@@ -52,6 +52,14 @@ final class MailTemplateValueTest extends TestCase
         );
     }
 
+    public function testVisitorControlledBuiltInValuesAreEscapedInHtmlMailsOnly(): void
+    {
+        $agent = '<img src=x onerror=alert(1)>Mozilla/5.0';
+
+        self::assertSame('&lt;img src=x onerror=alert(1)&gt;Mozilla/5.0', MailTemplateValue::escape($agent, true));
+        self::assertSame($agent, MailTemplateValue::escape($agent, false));
+    }
+
     public function testPlainTextValuesRemainUnchanged(): void
     {
         $value = "<b>Été & O'Brien</b>\r\nNext line";
