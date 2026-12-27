@@ -224,6 +224,7 @@ final class McpFormWriterTest extends TestCase
 
     public function testCreateSetsAValidationTheMailbackAndTheDatetimeOptions(): void
     {
+        $this->db->result = '3';
         $saved = [];
         $this->quickmode->expects(self::once())->method('save')->willReturnCallback(
             function (int $id, array $tree) use (&$saved): int {
@@ -245,6 +246,7 @@ final class McpFormWriterTest extends TestCase
 
         $properties = array_column($saved['children'][0]['children'], 'properties');
         self::assertSame('ff_validemail', $properties[0]['validationFunctionName']);
+        self::assertSame(3, $properties[0]['validationId']);
         self::assertSame('Bad address', $properties[0]['validationMessage']);
         self::assertTrue($properties[0]['mailback']);
         self::assertTrue($properties[0]['required']);
@@ -253,25 +255,25 @@ final class McpFormWriterTest extends TestCase
         self::assertSame(15, $properties[2]['widgetStep']);
     }
 
-    /** @return iterable<string, array{array<string, mixed>}> */
+    /** @return iterable<string, array{array<string, mixed>, string}> */
     public static function badValidationFields(): iterable
     {
-        yield 'unknown validation' => [['type' => 'text', 'name' => 'a', 'label' => 'A', 'validation' => 'ff_anything']];
-        yield 'validation on a number' => [['type' => 'number', 'name' => 'a', 'label' => 'A', 'validation' => 'ff_integer']];
-        yield 'validation with a widget' => [['type' => 'text', 'name' => 'a', 'label' => 'A', 'widget' => 'phone', 'validation' => 'ff_integer']];
-        yield 'message without validation' => [['type' => 'text', 'name' => 'a', 'label' => 'A', 'validation_message' => 'x']];
-        yield 'mailback without email validation' => [['type' => 'text', 'name' => 'a', 'label' => 'A', 'validation' => 'ff_integer', 'mailback' => true]];
-        yield 'datetime options without the widget' => [['type' => 'text', 'name' => 'a', 'label' => 'A', 'widget_step' => 15]];
-        yield 'bad datetime bound' => [['type' => 'text', 'name' => 'a', 'label' => 'A', 'widget' => 'datetime', 'widget_mode' => 'date', 'widget_min' => 'tomorrow']];
+        yield 'unknown validation' => [['type' => 'text', 'name' => 'a', 'label' => 'A', 'validation' => 'ff_anything'], 'Supported validations are'];
+        yield 'validation on a number' => [['type' => 'number', 'name' => 'a', 'label' => 'A', 'validation' => 'ff_integer'], 'only be set on a text field without widget'];
+        yield 'validation with a widget' => [['type' => 'text', 'name' => 'a', 'label' => 'A', 'widget' => 'phone', 'validation' => 'ff_integer'], 'only be set on a text field without widget'];
+        yield 'message without validation' => [['type' => 'text', 'name' => 'a', 'label' => 'A', 'validation_message' => 'x'], 'A validation message needs a validation'];
+        yield 'mailback without email validation' => [['type' => 'text', 'name' => 'a', 'label' => 'A', 'validation' => 'ff_integer', 'mailback' => true], 'with the ff_validemail validation'];
+        yield 'datetime options without the widget' => [['type' => 'text', 'name' => 'a', 'label' => 'A', 'widget_step' => 15], 'settings need the datetime widget'];
+        yield 'bad datetime bound' => [['type' => 'text', 'name' => 'a', 'label' => 'A', 'widget' => 'datetime', 'widget_mode' => 'date', 'widget_min' => 'tomorrow'], 'widget_min setting must be'];
     }
 
     /** @param array<string, mixed> $field */
     #[DataProvider('badValidationFields')]
-    public function testCreateRefusesBadValidationMailbackAndDatetimeSettings(array $field): void
+    public function testCreateRefusesBadValidationMailbackAndDatetimeSettings(array $field, string $message): void
     {
         $this->quickmode->expects(self::never())->method('save');
 
-        $this->expectRefusal('');
+        $this->expectRefusal($message);
         $this->writer->create(['name' => 'valid', 'title' => 'Valid', 'fields' => [$field]], McpTestDoubles::user(['core.create']));
     }
 

@@ -908,11 +908,6 @@ final class McpFormWriter
         return $this->tree->managed($formId);
     }
 
-    private function assertPlainText(string $text): void
-    {
-        $this->input->assertPlainText($text);
-    }
-
     private function normalizePageIntro(mixed $intro): string
     {
         return $this->input->normalizePageIntro($intro);

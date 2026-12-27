@@ -15,7 +15,11 @@ use Joomla\CMS\Language\Text;
 /**
  * The page and section changes of a manage-fields call, made on the pages of the tree being saved.
  *
- * @phpstan-import-type QuickModePage from McpQuickModeTree
+ * @phpstan-type EditablePage array{
+ *     attributes: array{class?: string, id: string, mdata?: string},
+ *     properties: array<string, mixed>,
+ *     children: list<array<string, mixed>>
+ * }
  */
 final class McpPageSectionEditor
 {
@@ -26,8 +30,8 @@ final class McpPageSectionEditor
     /**
      * Appends blank pages after the last one.
      *
-     * @param list<QuickModePage> $resultPages
-     * @return list<QuickModePage>
+     * @param list<EditablePage> $resultPages
+     * @return list<EditablePage>
      */
     public function appendBlankPages(array $resultPages, int $pagesToAdd): array
     {
@@ -60,15 +64,18 @@ final class McpPageSectionEditor
     /**
      * Sets the intro text of pages.
      *
-     * @param list<QuickModePage> $resultPages
+     * @param list<EditablePage> $resultPages
      * @param array<int, string> $pageIntroByNumber Intro text by page number.
-     * @return array{0: list<QuickModePage>, 1: list<int>} The pages and the numbers of the pages changed.
+     * @return array{0: list<EditablePage>, 1: list<int>} The pages and the numbers of the pages changed.
      */
     public function updateIntros(array $resultPages, array $pageIntroByNumber): array
     {
         $pagesUpdated = [];
         foreach ($pageIntroByNumber as $introPage => $intro) {
             $pageNumber = (int) $introPage;
+            if (!isset($resultPages[$pageNumber - 1])) {
+                throw new ToolException(sprintf('Page %d does not exist.', $pageNumber));
+            }
             $resultPages[$pageNumber - 1]['properties']['pageIntro'] = $intro;
             $resultPages[$pageNumber - 1]['properties']['pageNumber'] = $pageNumber;
             $pagesUpdated[] = $pageNumber;
@@ -81,7 +88,7 @@ final class McpPageSectionEditor
      * Renames sections or changes their description.
      *
      * @param array<mixed> $sectionUpdates
-     * @param list<QuickModePage> $resultPages
+     * @param list<EditablePage> $resultPages
      * @param array<string, array<string, mixed>> $sectionNodes
      * @return list<string> The titles of the sections changed.
      * @throws ToolException
@@ -124,9 +131,9 @@ final class McpPageSectionEditor
     /**
      * Removes empty pages and renumbers the others.
      *
-     * @param list<QuickModePage> $resultPages
+     * @param list<EditablePage> $resultPages
      * @param array<int, true> $removePageSet Numbers of the pages to remove.
-     * @return array{0: list<QuickModePage>, 1: list<int>} The pages left and the numbers of the pages removed.
+     * @return array{0: list<EditablePage>, 1: list<int>} The pages left and the numbers of the pages removed.
      * @throws ToolException
      */
     public function removePages(array $resultPages, array $removePageSet): array
@@ -154,6 +161,6 @@ final class McpPageSectionEditor
             unset($page);
         }
 
-        return [$resultPages, $pagesRemoved];
+        return [array_values($resultPages), $pagesRemoved];
     }
 }
