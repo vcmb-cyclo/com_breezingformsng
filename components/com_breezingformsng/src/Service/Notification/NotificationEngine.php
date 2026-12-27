@@ -386,11 +386,12 @@ final class NotificationEngine
                     $subject = str_replace('{' . $data[_FF_DATA_NAME] . ':value}', $data[_FF_DATA_VALUE], $subject);
                     $subject = str_replace('{' . $data[_FF_DATA_NAME] . '}', $data[_FF_DATA_VALUE], $subject);
                     $body = str_replace('{' . $data[_FF_DATA_NAME] . ':label}', strip_tags($data[_FF_DATA_TITLE]), $body);
-                    if ($this->processor->formrow->email_custom_html) {
-                        $body = str_replace('{' . $data[_FF_DATA_NAME] . ':value}', str_replace(array("\n", "\r"), array('<br/>', ''), $data[_FF_DATA_VALUE]), $body);
-                    } else {
-                        $body = str_replace('{' . $data[_FF_DATA_NAME] . ':value}', $data[_FF_DATA_VALUE], $body);
-                    }
+                    $body = MailTemplateValue::replace(
+                        $body,
+                        (string) $data[_FF_DATA_NAME],
+                        (string) $data[_FF_DATA_VALUE],
+                        (bool) $this->processor->formrow->email_custom_html
+                    );
                 }
             }
 
@@ -1148,11 +1149,12 @@ final class NotificationEngine
                     $subject = str_replace('{' . $data[_FF_DATA_NAME] . '}', $data[_FF_DATA_VALUE], $subject);
                     if (!in_array($data[_FF_DATA_NAME], $filter)) {
                         $body = str_replace('{' . $data[_FF_DATA_NAME] . ':label}', $trans_title != '' ? $trans_title : strip_tags($data[_FF_DATA_TITLE]), $body);
-                        if ($this->processor->formrow->mb_email_custom_html) {
-                            $body = str_replace('{' . $data[_FF_DATA_NAME] . ':value}', str_replace(array("\n", "\r"), array('<br/>', ''), $data[_FF_DATA_VALUE]), $body);
-                        } else {
-                            $body = str_replace('{' . $data[_FF_DATA_NAME] . ':value}', $data[_FF_DATA_VALUE], $body);
-                        }
+                        $body = MailTemplateValue::replace(
+                            $body,
+                            (string) $data[_FF_DATA_NAME],
+                            (string) $data[_FF_DATA_VALUE],
+                            (bool) $this->processor->formrow->mb_email_custom_html
+                        );
                     } else {
                         $body = str_replace('{' . $data[_FF_DATA_NAME] . ':label}', '', $body);
                         $body = str_replace('{' . $data[_FF_DATA_NAME] . ':value}', '', $body);
