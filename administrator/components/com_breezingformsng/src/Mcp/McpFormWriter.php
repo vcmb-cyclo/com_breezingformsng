@@ -567,6 +567,10 @@ final class McpFormWriter
                     if (array_key_exists('mailback', $change)) {
                         $node['properties']['mailback'] = $change['mailback'];
                     }
+                    if (isset($change['requiredConfig'])) {
+                        $this->applyRequiredConfiguration($node['properties'], $change['requiredConfig']);
+                    }
+                    // As on creation, an explicit library validation takes precedence over the required check.
                     if (array_key_exists('validation', $change)) {
                         if ($change['validation'] === '') {
                             $node['properties']['validationId'] = 0;
@@ -620,9 +624,6 @@ final class McpFormWriter
                         if (preg_match('/^(bfQuickModeElement[1-9][0-9]*)_/', $this->stringValue($node['attributes']['id'] ?? null), $matches) === 1) {
                             $node['attributes']['id'] = $matches[1] . '_' . strtolower($change['new_name']);
                         }
-                    }
-                    if (isset($change['requiredConfig'])) {
-                        $this->applyRequiredConfiguration($node['properties'], $change['requiredConfig']);
                     }
                     $targetPage = $change['page'] ?? $currentPages[$key];
                     $sectionChange = array_key_exists('section', $change);
@@ -1030,13 +1031,13 @@ final class McpFormWriter
      */
     private function applyRequiredConfiguration(array &$properties, array $configuration): void
     {
+        $properties['required'] = $configuration['required'];
         if (in_array($properties['bfType'] ?? '', RequiredAnswerValidator::TYPES, true)) {
             if ($configuration['requested']) {
                 $properties[RequiredAnswerValidator::MARKER] = true;
             } elseif (!$configuration['required']) {
                 unset($properties[RequiredAnswerValidator::MARKER]);
             }
-            $properties['required'] = $configuration['required'];
         }
 
         $requiredCheck = RequiredAnswerValidator::requiredCheck($this->stringValue($properties['bfType'] ?? ''));

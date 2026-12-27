@@ -437,7 +437,16 @@ final class McpFieldUpdateValidator
         if (array_key_exists('validation', $change) && $change['validation'] !== 'ff_validemail' && ($current['mailback'] ?? false)) {
             $change['mailback'] = false;
         }
-        $options = $this->input->normalizeDatetimeOptions($change, $widget, $this->input->stringValue($current['widgetMode'] ?? 'datetime'));
+        $datetimeChange = $change;
+        if ($widget === 'datetime' && array_key_exists('widget_mode', $change)) {
+            // A mode change must also validate bounds retained from the stored field.
+            foreach (['widget_min' => 'widgetMin', 'widget_max' => 'widgetMax'] as $input => $property) {
+                if (!array_key_exists($input, $datetimeChange)) {
+                    $datetimeChange[$input] = $this->input->stringValue($current[$property] ?? '');
+                }
+            }
+        }
+        $options = $this->input->normalizeDatetimeOptions($datetimeChange, $widget, $this->input->stringValue($current['widgetMode'] ?? 'datetime'));
         foreach (['widget_mode', 'widget_min', 'widget_max', 'widget_step'] as $input) {
             unset($change[$input]);
         }

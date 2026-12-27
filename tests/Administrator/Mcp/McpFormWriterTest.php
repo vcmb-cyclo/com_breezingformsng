@@ -695,6 +695,97 @@ final class McpFormWriterTest extends TestCase
         self::assertContains('bfSeparator', $types);
     }
 
+    public function testManageFieldsCombinesRequiredWithEmailValidationAndMailback(): void
+    {
+        $this->db->result = '3';
+        $this->options->method('getForm')->willReturn(self::storedForm());
+        $this->quickmode->method('getTemplateCode')->willReturn(self::quickmodeTemplate());
+        $this->forms->method('checkout')->willReturn(true);
+        $this->quickmode->expects(self::once())->method('save')->willReturnCallback(
+            function (int $id, array $tree): int {
+                $properties = $tree['children'][0]['children'][0]['properties'];
+                self::assertSame('ff_validemail', $properties['validationFunctionName']);
+                self::assertSame(3, $properties['validationId']);
+                self::assertSame(1, $properties['validationCondition']);
+                self::assertSame('', $properties['validationCode']);
+                self::assertSame('Bad address', $properties['validationMessage']);
+                self::assertTrue($properties['required']);
+                self::assertTrue($properties['mailback']);
+
+                throw new \RuntimeException('Tree captured.');
+            }
+        );
+
+        $this->expectException(\RuntimeException::class);
+        $this->expectExceptionMessage('Tree captured.');
+        $this->writer->manageFields(
+            ['id' => 7, 'update' => [[
+                'name' => 'email', 'required' => true, 'validation' => 'ff_validemail',
+                'validation_message' => 'Bad address', 'mailback' => true,
+            ]]],
+            McpTestDoubles::user(['core.edit'])
+        );
+    }
+
+    #[DataProvider('retainedDatetimeBounds')]
+    public function testManageFieldsRefusesAModeChangeWithAnIncompatibleRetainedBound(string $property, string $input): void
+    {
+        $tree = json_decode(self::templateWithDateModeWidget(), true, 512, JSON_THROW_ON_ERROR);
+        $tree['children'][0]['children'][0]['properties'][$property] = '2026-01-01';
+        $this->options->method('getForm')->willReturn(self::storedForm());
+        $this->quickmode->method('getTemplateCode')->willReturn(json_encode($tree, JSON_THROW_ON_ERROR));
+        $this->quickmode->expects(self::never())->method('save');
+        $this->forms->expects(self::never())->method('checkout');
+
+        $this->expectRefusal($input . ' setting must be');
+        $this->writer->manageFields(
+            ['id' => 7, 'update' => [['name' => 'email', 'widget_mode' => 'datetime']]],
+            McpTestDoubles::user(['core.edit'])
+        );
+    }
+
+    /** @return iterable<string, array{string, string}> */
+    public static function retainedDatetimeBounds(): iterable
+    {
+        yield 'minimum' => ['widgetMin', 'widget_min'];
+        yield 'maximum' => ['widgetMax', 'widget_max'];
+    }
+
+    #[DataProvider('replacementDatetimeBounds')]
+    public function testManageFieldsCanReplaceOrClearBoundsDuringAModeChange(string $minimum): void
+    {
+        $tree = json_decode(self::templateWithDateModeWidget(), true, 512, JSON_THROW_ON_ERROR);
+        $tree['children'][0]['children'][0]['properties']['widgetMin'] = '2026-01-01';
+        $tree['children'][0]['children'][0]['properties']['widgetMax'] = 'now';
+        $this->options->method('getForm')->willReturn(self::storedForm());
+        $this->quickmode->method('getTemplateCode')->willReturn(json_encode($tree, JSON_THROW_ON_ERROR));
+        $this->forms->method('checkout')->willReturn(true);
+        $this->quickmode->expects(self::once())->method('save')->willReturnCallback(
+            function (int $id, array $tree) use ($minimum): int {
+                $properties = $tree['children'][0]['children'][0]['properties'];
+                self::assertSame('datetime', $properties['widgetMode']);
+                self::assertSame($minimum, $properties['widgetMin']);
+                self::assertSame('now', $properties['widgetMax']);
+
+                throw new \RuntimeException('Tree captured.');
+            }
+        );
+
+        $this->expectException(\RuntimeException::class);
+        $this->expectExceptionMessage('Tree captured.');
+        $this->writer->manageFields(
+            ['id' => 7, 'update' => [['name' => 'email', 'widget_mode' => 'datetime', 'widget_min' => $minimum]]],
+            McpTestDoubles::user(['core.edit'])
+        );
+    }
+
+    /** @return iterable<string, array{string}> */
+    public static function replacementDatetimeBounds(): iterable
+    {
+        yield 'replacement' => ['2026-01-01T09:00'];
+        yield 'clear' => [''];
+    }
+
     private static function templateWithDateModeWidget(): string
     {
         $tree = json_decode(self::quickmodeTemplate(), true, 512, JSON_THROW_ON_ERROR);
