@@ -3,6 +3,14 @@
     <changelog>
         <element>com_breezingformsng</element>
         <type>component</type>
+        <version>6.1.6-RC4</version>
+        <security>
+            <item>Protect the upload folders of existing forms when updating, so files sent before 6.1.5 with the HTML5 uploader can no longer be downloaded by guests (CVE-2026-156695).</item>
+        </security>
+    </changelog>
+    <changelog>
+        <element>com_breezingformsng</element>
+        <type>component</type>
         <version>6.1.6-RC3</version>
         <addition>
             <item>Save and Close under Save on the response, script, piece, integration rule and form editor screens.</item>
