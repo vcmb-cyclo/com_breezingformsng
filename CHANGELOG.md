@@ -86,9 +86,9 @@ Historical GitHub prerelease notes: [6.1.0 RCs](docs/release-archive/6.1.0-RC.md
 
 ### Security
 
-- Require Manage Code permission to change PHP defaults, choice values and translations, including newly created elements and element type changes, while preserving authorized stored dynamic defaults.
-- Protect the final directory used by HTML5 uploads against guest access.
-- Require Manage Code permission to change static mailback attachments and restrict attached files to safe documents inside the Joomla media folder. Move existing attachments outside media and update their paths.
+- Require Manage Code permission to change PHP defaults, choice values and translations, including newly created elements and element type changes, while preserving authorized stored dynamic defaults (CVE-2026-156694).
+- Protect the final directory used by HTML5 uploads against guest access (CVE-2026-156695).
+- Require Manage Code permission to change static mailback attachments and restrict attached files to safe documents inside the Joomla media folder. Move existing attachments outside media and update their paths (CVE-2026-156696).
 - Require configuration permission for dashboard screens and their actions, including Statistics, Trash, Installation log, MCP, Extensions, Audit and Libraries.
 - After updating from versions before 6.1.5-RC13, review existing element defaults, choice lists, translations and choice defaults for unexpected PHP, especially where form editors lack Manage Code permission. Updating preserves stored PHP and does not remove previously injected code.
 
