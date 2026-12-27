@@ -30,6 +30,7 @@ use Joomla\CMS\Table\Menu;
 use Vcmb\Component\BreezingformsNG\Administrator\Service\LibraryImportSummary;
 use Vcmb\Component\BreezingformsNG\Administrator\Service\InstallSummary;
 use Vcmb\Component\BreezingformsNG\Administrator\Service\LegacyUploadFolderCleanup;
+use Vcmb\Component\BreezingformsNG\Administrator\Service\UploadFolderReprotection;
 use Joomla\CMS\Uri\Uri;
 
 Log::addLogger(
@@ -4102,6 +4103,41 @@ class com_breezingformsngInstallerScript implements InstallerScriptInterface
     }
 
     /**
+     * Writes the missing guard files in the upload folders the file upload elements already name, so
+     * that files sent before 6.1.5 are not left open. Nothing existing is replaced.
+     */
+    private function protectExistingUploadFolders(): void
+    {
+        try {
+            $service = '/components/com_breezingformsng/src/Service/UploadFolderReprotection.php';
+            $protection = '/components/com_breezingformsng/src/Service/Upload/UploadDirectoryProtection.php';
+
+            /** @psalm-suppress MissingFile The installer resolves these paths at runtime. */
+            require_once JPATH_ADMINISTRATOR . $service;
+            /** @psalm-suppress MissingFile The installer resolves these paths at runtime. */
+            require_once JPATH_SITE . $protection;
+
+            $db = Factory::getContainer()->get(DatabaseInterface::class);
+            $query = $db->createQuery()
+                ->select('DISTINCT ' . $db->quoteName('data1'))
+                ->from($db->quoteName('#__facileforms_elements'))
+                ->where($db->quoteName('type') . ' = ' . $db->quote('File Upload'))
+                ->where($db->quoteName('data1') . " <> ''");
+            $destinations = array_map('strval', (array) $db->setQuery($query)->loadColumn());
+
+            $result = UploadFolderReprotection::protect($destinations, JPATH_SITE);
+
+            $this->log(sprintf(
+                'Upload folders: %d protected; %d depend on form values and are protected by their next upload.',
+                $result['protected'],
+                $result['tokenized']
+            ));
+        } catch (\Throwable $e) {
+            $this->log('The existing upload folders could not be protected: ' . $e->getMessage(), Log::WARNING, true);
+        }
+    }
+
+    /**
      * Uploads are staged in Joomla's temporary folder now. The folder earlier versions used may
      * also hold files of the site: only the fragments of unfinished uploads are removed.
      */
@@ -5039,6 +5075,7 @@ class com_breezingformsngInstallerScript implements InstallerScriptInterface
             $this->setFormAccessDefaults();
             $this->copyComponentImageAssets();
             $this->removeRenamedBundleFolders();
+            $this->protectExistingUploadFolders();
             $this->installPlugins();
             $this->installModules();
             $this->migrateRenamedExtensions();
