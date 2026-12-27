@@ -312,13 +312,14 @@ final class McpFormInputNormalizer
 
     /**
      * The options of a date/time widget: mode (date, datetime, time), earliest and latest value ("now" or a value of
-     * the shape of the mode) and the minute step. Only the keys given are returned.
+     * the shape of the mode) and the minute step. Only the keys given are returned. $currentMode is the mode the
+     * field has now, for a change that gives bounds without a mode.
      *
      * @param array<string, mixed> $field
      * @return array<string, string|int>
      * @throws ToolException
      */
-    public function normalizeDatetimeOptions(array $field, string $widget): array
+    public function normalizeDatetimeOptions(array $field, string $widget, string $currentMode = 'datetime'): array
     {
         $keys = array_intersect_key($field, ['widget_mode' => 1, 'widget_min' => 1, 'widget_max' => 1, 'widget_step' => 1]);
         if ($keys === []) {
@@ -327,7 +328,8 @@ final class McpFormInputNormalizer
         if ($widget !== 'datetime') {
             throw new ToolException('The widget_mode, widget_min, widget_max and widget_step settings need the datetime widget.');
         }
-        $mode = $keys['widget_mode'] ?? 'datetime';
+        // Without a new mode, the bounds are of the mode the field already has.
+        $mode = $keys['widget_mode'] ?? (in_array($currentMode, self::DATETIME_MODES, true) ? $currentMode : 'datetime');
         if (!is_string($mode) || !in_array($mode, self::DATETIME_MODES, true)) {
             throw new ToolException('The widget mode must be date, datetime or time.');
         }

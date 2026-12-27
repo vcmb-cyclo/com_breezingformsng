@@ -695,6 +695,57 @@ final class McpFormWriterTest extends TestCase
         self::assertContains('bfSeparator', $types);
     }
 
+    private static function templateWithDateModeWidget(): string
+    {
+        $tree = json_decode(self::quickmodeTemplate(), true, 512, JSON_THROW_ON_ERROR);
+        $tree['children'][0]['children'][0]['properties']['widget'] = 'datetime';
+        $tree['children'][0]['children'][0]['properties']['widgetMode'] = 'date';
+
+        return json_encode($tree, JSON_THROW_ON_ERROR);
+    }
+
+    public function testManageFieldsChecksNewBoundsAgainstTheModeTheFieldAlreadyHas(): void
+    {
+        $saved = [];
+        $this->options->method('getForm')->willReturn(self::storedForm());
+        $this->quickmode->method('getTemplateCode')->willReturn(self::templateWithDateModeWidget());
+        $this->forms->method('checkout')->willReturn(true);
+        $this->quickmode->method('save')->willReturnCallback(
+            function (int $id, array $tree) use (&$saved): int {
+                $saved = $tree;
+
+                throw new \RuntimeException('Tree captured.');
+            }
+        );
+
+        try {
+            $this->writer->manageFields(
+                ['id' => 7, 'update' => [['name' => 'email', 'widget_max' => '2026-12-31']]],
+                McpTestDoubles::user(['core.edit'])
+            );
+            self::fail('The form was not saved.');
+        } catch (\RuntimeException $e) {
+            self::assertSame('Tree captured.', $e->getMessage());
+        }
+
+        $properties = $saved['children'][0]['children'][0]['properties'];
+        self::assertSame('2026-12-31', $properties['widgetMax']);
+        self::assertSame('date', $properties['widgetMode']);
+    }
+
+    public function testManageFieldsRefusesABoundOfAnotherModeThanTheFieldHas(): void
+    {
+        $this->options->method('getForm')->willReturn(self::storedForm());
+        $this->quickmode->method('getTemplateCode')->willReturn(self::templateWithDateModeWidget());
+        $this->quickmode->expects(self::never())->method('save');
+
+        $this->expectRefusal('widget_max setting must be');
+        $this->writer->manageFields(
+            ['id' => 7, 'update' => [['name' => 'email', 'widget_max' => '2026-12-31T09:00']]],
+            McpTestDoubles::user(['core.edit'])
+        );
+    }
+
     public function testManageFieldsRefusesToChangeTheValueOfAHiddenField(): void
     {
         $this->options->method('getForm')->willReturn(self::storedForm());
