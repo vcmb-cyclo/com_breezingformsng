@@ -74,6 +74,38 @@ final class UploadFolderReprotectionTest extends TestCase
         self::assertFileExists($site . '/media/sent/.htaccess');
     }
 
+    public function testTheConfiguredUploadsFolderStandsForItsToken(): void
+    {
+        $site = $this->root . '/site';
+        mkdir($site . '/media/configured', 0700, true);
+
+        $result = UploadFolderReprotection::protect(
+            ['{ff_uploads}', '{ff_uploads}/{ff_name}'],
+            $site,
+            '{mospath}/media/configured'
+        );
+
+        self::assertSame(['protected' => 1, 'tokenized' => 1], $result);
+        self::assertFileExists($site . '/media/configured/.htaccess');
+    }
+
+    public function testTheUploadsTokenIsLeftAloneWithoutAConfiguredFolder(): void
+    {
+        $site = $this->root . '/site';
+
+        self::assertSame(['protected' => 0, 'tokenized' => 1], UploadFolderReprotection::protect(['{ff_uploads}'], $site));
+    }
+
+    public function testAPrefixedFileMaskStillNamesOnlyTheFiles(): void
+    {
+        $site = $this->root . '/site';
+        mkdir($site . '/documents', 0700, true);
+
+        UploadFolderReprotection::protect(['{mospath}/documents/recu_{filemask:_filename}'], $site);
+
+        self::assertFileExists($site . '/documents/.htaccess');
+    }
+
     private function delete(string $path): void
     {
         if (is_dir($path) && !is_link($path)) {

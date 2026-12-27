@@ -4126,7 +4126,12 @@ class com_breezingformsngInstallerScript implements InstallerScriptInterface
             $destinations = array_values(array_map('strval', (array) $db->setQuery($query)->loadColumn()));
 
             /** @psalm-suppress InternalClass, InternalMethod The class is installed with the component. */
-            $result = UploadFolderReprotection::protect($destinations, JPATH_SITE);
+            $result = UploadFolderReprotection::protect(
+                $destinations,
+                JPATH_SITE,
+                (string) ComponentHelper::getParams('com_breezingformsng')
+                    ->get('uploads', '{mospath}/media/breezingforms/uploads')
+            );
 
             $this->log(sprintf(
                 'Upload folders: %d protected; %d depend on form values and are protected by their next upload.',

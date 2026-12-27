@@ -26,17 +26,19 @@ final class UploadFolderReprotection
 
     /**
      * @param list<string> $destinations The upload paths stored in the file upload elements.
+     * @param string $uploadsPattern The component "uploads" setting, which {ff_uploads} stands for.
      *
      * @return array{protected: int, tokenized: int}
      */
-    public static function protect(array $destinations, string $webRoot): array
+    public static function protect(array $destinations, string $webRoot, string $uploadsPattern = ''): array
     {
+        $uploads = str_replace(self::SITE_ROOT_TOKENS, $webRoot, $uploadsPattern);
         $realRoot = realpath($webRoot);
         $directories = [];
         $tokenized = 0;
 
         foreach ($destinations as $destination) {
-            $directory = self::staticDirectory($destination, $webRoot);
+            $directory = self::staticDirectory($destination, $webRoot, $uploads);
 
             if ($directory === null) {
                 if (str_contains($destination, '{')) {
@@ -64,9 +66,13 @@ final class UploadFolderReprotection
     }
 
     /** The folder an upload path names, or null when it is empty, relative or still holds tokens. */
-    private static function staticDirectory(string $destination, string $webRoot): ?string
+    private static function staticDirectory(string $destination, string $webRoot, string $uploads): ?string
     {
-        $path = trim(str_replace(self::SITE_ROOT_TOKENS, $webRoot, $destination));
+        $path = trim(str_replace(
+            array_merge(['{ff_uploads}'], self::SITE_ROOT_TOKENS),
+            array_merge([$uploads === '' ? '{ff_uploads}' : $uploads], array_fill(0, count(self::SITE_ROOT_TOKENS), $webRoot)),
+            $destination
+        ));
 
         if ($path === '') {
             return null;
@@ -75,8 +81,8 @@ final class UploadFolderReprotection
         $path = str_replace('\\', '/', $path);
         $basename = basename($path);
 
-        // A file mask names the files, not the folder.
-        if (str_starts_with($basename, '{filemask:')) {
+        // A file mask, wherever it stands in the last segment, names the files, not the folder.
+        if (str_contains($basename, '{filemask:')) {
             $path = dirname($path);
         }
 
