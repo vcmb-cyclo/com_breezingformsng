@@ -108,7 +108,12 @@ switch ($argv[1] ?? '') {
         $name = $db->real_escape_string($argv[2] ?? '');
         $form = $db->query("SELECT id FROM {$forms} WHERE name = '{$name}'")->fetch_assoc();
         if ($form === null) {
-            $db->query("INSERT INTO {$forms} (name, title, published, pages, emailadr, mailchimp_api_key) VALUES ('{$name}', 'Sample {$name}', 1, 1, 'owner@example.invalid', 'secret-key')");
+            $category = $db->query("SELECT id FROM {$config->dbprefix}categories WHERE extension = 'com_breezingformsng' AND alias = 'uncategorised' AND published = 1")->fetch_assoc();
+            if ($category === null) {
+                throw new RuntimeException('The sample form needs the installed Uncategorised category.');
+            }
+            $categoryId = (int) $category['id'];
+            $db->query("INSERT INTO {$forms} (name, title, catid, published, pages, emailadr, mailchimp_api_key) VALUES ('{$name}', 'Sample {$name}', {$categoryId}, 1, 1, 'owner@example.invalid', 'secret-key')");
             $formId = $db->insert_id;
             $db->query("INSERT INTO {$config->dbprefix}facileforms_elements (form, page, ordering, published, name, title, type, data1, data2, data3) VALUES ({$formId}, 1, 1, 1, 'email', 'Email', 'Text', '', '', '')");
             $form = ['id' => $formId];

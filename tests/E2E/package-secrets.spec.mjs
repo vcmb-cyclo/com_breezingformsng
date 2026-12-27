@@ -33,6 +33,9 @@ test('packages exclude integration credentials and imports keep only the receivi
         await page.locator(`#bf-package-export input[name="forms[]"][value="${formId}"]`).check();
         const [download] = await Promise.all([
             page.waitForEvent('download'),
+            page.waitForResponse(response => response.request().method() === 'POST'
+                && new URLSearchParams(response.request().postData() || '').get('task') === 'packages.export')
+                .then(response => expect(response.status(), 'The package export must succeed before downloading.').toBe(200)),
             page.locator('#bf-package-export').evaluate(form => form.requestSubmit()),
         ]);
         expect(await download.failure()).toBeNull();
