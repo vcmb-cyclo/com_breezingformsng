@@ -4123,8 +4123,9 @@ class com_breezingformsngInstallerScript implements InstallerScriptInterface
                 ->from($db->quoteName('#__facileforms_elements'))
                 ->where($db->quoteName('type') . ' = ' . $db->quote('File Upload'))
                 ->where($db->quoteName('data1') . " <> ''");
-            $destinations = array_map('strval', (array) $db->setQuery($query)->loadColumn());
+            $destinations = array_values(array_map('strval', (array) $db->setQuery($query)->loadColumn()));
 
+            /** @psalm-suppress InternalClass, InternalMethod The class is installed with the component. */
             $result = UploadFolderReprotection::protect($destinations, JPATH_SITE);
 
             $this->log(sprintf(

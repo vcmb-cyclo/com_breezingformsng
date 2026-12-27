@@ -10,15 +10,24 @@ declare(strict_types=1);
 
 namespace Vcmb\Component\BreezingformsNG\Tests\Administrator\Service;
 
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 use PHPUnit\Framework\TestCase;
 use Vcmb\Component\BreezingformsNG\Administrator\Service\UploadFolderReprotection;
 
+#[RunTestsInSeparateProcesses]
 final class UploadFolderReprotectionTest extends TestCase
 {
     private string $root;
 
     protected function setUp(): void
     {
+        if (!class_exists(\Joomla\Filesystem\File::class)) {
+            eval('namespace Joomla\\Filesystem; class File {'
+                . 'public static function write($path, $content) {'
+                . 'return file_put_contents($path, $content) !== false; }'
+                . '}');
+        }
+
         $this->root = sys_get_temp_dir() . '/bfng-reprotect-' . bin2hex(random_bytes(6));
         mkdir($this->root . '/site/media/sent', 0700, true);
         mkdir($this->root . '/site/media/kept', 0700, true);
