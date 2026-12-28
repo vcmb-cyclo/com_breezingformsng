@@ -546,8 +546,10 @@ final class PackageTransferModel extends BaseDatabaseModel
             $payload = $this->selectFromPayload($payload, $selection);
         }
 
-        foreach ($payload['forms'] ?? [] as $form) {
-            $policy = $form['data'][FormAccessPackage::FIELD] ?? null;
+        foreach ((array) ($payload['forms'] ?? []) as $form) {
+            $policy = is_array($form) && is_array($form['data'] ?? null)
+                ? ($form['data'][FormAccessPackage::FIELD] ?? null)
+                : null;
             if (
                 $policy !== null && (!is_string($policy)
                 || (!FormAccessPackage::isPublic($policy)
@@ -580,7 +582,7 @@ final class PackageTransferModel extends BaseDatabaseModel
         }
 
         $db = $this->getDatabase();
-        $package = $payload['package'];
+        $package = Cast::string($payload['package']);
         // What is already on the site as it is in the file is left as it is:
         // no new version, and the elements of a form keep their ids.
         $this->statuses = $this->compareItems($payload);
@@ -701,26 +703,32 @@ final class PackageTransferModel extends BaseDatabaseModel
 
         // The template code is read back as the database stores it.
         if ($payload['version'] === self::VERSION) {
-            foreach ($payload['forms'] ?? [] as $position => $form) {
+            $forms = (array) ($payload['forms'] ?? []);
+            foreach ($forms as $position => $form) {
                 if (!is_array($form) || !is_array($form['data'] ?? null) || !array_key_exists('template_code', $form['data'])) {
                     continue;
                 }
                 try {
-                    $payload['forms'][$position]['data']['template_code'] = PackageTemplateCode::fromFile(
+                    $form['data']['template_code'] = PackageTemplateCode::fromFile(
                         $form['data']['template_code'],
                         $form['template_code_encoding'] ?? null
                     );
                 } catch (\UnexpectedValueException $exception) {
                     throw new InvalidPackageException($exception);
                 }
+                $forms[$position] = $form;
+            }
+            if (isset($payload['forms'])) {
+                $payload['forms'] = $forms;
             }
         }
 
-        foreach ($payload['forms'] ?? [] as $form) {
+        foreach ((array) ($payload['forms'] ?? []) as $form) {
+            $data = is_array($form) && is_array($form['data'] ?? null) ? $form['data'] : [];
             try {
                 PackageTemplateCode::assertFormTree(
-                    $form['data']['template_code'] ?? null,
-                    $form['data']['template_code_processed'] ?? null
+                    $data['template_code'] ?? null,
+                    $data['template_code_processed'] ?? null
                 );
             } catch (\UnexpectedValueException $exception) {
                 throw new InvalidPackageException($exception);
@@ -1131,7 +1139,7 @@ final class PackageTransferModel extends BaseDatabaseModel
         }
 
         foreach ($needed as $part => $sourceIds) {
-            foreach ($payload[$part] as $position => $row) {
+            foreach (array_values((array) $payload[$part]) as $position => $row) {
                 $sourceId = is_array($row) ? ($row['source_id'] ?? null) : null;
                 if (!isset($chosen[$part][$position]) && is_int($sourceId) && isset($sourceIds[$sourceId])) {
                     $chosen[$part][$position] = true;
@@ -1160,7 +1168,7 @@ final class PackageTransferModel extends BaseDatabaseModel
 
         $kept = 0;
         foreach (self::SELECTABLE_PARTS as $part) {
-            $payload[$part] = array_values(array_intersect_key($payload[$part], $chosen[$part]));
+            $payload[$part] = array_values(array_intersect_key((array) $payload[$part], $chosen[$part]));
             $kept += count($payload[$part]);
         }
         if ($kept === 0) {
@@ -1638,7 +1646,10 @@ final class PackageTransferModel extends BaseDatabaseModel
      */
     private function loadRowsByIds(string $table, array $ids, bool $withoutTrashed = false): array
     {
-        $ids = array_values(array_unique(array_filter(array_map("intval", $ids), static fn(int $id): bool => $id > 0)));
+        $ids = array_values(array_unique(array_filter(
+            array_map(Cast::int(...), $ids),
+            static fn(int $id): bool => $id > 0
+        )));
 
         if ($ids === []) {
             return [];
@@ -1997,9 +2008,13 @@ final class PackageTransferModel extends BaseDatabaseModel
                 ->bind(':form', $formId, ParameterType::INTEGER)
         )->loadResult(), true);
         $filepaths = [];
-        foreach (is_array($areas[0]['elements'] ?? null) ? $areas[0]['elements'] : [] as $element) {
-            if (is_array($element) && isset($element['name'], $element['options']['filepath'])) {
-                $filepaths[(string) $element['name']] = (string) $element['options']['filepath'];
+        $firstArea = is_array($areas) && is_array($areas[0] ?? null) ? $areas[0] : [];
+        foreach (is_array($firstArea['elements'] ?? null) ? $firstArea['elements'] : [] as $element) {
+            if (
+                is_array($element) && is_array($element['options'] ?? null)
+                && isset($element['name'], $element['options']['filepath'])
+            ) {
+                $filepaths[Cast::string($element['name'])] = Cast::string($element['options']['filepath']);
             }
         }
 
@@ -2012,7 +2027,7 @@ final class PackageTransferModel extends BaseDatabaseModel
      * to write code they are put back in line with what the elements now hold.
      *
      * @param array<string, string> $filepathsByName
-     * @param array<string, array<string, mixed>> $optionsByName
+     * @param array<string, array<mixed>> $optionsByName
      */
     private function guardImportedForm(int $formId, array $filepathsByName, array $optionsByName): void
     {
@@ -2047,6 +2062,7 @@ final class PackageTransferModel extends BaseDatabaseModel
         $tree = ($form['template_code'] ?? '') === '' ? false : base64_decode((string) $form['template_code'], true);
         $tree = $tree === false ? null : json_decode($tree, true);
         if (is_array($tree)) {
+            /** @var array<string, mixed> $tree */
             $guarded = $guard->applyToTree($tree, $elements, $form, $filepaths, false)['tree'];
             if ($guarded !== $tree) {
                 $changes['template_code'] = base64_encode((string) json_encode($guarded));
@@ -2821,7 +2837,9 @@ final class PackageTransferModel extends BaseDatabaseModel
         return array_map(
             static fn (array $row): array => [
                 'id' => is_int($row['source_id'] ?? null) ? $row['source_id'] : 0,
-                'name' => is_scalar($row['data']['name'] ?? null) ? (string) $row['data']['name'] : '',
+                'name' => is_array($row['data'] ?? null) && is_scalar($row['data']['name'] ?? null)
+                    ? (string) $row['data']['name']
+                    : '',
             ],
             array_values($rows)
         );
@@ -2891,15 +2909,34 @@ final class PackageTransferModel extends BaseDatabaseModel
         $elementBlanks = $blanks($db->getTableColumns('#__facileforms_elements'), $kept);
         $menuBlanks = $blanks($db->getTableColumns('#__facileforms_compmenus'), [...$kept, 'parent']);
 
-        foreach ($payload['forms'] as $position => $form) {
-            $payload['forms'][$position]['data'] = $form['data'] + $formBlanks;
-            foreach ($form['elements'] as $index => $element) {
-                $payload['forms'][$position]['elements'][$index] = $element + $elementBlanks;
-            }
-        }
-        foreach ($payload['menus'] as $position => $menu) {
-            $payload['menus'][$position]['data'] = $menu['data'] + $menuBlanks;
-        }
+        $withBlanks = static fn (mixed $row, array $blankValues): array => (is_array($row) ? $row : []) + $blankValues;
+
+        $payload['forms'] = array_map(
+            static function (mixed $form) use ($withBlanks, $formBlanks, $elementBlanks): mixed {
+                if (!is_array($form)) {
+                    return $form;
+                }
+                $form['data'] = $withBlanks($form['data'] ?? null, $formBlanks);
+                $form['elements'] = array_map(
+                    static fn (mixed $element): array => $withBlanks($element, $elementBlanks),
+                    (array) ($form['elements'] ?? [])
+                );
+
+                return $form;
+            },
+            (array) ($payload['forms'] ?? [])
+        );
+        $payload['menus'] = array_map(
+            static function (mixed $menu) use ($withBlanks, $menuBlanks): mixed {
+                if (!is_array($menu)) {
+                    return $menu;
+                }
+                $menu['data'] = $withBlanks($menu['data'] ?? null, $menuBlanks);
+
+                return $menu;
+            },
+            (array) ($payload['menus'] ?? [])
+        );
 
         return $payload;
     }

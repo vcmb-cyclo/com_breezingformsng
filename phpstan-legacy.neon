@@ -14,7 +14,6 @@ parameters:
         - administrator/components/com_breezingformsng/src/Mcp/ArgumentValidator.php
         - administrator/components/com_breezingformsng/src/Mcp/McpPageSectionEditor.php
         - administrator/components/com_breezingformsng/src/Mcp/McpQuickModeTree.php
-        - administrator/components/com_breezingformsng/src/Model/PackageTransferModel.php
         - administrator/components/com_breezingformsng/src/Model/QuickmodeModel.php
         - administrator/components/com_breezingformsng/src/Service/FormAccessPackage.php
         - administrator/components/com_breezingformsng/src/Service/FormCodeGuard.php
