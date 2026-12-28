@@ -10,6 +10,7 @@ use Vcmb\Component\BreezingformsNG\Administrator\Helper\Cast;
 
 defined('_JEXEC') or die('Direct Access to this location is not allowed.');
 
+/** @var array<array<int, mixed>> $MAILDATA */
 if (!isset(
     $RECORD_ID, $NL, $PROCESS_RECORDSAVEDID, $FORM, $PROCESS_FORMID,
     $PROCESS_FORMTITLE, $TITLE, $NAME, $PROCESS_FORMNAME, $SUBMITTED,
@@ -38,9 +39,7 @@ if (!isset(
 <?php echo $PROCESS_BROWSER ?>: <?php echo $BROWSER ?><?php echo $NL ?>
 <?php echo $PROCESS_OPSYS ?>: <?php echo $OPSYS ?><?php echo $NL ?>
 
-<?php
-/** @var array<array<int, mixed>> $MAILDATA */
-foreach ($MAILDATA as $DATA): ?>
+<?php foreach ($MAILDATA as $DATA): ?>
 <?php echo Cast::string($DATA[_FF_DATA_TITLE]) . ': '
     . Cast::string($DATA[_FF_DATA_VALUE]) . Cast::string($NL) ?>
 <?php endforeach; ?>

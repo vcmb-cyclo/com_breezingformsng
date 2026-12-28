@@ -237,8 +237,12 @@ final class IntegratorVersioning
                 continue;
             }
 
-            $quoted = $value === null ? 'NULL' : Cast::string($db->quote(Cast::string($value)));
-            $query->set(Cast::string($db->quoteName(Cast::string($column))) . ' = ' . $quoted);
+            $quoted = $value === null ? 'NULL' : $db->quote(Cast::string($value));
+            $quotedColumn = $db->quoteName(Cast::string($column));
+            if (!\is_string($quoted) || !\is_string($quotedColumn)) {
+                throw new \LogicException('The database did not quote a scalar rule value or column.');
+            }
+            $query->set($quotedColumn . ' = ' . $quoted);
         }
 
         $query->where($db->quoteName('id') . ' = :id')->bind(':id', $ruleId, ParameterType::INTEGER);
