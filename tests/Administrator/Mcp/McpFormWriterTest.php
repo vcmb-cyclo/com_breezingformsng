@@ -951,7 +951,8 @@ final class McpFormWriterTest extends TestCase
         }
 
         $original = json_decode(self::templateWithSignature(), true, 512, JSON_THROW_ON_ERROR)['children'][0]['children'][1]['properties'];
-        $properties = array_column($saved['children'][0]['children'], 'properties', 'bfName');
+        $nodes = array_column(array_column($saved['children'][0]['children'], 'properties'), null, 'bfName');
+        $properties = $nodes;
         self::assertSame('Courriel', $properties['email']['label']);
         self::assertSame('Signature', $properties['signature']['label']);
         self::assertSame('Sign with your finger', $properties['signature']['hint']);
