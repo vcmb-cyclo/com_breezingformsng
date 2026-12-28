@@ -32,6 +32,7 @@ $testMode = $this->testMode;
 $unitTestResult = $this->unitTestResult;
 
 $unitTestFailureList = is_array($unitTestResult['failures'] ?? null) ? $unitTestResult['failures'] : [];
+$unitTestFailureText = implode("\n\n", array_map(Cast::string(...), $unitTestFailureList));
 $unitTestFailures = count($unitTestFailureList);
 $showAutoOpenUnitWarning = $this->autoOpened
     && $unitTestResult !== []
@@ -256,10 +257,7 @@ $modifiedAudit = $modifiedBy !== ''
         <div><?php echo Cast::int($unitTestResult['passed']); ?>/<?php echo Cast::int($unitTestResult['total']); ?> <?php echo Text::_('COM_BREEZINGFORMSNG_TEST_PASSED_SHORT'); ?></div>
         <?php if (!empty($unitTestResult['failures'])) { ?>
           <div><strong><?php echo Text::_('COM_BREEZINGFORMSNG_TEST_DETAIL'); ?>:</strong></div>
-          <pre><?php echo htmlspecialchars(
-              implode("\n\n", array_map(Cast::string(...), $unitTestFailureList)),
-              ENT_QUOTES
-          ); ?></pre>
+          <pre><?php echo htmlspecialchars($unitTestFailureText, ENT_QUOTES); ?></pre>
         <?php } ?>
       <?php } ?>
     </div>
