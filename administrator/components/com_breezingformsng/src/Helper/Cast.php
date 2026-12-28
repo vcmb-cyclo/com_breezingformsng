@@ -31,6 +31,11 @@ final class Cast
         return '';
     }
 
+    /**
+     * A number carries no markup, quote or path: taint analysis stops here, as it does for a PHP int cast.
+     *
+     * @psalm-taint-escape input
+     */
     public static function float(mixed $value): float
     {
         if (\is_float($value)) {
@@ -44,6 +49,11 @@ final class Cast
         return 0.0;
     }
 
+    /**
+     * A number carries no markup, quote or path: taint analysis stops here, as it does for a PHP int cast.
+     *
+     * @psalm-taint-escape input
+     */
     public static function int(mixed $value): int
     {
         if (\is_int($value)) {

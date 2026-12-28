@@ -223,7 +223,7 @@ class ImportModel extends BaseDatabaseModel
         $touched[] = $rowId;
 
         if (!\in_array($item['name'], $created, true)) {
-            $created[] = $item['name'];
+            $created[] = Cast::string($item['name']);
         }
     }
 
