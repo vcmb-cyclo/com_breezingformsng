@@ -22,6 +22,7 @@ use Vcmb\Component\BreezingformsNG\Administrator\Exception\InvalidPackageExcepti
 use Vcmb\Component\BreezingformsNG\Administrator\Service\AuditUserNames;
 use Vcmb\Component\BreezingformsNG\Administrator\Service\FormCodeGuard;
 use Vcmb\Component\BreezingformsNG\Administrator\Service\FormVersioning;
+use Vcmb\Component\BreezingformsNG\Administrator\Service\PackageSecrets;
 use Vcmb\Component\BreezingformsNG\Administrator\Service\LegacyXmlPackage;
 use Vcmb\Component\BreezingformsNG\Administrator\Service\PackageTemplateCode;
 use Vcmb\Component\BreezingformsNG\Administrator\Service\SqlDate;
@@ -48,6 +49,7 @@ final class PackageTransferModel extends BaseDatabaseModel
         if ($table === '#__facileforms_forms') {
             unset($data['access'], $data['bf_mode'], $data['acl_rules']);
             $data[FormAccessPackage::FIELD] = $this->accessPackage()->export($row);
+            $data = PackageSecrets::apply($data);
         }
 
         return $data;
@@ -104,6 +106,9 @@ final class PackageTransferModel extends BaseDatabaseModel
 
     /** @var array<string, array<int, string>> What the running import does with each item, by part and position. */
     private array $statuses = [];
+
+    /** @var list<string> Payment fields of replaced forms whose credentials the package cannot keep. */
+    private array $lostCredentials = [];
 
     /** @var array<int, true> Source ids of the forms the site already has as they are. */
     private array $identicalForms = [];
@@ -920,6 +925,12 @@ final class PackageTransferModel extends BaseDatabaseModel
      */
     private function formMatches(int $id, array $data, array $elements, array $libraryIds, array $rules, array $templates): bool
     {
+        try {
+            $data = $this->keepPackageCredentials($data, $id);
+        } catch (\RuntimeException) {
+            // Ambiguous credentials: the import itself names the field.
+            return false;
+        }
         // Compare in the same order as export, even after elements are reordered.
         $siteElements = $this->loadElements([$id]);
         if (count($siteElements) !== count($elements)) {
@@ -1827,6 +1838,7 @@ final class PackageTransferModel extends BaseDatabaseModel
             }
             $name = $data['name'];
             $id = $this->findId('#__facileforms_forms', $package, $name);
+            $data = $this->keepPackageCredentials($data, $id, true);
             $this->assertNotWrittenTwice('#__facileforms_forms', $written, $id, $name);
             if ($id > 0 && ($this->statuses['forms'][$position] ?? null) === self::STATUS_IDENTICAL) {
                 // Left as it is: its elements keep their ids, which the file's ones point to.
@@ -2083,6 +2095,7 @@ final class PackageTransferModel extends BaseDatabaseModel
      */
     private function prepareFormData(array $source, string $package, array $scriptIds, array $pieceIds): array
     {
+        $source = PackageSecrets::apply($source);
         // The version number belongs to the form of this site, not to the package.
         $data = $this->only($source, $this->tableColumns('#__facileforms_forms'), ['id', 'catid', 'access', 'bf_mode', 'acl_rules', 'created', 'created_by', 'modified', 'modified_by', 'version']);
         $data['package'] = $package;
@@ -2116,6 +2129,50 @@ final class PackageTransferModel extends BaseDatabaseModel
         $data['name'] = trim((string) ($data['name'] ?? ''));
 
         return [$data, $backendOnly, $packagePublished];
+    }
+
+    /**
+     * @param array<string, mixed> $data
+     * @return array<string, mixed>
+     */
+    private function keepPackageCredentials(array $data, int $id, bool $report = false): array
+    {
+        if ($id <= 0) {
+            return PackageSecrets::apply($data);
+        }
+        $db = $this->getDatabase();
+        $stored = $db->setQuery(
+            $db->createQuery()
+                ->select($db->quoteName(['template_code', 'template_areas']))
+                ->from($db->quoteName('#__facileforms_forms'))
+                ->where($db->quoteName('id') . ' = :id')
+                ->bind(':id', $id, ParameterType::INTEGER)
+        )->loadAssoc();
+
+        $stored = is_array($stored) ? $stored : [];
+
+        try {
+            $kept = PackageSecrets::apply($data, $stored);
+            if ($report) {
+                foreach (PackageSecrets::lostFields($kept, $stored) as $field) {
+                    $this->lostCredentials[] = (string) ($data['name'] ?? '') . ' (' . $field . ')';
+                }
+            }
+
+            return $kept;
+        } catch (\UnexpectedValueException $exception) {
+            throw new \RuntimeException(Text::sprintf(
+                'COM_BREEZINGFORMSNG_PACKAGE_TRANSFER_CREDENTIALS_AMBIGUOUS',
+                htmlspecialchars((string) ($data['name'] ?? ''), ENT_QUOTES, 'UTF-8'),
+                htmlspecialchars($exception->getMessage(), ENT_QUOTES, 'UTF-8')
+            ), 0, $exception);
+        }
+    }
+
+    /** @return list<string> "Form (Type:field)" for each payment field whose credentials the import could not keep. */
+    public function getLostCredentials(): array
+    {
+        return $this->lostCredentials;
     }
 
     /**

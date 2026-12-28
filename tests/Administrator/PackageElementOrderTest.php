@@ -81,8 +81,12 @@ final class PackageOrderDatabaseStub
         return new PackageOrderQueryStub();
     }
 
-    public function quoteName(string $name): string
+    public function quoteName(array|string $name): array|string
     {
+        if (is_array($name)) {
+            return array_map(fn (string $column): string => $this->quoteName($column), $name);
+        }
+
         return '`' . $name . '`';
     }
 
@@ -119,7 +123,7 @@ final class PackageOrderQueryStub
 {
     public array $order = [];
 
-    public function select(string $columns): self
+    public function select(array|string $columns): self
     {
         return $this;
     }
