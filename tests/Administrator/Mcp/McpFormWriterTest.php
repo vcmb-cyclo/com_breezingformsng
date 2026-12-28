@@ -876,6 +876,45 @@ final class McpFormWriterTest extends TestCase
         return $saved['children'][0]['children'][0]['properties'];
     }
 
+    /** @return iterable<string, array{bool}> */
+    public static function requiredFlagsBeforeLibraryValidation(): iterable
+    {
+        yield 'required flag' => [true];
+        yield 'legacy check without flag' => [false];
+    }
+
+    #[DataProvider('requiredFlagsBeforeLibraryValidation')]
+    public function testManageFieldsReplacesTheStandardRequiredCheckWithEmailValidation(bool $required): void
+    {
+        $tree = json_decode(self::templateWithEmailValidation($required), true, 512, JSON_THROW_ON_ERROR);
+        $tree['children'][0]['children'][0]['properties']['validationFunctionName'] = 'ff_valuenotempty';
+        $properties = $this->savedEmailProperties(json_encode($tree, JSON_THROW_ON_ERROR), [
+            'validation' => 'ff_validemail', 'validation_message' => 'Invalid address', 'mailback' => true,
+        ]);
+
+        self::assertTrue($properties['required']);
+        self::assertSame('ff_validemail', $properties['validationFunctionName']);
+        self::assertSame('Invalid address', $properties['validationMessage']);
+        self::assertSame(1, $properties['validationCondition']);
+        self::assertTrue($properties['mailback']);
+    }
+
+    public function testManageFieldsDoesNotReplaceACustomRequiredValidation(): void
+    {
+        $tree = json_decode(self::templateWithEmailValidation(true), true, 512, JSON_THROW_ON_ERROR);
+        $tree['children'][0]['children'][0]['properties']['validationFunctionName'] = 'ff_valuenotempty';
+        $tree['children'][0]['children'][0]['properties']['validationCode'] = 'custom validation code';
+        $this->options->method('getForm')->willReturn(self::storedForm());
+        $this->quickmode->method('getTemplateCode')->willReturn(json_encode($tree, JSON_THROW_ON_ERROR));
+        $this->quickmode->expects(self::never())->method('save');
+
+        $this->expectRefusal('another validation');
+        $this->writer->manageFields(
+            ['id' => 7, 'update' => [['name' => 'email', 'validation' => 'ff_validemail']]],
+            McpTestDoubles::user(['core.edit'])
+        );
+    }
+
     public function testManageFieldsMakesAFieldWithALibraryValidationRequiredAndKeepsTheValidation(): void
     {
         $properties = $this->savedEmailProperties(self::templateWithEmailValidation(false), ['required' => true]);
