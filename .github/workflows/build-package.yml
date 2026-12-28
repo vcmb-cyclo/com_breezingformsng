@@ -212,9 +212,6 @@ jobs:
       - name: Run PHPStan (level 9)
         run: vendor/bin/phpstan analyse -c phpstan.neon.dist --no-progress --error-format=github
 
-      - name: Run PHPStan on legacy files (level 8)
-        run: vendor/bin/phpstan analyse -c phpstan-legacy.neon --no-progress --error-format=github
-
   unit-tests:
     name: Unit tests (PHP ${{ matrix.php-version }})
     runs-on: ubuntu-latest

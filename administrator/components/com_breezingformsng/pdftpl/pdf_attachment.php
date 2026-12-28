@@ -77,13 +77,14 @@ use Vcmb\Component\BreezingformsNG\Administrator\Helper\Cast;
 	<?php
 	if (count($xmldata)){
 		foreach ($xmldata as $data) {
+			/** @var array<int, mixed> $data One submitted value: title, name, value, type… */
 			?>
 			<tr>
 				<td>
 					<strong><?php echo wordwrap(htmlentities(Cast::string($data[_FF_DATA_TITLE]), ENT_QUOTES, 'UTF-8'), 40, '<br />', true); ?>:</strong>
 				</td>
 				<td>
-					<?php echo $data[_FF_DATA_TYPE] == 'Signature' && file_exists(JPATH_SITE.'/media/breezingforms/signatures/'.Cast::string($data[_FF_DATA_VALUE])) ? '<img src="'.JPATH_SITE.'/media/breezingforms/signatures/'.Cast::string($data[_FF_DATA_VALUE]).'" />' : nl2br(htmlentities(substr(Cast::string(is_array($data[_FF_DATA_VALUE]) ? implode('|',$data[_FF_DATA_VALUE]) : $data[_FF_DATA_VALUE]),0,10000), ENT_QUOTES, 'UTF-8')); ?>
+					<?php echo $data[_FF_DATA_TYPE] == 'Signature' && file_exists(JPATH_SITE.'/media/breezingforms/signatures/'.Cast::string($data[_FF_DATA_VALUE])) ? '<img src="'.JPATH_SITE.'/media/breezingforms/signatures/'.Cast::string($data[_FF_DATA_VALUE]).'" />' : nl2br(htmlentities(substr(Cast::string(is_array($data[_FF_DATA_VALUE]) ? implode('|', array_map(Cast::string(...), $data[_FF_DATA_VALUE])) : $data[_FF_DATA_VALUE]),0,10000), ENT_QUOTES, 'UTF-8')); ?>
 				</td>
 			</tr>
 			<?php

@@ -21,7 +21,7 @@ use Vcmb\Component\BreezingformsNG\Administrator\Helper\Cast;
 
 $row = $this->item;
 $functionName = $this->functionName;
-$paramNames = $this->paramNames;
+$paramNames = array_map(Cast::string(...), $this->paramNames);
 $paramDefaults = $this->paramDefaults;
 $paramValues = $this->paramValues;
 $result = $this->result;
@@ -31,7 +31,8 @@ $errorDetails = $this->errorDetails;
 $testMode = $this->testMode;
 $unitTestResult = $this->unitTestResult;
 
-$unitTestFailures = !empty($unitTestResult['failures']) ? count($unitTestResult['failures']) : 0;
+$unitTestFailureList = is_array($unitTestResult['failures'] ?? null) ? $unitTestResult['failures'] : [];
+$unitTestFailures = count($unitTestFailureList);
 $showAutoOpenUnitWarning = $this->autoOpened
     && $unitTestResult !== []
     && ((isset($unitTestResult['error']) && $unitTestResult['error'] !== '') || $unitTestFailures > 0);
@@ -255,7 +256,10 @@ $modifiedAudit = $modifiedBy !== ''
         <div><?php echo Cast::int($unitTestResult['passed']); ?>/<?php echo Cast::int($unitTestResult['total']); ?> <?php echo Text::_('COM_BREEZINGFORMSNG_TEST_PASSED_SHORT'); ?></div>
         <?php if (!empty($unitTestResult['failures'])) { ?>
           <div><strong><?php echo Text::_('COM_BREEZINGFORMSNG_TEST_DETAIL'); ?>:</strong></div>
-          <pre><?php echo htmlspecialchars(implode("\n\n", $unitTestResult['failures']), ENT_QUOTES); ?></pre>
+          <pre><?php echo htmlspecialchars(
+              implode("\n\n", array_map(Cast::string(...), $unitTestFailureList)),
+              ENT_QUOTES
+          ); ?></pre>
         <?php } ?>
       <?php } ?>
     </div>

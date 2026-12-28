@@ -43,15 +43,18 @@ final class SalesforceClient
 
         $description = json_decode($describeBody, true, 512, JSON_THROW_ON_ERROR);
         $types = [];
-        foreach ($description['fields'] ?? [] as $field) {
-            $types[Cast::string($field['name'] ?? '')] = Cast::string($field['type'] ?? '');
+        $described = is_array($description) && is_array($description['fields'] ?? null) ? $description['fields'] : [];
+        foreach ($described as $field) {
+            if (is_array($field)) {
+                $types[Cast::string($field['name'] ?? '')] = Cast::string($field['type'] ?? '');
+            }
         }
 
         foreach ($fields as $name => &$value) {
             $value = match ($types[$name] ?? '') {
                 'boolean' => (bool) $value,
                 'int' => Cast::int($value),
-                'double', 'currency', 'percent' => (float) $value,
+                'double', 'currency', 'percent' => Cast::float($value),
                 default => $value,
             };
         }
@@ -65,7 +68,7 @@ final class SalesforceClient
         $createdBody = (string) $created->getBody();
         $result = json_decode($createdBody, true, 512, JSON_THROW_ON_ERROR);
 
-        if ($created->getStatusCode() !== 201 || ($result['success'] ?? false) !== true) {
+        if ($created->getStatusCode() !== 201 || !is_array($result) || ($result['success'] ?? false) !== true) {
             throw new RuntimeException('Salesforce record creation failed: ' . $createdBody);
         }
 

@@ -38,16 +38,6 @@ parameters:
             - administrator/components/com_breezingformsng/vendor
             - administrator/components/com_breezingformsng/libraries
             - components/com_breezingformsng/libraries
-            # Legacy files not yet typed for level 9: they stay at level 8 in
-            # phpstan-legacy.neon. Remove a file from both lists once it passes.
-            - administrator/components/com_breezingformsng/pdftpl/pdf_attachment.php
-            - administrator/components/com_breezingformsng/src/Controller/DashboardController.php
-            - administrator/components/com_breezingformsng/tmpl/dashboard/audit.php
-            - administrator/components/com_breezingformsng/tmpl/dashboard/statistics.php
-            - administrator/components/com_breezingformsng/tmpl/piece/test.php
-            - components/com_breezingformsng/src/Service/Integration/SalesforceClient.php
-            - components/com_breezingformsng/src/Service/Widget/WidgetValueValidator.php
-            - script.php
     scanFiles:
         - administrator/components/com_breezingformsng/libraries/crosstec/functions/helpers.php
         - components/com_breezingformsng/breezingformsng.php

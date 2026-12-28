@@ -20,9 +20,9 @@ use Vcmb\Component\BreezingformsNG\Administrator\Helper\Cast;
 /** @var \Vcmb\Component\BreezingformsNG\Administrator\View\Dashboard\HtmlView $this */
 
 /** @psalm-suppress InvalidScope */
-$auditTables = (array) ($this->auditReport['tables'] ?? array());
+$auditTables = array_filter((array) ($this->auditReport['tables'] ?? array()), 'is_array');
 /** @psalm-suppress InvalidScope */
-$columnIssues = (array) ($this->auditReport['column_collation_issues'] ?? array());
+$columnIssues = array_filter((array) ($this->auditReport['column_collation_issues'] ?? array()), 'is_array');
 $columnMismatches = array_count_values(array_map(
     static fn (array $issue): string => (string) ($issue['table'] ?? ''),
     $columnIssues

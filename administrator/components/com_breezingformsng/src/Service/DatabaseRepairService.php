@@ -46,7 +46,7 @@ final class DatabaseRepairService
     }
 
     /**
-     * @param array<string, mixed> $group
+     * @param array<mixed> $group
      */
     public static function getDuplicateIndexSelectionToken(array $group): string
     {

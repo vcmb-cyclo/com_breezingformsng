@@ -138,19 +138,36 @@ final class WidgetValueValidator
     {
         $areas = str_contains($templateAreas, '"widget"') ? json_decode($templateAreas, true) : null;
 
-        foreach (\is_array($areas) ? $areas : [] as $area) {
-            foreach (\is_array($area['elements'] ?? null) ? $area['elements'] : [] as $element) {
-                if (
-                    \is_array($element)
-                    && trim(Cast::string($element['name'] ?? '')) === trim($name)
-                    && ($element['options']['widget'] ?? '') === $widget
-                ) {
-                    return (array) ($element['options']['widgetOptions'] ?? []);
-                }
+        foreach (self::areaElements($areas) as $element) {
+            $options = \is_array($element['options'] ?? null) ? $element['options'] : [];
+            if (
+                trim(Cast::string($element['name'] ?? '')) === trim($name)
+                && ($options['widget'] ?? '') === $widget
+            ) {
+                /** @var array<string, mixed> */
+                return (array) ($options['widgetOptions'] ?? []);
             }
         }
 
         return null;
+    }
+
+    /**
+     * @return list<array<mixed>> The elements of every stored template area, in their order.
+     */
+    private static function areaElements(mixed $areas): array
+    {
+        $elements = [];
+        foreach (\is_array($areas) ? $areas : [] as $area) {
+            $areaElements = \is_array($area) && \is_array($area['elements'] ?? null) ? $area['elements'] : [];
+            foreach ($areaElements as $element) {
+                if (\is_array($element)) {
+                    $elements[] = $element;
+                }
+            }
+        }
+
+        return $elements;
     }
 
     /** @return list<string> Names of the elements whose stored template area gives them the widget. */
@@ -159,11 +176,10 @@ final class WidgetValueValidator
         $areas = str_contains($templateAreas, '"widget"') ? json_decode($templateAreas, true) : null;
         $names = [];
 
-        foreach (\is_array($areas) ? $areas : [] as $area) {
-            foreach (\is_array($area['elements'] ?? null) ? $area['elements'] : [] as $element) {
-                if (\is_array($element) && ($element['options']['widget'] ?? '') === $widget) {
-                    $names[] = trim(Cast::string($element['name'] ?? ''));
-                }
+        foreach (self::areaElements($areas) as $element) {
+            $options = \is_array($element['options'] ?? null) ? $element['options'] : [];
+            if (($options['widget'] ?? '') === $widget) {
+                $names[] = trim(Cast::string($element['name'] ?? ''));
             }
         }
 

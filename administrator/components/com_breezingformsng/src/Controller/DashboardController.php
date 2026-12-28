@@ -472,8 +472,8 @@ class DashboardController extends BaseController
             $candidate = null;
 
             foreach ((array) ($report['duplicate_forms'] ?? []) as $group) {
-                foreach ((array) ($group['drop'] ?? []) as $entry) {
-                    if (Cast::int($entry['id'] ?? 0) === $formId) {
+                foreach (is_array($group) ? (array) ($group['drop'] ?? []) : [] as $entry) {
+                    if (is_array($entry) && Cast::int($entry['id'] ?? 0) === $formId) {
                         $candidate = $entry;
                         break 2;
                     }
@@ -487,7 +487,7 @@ class DashboardController extends BaseController
             if (Cast::int($candidate['record_count'] ?? 0) > 0) {
                 throw new \RuntimeException(Text::plural(
                     'COM_BREEZINGFORMSNG_ABOUT_AUDIT_DUPLICATE_FORM_RECORDS_BLOCK',
-                    Cast::int($candidate['record_count']),
+                    Cast::int($candidate['record_count'] ?? 0),
                     $formId
                 ));
             }
@@ -545,7 +545,7 @@ class DashboardController extends BaseController
             $reported = [];
 
             foreach ((array) ($auditService->run()['menu_issues'] ?? []) as $issue) {
-                $reported[Cast::int($issue['menu_id'] ?? 0)] = true;
+                $reported[Cast::int(is_array($issue) ? ($issue['menu_id'] ?? 0) : 0)] = true;
             }
 
             foreach ($menuIds as $menuId) {
@@ -1090,7 +1090,7 @@ class DashboardController extends BaseController
             $remaining = 0;
 
             foreach ((array) ($report['orphan_checks'] ?? []) as $check) {
-                if (($check['id'] ?? '') === $checkId) {
+                if (is_array($check) && ($check['id'] ?? '') === $checkId) {
                     $remaining = Cast::int($check['count'] ?? 0);
                 }
             }

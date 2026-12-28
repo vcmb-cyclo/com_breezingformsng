@@ -4293,6 +4293,8 @@ class com_breezingformsngInstallerScript implements InstallerScriptInterface
                 )->loadObjectList('Field');
             }
         }
+        // The tables read above now give one SHOW FULL COLUMNS object per column.
+        /** @var array<string, array<string, \stdClass>> $tables */
 
         $db->setQuery('CREATE TABLE IF NOT EXISTS ' . $db->quoteName('#__bfng_spam_counts') . ' (
             bucket BIGINT UNSIGNED NOT NULL,

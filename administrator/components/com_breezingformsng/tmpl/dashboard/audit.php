@@ -42,6 +42,8 @@ $auditStringList = static function (mixed $value): array {
 
     return $items;
 };
+/** @return array<mixed> */
+$auditEntry = static fn (mixed $value): array => is_array($value) ? $value : [];
 /** @return list<array<string, mixed>> */
 $auditEntryList = static function (mixed $value): array {
     if (!is_array($value)) {
@@ -461,8 +463,8 @@ if (($auditReport['generated_at'] ?? '') !== '') {
                                     &mdash;
                                     <?php echo Text::plural(
                                         'COM_BREEZINGFORMSNG_ABOUT_AUDIT_DUPLICATE_FORMS_HINT_KEEP',
-                                        Cast::int($group['keep']['record_count'] ?? 0),
-                                        Cast::int($group['keep']['id'] ?? 0)
+                                        Cast::int($auditEntry($group['keep'] ?? null)['record_count'] ?? 0),
+                                        Cast::int($auditEntry($group['keep'] ?? null)['id'] ?? 0)
                                     ); ?>
                                     <?php foreach ($auditEntryList($group['drop'] ?? array()) as $entry) : ?>
                                         <?php
@@ -528,12 +530,17 @@ if (($auditReport['generated_at'] ?? '') !== '') {
                         <summary><h4 class="h6 d-inline"><?php echo Text::_('COM_BREEZINGFORMSNG_ABOUT_AUDIT_EXTENSION_DUPLICATES'); ?><?php echo $auditHelp('COM_BREEZINGFORMSNG_ABOUT_AUDIT_EXTENSION_DUPLICATES_HELP'); ?></h4> <span class="badge bg-secondary ms-1"><?php echo (int) count($auditExtensionDuplicates); ?></span></summary>
                         <ul class="mb-0">
                             <?php foreach ($auditExtensionDuplicates as $group) : ?>
+                                <?php
+                                $extensionKeep = $auditEntry($group['keep'] ?? null);
+                                $extensionName = Cast::string($extensionKeep['type'] ?? '') . '/'
+                                    . Cast::string($extensionKeep['element'] ?? '');
+                                ?>
                                 <li>
-                                    <code><?php echo htmlspecialchars(Cast::string($group['keep']['type'] ?? '') . '/' . Cast::string($group['keep']['element'] ?? ''), ENT_QUOTES, 'UTF-8'); ?></code>
+                                    <code><?php echo htmlspecialchars($extensionName, ENT_QUOTES, 'UTF-8'); ?></code>
                                     &mdash;
                                     <?php echo Text::sprintf(
                                         'COM_BREEZINGFORMSNG_ABOUT_AUDIT_EXTENSION_DUPLICATE_HINT',
-                                        Cast::int($group['keep']['extension_id'] ?? 0),
+                                        Cast::int($extensionKeep['extension_id'] ?? 0),
                                         htmlspecialchars(implode(', ', array_map(
                                             static fn(array $entry): string => '#' . (int) ($entry['extension_id'] ?? 0),
                                             $auditEntryList($group['drop'] ?? array())
@@ -741,7 +748,11 @@ if (($auditReport['generated_at'] ?? '') !== '') {
                                         <?php echo Text::sprintf(
                                             'COM_BREEZINGFORMSNG_ABOUT_AUDIT_DUPLICATE_INDEX_HINT',
                                             htmlspecialchars(Cast::string($issue['keep']), ENT_QUOTES, 'UTF-8'),
-                                            htmlspecialchars(implode(', ', (array) $issue['drop']), ENT_QUOTES, 'UTF-8')
+                                            htmlspecialchars(
+                                                implode(', ', $auditStringList($issue['drop'])),
+                                                ENT_QUOTES,
+                                                'UTF-8'
+                                            )
                                         ); ?>
                                     <?php endif; ?>
                                     <button
