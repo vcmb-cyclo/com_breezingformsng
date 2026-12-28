@@ -9,12 +9,16 @@
         </addition>
         <fix>
             <item>Keep signature fields when an assistant edits a form through MCP, and let it change their label and hint.</item>
+            <item>Standard library: accented town names, e-mail addresses with + or an apostrophe, and +33 phone numbers are formatted and accepted correctly.</item>
+            <item>Standard library: the legacy security code works again, with the component's captcha image and a server-side check.</item>
+            <item>Standard library: the VCMB anti-spam check refuses only an identical last and first name, and registration counts leave out trashed records.</item>
         </fix>
         <security>
             <item>Protect the upload folders of existing forms when updating, so files sent before 6.1.5 with the HTML5 uploader can no longer be downloaded by guests (CVE-2026-156695).</item>
             <item>Display visitor-entered HTML as text in custom HTML notification and confirmation emails, preserving the administrator's template formatting and submitted line breaks.</item>
             <item>Exclude integration credentials, including the reCAPTCHA private key, from exported packages. Imports preserve credentials on existing forms and leave new forms ready for their own integration setup, including when importing older packages.</item>
             <item>Warn after a package import when a replaced form loses the credentials of a payment or reCAPTCHA field the package does not contain, and name the fields.</item>
+            <item>Standard library: SQL lists, selections and redirects built from submitted values are escaped or restricted to the site.</item>
         </security>
     </changelog>
     <changelog>

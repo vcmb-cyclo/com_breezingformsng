@@ -11,6 +11,9 @@ Historical GitHub prerelease notes: [6.1.0 RCs](docs/release-archive/6.1.0-RC.md
 ### Fixed
 
 - Keep signature fields when an assistant edits a form through MCP, and let it change their label and hint.
+- Standard library: accented town names, e-mail addresses with + or an apostrophe, and +33 phone numbers are formatted and accepted correctly.
+- Standard library: the legacy security code works again, with the component's captcha image and a server-side check.
+- Standard library: the VCMB anti-spam check refuses only an identical last and first name, and registration counts leave out trashed records.
 
 ### Security
 
@@ -18,6 +21,7 @@ Historical GitHub prerelease notes: [6.1.0 RCs](docs/release-archive/6.1.0-RC.md
 - Display visitor-entered HTML as text in custom HTML notification and confirmation emails, preserving the administrator's template formatting and submitted line breaks.
 - Exclude integration credentials, including the reCAPTCHA private key, from exported packages. Imports preserve credentials on existing forms and leave new forms ready for their own integration setup, including when importing older packages.
 - Warn after a package import when a replaced form loses the credentials of a payment or reCAPTCHA field the package does not contain, and name the fields.
+- Standard library: SQL lists, selections and redirects built from submitted values are escaped or restricted to the site.
 
 ## 6.1.6-RC3
 
