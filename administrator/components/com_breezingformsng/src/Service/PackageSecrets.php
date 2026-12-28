@@ -20,9 +20,11 @@ final class PackageSecrets
         'dropbox_email', 'dropbox_password',
     ];
 
-    private const PAYMENT_CREDENTIALS = [
+    /** Credentials of the editor fields, by field type. The reCAPTCHA site key is public and travels. */
+    private const FIELD_CREDENTIALS = [
         'Stripe' => ['secretKey', 'publishableKey', 'webhookSecret'],
         'PayPal' => ['business', 'token', 'testBusiness', 'testToken'],
+        'ReCaptcha' => ['privkey'],
     ];
 
     /**
@@ -69,8 +71,9 @@ final class PackageSecrets
     }
 
     /**
-     * Payment fields of the stored form that hold credentials and have no field of the same name and type
-     * in the incoming form: importing replaces the form, so those credentials are lost.
+     * Fields of the stored form that hold credentials and have no field of the same name and type in the
+     * incoming form, or whose tree the package replaces with something that is not one: importing replaces
+     * the form, so those credentials are lost.
      *
      * @param array<string, mixed> $incoming
      * @param array<string, mixed> $stored
@@ -80,15 +83,21 @@ final class PackageSecrets
     {
         $lost = [];
         foreach (['template_code', 'template_areas'] as $column) {
-            $storedTree = self::decode($stored[$column] ?? null, $column === 'template_code');
-            $incomingTree = self::decode($incoming[$column] ?? null, $column === 'template_code');
-            if ($storedTree === null || $incomingTree === null) {
+            // A column the package does not carry stays as it is; one it carries empty or as code replaces the tree.
+            if (!array_key_exists($column, $incoming)) {
                 continue;
             }
+            $storedTree = self::decode($stored[$column] ?? null, $column === 'template_code');
+            if ($storedTree === null) {
+                continue;
+            }
+            $incomingTree = self::decode($incoming[$column], $column === 'template_code');
             $kept = [];
             $held = [];
             self::collect($storedTree, $held);
-            self::collect($incomingTree, $kept);
+            if ($incomingTree !== null) {
+                self::collect($incomingTree, $kept);
+            }
             foreach ($held as $key => $values) {
                 if (!isset($kept[$key]) && array_filter($values, static fn (string $value): bool => $value !== '') !== []) {
                     $lost[$key] = $key;
@@ -124,7 +133,7 @@ final class PackageSecrets
         $type = str_starts_with($type, 'bf') ? substr($type, 2) : $type;
         $name = $node['bfName'] ?? $node['name'] ?? null;
 
-        return isset(self::PAYMENT_CREDENTIALS[$type])
+        return isset(self::FIELD_CREDENTIALS[$type])
             ? [$type, is_string($name) && $name !== '' ? $type . ':' . $name : ''] : null;
     }
 
@@ -139,7 +148,7 @@ final class PackageSecrets
             [$type, $key] = $identity;
             $values = is_array($node['options'] ?? null) ? $node['options'] : $node;
             $found = [];
-            foreach (self::PAYMENT_CREDENTIALS[$type] as $property) {
+            foreach (self::FIELD_CREDENTIALS[$type] as $property) {
                 $found[$property] = is_string($values[$property] ?? null) ? $values[$property] : '';
             }
             if (isset($credentials[$key]) && $credentials[$key] !== $found) {
@@ -166,11 +175,11 @@ final class PackageSecrets
         if ($identity !== null) {
             [$type, $key] = $identity;
             if (is_array($node['options'] ?? null)) {
-                foreach (self::PAYMENT_CREDENTIALS[$type] as $property) {
+                foreach (self::FIELD_CREDENTIALS[$type] as $property) {
                     $node['options'][$property] = $credentials[$key][$property] ?? '';
                 }
             } else {
-                foreach (self::PAYMENT_CREDENTIALS[$type] as $property) {
+                foreach (self::FIELD_CREDENTIALS[$type] as $property) {
                     $node[$property] = $credentials[$key][$property] ?? '';
                 }
             }

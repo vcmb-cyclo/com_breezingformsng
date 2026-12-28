@@ -160,4 +160,66 @@ final class PackageSecretsTest extends TestCase
         self::assertSame([], PackageSecrets::lostFields($this->form(''), $target));
         self::assertSame([], PackageSecrets::lostFields($incoming, $this->form('')));
     }
+
+    /** @return array<string, mixed> */
+    private function captchaForm(string $privateKey): array
+    {
+        $captcha = ['type' => 'element', 'bfType' => 'bfReCaptcha', 'bfName' => 'captcha', 'pubkey' => 'public-site-key', 'privkey' => $privateKey];
+
+        return [
+            'name' => 'contact',
+            'template_code' => base64_encode(json_encode(['children' => [['properties' => $captcha]]], JSON_THROW_ON_ERROR)),
+            'template_areas' => json_encode([['elements' => [
+                ['bfType' => 'ReCaptcha', 'name' => 'captcha', 'pubkey' => 'public-site-key', 'privkey' => $privateKey],
+            ]]], JSON_THROW_ON_ERROR),
+        ];
+    }
+
+    public function testTheCaptchaPrivateKeyLeavesNoPackageButTheSiteKeyTravels(): void
+    {
+        $export = PackageSecrets::apply($this->captchaForm('source-private-key'));
+
+        self::assertStringNotContainsString('source-private-key', json_encode($export));
+        $tree = json_decode(base64_decode($export['template_code']), true);
+        self::assertSame('', $tree['children'][0]['properties']['privkey']);
+        self::assertSame('public-site-key', $tree['children'][0]['properties']['pubkey']);
+        $areas = json_decode($export['template_areas'], true);
+        self::assertSame('', $areas[0]['elements'][0]['privkey']);
+        self::assertSame('public-site-key', $areas[0]['elements'][0]['pubkey']);
+    }
+
+    public function testTheCaptchaPrivateKeyOfTheTargetSurvivesAnImport(): void
+    {
+        $import = PackageSecrets::apply($this->captchaForm('foreign-private-key'), $this->captchaForm('target-private-key'));
+
+        self::assertStringNotContainsString('foreign-private-key', json_encode($import));
+        $tree = json_decode(base64_decode($import['template_code']), true);
+        self::assertSame('target-private-key', $tree['children'][0]['properties']['privkey']);
+        $areas = json_decode($import['template_areas'], true);
+        self::assertSame('target-private-key', $areas[0]['elements'][0]['privkey']);
+    }
+
+    /** @return iterable<string, array{array<string, mixed>}> */
+    public static function replacementsThatDropTheEditorTrees(): iterable
+    {
+        yield 'empty code and areas' => [['template_code' => '', 'template_areas' => '']];
+        yield 'classic code' => [['template_code' => base64_encode('print "hello";'), 'template_areas' => 'not json']];
+    }
+
+    /** @param array<string, mixed> $replacement */
+    #[\PHPUnit\Framework\Attributes\DataProvider('replacementsThatDropTheEditorTrees')]
+    public function testReplacingTheTreesWithEmptyOrNonJsonContentReportsTheLostCredentials(array $replacement): void
+    {
+        $target = $this->form('target-credential-marker');
+
+        self::assertSame(
+            ['Stripe:pay', 'PayPal:paypal'],
+            PackageSecrets::lostFields($replacement + ['name' => 'contact'], $target)
+        );
+    }
+
+    public function testColumnsThePackageDoesNotCarryReportNothing(): void
+    {
+        self::assertSame([], PackageSecrets::lostFields(['name' => 'contact'], $this->form('target-credential-marker')));
+    }
 }
