@@ -48,7 +48,6 @@ parameters:
             - administrator/components/com_breezingformsng/src/Mcp/ArgumentValidator.php
             - administrator/components/com_breezingformsng/src/Mcp/McpPageSectionEditor.php
             - administrator/components/com_breezingformsng/src/Mcp/McpQuickModeTree.php
-            - administrator/components/com_breezingformsng/src/Model/QuickmodeModel.php
             - administrator/components/com_breezingformsng/src/Service/FormAccessPackage.php
             - administrator/components/com_breezingformsng/src/Service/FormCodeGuard.php
             - administrator/components/com_breezingformsng/src/Service/HiddenInputValidation.php
@@ -56,9 +55,7 @@ parameters:
             - administrator/components/com_breezingformsng/tmpl/dashboard/audit.php
             - administrator/components/com_breezingformsng/tmpl/dashboard/statistics.php
             - administrator/components/com_breezingformsng/tmpl/piece/test.php
-            - components/com_breezingformsng/src/Service/Callback/PayPalCallback.php
             - components/com_breezingformsng/src/Service/Integration/SalesforceClient.php
-            - components/com_breezingformsng/src/Service/Notification/NotificationEngine.php
             - components/com_breezingformsng/src/Service/Rendering/ClassicFormRenderer.php
             - components/com_breezingformsng/src/Service/Rendering/ValidityPages.php
             - components/com_breezingformsng/src/Service/Scripting/ScriptingEngine.php

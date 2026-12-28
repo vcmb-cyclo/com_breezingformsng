@@ -55,9 +55,11 @@ final class PayPalCallback
         }
 
         foreach ($areas as $area) {
-            foreach ($area['elements'] as $element) {
-                if ($element['internalType'] == 'bfPayPal') {
-                    $options = $element['options'];
+            $elements = is_array($area) && is_array($area['elements'] ?? null) ? $area['elements'] : [];
+            foreach ($elements as $element) {
+                if (is_array($element) && ($element['internalType'] ?? null) == 'bfPayPal') {
+                    /** @var array<string, mixed> $options */
+                    $options = is_array($element['options'] ?? null) ? $element['options'] : [];
 
                     $auth_token = $options['token'];
                     $business = Cast::string($options['business'] ?? '');
@@ -183,9 +185,11 @@ final class PayPalCallback
         }
 
         foreach ($areas as $area) {
-            foreach ($area['elements'] as $element) {
-                if ($element['internalType'] == 'bfPayPal') {
-                    $options = $element['options'];
+            $elements = is_array($area) && is_array($area['elements'] ?? null) ? $area['elements'] : [];
+            foreach ($elements as $element) {
+                if (is_array($element) && ($element['internalType'] ?? null) == 'bfPayPal') {
+                    /** @var array<string, mixed> $options */
+                    $options = is_array($element['options'] ?? null) ? $element['options'] : [];
 
                     $auth_token = $options['token'];
                     $paypal = 'https://www.paypal.com';
@@ -269,7 +273,7 @@ final class PayPalCallback
                                     require_once(JPATH_SITE . '/components/com_breezingformsng/downloadtpl/download.php');
                                 } else {
                                     if ($options['thankYouPage'] != '') {
-                                        $this->redirectHelper->to($options['thankYouPage']);
+                                        $this->redirectHelper->to(Cast::string($options['thankYouPage']));
                                     } else {
                                         $this->redirectHelper->to(Uri::root(), Text::_('COM_BREEZINGFORMSNG_THANK_YOU_FOR_PAYING_WITH_PAYPAL'));
                                     }
@@ -285,7 +289,7 @@ final class PayPalCallback
                                 } else {
                                     if ($options['useIpn']) {
                                         if ($options['thankYouPage'] != '') {
-                                            $this->redirectHelper->to($options['thankYouPage']);
+                                            $this->redirectHelper->to(Cast::string($options['thankYouPage']));
                                         } else {
                                             $this->redirectHelper->to(Uri::root(), Text::_('COM_BREEZINGFORMSNG_THANK_YOU_FOR_PAYING_WITH_PAYPAL'));
                                         }

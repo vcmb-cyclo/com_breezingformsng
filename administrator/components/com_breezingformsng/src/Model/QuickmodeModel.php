@@ -150,7 +150,7 @@ class QuickmodeModel extends BaseDatabaseModel
             Cast::string($mdata['description'] ?? ''),
             base64_encode((string) json_encode($dataObject)),
             $areas->container,
-            count($dataObject['children'] ?? []),
+            count(is_array($dataObject['children'] ?? null) ? $dataObject['children'] : []),
             $published,
             $initialPackage
         );
@@ -295,9 +295,13 @@ class QuickmodeModel extends BaseDatabaseModel
                 $elements = (new FormCodeGuard())->withStoredTree($elements, (string) ($row['template_code'] ?? ''));
                 $areas  = json_decode((string) $row['template_areas'], true);
 
-                foreach (is_array($areas[0]['elements'] ?? null) ? $areas[0]['elements'] : [] as $element) {
-                    if (is_array($element) && isset($element['dbId'], $element['options']['filepath'])) {
-                        $filepaths[(int) $element['dbId']] = (string) $element['options']['filepath'];
+                $firstArea = is_array($areas) && is_array($areas[0] ?? null) ? $areas[0] : [];
+                foreach (is_array($firstArea['elements'] ?? null) ? $firstArea['elements'] : [] as $element) {
+                    if (
+                        is_array($element) && is_array($element['options'] ?? null)
+                        && isset($element['dbId'], $element['options']['filepath'])
+                    ) {
+                        $filepaths[Cast::int($element['dbId'])] = Cast::string($element['options']['filepath']);
                     }
                 }
             }
@@ -493,7 +497,7 @@ class QuickmodeModel extends BaseDatabaseModel
                         $mdata['themebootstrap']
                     );
                     if ($varspath !== null) {
-                        File::write($varspath, $mdata['themebootstrapvars']);
+                        File::write($varspath, Cast::string($mdata['themebootstrapvars']));
                     }
                 }
             } elseif ($mdata['type'] === 'page') {
@@ -776,7 +780,7 @@ class QuickmodeModel extends BaseDatabaseModel
     }
 
     /**
-     * @param array<int, array<string, mixed>> $areas
+     * @param array{0: array{elements: list<array<string, mixed>>, elementCount: int}} $areas
      */
     private function save2(int $form, string $formName, string $formTitle, string $formDesc, string $templateCode, array $areas, int $pages = 1, int $published = 1, string $initialPackage = ''): int
     {
@@ -955,7 +959,10 @@ class QuickmodeModel extends BaseDatabaseModel
         $ownedIds = array_map('intval', (array) $this->db->setQuery($ownedQuery)->loadColumn());
 
         // The rows the saved elements already point to: none may be taken over by name.
-        $claimedIds = array_intersect(array_map('intval', array_column($areas[0]['elements'], 'dbId')), $ownedIds);
+        $claimedIds = array_intersect(
+            array_map(Cast::int(...), array_column($areas[0]['elements'], 'dbId')),
+            $ownedIds
+        );
 
         foreach ($areas[0]['elements'] as $element) {
             $elementId = -1;
@@ -1047,7 +1054,9 @@ class QuickmodeModel extends BaseDatabaseModel
             }
 
             $savedElements[$elementId] = $fields + ['options' => (array) ($this->storedElementCode[Cast::int($element['dbId'])]['options'] ?? [])];
-            $savedFilepaths[$elementId] = Cast::string($element['options']['filepath'] ?? '');
+            $savedFilepaths[$elementId] = Cast::string(
+                is_array($element['options'] ?? null) ? ($element['options']['filepath'] ?? '') : ''
+            );
             $filepathsByName[Cast::string($element['name'])] = $savedFilepaths[$elementId];
             $keepIds[] = $elementId;
             $elementCount++;
@@ -1066,7 +1075,10 @@ class QuickmodeModel extends BaseDatabaseModel
         if ($this->storedElementCode !== null) {
             // Metadata must agree with the canonical rows, including ids reconciled by name.
             $guard = new FormCodeGuard();
-            $guarded = $guard->applyToTree($dataObject, $savedElements, [
+            // The tree was decoded from the editor's own structure: an object, read as an array.
+            /** @var array<string, mixed> $tree */
+            $tree = $dataObject;
+            $guarded = $guard->applyToTree($tree, $savedElements, [
                 'script2code' => Cast::string($mdata['submittedScriptCode'] ?? ''),
             ], $savedFilepaths, false);
             $dataObject = $guarded['tree'];
