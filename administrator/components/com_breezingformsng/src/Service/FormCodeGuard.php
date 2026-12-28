@@ -214,29 +214,36 @@ final class FormCodeGuard
     {
         $decoded = json_decode($areas, true);
 
-        if (!is_array($decoded) || !is_array($decoded[0]['elements'] ?? null)) {
+        $firstArea = is_array($decoded) && is_array($decoded[0] ?? null) ? $decoded[0] : [];
+        if (!is_array($firstArea['elements'] ?? null)) {
             return $areas;
         }
 
         $changed = false;
+        $areaElements = $firstArea['elements'];
 
-        foreach ($decoded[0]['elements'] as $position => $element) {
+        foreach ($areaElements as $position => $element) {
             if (is_array($element)) {
+                /** @var array<string, mixed> $element */
+                $updated = $element;
                 $ignored = [];
                 $stored = $elements[Cast::int($element['dbId'] ?? 0)] ?? [];
                 $guarded = $this->applyToElement($element, $stored, false)['data'];
                 foreach (array_intersect(array_keys($element), self::ELEMENT_GUARDED_COLUMNS) as $column) {
                     if ($guarded[$column] !== $element[$column]) {
-                        $decoded[0]['elements'][$position][$column] = $guarded[$column];
+                        $updated[$column] = $guarded[$column];
                         $changed = true;
                     }
                 }
-                $options = $this->guardValues((array) ($element['options'] ?? []), $stored, $ignored);
+                /** @var array<string, mixed> $currentOptions */
+                $currentOptions = (array) ($element['options'] ?? []);
+                $options = $this->guardValues($currentOptions, $stored, $ignored);
 
                 if ($options !== ($element['options'] ?? [])) {
-                    $decoded[0]['elements'][$position]['options'] = $options;
+                    $updated['options'] = $options;
                     $changed = true;
                 }
+                $areaElements[$position] = $updated;
             }
 
             if (!is_array($element) || !is_array($element['options'] ?? null) || !array_key_exists(self::FILEPATH_OPTION, $element['options'])) {
@@ -246,12 +253,22 @@ final class FormCodeGuard
             $kept = $filepathsByName[Cast::string($element['name'] ?? '')] ?? '';
 
             if ($element['options'][self::FILEPATH_OPTION] !== $kept) {
-                $decoded[0]['elements'][$position]['options'][self::FILEPATH_OPTION] = $kept;
+                $current = is_array($areaElements[$position]) ? $areaElements[$position] : [];
+                $currentOptions = is_array($current['options'] ?? null) ? $current['options'] : [];
+                $currentOptions[self::FILEPATH_OPTION] = $kept;
+                $current['options'] = $currentOptions;
+                $areaElements[$position] = $current;
                 $changed = true;
             }
         }
 
-        return $changed ? (string) json_encode($decoded) : $areas;
+        if (!$changed) {
+            return $areas;
+        }
+        $firstArea['elements'] = $areaElements;
+        $decoded[0] = $firstArea;
+
+        return (string) json_encode($decoded);
     }
 
     /**
@@ -308,11 +325,14 @@ final class FormCodeGuard
         }
 
         if (is_array($node['children'] ?? null)) {
-            foreach ($node['children'] as $position => $child) {
+            $children = $node['children'];
+            foreach ($children as $position => $child) {
                 if (is_array($child)) {
-                    $node['children'][$position] = $this->guardNode($child, $elements, $form, $filepaths, $ignored);
+                    /** @var array<string, mixed> $child */
+                    $children[$position] = $this->guardNode($child, $elements, $form, $filepaths, $ignored);
                 }
             }
+            $node['children'] = $children;
         }
 
         return $node;
@@ -405,10 +425,13 @@ final class FormCodeGuard
             if (!is_array($tree['properties'])) {
                 throw new \UnexpectedValueException('Editor properties must be an object.');
             }
-            self::assertProperties($tree['properties']);
+            /** @var array<string, mixed> $properties */
+            $properties = $tree['properties'];
+            self::assertProperties($properties);
         }
         foreach ((array) ($tree['children'] ?? []) as $child) {
             if (is_array($child)) {
+                /** @var array<string, mixed> $child */
                 self::assertTreeValues($child);
             }
         }

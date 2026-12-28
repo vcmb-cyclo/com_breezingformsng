@@ -42,7 +42,8 @@ final class ArgumentValidator
             }
         }
 
-        foreach ((array) ($schema['required'] ?? []) as $name) {
+        foreach ((array) ($schema['required'] ?? []) as $required) {
+            $name = Cast::string($required);
             if (!array_key_exists($name, $arguments)) {
                 throw new \InvalidArgumentException(sprintf('The argument "%s" is required.', $name));
             }
@@ -81,40 +82,42 @@ final class ArgumentValidator
 
         if ($type === 'integer') {
             $value = Cast::int($value);
-            if (isset($property['minimum']) && $value < $property['minimum']) {
-                throw new \InvalidArgumentException(sprintf('The argument "%s" must be at least %d.', $name, $property['minimum']));
+            if (isset($property['minimum']) && $value < Cast::int($property['minimum'])) {
+                throw new \InvalidArgumentException(sprintf('The argument "%s" must be at least %d.', $name, Cast::int($property['minimum'])));
             }
-            if (isset($property['maximum']) && $value > $property['maximum']) {
-                throw new \InvalidArgumentException(sprintf('The argument "%s" must be at most %d.', $name, $property['maximum']));
+            if (isset($property['maximum']) && $value > Cast::int($property['maximum'])) {
+                throw new \InvalidArgumentException(sprintf('The argument "%s" must be at most %d.', $name, Cast::int($property['maximum'])));
             }
         }
 
         if ($type === 'string') {
-            if (!mb_check_encoding($value, 'UTF-8')) {
+            if (!mb_check_encoding(Cast::string($value), 'UTF-8')) {
                 throw new \InvalidArgumentException(sprintf('The argument "%s" must be UTF-8 text.', $name));
             }
             $length = mb_strlen(Cast::string($value));
             if (isset($property['minLength']) && $length < $property['minLength']) {
-                throw new \InvalidArgumentException(sprintf('The argument "%s" must have at least %d characters.', $name, $property['minLength']));
+                throw new \InvalidArgumentException(sprintf('The argument "%s" must have at least %d characters.', $name, Cast::int($property['minLength'])));
             }
             if (isset($property['maxLength']) && $length > $property['maxLength']) {
-                throw new \InvalidArgumentException(sprintf('The argument "%s" must have at most %d characters.', $name, $property['maxLength']));
+                throw new \InvalidArgumentException(sprintf('The argument "%s" must have at most %d characters.', $name, Cast::int($property['maxLength'])));
             }
         }
 
-        if (isset($property['enum']) && !in_array($value, $property['enum'], true)) {
-            throw new \InvalidArgumentException(sprintf('The argument "%s" must be one of: %s.', $name, implode(', ', $property['enum'])));
+        if (isset($property['enum']) && !in_array($value, (array) $property['enum'], true)) {
+            throw new \InvalidArgumentException(sprintf('The argument "%s" must be one of: %s.', $name, implode(', ', array_map(Cast::string(...), (array) $property['enum']))));
         }
 
         if ($type === 'array') {
-            if (isset($property['maxItems']) && count($value) > $property['maxItems']) {
-                throw new \InvalidArgumentException(sprintf('The argument "%s" must have at most %d items.', $name, $property['maxItems']));
+            $list = (array) $value;
+            if (isset($property['maxItems']) && count($list) > $property['maxItems']) {
+                throw new \InvalidArgumentException(sprintf('The argument "%s" must have at most %d items.', $name, Cast::int($property['maxItems'])));
             }
             /** @var array<string, mixed> $items */
             $items = $property['items'] ?? [];
-            foreach ($value as $index => $item) {
-                $value[$index] = self::value($name . '[' . Cast::string($index) . ']', $item, $items);
+            foreach ($list as $index => $item) {
+                $list[$index] = self::value($name . '[' . Cast::string($index) . ']', $item, $items);
             }
+            $value = $list;
         }
 
         if ($type === 'object') {

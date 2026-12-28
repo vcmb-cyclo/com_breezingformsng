@@ -184,7 +184,7 @@ final class ScriptingEngine
                 if ($p2 === false)
                     $p2 = $l;
                 $n++;
-                $c .= $this->execPiece(substr($code, $p1, $p2 - $p1), $name . "[$n]", $type, $id, $pane);
+                $c .= Cast::string($this->execPiece(substr($code, $p1, $p2 - $p1), $name . "[$n]", $type, $id, $pane));
                 if ($this->processor->dying)
                     return '';
                 $p1 = $p2 + 2;
@@ -292,7 +292,7 @@ final class ScriptingEngine
     function execQuery(&$elem, &$valrows, &$coldefs)
     {
         $ret = null;
-        $code = $elem->data2;
+        $code = Cast::string($elem->data2);
         if ($this->processor->prepareEvalCode($code, Text::_('COM_BREEZINGFORMSNG_PROCESS_QPIECEOF') . " " . $elem->name, 'e', $elem->id, 1)) {
             $rows = [];
             $this->processor->traceEval(Text::_('COM_BREEZINGFORMSNG_PROCESS_QPIECEOF') . " " . $elem->name);
@@ -329,7 +329,9 @@ final class ScriptingEngine
                         $val = '';
                         for ($x = 0; $x < $xcnt; $x++) {
                             $part = ($coldef->comp ?? [])[$x];
-                            $val .= $part[0] ? $this->execQueryValue($part[1], $elem, $row, $coldef, $value) : $part[1];
+                            $val .= $part[0]
+                                ? Cast::string($this->execQueryValue($part[1], $elem, $row, $coldef, $value))
+                                : $part[1];
                             if ($this->processor->dying)
                                 break;
                         } // for
@@ -941,16 +943,16 @@ final class ScriptingEngine
         $idents = $matches[0];
         $cnt = count($library);
         for ($i = 0; $i < $cnt; $i++) {
-            $libname = $library[$i][0];
+            $libname = Cast::string($library[$i][0]);
             if ($libname != '' && in_array($libname, $idents)) {
                 $library[$i][0] = ''; // invalidate
                 $ltype = $lid = $lpane = null;
                 if (count($library[$i]) > 4) {
-                    $ltype = $library[$i][2];
-                    $lid = $library[$i][3];
-                    $lpane = $library[$i][4];
+                    $ltype = $library[$i][2] === null ? null : Cast::string($library[$i][2]);
+                    $lid = is_int($library[$i][3]) || is_string($library[$i][3]) ? $library[$i][3] : null;
+                    $lpane = $library[$i][4] === null ? null : Cast::int($library[$i][4]);
                 } // if
-                $this->linkcode($libname, $library, $linked, $library[$i][1], $ltype, $lid, $lpane);
+                $this->linkcode($libname, $library, $linked, Cast::string($library[$i][1]), $ltype, $lid, $lpane);
                 if ($this->processor->dying)
                     return '';
             } // if

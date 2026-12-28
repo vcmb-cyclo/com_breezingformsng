@@ -55,9 +55,15 @@ final class HiddenValidationRepair
                 };
                 $collect($tree);
             }
-            foreach (json_decode(Cast::string($form['template_areas'] ?? ''), true) ?? [] as $area) {
-                foreach ($area['elements'] ?? [] as $element) {
-                    if (is_array($element) && HiddenInputValidation::element($element) != $element) {
+            $areas = json_decode(Cast::string($form['template_areas'] ?? ''), true);
+            foreach (is_array($areas) ? $areas : [] as $area) {
+                $areaElements = is_array($area) && is_array($area['elements'] ?? null) ? $area['elements'] : [];
+                foreach ($areaElements as $element) {
+                    if (!is_array($element)) {
+                        continue;
+                    }
+                    /** @var array<string, mixed> $element */
+                    if (HiddenInputValidation::element($element) != $element) {
                         $names[] = Cast::string($element['name'] ?? '');
                     }
                 }
@@ -102,8 +108,12 @@ final class HiddenValidationRepair
             }
             foreach ($items as $item) {
                 $form = $item['form'];
-                $form['template_code'] = HiddenInputValidation::storedTemplate($form['template_code']);
-                $form['template_areas'] = HiddenInputValidation::areas($form['template_areas']);
+                $form['template_code'] = HiddenInputValidation::storedTemplate(
+                    isset($form['template_code']) ? Cast::string($form['template_code']) : null
+                );
+                $form['template_areas'] = HiddenInputValidation::areas(
+                    isset($form['template_areas']) ? Cast::string($form['template_areas']) : null
+                );
                 $object = (object) $form;
                 $this->db->updateObject('#__facileforms_forms', $object, 'id');
                 foreach ($item['elements'] as $element) {
@@ -130,6 +140,11 @@ final class HiddenValidationRepair
             throw new \RuntimeException(Text::_('COM_BREEZINGFORMSNG_HIDDEN_VALIDATION_INVALID_BACKUP'));
         }
         $items = json_decode(substr($payload, strlen($prefix)), true, flags: JSON_THROW_ON_ERROR);
+        if (!is_array($items)) {
+            throw new \RuntimeException(Text::_('COM_BREEZINGFORMSNG_HIDDEN_VALIDATION_INVALID_BACKUP'));
+        }
+        // The backup was written by clean(), in the shape preview() returns.
+        /** @var list<array{form: array<string, mixed>, elements: list<array<string, mixed>>}> $items */
         $this->db->transactionStart();
         try {
             foreach ($items as $item) {
@@ -139,8 +154,12 @@ final class HiddenValidationRepair
                     'SELECT * FROM #__facileforms_forms WHERE id = ' . $id . ' FOR UPDATE'
                 )->loadAssoc();
                 $cleaned = $original;
-                $cleaned['template_code'] = HiddenInputValidation::storedTemplate($original['template_code']);
-                $cleaned['template_areas'] = HiddenInputValidation::areas($original['template_areas']);
+                $cleaned['template_code'] = HiddenInputValidation::storedTemplate(
+                    isset($original['template_code']) ? Cast::string($original['template_code']) : null
+                );
+                $cleaned['template_areas'] = HiddenInputValidation::areas(
+                    isset($original['template_areas']) ? Cast::string($original['template_areas']) : null
+                );
                 if ($current != $cleaned || (int) ($current['checked_out'] ?? 0) !== 0) {
                     throw new \RuntimeException(Text::_('COM_BREEZINGFORMSNG_HIDDEN_VALIDATION_RESTORE_CHANGED'));
                 }

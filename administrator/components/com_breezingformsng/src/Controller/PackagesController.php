@@ -67,11 +67,12 @@ final class PackagesController extends BaseController
         $this->checkToken();
         $input = $app->getInput();
         $package = $this->submittedPackage();
-        $formIds = $input->get('forms', [], 'array');
-        $scriptIds = $input->get('scripts', [], 'array');
-        $pieceIds = $input->get('pieces', [], 'array');
-        $menuIds = $input->get('menus', [], 'array');
-        $metadata = $input->get('metadata', [], 'array');
+        $formIds = (array) $input->get('forms', [], 'array');
+        $scriptIds = (array) $input->get('scripts', [], 'array');
+        $pieceIds = (array) $input->get('pieces', [], 'array');
+        $menuIds = (array) $input->get('menus', [], 'array');
+        /** @var array<string, mixed> $metadata */
+        $metadata = (array) $input->get('metadata', [], 'array');
         // An unchecked switch is not posted: Input returns the default as it is.
         $withTemplates = $input->getBool('include_templates', false);
         $withIntegrator = $input->getBool('include_integrator', false);
@@ -336,7 +337,7 @@ final class PackagesController extends BaseController
                 );
             }
         } catch (InvalidPackageException $exception) {
-            $name = basename(str_replace('\\', '/', Cast::string($file['name'] ?? '')));
+            $name = basename(str_replace('\\', '/', is_array($file) ? Cast::string($file['name'] ?? '') : ''));
             $key = match ($exception->getReason()) {
                 InvalidPackageException::READ => 'COM_BREEZINGFORMSNG_PACKAGE_TRANSFER_FILE_NAMED_READ_ERROR',
                 InvalidPackageException::JSON => 'COM_BREEZINGFORMSNG_PACKAGE_TRANSFER_INVALID_JSON',
@@ -412,8 +413,9 @@ final class PackagesController extends BaseController
 
         try {
             $model = $this->model();
-            $metadata = $app->getInput()->get('metadata', [], 'array');
-            $submitted = $app->getInput()->get('update_parts', [], 'array');
+            /** @var array<string, mixed> $metadata */
+            $metadata = (array) $app->getInput()->get('metadata', [], 'array');
+            $submitted = (array) $app->getInput()->get('update_parts', [], 'array');
             $parts = array_values(array_intersect(
                 PackageTransferModel::SELECTABLE_PARTS,
                 array_filter($submitted, 'is_string')
@@ -495,7 +497,7 @@ final class PackagesController extends BaseController
             return null;
         }
 
-        $submitted = $input->get('import_select', [], 'array');
+        $submitted = (array) $input->get('import_select', [], 'array');
         $selection = [];
         foreach (PackageTransferModel::SELECTABLE_PARTS as $part) {
             $positions = is_array($submitted[$part] ?? null) ? $submitted[$part] : [];
@@ -513,7 +515,7 @@ final class PackagesController extends BaseController
      */
     private function submittedItemSelection(string $field): array
     {
-        $submitted = Factory::getApplication()->getInput()->get($field, [], 'array');
+        $submitted = (array) Factory::getApplication()->getInput()->get($field, [], 'array');
         $selection = [];
 
         foreach (PackageTransferModel::SELECTABLE_PARTS as $part) {

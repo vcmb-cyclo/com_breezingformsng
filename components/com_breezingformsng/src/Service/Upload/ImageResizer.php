@@ -248,6 +248,10 @@ final class ImageResizer
 
         $resized = $this->resizeImage($source, $width, $height, $resizeType, $background ?? [0, 0, 0]);
 
+        if (!$resized instanceof \GdImage) {
+            return;
+        }
+
         ob_start();
         @$writer($resized);
         $buffer = ob_get_clean();

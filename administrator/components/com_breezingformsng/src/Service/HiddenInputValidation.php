@@ -43,7 +43,8 @@ final class HiddenInputValidation
      */
     public static function tree(array $node): array
     {
-        if (($node['properties']['bfType'] ?? '') === 'bfHidden') {
+        $properties = is_array($node['properties'] ?? null) ? $node['properties'] : null;
+        if ($properties !== null && ($properties['bfType'] ?? '') === 'bfHidden') {
             $defaults = [
                 'validationCondition' => 0,
                 'validationId' => 0,
@@ -52,15 +53,21 @@ final class HiddenInputValidation
                 'validationFunctionName' => '',
             ];
             foreach ($defaults as $key => $value) {
-                if (array_key_exists($key, $node['properties'])) {
-                    $node['properties'][$key] = $value;
+                if (array_key_exists($key, $properties)) {
+                    $properties[$key] = $value;
                 }
             }
+            $node['properties'] = $properties;
         }
-        foreach ($node['children'] ?? [] as $key => $child) {
-            if (is_array($child)) {
-                $node['children'][$key] = self::tree($child);
+        if (is_array($node['children'] ?? null)) {
+            $children = $node['children'];
+            foreach ($children as $key => $child) {
+                if (is_array($child)) {
+                    /** @var array<string, mixed> $child */
+                    $children[$key] = self::tree($child);
+                }
             }
+            $node['children'] = $children;
         }
 
         return $node;
@@ -77,6 +84,7 @@ final class HiddenInputValidation
         if (!is_array($tree)) {
             return $stored;
         }
+        /** @var array<string, mixed> $tree */
         $clean = self::tree($tree);
 
         return $clean === $tree ? $stored : base64_encode(json_encode($clean, JSON_THROW_ON_ERROR));
@@ -93,17 +101,20 @@ final class HiddenInputValidation
             return $stored;
         }
         $clean = $areas;
-        foreach ($clean as &$area) {
-            if (!is_array($area)) {
+        foreach ($clean as $areaKey => $area) {
+            if (!is_array($area) || !is_array($area['elements'] ?? null)) {
                 continue;
             }
-            foreach ($area['elements'] ?? [] as $key => $element) {
+            $elements = $area['elements'];
+            foreach ($elements as $key => $element) {
                 if (is_array($element)) {
-                    $area['elements'][$key] = self::element($element);
+                    /** @var array<string, mixed> $element */
+                    $elements[$key] = self::element($element);
                 }
             }
+            $area['elements'] = $elements;
+            $clean[$areaKey] = $area;
         }
-        unset($area);
 
         return $clean === $areas ? $stored : json_encode($clean, JSON_THROW_ON_ERROR);
     }

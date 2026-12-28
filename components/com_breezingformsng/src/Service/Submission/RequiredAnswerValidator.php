@@ -56,7 +56,9 @@ final class RequiredAnswerValidator
 
         // Direct children of a page only: a section can be hidden as a whole.
         foreach ($pages as $index => $page) {
-            if ($thankYouPage !== null && Cast::int($page['properties']['pageNumber'] ?? ($index + 1)) === $thankYouPage) {
+            if ($thankYouPage !== null && Cast::int(
+                (\is_array($page['properties'] ?? null) ? $page['properties'] : [])['pageNumber'] ?? ($index + 1)
+            ) === $thankYouPage) {
                 continue;
             }
             foreach (\is_array($page['children'] ?? null) ? $page['children'] : [] as $node) {

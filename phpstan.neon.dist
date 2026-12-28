@@ -40,28 +40,12 @@ parameters:
             - components/com_breezingformsng/libraries
             # Legacy files not yet typed for level 9: they stay at level 8 in
             # phpstan-legacy.neon. Remove a file from both lists once it passes.
-            - administrator/components/com_breezingformsng/pdftpl/export_pdf.php
             - administrator/components/com_breezingformsng/pdftpl/pdf_attachment.php
-            - administrator/components/com_breezingformsng/plugins/bfcompat/src/Compat/BFRequest.php
             - administrator/components/com_breezingformsng/src/Controller/DashboardController.php
-            - administrator/components/com_breezingformsng/src/Controller/PackagesController.php
-            - administrator/components/com_breezingformsng/src/Mcp/ArgumentValidator.php
-            - administrator/components/com_breezingformsng/src/Mcp/McpPageSectionEditor.php
-            - administrator/components/com_breezingformsng/src/Mcp/McpQuickModeTree.php
-            - administrator/components/com_breezingformsng/src/Service/FormAccessPackage.php
-            - administrator/components/com_breezingformsng/src/Service/FormCodeGuard.php
-            - administrator/components/com_breezingformsng/src/Service/HiddenInputValidation.php
-            - administrator/components/com_breezingformsng/src/Service/HiddenValidationRepair.php
             - administrator/components/com_breezingformsng/tmpl/dashboard/audit.php
             - administrator/components/com_breezingformsng/tmpl/dashboard/statistics.php
             - administrator/components/com_breezingformsng/tmpl/piece/test.php
             - components/com_breezingformsng/src/Service/Integration/SalesforceClient.php
-            - components/com_breezingformsng/src/Service/Rendering/ClassicFormRenderer.php
-            - components/com_breezingformsng/src/Service/Rendering/ValidityPages.php
-            - components/com_breezingformsng/src/Service/Scripting/ScriptingEngine.php
-            - components/com_breezingformsng/src/Service/Security/FrontendMode.php
-            - components/com_breezingformsng/src/Service/Submission/RequiredAnswerValidator.php
-            - components/com_breezingformsng/src/Service/Upload/ImageResizer.php
             - components/com_breezingformsng/src/Service/Widget/WidgetValueValidator.php
             - script.php
     scanFiles:

@@ -852,6 +852,7 @@ class HTML_facileFormsProcessor
     /**
      * @phpstan-impure
      * @param mixed $code
+     * @param-out ($code is string ? string : mixed) $code
      * @return bool
      */
     public function trim(&$code)
@@ -861,7 +862,9 @@ class HTML_facileFormsProcessor
 
     /**
      * @phpstan-impure
-     * @param mixed $code
+     * @template T
+     * @param T $code
+     * @param-out T $code
      * @return int
      */
     public function nonblank(&$code)
@@ -971,6 +974,7 @@ class HTML_facileFormsProcessor
 
     /**
      * @param mixed $code
+     * @param-out ($code is string ? string : mixed) $code
      * @param mixed $name
      * @param mixed $type
      * @param mixed $id

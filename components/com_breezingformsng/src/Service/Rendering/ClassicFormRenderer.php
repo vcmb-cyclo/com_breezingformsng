@@ -398,6 +398,8 @@ final class ClassicFormRenderer
             nl()
         );
 
+        // Set by RenderingEngine::prepareQueryListRow() for this element.
+        /** @var list<\Vcmb\Component\BreezingformsNG\Site\Table\QueryColumn> $columns */
         $columns = &$this->processor->queryCols['ff_' . $row->id];
         $columnCount = count($columns);
         if ($row->flag1) {
@@ -420,6 +422,7 @@ final class ClassicFormRenderer
             );
         }
 
+        /** @var list<list<float|int|string|null>> $rows */
         $rows = &$this->processor->queryRows['ff_' . $row->id];
         $rowCount = count($rows);
         $visibleRowCount = $row->height > 0 && $rowCount > $row->height ? $row->height : $rowCount;

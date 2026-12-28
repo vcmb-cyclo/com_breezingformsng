@@ -105,10 +105,15 @@ final class FormAccessPackage
             && self::isPublicCategory($policy['category']);
     }
 
-    /** @param array<string, mixed> $category */
+    /** @param array<mixed> $category */
     private static function isPublicCategory(array $category): bool
     {
-        if (($category['mode'] ?? 'direct') !== 'direct' || empty($category['access']) || empty($category['published']) || !is_array($category['actions'] ?? null)) {
+        if (
+            ($category['mode'] ?? 'direct') !== 'direct'
+            || !is_array($category['access'] ?? null) || $category['access'] === []
+            || !is_array($category['published'] ?? null) || $category['published'] === []
+            || !is_array($category['actions'] ?? null)
+        ) {
             return false;
         }
         foreach ($category['published'] as $published) {
@@ -127,15 +132,14 @@ final class FormAccessPackage
     }
 
     /**
-     * @param array<string, mixed> $rules
      * @return array<string, mixed>
      */
-    private function actions(array $rules): array
+    private function actions(mixed $rules): array
     {
         $result = [];
         foreach (FormAccess::ACTIONS as $action) {
-            if (!empty($rules[$action])) {
-                $result[$action] = $this->portableRules($rules[$action]);
+            if (is_array($rules) && !empty($rules[$action])) {
+                $result[$action] = $this->portableRules((array) $rules[$action]);
             }
         }
 
@@ -167,7 +171,7 @@ final class FormAccessPackage
         foreach ($this->levels() as $level) {
             if (Cast::int($level['id']) === $id) {
                 $ids = json_decode(Cast::string($level['rules']), true, 512, JSON_THROW_ON_ERROR);
-                $groups = array_map(fn($group): array => $this->groupPath(Cast::int($group)), $ids);
+                $groups = array_map(fn($group): array => $this->groupPath(Cast::int($group)), (array) $ids);
                 usort($groups, static fn(array $a, array $b): int => strcmp(json_encode($a, JSON_THROW_ON_ERROR), json_encode($b, JSON_THROW_ON_ERROR)));
 
                 return ['title' => Cast::string($level['title']), 'groups' => $groups];
@@ -209,11 +213,13 @@ final class FormAccessPackage
     }
 
     /**
-     * @param array<mixed> $rules
      * @return array<int, bool>
      */
-    private function resolveRules(array $rules): array
+    private function resolveRules(mixed $rules): array
     {
+        if (!is_array($rules)) {
+            $this->unresolved();
+        }
         $result = [];
         foreach ($rules as $rule) {
             if (!is_array($rule) || !is_bool($rule['allow'] ?? null)) {
