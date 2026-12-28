@@ -382,8 +382,14 @@ test.describe('MCP endpoint', () => {
         expect(await submit({ 'ff_nm_topic[]': 'sales', 'ff_nm_reply[]': 'mail', 'ff_nm_seats[]': '' }))
             .toMatch(refusal('Give the seats.'));
         expect(records(orderFormId)).toBe(0);
+        // A refused submission leaves neither a record nor submitted values behind.
+        expect(JSON.parse(db('form-values', String(orderFormId)))).toEqual([]);
         await submit({ 'ff_nm_qty[]': '4', 'ff_nm_topic[]': 'sales', 'ff_nm_reply[]': 'phone', 'ff_nm_seats[]': '0' });
         expect(records(orderFormId)).toBe(1);
+        const storedRecord = JSON.parse(db('record', 'last', String(orderFormId)));
+        expect(JSON.parse(db('subrecords', String(storedRecord.id)))).toEqual(expect.objectContaining({
+            qty: '4', topic: 'sales', reply: 'phone', seats: '0',
+        }));
 
         // The browser: nothing leaves the page while a required choice is empty.
         const visitorPage = await browser.newPage();
