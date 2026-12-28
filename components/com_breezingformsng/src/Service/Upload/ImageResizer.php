@@ -71,6 +71,11 @@ final class ImageResizer
         int $type = 0,
         array $backgroundColor = [0, 0, 0]
     ): mixed {
+        // imagesx() refused anything else with the same error.
+        if (!$sourceImage instanceof \GdImage) {
+            throw new \TypeError('The image to resize must be a GdImage');
+        }
+
         $sourceWidth  = imagesx($sourceImage);
         $sourceHeight = imagesy($sourceImage);
         $sourceRatio  = $sourceWidth / $sourceHeight;
@@ -198,7 +203,8 @@ final class ImageResizer
     {
         $channels = Cast::int($image['channels'] ?? 0);
         $bits = Cast::int($image['bits'] ?? 0);
-        $memoryNeeded = (int) round(($image[0] * $image[1] * $bits * ($channels / 8) + 65536) * 1.5);
+        $pixels = Cast::int($image[0] ?? 0) * Cast::int($image[1] ?? 0);
+        $memoryNeeded = (int) round(($pixels * $bits * ($channels / 8) + 65536) * 1.5);
         $memoryLimit = ini_get('memory_limit') === false
             ? 8 * 1048576
             : $this->parseByteSize((string) ini_get('memory_limit'));

@@ -53,8 +53,8 @@ class PieceController extends PackageItemController
         $post = $this->input->post;
         $database = Factory::getContainer()->get(DatabaseInterface::class);
         $functionName = $post->getString('test_function', '');
-        $paramNames = (array) $post->get('test_param_names', [], 'array');
-        $paramValues = (array) $post->get('test_param_values', [], 'array');
+        $paramNames = array_values((array) $post->get('test_param_names', [], 'array'));
+        $paramValues = array_values((array) $post->get('test_param_values', [], 'array'));
         $testMode = $this->input->getCmd('test_mode', '');
 
         $execution = ['result' => null, 'output' => '', 'error' => '', 'errorDetails' => []];
@@ -87,7 +87,7 @@ class PieceController extends PackageItemController
         $view->setTestOutcome(
             $functionName,
             $paramNames,
-            (array) $post->get('test_param_defaults', [], 'array'),
+            array_values((array) $post->get('test_param_defaults', [], 'array')),
             $paramValues,
             $execution,
             $unitTestResult,

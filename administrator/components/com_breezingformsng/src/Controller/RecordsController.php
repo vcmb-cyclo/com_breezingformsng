@@ -107,6 +107,7 @@ class RecordsController extends AdminController
                 $this->setMessage($exception->getMessage(), 'error');
             }
 
+            /** @var array<int> $ids */
             $this->postDeleteHook($model, $ids);
         }
 

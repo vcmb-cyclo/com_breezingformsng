@@ -106,7 +106,9 @@ class HtmlView extends BaseHtmlView
         $this->defaults = array_map(Cast::string(...), (array) ($transfer['defaults'] ?? []));
         $this->trash = (bool) ($transfer['trash'] ?? false);
         $this->canTrash = $user->authorise('core.edit.state', 'com_breezingformsng');
-        $this->report = (array) ($transfer['report'] ?? []);
+        /** @var array<string, mixed> $report */
+        $report = (array) ($transfer['report'] ?? []);
+        $this->report = $report;
 
         $this->forms = $model->getForms();
         usort($this->forms, fn (\stdClass $a, \stdClass $b): int => $this->compareNames((string) $a->title, (string) $b->title));
@@ -119,7 +121,9 @@ class HtmlView extends BaseHtmlView
         $this->sourceDeleted = !isset($titles[$this->sourceId]);
         $this->sourceTitle = $titles[$this->sourceId] ?? '';
         $this->targetTitle = $titles[$this->targetId] ?? '';
-        $this->records = $model->getRecords($layout === 'select' ? (array) $transfer['all'] : $this->keptIds);
+        $this->records = $model->getRecords(
+            $layout === 'select' ? array_map(Cast::int(...), (array) $transfer['all']) : $this->keptIds
+        );
 
         // A deleted form keeps no title: its records kept the one they were submitted with.
         if ($this->sourceTitle === '' && $this->records !== []) {
@@ -127,7 +131,10 @@ class HtmlView extends BaseHtmlView
         }
 
         if ($layout === 'mapping' || $layout === 'confirm') {
-            $this->sourceElements = $model->getSourceElements($this->sourceId, (array) $transfer['all']);
+            $this->sourceElements = $model->getSourceElements(
+                $this->sourceId,
+                array_map(Cast::int(...), (array) $transfer['all'])
+            );
             $this->targetElements = $model->getElements($this->targetId);
             $this->sourceOptions = $this->sourceElements;
             usort($this->sourceOptions, fn (array $a, array $b): int => $this->compareNames($this->elementText($a), $this->elementText($b)));
@@ -225,7 +232,7 @@ class HtmlView extends BaseHtmlView
      */
     public function elementLabel(array $element): string
     {
-        return $this->escape($this->elementText($element));
+        return Cast::string($this->escape($this->elementText($element)));
     }
 
     /**
@@ -275,7 +282,9 @@ class HtmlView extends BaseHtmlView
     public function sourceFormLink(): string
     {
         // A deleted form has no editor to open.
-        return $this->sourceDeleted ? $this->escape($this->sourceTitle) : $this->formLink($this->sourceId, $this->sourceTitle, 'bf-transfer-source-form');
+        return $this->sourceDeleted
+            ? Cast::string($this->escape($this->sourceTitle))
+            : $this->formLink($this->sourceId, $this->sourceTitle, 'bf-transfer-source-form');
     }
 
     public function targetFormLink(): string

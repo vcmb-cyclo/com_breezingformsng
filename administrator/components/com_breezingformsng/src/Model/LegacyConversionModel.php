@@ -102,11 +102,13 @@ class LegacyConversionModel extends BaseDatabaseModel
             // Never pass source element IDs to QuickmodeModel::save(): it updates by ID.
             $copyName = 'quickmode_' . $id . '_' . bin2hex(random_bytes(8));
             $copyTitle = mb_substr(Cast::string($source['title']), 0, 243) . ' (QuickMode)';
-            $tree['properties']['name'] = $copyName;
-            $tree['properties']['title'] = $copyTitle;
-            $tree['properties']['mailNotification'] = Cast::int($source['emailntf']) !== 0;
-            $tree['properties']['mailRecipient'] = Cast::string($source['emailadr']);
-            unset($tree['properties']['themebootstrapvars']);
+            $properties = \is_array($tree['properties'] ?? null) ? $tree['properties'] : [];
+            $properties['name'] = $copyName;
+            $properties['title'] = $copyTitle;
+            $properties['mailNotification'] = Cast::int($source['emailntf']) !== 0;
+            $properties['mailRecipient'] = Cast::string($source['emailadr']);
+            unset($properties['themebootstrapvars']);
+            $tree['properties'] = $properties;
 
             $copy = (object) $source;
             unset($copy->id);

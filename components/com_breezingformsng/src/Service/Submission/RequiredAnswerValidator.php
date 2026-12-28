@@ -49,7 +49,7 @@ final class RequiredAnswerValidator
     public function firstUnanswered(array $tree, callable $posted): ?array
     {
         $root = \is_array($tree['properties'] ?? null) ? $tree['properties'] : [];
-        $pages = \is_array($tree['children'] ?? null) ? array_values(array_filter($tree['children'], '\\is_array')) : [];
+        $pages = \is_array($tree['children'] ?? null) ? array_values(array_filter($tree['children'], 'is_array')) : [];
         // The thank-you page is shown after the submission: nothing on it is posted.
         $thankYouPage = QuickModeThankYouPage::number($tree);
         $rules = \is_string($root['toggleFields'] ?? null) ? $root['toggleFields'] : '';

@@ -60,7 +60,7 @@ final class ValidityGate
         $page = ValidityPages::pageNumber($tree, $closed);
 
         if ($page === null) {
-            return self::message($closed, $tree['properties']);
+            return self::message($closed, self::properties($tree));
         }
 
         $this->show($processor, $tree, [$page], true);
@@ -90,7 +90,7 @@ final class ValidityGate
         $closed = $period->closedBy(new \DateTimeImmutable(), $records);
 
         if ($closed !== null) {
-            return self::message($closed, $tree['properties']);
+            return self::message($closed, self::properties($tree));
         }
 
         $this->show($processor, $tree, ValidityPages::visible($tree, $period));
@@ -120,7 +120,7 @@ final class ValidityGate
 
     public function fullMessage(HTML_facileFormsProcessor $processor): string
     {
-        return self::message(ValidityPeriod::FULL, $this->tree($processor)['properties'] ?? null);
+        return self::message(ValidityPeriod::FULL, self::properties($this->tree($processor)));
     }
 
     /** The maximum number of records of the form, 0 without a limit. */
@@ -152,6 +152,21 @@ final class ValidityGate
     }
 
     /**
+     * @param array<string, mixed>|null $tree
+     * @return array<string, mixed>|null
+     */
+    private static function properties(?array $tree): ?array
+    {
+        $properties = $tree['properties'] ?? null;
+        if (!\is_array($properties)) {
+            return null;
+        }
+
+        /** @var array<string, mixed> $properties */
+        return $properties;
+    }
+
+    /**
      * @return array<string, mixed>|null
      */
     private function tree(HTML_facileFormsProcessor $processor): ?array
@@ -168,7 +183,7 @@ final class ValidityGate
     {
         $zone = new \DateTimeZone(Cast::string($processor->app->get('offset', 'UTC')));
 
-        return ValidityPeriod::fromProperties($tree['properties'], $zone);
+        return ValidityPeriod::fromProperties(self::properties($tree) ?? [], $zone);
     }
 
     /**
@@ -183,7 +198,7 @@ final class ValidityGate
         $kept = ValidityPages::keep($tree, $pages);
         $tree = $closed ? ValidityPages::withoutActions($kept['tree']) : $kept['tree'];
         $rows = ValidityPages::rows(array_values($processor->rows ?? []), $kept['numbers']);
-        $count = \count($tree['children']);
+        $count = \count(\is_array($tree['children'] ?? null) ? $tree['children'] : []);
 
         // The row is the copy of this request: nothing is saved.
         $processor->formrow->template_code = base64_encode((string) json_encode($tree));

@@ -207,10 +207,10 @@ class FormsController extends AdminController
             ));
         }
         if ($input->post->exists('dropbox_submission_types')) {
-            $data['dropbox_submission_types'] = implode(',', array_map(Cast::string(...), array_intersect(
-                (array) $input->post->get('dropbox_submission_types', [], 'array'),
+            $data['dropbox_submission_types'] = implode(',', array_intersect(
+                array_map(Cast::string(...), (array) $input->post->get('dropbox_submission_types', [], 'array')),
                 ['pdf', 'csv', 'xml']
-            )));
+            ));
         }
 
         $id = Cast::int($data['id'] ?? 0);
