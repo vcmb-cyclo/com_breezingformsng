@@ -68,6 +68,7 @@ namespace {
         }
     }
 
+    require dirname(__DIR__, 3) . '/administrator/components/com_breezingformsng/src/Helper/Cast.php';
     require dirname(__DIR__, 3) . '/administrator/components/com_breezingformsng/src/Model/QuickmodeModel.php';
     $class = new \ReflectionClass(\Vcmb\Component\BreezingformsNG\Administrator\Model\QuickmodeModel::class);
     $model = $class->newInstanceWithoutConstructor();

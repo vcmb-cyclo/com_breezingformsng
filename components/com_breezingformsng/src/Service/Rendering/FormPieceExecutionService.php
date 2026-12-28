@@ -94,7 +94,9 @@ final class FormPieceExecutionService
         $rows = $database->loadObjectList();
 
         if (count($rows)) {
-            echo Cast::string($this->processor->execPiece($rows[0]->code, $label . ' ' . $rows[0]->name, 'p', $executionId, $pane));
+            echo Cast::string(
+                $this->processor->execPiece($rows[0]->code, $label . ' ' . $rows[0]->name, 'p', $executionId, $pane)
+            );
 
             return;
         }

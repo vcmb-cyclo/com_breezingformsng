@@ -38,7 +38,7 @@ $view = $this;
 $author = static function (mixed $value) use ($authorNames, $view): string {
     $value = Cast::string($value ?? '');
 
-    return $value !== '' ? $view->escape($authorNames[$value] ?? $value) : '-';
+    return $value !== '' ? Cast::string($view->escape($authorNames[$value] ?? $value)) : '-';
 };
 ?>
 <form action="<?= Route::_('index.php?option=com_breezingformsng&view=scripts'); ?>" method="post" name="adminForm" id="adminForm" class="bf-list-filters">

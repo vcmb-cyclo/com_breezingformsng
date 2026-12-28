@@ -154,7 +154,10 @@ final class Breezingforms extends CMSPlugin implements SubscriberInterface
         $plg_editable = (int) ($matches[6] ?? 0);
         $plg_editable_override = (int) ($matches[7] ?? 0);
         $app->getSession()->set('ff_editablePlg' . Cast::string($contentId) . Cast::string($name), $plg_editable);
-        $app->getSession()->set('ff_editable_overridePlg' . Cast::string($contentId) . Cast::string($name), $plg_editable_override);
+        $app->getSession()->set(
+            'ff_editable_overridePlg' . Cast::string($contentId) . Cast::string($name),
+            $plg_editable_override
+        );
 
         if ($this->params->get('load_in_iframe', 0)) {
             $GLOBALS['ff_target'] = $target;

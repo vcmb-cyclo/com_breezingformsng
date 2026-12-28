@@ -29,7 +29,7 @@ $view = $this;
 $author = static function (mixed $value) use ($authorNames, $view): string {
     $value = Cast::string($value ?? '');
 
-    return $value !== '' ? $view->escape($authorNames[$value] ?? $value) : '-';
+    return $value !== '' ? Cast::string($view->escape($authorNames[$value] ?? $value)) : '-';
 };
 $ownerIcon = static fn (string $owner, bool $label = false): string => LayoutHelper::render(
     'integrator.table_owner',

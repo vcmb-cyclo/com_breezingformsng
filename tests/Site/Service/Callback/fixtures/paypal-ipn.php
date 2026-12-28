@@ -158,6 +158,7 @@ namespace {
         }
     }
 
+    require dirname(__DIR__, 5) . '/administrator/components/com_breezingformsng/src/Helper/Cast.php';
     require dirname(__DIR__, 5) . '/components/com_breezingformsng/src/Service/Callback/PayPalCallback.php';
     $records = new \Vcmb\Component\BreezingformsNG\Site\Service\Callback\PaymentRecordService();
     $http = new \Joomla\Http\Http();

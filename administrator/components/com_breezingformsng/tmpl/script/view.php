@@ -36,7 +36,7 @@ $userLink = static function (string $stored, string $shown) use ($auditUserIds):
     return '<a href="' . $url . '">' . $name . '</a>';
 };
 $audit = function (mixed $date, string $stored, string $shown) use ($userLink): string {
-    $when = !empty($date) ? HTMLHelper::date($date, 'Y-m-d H:i', true) : '-';
+    $when = !empty($date) ? HTMLHelper::date(Cast::string($date), 'Y-m-d H:i', true) : '-';
     $who = $userLink($stored, $shown);
 
     return $who !== '' ? Text::sprintf('COM_BREEZINGFORMSNG_AUDIT_DATE_BY', $when, $who) : $when;

@@ -665,7 +665,8 @@ trait BootstrapStyleFieldTrait
         echo '</div>';
         echo '</div>';
         if ($mdata['mailbackAsSender']) {
-            echo '<input type="hidden" name="mailbackSender[' . Cast::string($mdata['bfName']) . ']" value="true"/>' . "\n";
+            echo '<input type="hidden" name="mailbackSender[' . Cast::string($mdata['bfName'])
+                . ']" value="true"/>' . "\n";
         }
     }
 
@@ -755,7 +756,8 @@ trait BootstrapStyleFieldTrait
         echo '</div>';
         if ($mdata['mailbackAccept']) {
             echo '<input type="hidden" class="ff_elem" name="mailbackConnectWith['
-                . Cast::string($mdata['mailbackConnectWith']) . ']" value="true_' . Cast::string($mdata['bfName']) . '"/>' . "\n";
+                . Cast::string($mdata['mailbackConnectWith']) . ']" value="true_'
+                . Cast::string($mdata['bfName']) . '"/>' . "\n";
         }
     }
 
@@ -784,7 +786,8 @@ trait BootstrapStyleFieldTrait
             $width = '';
             if (isset($mdata['width']) && $mdata['width'] != '') {
                 $width = 'width:' . htmlentities(strip_tags(Cast::string($mdata['width'])))
-                    . ' !important; min-width:' . htmlentities(strip_tags(Cast::string($mdata['width']))) . ' !important;';
+                    . ' !important; min-width:' . htmlentities(strip_tags(Cast::string($mdata['width'])))
+                    . ' !important;';
             }
             $height = '';
             if (isset($mdata['height']) && $mdata['height'] != '') {

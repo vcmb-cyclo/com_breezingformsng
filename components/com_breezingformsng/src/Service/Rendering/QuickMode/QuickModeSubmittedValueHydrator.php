@@ -144,7 +144,11 @@ final class QuickModeSubmittedValueHydrator
                 $key = $metadata['bfType'] === 'bfSelect' ? 'list' : 'group';
                 $multiple = $metadata['bfType'] === 'bfCheckboxGroup'
                     || ($metadata['bfType'] === 'bfSelect' && !empty($metadata['multiple']));
-                $metadata[$key] = ChoiceDefaultValue::apply(Cast::string($metadata[$key]), Cast::string($default), $multiple);
+                $metadata[$key] = ChoiceDefaultValue::apply(
+                    Cast::string($metadata[$key]),
+                    Cast::string($default),
+                    $multiple
+                );
                 $translationKey = $key . '_translation' . $languageTag;
                 if (!empty($metadata[$translationKey])) {
                     $metadata[$translationKey] = ChoiceDefaultValue::apply(

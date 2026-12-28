@@ -105,7 +105,7 @@ final class QuickModeTextareaStrategy
             return '';
         }
 
-        return 'onkeyup="bfCheckMaxlength(' . intval(Cast::int($field['dbId'])) . ', ' . intval(Cast::int($field['maxlength'])) . ', '
+        return 'onkeyup="bfCheckMaxlength(' . Cast::int($field['dbId']) . ', ' . Cast::int($field['maxlength']) . ', '
             . (!empty($field['showMaxlengthCounter']) ? 'true' : 'false') . ')" ';
     }
 }

@@ -208,7 +208,7 @@ class FormModel extends AdminModel implements VersionableModelInterface
             $list->setState('list.direction', 'ASC');
             $list->setState('list.start', 0);
             $list->setState('list.limit', 0);
-            $visible = array_values(array_map(static fn ($row) => (int) $row->id, $list->getItems()));
+            $visible = array_values(array_map(static fn ($row) => (int) $row->id, $list->getItems() ?: []));
             $index = array_search($id, $visible, true);
             $neighbour = $index === false ? null : ($visible[$index + (int) $delta] ?? null);
 

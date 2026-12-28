@@ -148,7 +148,7 @@ final class FormCategoryWiringTest extends TestCase
 
         self::assertStringContainsString('public function getExportCategories(): array', $model);
         self::assertStringContainsString('data-bf-category', $layout);
-        self::assertStringContainsString('data-bf-catid="<?= (int) $row[\'catid\']; ?>"', $layout);
+        self::assertStringContainsString('data-bf-catid="<?= Cast::int($row[\'catid\']); ?>"', $layout);
         self::assertStringContainsString("section.querySelector('[data-bf-category]')", $script);
         self::assertStringContainsString("getAttribute('data-bf-catid')", $script);
     }

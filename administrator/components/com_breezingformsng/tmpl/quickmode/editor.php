@@ -38,7 +38,7 @@ $document->addScriptOptions('com_breezingformsng.quickmode-editor', [
     'langSuffix' => $active_language_code,
 ]);
 
-$editor = Editor::getInstance($app->get('editor'));
+$editor = Editor::getInstance((string) $app->get('editor'));
 ?>
 <form action="index.php" method="post" name="adminForm" id="adminForm" class="bfng-html-editor">
     <div id="bfModalContainer" class="bfng-html-editor__content">
