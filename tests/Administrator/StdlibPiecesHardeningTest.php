@@ -438,4 +438,68 @@ final class StdlibPiecesHardeningTest extends TestCase
         self::assertSame('', \gn_getDBStripeId(7, ''));
         self::assertCount(1, \Joomla\CMS\Log\Log::$entries);
     }
+
+    public function testValidateSubmitScriptOnlyRefusesIdenticalNames(): void
+    {
+        $code = self::code('script', 'gn_validate_submit');
+
+        // A first name that starts with the name (Marc / Marcel) is accepted, and the visitor is not sent away.
+        self::assertStringNotContainsString('.search(', $code);
+        self::assertStringNotContainsString('indexOf(nom)', $code);
+        self::assertStringNotContainsString('gn_annuler_cyclo', $code);
+        self::assertStringContainsString("nom !== '' && nom === prenom", $code);
+        // A form without the Nom or Prenom field is sent as usual.
+        self::assertStringContainsString("elNom ? String(elNom.value || '')", $code);
+        self::assertStringContainsString('var error = ff_validation(0);', $code);
+    }
+
+    #[RunInSeparateProcess]
+    #[PreserveGlobalState(false)]
+    public function testValidateSubmitPieceIsNoLongerJavaScript(): void
+    {
+        $code = self::code('piece', 'gn_validate_submit');
+
+        self::assertStringNotContainsString('function', $code);
+        // A piece is run as PHP: it must load without error.
+        eval($code);
+        self::assertFalse(function_exists('gn_validate_submit'));
+    }
+
+    #[RunInSeparateProcess]
+    #[PreserveGlobalState(false)]
+    public function testVcmbRegistrationCountLeavesOutTrashAndAFailureIsAnError(): void
+    {
+        $db = self::database();
+        self::load([['piece', 'gn_get_vcmb_nb_inscrits']], $db);
+
+        self::assertSame(0, \gn_get_vcmb_nb_inscrits(0));
+        $db->results = ['31'];
+        self::assertSame(31, \gn_get_vcmb_nb_inscrits(4));
+        self::assertContains('state <> -2', $db->wheres);
+
+        $db->fail = true;
+        try {
+            \gn_get_vcmb_nb_inscrits(4);
+            self::fail('A failed count must not read as zero.');
+        } catch (\RuntimeException) {
+            self::assertCount(1, \Joomla\CMS\Log\Log::$entries);
+            self::assertStringNotContainsString('database error', \Joomla\CMS\Log\Log::$entries[0][0]);
+        }
+    }
+
+    #[RunInSeparateProcess]
+    #[PreserveGlobalState(false)]
+    public function testBirthdateWithATwoDigitYearFollowsTheCurrentYear(): void
+    {
+        self::load([['piece', 'gn_get_vcmb_date_naissance']], self::database());
+        $year = (int) gmdate('y');
+
+        self::assertSame(sprintf('01/02/20%02d', $year), \gn_get_vcmb_date_naissance(sprintf('1/2/%02d', $year)));
+        if ($year < 99) {
+            self::assertSame(sprintf('01/02/19%02d', $year + 1), \gn_get_vcmb_date_naissance(sprintf('1/2/%02d', $year + 1)));
+        }
+        self::assertSame('12/02/1993', \gn_get_vcmb_date_naissance('12-2-93'));
+        self::assertSame('25/03/2026', \gn_get_vcmb_date_naissance('2026-03-25'));
+        self::assertSame('', \gn_get_vcmb_date_naissance('31/02/2003'));
+    }
 }
