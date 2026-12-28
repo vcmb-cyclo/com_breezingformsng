@@ -1,6 +1,7 @@
 <?php
 
 use Vcmb\Component\BreezingformsNG\Administrator\Helper\Cast;
+
 /**
 * BreezingForms - A Joomla Forms Application
 * @package BreezingFormsNG

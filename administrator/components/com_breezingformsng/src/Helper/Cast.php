@@ -18,6 +18,11 @@ namespace Vcmb\Component\BreezingformsNG\Administrator\Helper;
  */
 final class Cast
 {
+    /**
+     * Track each caller's input independently; conversion does not sanitize strings.
+     *
+     * @psalm-taint-specialize
+     */
     public static function string(mixed $value): string
     {
         if (\is_string($value)) {
