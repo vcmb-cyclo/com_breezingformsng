@@ -14,6 +14,7 @@ declare(strict_types=1);
 
 namespace Vcmb\Component\BreezingformsNG\Tests\Administrator;
 
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\PreserveGlobalState;
 use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use PHPUnit\Framework\TestCase;
@@ -68,10 +69,17 @@ final class StdlibPiecesHardeningTest extends TestCase
         }');
         eval('namespace Joomla\\CMS\\Log; final class Log {
             public const ERROR = 8;
+            public const WARNING = 16;
             public static array $entries = [];
             public static function add(string $entry, int $priority, string $category): void { self::$entries[] = [$entry, $priority, $category]; }
         }');
         eval('namespace Joomla\\CMS\\Language; final class Text { public static function _(string $key): string { return $key; } }');
+        eval('namespace Joomla\\CMS\\Uri; final class Uri {
+            public function __construct(private readonly string $host) {}
+            public static function root(): string { return "https://site.example/"; }
+            public static function getInstance(string $url): self { return new self((string) parse_url($url, PHP_URL_HOST)); }
+            public function getHost(): string { return $this->host; }
+        }');
         \Joomla\CMS\Factory::$container = new class ($db) {
             public function __construct(private readonly object $database)
             {
@@ -97,6 +105,11 @@ final class StdlibPiecesHardeningTest extends TestCase
             public array $results = [];
             public ?object $object = null;
             public string $current = '';
+            /** @var list<string> */
+            public array $wheres = [];
+            public int $affected = 0;
+            public bool $fail = false;
+            public int $executed = 0;
 
             public function createQuery(): object
             {
@@ -117,6 +130,10 @@ final class StdlibPiecesHardeningTest extends TestCase
 
                     public function __call(string $method, array $arguments): self
                     {
+                        if ($method === 'where') {
+                            $this->db->wheres[] = (string) $arguments[0];
+                        }
+
                         return $this;
                     }
                 };
@@ -134,7 +151,23 @@ final class StdlibPiecesHardeningTest extends TestCase
 
             public function loadResult(): mixed
             {
+                if ($this->fail) {
+                    throw new \RuntimeException('database error');
+                }
+
                 return array_shift($this->results);
+            }
+
+            public function execute(): bool
+            {
+                $this->executed++;
+
+                return true;
+            }
+
+            public function getAffectedRows(): int
+            {
+                return $this->affected;
             }
 
             public function loadObject(): ?object
@@ -276,5 +309,133 @@ final class StdlibPiecesHardeningTest extends TestCase
 
         $this->expectException(\RuntimeException::class);
         \gn_getNextNumDossard(12, 'DOSSARD', 100, 77);
+    }
+
+    public function testRedirectWritesTheAddressAsEscapedJavaScriptAndHtml(): void
+    {
+        $code = self::code('piece', 'ff_redirect');
+
+        // ff_redirect ends the request (exit): its code is checked, not run.
+        self::assertStringNotContainsString('.location.href=\'".$url."\'', $code);
+        self::assertStringContainsString('json_encode($url, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT', $code);
+        self::assertStringContainsString('htmlspecialchars($action, ENT_QUOTES, \'UTF-8\')', $code);
+        self::assertStringContainsString('$parts[\'query\'] ?? \'\'', $code);
+        self::assertStringContainsString('ff_redirect refused an address outside the site', $code);
+    }
+
+    /** @return array<string, array{string, string}> */
+    public static function dieAddresses(): array
+    {
+        return [
+            'relative page' => ['/fr/merci', '"/fr/merci"'],
+            'page of the site' => ['https://site.example/index.php?a=1&b=2', '"https://site.example/index.php?a=1\\u0026b=2"'],
+            'quote in the address' => ["/fr/it's", '"/fr/it\\u0027s"'],
+            'another site' => ['https://evil.example/', '"https://site.example/"'],
+            'protocol-relative' => ['//evil.example/', '"https://site.example/"'],
+            'javascript' => ['JavaScript:alert(1)', '"https://site.example/"'],
+            'control character' => ["java\tscript:alert(1)", '"https://site.example/"'],
+        ];
+    }
+
+    #[RunInSeparateProcess]
+    #[PreserveGlobalState(false)]
+    #[DataProvider('dieAddresses')]
+    public function testDieLinksOnlyToThisSite(string $address, string $javascript): void
+    {
+        self::load([['piece', 'ff_die']], self::database());
+        eval('function nl() { return "\n"; }');
+        $GLOBALS['ff_processor'] = new class {
+            public bool $dying = false;
+            public bool $inline = true;
+            public bool $inframe = false;
+            public object $formrow;
+            public function __construct()
+            {
+                $this->formrow = (object) ['name' => 'demo', 'class1' => '"><x'];
+            }
+            public function suicide(): void
+            {
+            }
+        };
+
+        // ff_die ends the buffer it finds and opens a new one: two levels keep what it writes.
+        ob_start();
+        ob_start();
+        \ff_die('Stopped', 'url', $address, '', '<Go>');
+        ob_end_clean();
+        $html = (string) ob_get_clean();
+
+        self::assertStringContainsString('onClick="document.location.href=' . htmlspecialchars($javascript, ENT_QUOTES, 'UTF-8') . ';"', $html);
+        self::assertStringContainsString('value="&lt;Go&gt;"', $html);
+        self::assertStringContainsString('<div class="&quot;&gt;&lt;x">', $html);
+        $refused = $javascript === '"https://site.example/"';
+        self::assertCount($refused ? 1 : 0, \Joomla\CMS\Log\Log::$entries);
+    }
+
+    #[RunInSeparateProcess]
+    #[PreserveGlobalState(false)]
+    public function testCountsLeaveOutTrashedRecordsAndAFailedCountIsAnError(): void
+    {
+        $db = self::database();
+        self::load([['piece', 'gn_countRecords'], ['piece', 'gn_getNbInscrit']], $db);
+
+        $db->results = ['3'];
+        self::assertSame(3, \gn_countRecords('inscription'));
+        self::assertContains("state <> -2", $db->wheres);
+
+        $db->wheres = [];
+        $db->results = ['2'];
+        self::assertSame(2, \gn_getNbInscrit(12, 'PARCOURS', '100 km'));
+        self::assertContains("r.state <> -2", $db->wheres);
+
+        $db->fail = true;
+        try {
+            \gn_countRecords('inscription');
+            self::fail('A failed count must not read as zero.');
+        } catch (\RuntimeException) {
+            self::assertCount(1, \Joomla\CMS\Log\Log::$entries);
+            self::assertStringNotContainsString('database error', \Joomla\CMS\Log\Log::$entries[0][0]);
+        }
+    }
+
+    #[RunInSeparateProcess]
+    #[PreserveGlobalState(false)]
+    public function testUpdateFieldCanEmptyItAndCountsAnUnchangedValue(): void
+    {
+        $db = self::database();
+        self::load([['piece', 'gn_updateDBField']], $db);
+
+        $db->affected = 1;
+        self::assertSame(1, \gn_updateDBField('EMAIL', 7, ''));
+
+        // MySQL reports 0 rows for a value that does not change: the matching rows are counted.
+        $db->affected = 0;
+        $db->results = ['1'];
+        self::assertSame(1, \gn_updateDBField('EMAIL', 7, 'same@example.org'));
+
+        $db->results = ['0'];
+        self::assertSame(0, \gn_updateDBField('MISSING', 7, 'x'));
+
+        $this->expectException(\InvalidArgumentException::class);
+        \gn_updateDBField('EMAIL', 7, null);
+    }
+
+    #[RunInSeparateProcess]
+    #[PreserveGlobalState(false)]
+    public function testFieldReadersTakeTheValueGivenForNoValue(): void
+    {
+        $db = self::database();
+        self::load([['piece', 'gn_getDBField'], ['piece', 'gn_getDBStripeId']], $db);
+
+        $db->results = [null, null, 'abc', null, null];
+        self::assertSame('UNKNOWN', \gn_getDBField('EMAIL', 7));
+        self::assertSame('', \gn_getDBField('EMAIL', 7, ''));
+        self::assertSame('abc', \gn_getDBField('EMAIL', 7, ''));
+        self::assertSame('FAILED', \gn_getDBStripeId(7));
+        self::assertSame('', \gn_getDBStripeId(7, ''));
+
+        $db->fail = true;
+        self::assertSame('', \gn_getDBStripeId(7, ''));
+        self::assertCount(1, \Joomla\CMS\Log\Log::$entries);
     }
 }
