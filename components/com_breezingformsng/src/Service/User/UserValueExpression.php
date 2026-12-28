@@ -40,7 +40,7 @@ final class UserValueExpression
             throw new \InvalidArgumentException('Unknown user value key.');
         }
 
-        return '<?php return UserValueResolver::current(' . json_encode($key, JSON_UNESCAPED_SLASHES) . '); ?>';
+        return '<?php return UserValueResolver::current(' . json_encode($key, JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR) . '); ?>';
     }
 
     /** The key of a stored value that is exactly such a call, or null for any other value. */
