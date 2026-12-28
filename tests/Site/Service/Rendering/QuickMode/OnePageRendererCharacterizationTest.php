@@ -275,12 +275,25 @@ final class OnePageRendererCharacterizationTest extends TestCase
     public function testFileMailFlagsCannotCreateAttributesFromAFieldName(): void
     {
         $name = 'photo" data-injected="yes';
-        $html = $this->renderElement('bfFile', [
-            'dbId' => 62, 'bfName' => $name, 'hideLabel' => true,
+        $renderer = $this->makeRenderer();
+        $node = ['attributes' => ['id' => 'element62'], 'properties' => [
+            'type' => 'element', 'bfType' => 'bfFile', 'dbId' => 62, 'bfName' => $name,
+            'label' => 'Attachment', 'hint' => '', 'required' => false, 'hideLabel' => true,
+            'tabIndex' => -1, 'readonly' => false, 'off' => false, 'icon' => '',
+            'password' => false, 'maxLength' => '', 'size' => '', 'placeholder' => '',
+            'value' => '', 'mailbackAsSender' => false,
             'flashUploader' => false, 'html5' => false, 'flashUploaderMulti' => false,
             'flashUploaderBytes' => 2097152, 'allowedFileExtensions' => 'jpg,png',
             'attachToAdminMail' => true, 'attachToUserMail' => true,
-        ]);
+        ]];
+        ob_start();
+        try {
+            $renderer->process($node);
+            $html = ob_get_contents();
+        } finally {
+            ob_end_clean();
+        }
+        self::assertIsString($html);
         $flags = $this->xpath($html)->query('//input[@type="hidden" and starts-with(@name, "attachTo")]');
         self::assertSame(2, $flags->length);
         self::assertSame('attachToAdminMail[' . $name . ']', $flags->item(0)->getAttribute('name'));
