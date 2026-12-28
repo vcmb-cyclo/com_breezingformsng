@@ -8,7 +8,8 @@ Historical GitHub prerelease notes: [6.1.0 RCs](docs/release-archive/6.1.0-RC.md
 
 - Protect the upload folders of existing forms when updating, so files sent before 6.1.5 with the HTML5 uploader can no longer be downloaded by guests (CVE-2026-156695).
 - Display visitor-entered HTML as text in custom HTML notification and confirmation emails, preserving the administrator's template formatting and submitted line breaks.
-- Exclude integration credentials from exported packages. Imports preserve credentials on existing forms and leave new forms ready for their own integration setup, including when importing older packages.
+- Exclude integration credentials, including the reCAPTCHA private key, from exported packages. Imports preserve credentials on existing forms and leave new forms ready for their own integration setup, including when importing older packages.
+- Warn after a package import when a replaced form loses the credentials of a payment or reCAPTCHA field the package does not contain, and name the fields.
 
 ## 6.1.6-RC3
 
