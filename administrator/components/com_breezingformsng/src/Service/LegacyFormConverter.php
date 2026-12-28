@@ -12,6 +12,8 @@ namespace Vcmb\Component\BreezingformsNG\Administrator\Service;
 
 \defined('_JEXEC') or die;
 
+use Vcmb\Component\BreezingformsNG\Administrator\Helper\Cast;
+
 /** Builds an editable QuickMode tree without modifying the source records. */
 final class LegacyFormConverter
 {
@@ -70,22 +72,22 @@ final class LegacyFormConverter
      */
     public function convert(array $form, array $elements): array
     {
-        $pageCount = (int) ($form['pages'] ?? 1);
+        $pageCount = Cast::int($form['pages'] ?? 1);
         if ($pageCount < 1 || $pageCount > 100 || $elements === []) {
             throw new \DomainException('invalid_form');
         }
 
-        $title = (string) ($form['title'] ?? '');
+        $title = Cast::string($form['title'] ?? '');
         $root = [
             'attributes' => [
                 'class' => 'bfQuickModeRootClass', 'id' => 'bfQuickModeRoot', 'mdata' => '{"type":"root"}',
             ],
             'properties' => [
-                'type' => 'root', 'title' => $title, 'name' => (string) ($form['name'] ?? ''),
-                'description' => (string) ($form['description'] ?? ''),
+                'type' => 'root', 'title' => $title, 'name' => Cast::string($form['name'] ?? ''),
+                'description' => Cast::string($form['description'] ?? ''),
                 'rollover' => true, 'rolloverColor' => '#ffc', 'toggleFields' => '',
                 'mailNotification' => (bool) ($form['emailntf'] ?? false),
-                'mailRecipient' => (string) ($form['emailadr'] ?? ''), 'submitInclude' => true,
+                'mailRecipient' => Cast::string($form['emailadr'] ?? ''), 'submitInclude' => true,
                 'submitLabel' => 'submit', 'cancelInclude' => false, 'cancelLabel' => 'reset',
                 'pagingInclude' => true, 'pagingNextLabel' => 'next', 'pagingPrevLabel' => 'back',
                 'theme' => 'default', 'themebootstrap' => '', 'themebootstrapbefore' => '',
@@ -111,24 +113,24 @@ final class LegacyFormConverter
         }
 
         usort($elements, static fn (array $a, array $b): int =>
-            [(int) ($a['page'] ?? 0), (int) ($a['ordering'] ?? 0), (int) ($a['id'] ?? 0)]
-            <=> [(int) ($b['page'] ?? 0), (int) ($b['ordering'] ?? 0), (int) ($b['id'] ?? 0)]);
+            [Cast::int($a['page'] ?? 0), Cast::int($a['ordering'] ?? 0), Cast::int($a['id'] ?? 0)]
+            <=> [Cast::int($b['page'] ?? 0), Cast::int($b['ordering'] ?? 0), Cast::int($b['id'] ?? 0)]);
         $elements = $this->groupClassicRadios($form, $elements);
         $names = [];
         foreach ($elements as $index => $element) {
-            $page = (int) ($element['page'] ?? 0);
-            $name = (string) ($element['name'] ?? '');
+            $page = Cast::int($element['page'] ?? 0);
+            $name = Cast::string($element['name'] ?? '');
             $nameKey = mb_strtolower($name, 'UTF-8');
             if (
                 $page < 1 || $page > $pageCount || $name === '' || isset($names[$nameKey])
                 || in_array($nameKey, ['bffakename', 'bffakename2', 'bffakename3', 'bffakename4'], true)
-                || (int) ($element['published'] ?? 0) !== 1
+                || Cast::int($element['published'] ?? 0) !== 1
             ) {
                 throw new LegacyFormConversionException(
                     'invalid_element',
-                    (int) ($element['id'] ?? 0),
+                    Cast::int($element['id'] ?? 0),
                     $name,
-                    (string) ($element['type'] ?? '')
+                    Cast::string($element['type'] ?? '')
                 );
             }
             $names[$nameKey] = true;
@@ -137,9 +139,9 @@ final class LegacyFormConverter
             } catch (\DomainException $exception) {
                 throw new LegacyFormConversionException(
                     $exception->getMessage(),
-                    (int) ($element['id'] ?? 0),
+                    Cast::int($element['id'] ?? 0),
                     $name,
-                    (string) ($element['type'] ?? ''),
+                    Cast::string($element['type'] ?? ''),
                 );
             }
         }
@@ -155,7 +157,7 @@ final class LegacyFormConverter
     {
         $types = ['Text' => 'bfTextfield', 'Textarea' => 'bfTextarea', 'Hidden Input' => 'bfHidden',
             'Checkbox' => 'bfCheckbox', 'Select List' => 'bfSelect', '__classic_radio_group' => 'bfRadioGroup'];
-        $type = (string) ($element['type'] ?? '');
+        $type = Cast::string($element['type'] ?? '');
         if (!isset($types[$type])) {
             throw new \DomainException('unsupported_type');
         }
@@ -171,13 +173,13 @@ final class LegacyFormConverter
             }
         }
         foreach (['data3', 'class1', 'class2'] as $key) {
-            if (isset($element[$key]) && (string) $element[$key] !== '') {
+            if (isset($element[$key]) && Cast::string($element[$key]) !== '') {
                 throw new \DomainException('unsupported_options');
             }
         }
         if (
             !in_array($type, ['Select List', '__classic_radio_group'], true)
-            && isset($element['data2']) && (string) $element['data2'] !== ''
+            && isset($element['data2']) && Cast::string($element['data2']) !== ''
         ) {
             throw new \DomainException('unsupported_options');
         }
@@ -195,18 +197,18 @@ final class LegacyFormConverter
         if (!empty($element['flag2'])) {
             throw new \DomainException('unsupported_options');
         }
-        if (str_contains((string) ($element['data1'] ?? ''), '<?php')) {
+        if (str_contains(Cast::string($element['data1'] ?? ''), '<?php')) {
             throw new \DomainException('unsupported_options');
         }
 
         $id = 'bfLegacyElement' . $number;
-        $label = (string) ($element['title'] ?? '');
+        $label = Cast::string($element['title'] ?? '');
         $properties = [
             'type' => 'element', 'bfType' => $types[$type], 'label' => $label,
-            'labelPosition' => 'left', 'bfName' => (string) $element['name'], 'dbId' => 0,
+            'labelPosition' => 'left', 'bfName' => Cast::string($element['name']), 'dbId' => 0,
             'orderNumber' => -1, 'tabIndex' => -1, 'logging' => (bool) ($element['logging'] ?? true),
             'hideLabel' => $type === 'Hidden Input', 'required' => false, 'hint' => '', 'off' => false,
-            'readonly' => (bool) ($element['flag2'] ?? false), 'value' => (string) ($element['data1'] ?? ''),
+            'readonly' => (bool) ($element['flag2'] ?? false), 'value' => Cast::string($element['data1'] ?? ''),
             'validationCondition' => 0, 'validationId' => 0, 'validationCode' => '',
             'validationMessage' => '',
             'validationFunctionName' => '', 'initCondition' => 0, 'initId' => 0, 'initCode' => '',
@@ -219,7 +221,7 @@ final class LegacyFormConverter
             $properties += ['placeholder' => '', 'maxLength' => '', 'size' => '',
                 'password' => (bool) ($element['flag1'] ?? false),
                 'mailback' => (bool) ($element['mailback'] ?? false), 'mailbackAsSender' => false,
-                'mailbackfile' => (string) ($element['mailbackfile'] ?? '')];
+                'mailbackfile' => Cast::string($element['mailbackfile'] ?? '')];
         } elseif ($type === 'Textarea') {
             $properties += ['placeholder' => '', 'is_html' => false, 'width' => '', 'height' => '',
                 'maxlength' => 0, 'showMaxlengthCounter' => true];
@@ -227,16 +229,16 @@ final class LegacyFormConverter
             $properties += ['checked' => (bool) ($element['flag1'] ?? false),
                 'mailbackAccept' => false, 'mailbackConnectWith' => ''];
         } elseif ($type === 'Select List') {
-            $size = (string) ($element['data1'] ?? '');
+            $size = Cast::string($element['data1'] ?? '');
             if ($size !== '' && $size !== '1') {
                 throw new \DomainException('unsupported_options');
             }
-            $properties += ['list' => $this->convertSelectOptions((string) ($element['data2'] ?? '')),
+            $properties += ['list' => $this->convertSelectOptions(Cast::string($element['data2'] ?? '')),
                 'multiple' => (bool) ($element['flag1'] ?? false),
                 'mailback' => (bool) ($element['mailback'] ?? false), 'width' => '', 'height' => ''];
         } elseif ($type === '__classic_radio_group') {
             $properties['hideLabel'] = true;
-            $properties['group'] = (string) $element['data2'];
+            $properties['group'] = Cast::string($element['data2']);
             $properties['wrap'] = false;
         }
 
@@ -261,8 +263,8 @@ final class LegacyFormConverter
             if (($first['type'] ?? '') === '__classic_radio_group') {
                 throw new LegacyFormConversionException(
                     'unsupported_type',
-                    (int) ($first['id'] ?? 0),
-                    (string) ($first['name'] ?? ''),
+                    Cast::int($first['id'] ?? 0),
+                    Cast::string($first['name'] ?? ''),
                     (string) $first['type'],
                 );
             }
@@ -270,30 +272,30 @@ final class LegacyFormConverter
                 $result[] = $first;
                 continue;
             }
-            $name = (string) ($first['name'] ?? '');
-            $page = (int) ($first['page'] ?? 0);
+            $name = Cast::string($first['name'] ?? '');
+            $page = Cast::int($first['page'] ?? 0);
             $reason = 'unsupported_options';
             $current = $first;
             try {
                 if (
-                    trim((string) ($form['template_code_processed'] ?? '')) !== ''
-                    || trim((string) ($form['template_code'] ?? '')) !== ''
-                    || !in_array(trim((string) ($form['template_areas'] ?? '')), ['', '[]', 'null'], true)
+                    trim(Cast::string($form['template_code_processed'] ?? '')) !== ''
+                    || trim(Cast::string($form['template_code'] ?? '')) !== ''
+                    || !in_array(trim(Cast::string($form['template_areas'] ?? '')), ['', '[]', 'null'], true)
                 ) {
                     throw new \DomainException($reason);
                 }
                 $options = [];
                 $values = [];
                 $checkedCount = 0;
-                $logging = (int) ($first['logging'] ?? 1);
+                $logging = Cast::int($first['logging'] ?? 1);
                 do {
                     $current = $elements[$i];
-                    if ((int) ($current['published'] ?? 0) !== 1 || (int) ($current['logging'] ?? 1) !== $logging) {
+                    if (Cast::int($current['published'] ?? 0) !== 1 || Cast::int($current['logging'] ?? 1) !== $logging) {
                         throw new \DomainException($reason);
                     }
-                    $value = (string) ($current['data1'] ?? '');
-                    $caption = (string) ($current['data2'] ?? '');
-                    $checked = (string) ($current['flag1'] ?? '0');
+                    $value = Cast::string($current['data1'] ?? '');
+                    $caption = Cast::string($current['data2'] ?? '');
+                    $checked = Cast::string($current['flag1'] ?? '0');
                     if (
                         $value === '' || $value !== trim($value) || $caption === '' || $caption !== trim($caption)
                         || strpbrk($value . $caption, ";\r\n<>") !== false
@@ -315,7 +317,7 @@ final class LegacyFormConverter
                     $next = $elements[$i + 1] ?? null;
                     if (
                         $next === null || ($next['type'] ?? '') !== 'Radio Button'
-                        || (string) ($next['name'] ?? '') !== $name || (int) ($next['page'] ?? 0) !== $page
+                        || Cast::string($next['name'] ?? '') !== $name || Cast::int($next['page'] ?? 0) !== $page
                     ) {
                         break;
                     }
@@ -329,8 +331,8 @@ final class LegacyFormConverter
             } catch (\DomainException $exception) {
                 throw new LegacyFormConversionException(
                     $exception->getMessage(),
-                    (int) ($current['id'] ?? 0),
-                    (string) ($current['name'] ?? ''),
+                    Cast::int($current['id'] ?? 0),
+                    Cast::string($current['name'] ?? ''),
                     'Radio Button',
                 );
             }

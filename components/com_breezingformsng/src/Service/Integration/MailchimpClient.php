@@ -12,6 +12,7 @@ namespace Vcmb\Component\BreezingformsNG\Site\Service\Integration;
 use Joomla\Http\Http;
 use Joomla\Http\HttpFactory;
 use RuntimeException;
+use Vcmb\Component\BreezingformsNG\Administrator\Helper\Cast;
 
 final class MailchimpClient
 {
@@ -55,7 +56,7 @@ final class MailchimpClient
         $decoded = $body === '' ? [] : json_decode($body, true, 512, JSON_THROW_ON_ERROR);
 
         if ($result->getStatusCode() < 200 || $result->getStatusCode() >= 300) {
-            throw new RuntimeException((string) ($decoded['detail'] ?? $body));
+            throw new RuntimeException(Cast::string($decoded['detail'] ?? $body));
         }
 
         return $decoded;

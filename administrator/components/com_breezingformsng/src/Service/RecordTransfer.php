@@ -17,6 +17,7 @@ namespace Vcmb\Component\BreezingformsNG\Administrator\Service;
 use Joomla\Database\DatabaseInterface;
 use Joomla\Database\ParameterType;
 use Vcmb\Component\BreezingformsNG\Administrator\Model\RecordModel;
+use Vcmb\Component\BreezingformsNG\Administrator\Helper\Cast;
 
 /**
  * Copies records of a form to another form, field by field. A record is copied
@@ -115,7 +116,7 @@ final class RecordTransfer
 
         foreach ($targetElements as $element) {
             $targetId = (int) $element['id'];
-            $sourceId = (int) ($map[$targetId] ?? 0);
+            $sourceId = Cast::int($map[$targetId] ?? 0);
             $default = $defaults[$targetId] ?? '';
 
             $cleanMap[$targetId] = in_array($sourceId, $sourceIds, true) ? $sourceId : 0;
@@ -145,9 +146,9 @@ final class RecordTransfer
         $walk = static function (array $node) use (&$walk, &$fields): void {
             $properties = $node['properties'] ?? null;
 
-            if (is_array($properties) && ($properties['type'] ?? '') === 'element' && (int) ($properties['dbId'] ?? 0) > 0) {
+            if (is_array($properties) && ($properties['type'] ?? '') === 'element' && Cast::int($properties['dbId'] ?? 0) > 0) {
                 $value = $properties['value'] ?? '';
-                $fields[(int) $properties['dbId']] = [
+                $fields[Cast::int($properties['dbId'])] = [
                     'required' => filter_var($properties['required'] ?? false, FILTER_VALIDATE_BOOLEAN),
                     'value' => is_scalar($value) ? (string) $value : '',
                 ];

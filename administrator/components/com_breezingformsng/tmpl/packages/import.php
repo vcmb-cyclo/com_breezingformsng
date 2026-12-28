@@ -17,8 +17,9 @@ defined("_JEXEC") or die;
 use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Router\Route;
+use Vcmb\Component\BreezingformsNG\Administrator\Helper\Cast;
 
-$escape = static fn (mixed $value): string => htmlspecialchars((string) $value, ENT_QUOTES, 'UTF-8');
+$escape = static fn (mixed $value): string => htmlspecialchars(Cast::string($value), ENT_QUOTES, 'UTF-8');
 $reportPackage = (string) ($this->importReport['package'] ?? '');
 $reportItems = (array) ($this->importReport['items'] ?? []);
 // Each kind of item: its heading and the page that edits one of them.
@@ -54,9 +55,9 @@ $hasReport = array_filter($reportItems) !== [];
                                     </thead>
                                     <tbody>
                                         <?php foreach ($reportItems[$kind] as $item) : ?>
-                                            <?php $label = (string) ($item['title'] ?? '') !== '' ? (string) $item['title'] : (string) ($item['name'] ?? ''); ?>
+                                            <?php $label = Cast::string($item['title'] ?? '') !== '' ? Cast::string($item['title']) : Cast::string($item['name'] ?? ''); ?>
                                             <tr>
-                                                <td><a href="<?= $escape(Route::_($editUrl((int) ($item['id'] ?? 0)), false)); ?>"><?= $escape($label); ?></a></td>
+                                                <td><a href="<?= $escape(Route::_($editUrl(Cast::int($item['id'] ?? 0)), false)); ?>"><?= $escape($label); ?></a></td>
                                                 <td><?= $escape($item['name'] ?? ''); ?></td>
                                                 <td>
                                                     <?php if (($item['action'] ?? '') === 'replaced') : ?>
@@ -71,9 +72,9 @@ $hasReport = array_filter($reportItems) !== [];
                                                     <?php endif; ?>
                                                 </td>
                                                 <?php if ($kind === 'forms') : ?>
-                                                    <td><?= (int) ($item['elements'] ?? 0); ?></td>
+                                                    <td><?= Cast::int($item['elements'] ?? 0); ?></td>
                                                 <?php endif; ?>
-                                                <td><?= (int) ($item['id'] ?? 0); ?></td>
+                                                <td><?= Cast::int($item['id'] ?? 0); ?></td>
                                             </tr>
                                         <?php endforeach; ?>
                                     </tbody>
@@ -96,9 +97,9 @@ $hasReport = array_filter($reportItems) !== [];
                                 <tbody>
                                     <?php foreach ($reportItems['rules'] as $rule) : ?>
                                         <tr>
-                                            <td><a href="<?= $escape(Route::_('index.php?option=com_breezingformsng&view=integrator&layout=edit&id=' . (int) ($rule['id'] ?? 0), false)); ?>"><?= $escape(($rule['name'] ?? '') !== '' ? $rule['name'] : '#' . (int) ($rule['id'] ?? 0)); ?></a></td>
+                                            <td><a href="<?= $escape(Route::_('index.php?option=com_breezingformsng&view=integrator&layout=edit&id=' . Cast::int($rule['id'] ?? 0), false)); ?>"><?= $escape(($rule['name'] ?? '') !== '' ? $rule['name'] : '#' . Cast::int($rule['id'] ?? 0)); ?></a></td>
                                             <td><?= $escape($rule['form'] ?? ''); ?></td>
-                                            <td><?= (int) ($rule['id'] ?? 0); ?></td>
+                                            <td><?= Cast::int($rule['id'] ?? 0); ?></td>
                                         </tr>
                                     <?php endforeach; ?>
                                 </tbody>
@@ -148,7 +149,7 @@ $hasReport = array_filter($reportItems) !== [];
                         <div data-tables></div>
                     </div>
                     <input type="hidden" name="task" value="packages.import">
-                    <?= HTMLHelper::_("form.token"); ?>
+                    <?= Cast::string(HTMLHelper::_("form.token")); ?>
                 </form>
             </div>
         </div>

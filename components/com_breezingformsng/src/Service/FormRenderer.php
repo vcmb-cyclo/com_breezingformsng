@@ -28,6 +28,7 @@ use Vcmb\Component\BreezingformsNG\Site\Service\Runtime\RequestParameterParser;
 use Vcmb\Component\BreezingformsNG\Site\Service\Notification\PaymentNotificationCache;
 use Vcmb\Component\BreezingformsNG\Site\Service\Upload\TemporaryUploadDirectory;
 use Vcmb\Component\BreezingformsNG\Site\Service\Upload\UploadFileCleaner;
+use Vcmb\Component\BreezingformsNG\Administrator\Helper\Cast;
 
 /**
  * Renders a form (ff_task=view) or processes a submission (ff_task=submit)
@@ -274,7 +275,7 @@ $ff_request = array();
         if ($previewFormId === null) {
             $access = new FormAccess($this->database);
             $access->assertCanOpen((object) $form, $this->application->getIdentity());
-            \Vcmb\Component\BreezingformsNG\Site\Service\Security\FrontendMode::check($this->application, $access, (object) $form, (string) ($context['embedded'] ?? ''));
+            \Vcmb\Component\BreezingformsNG\Site\Service\Security\FrontendMode::check($this->application, $access, (object) $form, Cast::string($context['embedded'] ?? ''));
         }
 
         $session = $this->application->getSession();
@@ -376,7 +377,7 @@ $ff_request = array();
                 . '&amp;format=html'
                 . '&amp;tmpl=component'
                 . '&amp;ff_frame=1';
-            $contextToken = \Vcmb\Component\BreezingformsNG\Site\Service\Security\FrontendMode::token((int) $form['id']);
+            $contextToken = \Vcmb\Component\BreezingformsNG\Site\Service\Security\FrontendMode::token(Cast::int($form['id']));
             if ($contextToken !== '') {
                 $url .= '&amp;bfng_context=' . $contextToken;
             }

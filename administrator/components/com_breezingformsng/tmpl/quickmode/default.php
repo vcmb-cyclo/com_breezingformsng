@@ -12,6 +12,7 @@ use Joomla\CMS\Language\Text;
 use Joomla\CMS\Layout\LayoutHelper;
 use Joomla\CMS\Uri\Uri;
 use Vcmb\Component\BreezingformsNG\Administrator\Helper\QuickmodeHtml;
+use Vcmb\Component\BreezingformsNG\Administrator\Helper\Cast;
 
 $iconBase = Uri::root() . 'media/com_breezingformsng/images/quickmode/';
 $published = $this->published;
@@ -68,7 +69,7 @@ if ($this->formId === 0 || $this->templateCode === '') {
     $o = $this->templateCode;
 }
 
-echo QuickmodeHtml::showApplication(
+echo Cast::string(QuickmodeHtml::showApplication(
     $this->formId,
     $this->formName,
     $this->formTitle,
@@ -93,7 +94,7 @@ echo QuickmodeHtml::showApplication(
         'pieceEndSubmit' => $this->advancedOptionsPieceEndSubmit,
         'userValueOptions' => $this->userValueOptions,
     ]
-);
+));
 
 if ($this->formId > 0) {
     // Shown for a form in debug mode; the debug toggle shows and hides it.

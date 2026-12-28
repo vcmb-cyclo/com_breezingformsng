@@ -13,6 +13,7 @@ namespace Vcmb\Component\BreezingformsNG\Administrator\Mcp;
 use Joomla\CMS\Language\Text;
 use Vcmb\Component\BreezingformsNG\Administrator\Model\FormOptionsModel;
 use Vcmb\Component\BreezingformsNG\Administrator\Model\QuickmodeModel;
+use Vcmb\Component\BreezingformsNG\Administrator\Helper\Cast;
 
 /**
  * Builds and validates the bounded QuickMode tree handled by MCP writes.
@@ -75,7 +76,7 @@ final class McpQuickModeTree
             if ($field['section'] !== '') {
                 // Consecutive fields of a page with the same title share one section.
                 $previousNodes = $nodesByPage[$field['page']];
-                $previous = $previousNodes === [] ? '' : (string) ($previousNodes[array_key_last($previousNodes)]['sectionTitle'] ?? '');
+                $previous = $previousNodes === [] ? '' : Cast::string($previousNodes[array_key_last($previousNodes)]['sectionTitle'] ?? '');
                 if (mb_strtolower($previous) !== mb_strtolower($field['section'])) {
                     $id = 'bfQuickModeSection' . (count($sections) + 1);
                     $sections[$id] = $this->section($id, $field['section'], $field['section_description']);
@@ -199,7 +200,7 @@ final class McpQuickModeTree
                 if (isset($closed[$id])) {
                     throw new ToolException(sprintf(
                         'The fields of the section "%s" must stay together: another field is between them.',
-                        (string) ($sections[$id]['properties']['title'] ?? $id)
+                        Cast::string($sections[$id]['properties']['title'] ?? $id)
                     ));
                 }
                 if ($open !== null) {
@@ -241,7 +242,7 @@ final class McpQuickModeTree
             if (
                 is_string($childSection) && isset($sections[$childSection])
                 && ($id === null || $childSection === $id)
-                && mb_strtolower((string) $sections[$childSection]['properties']['title']) === mb_strtolower($title)
+                && mb_strtolower(Cast::string($sections[$childSection]['properties']['title'])) === mb_strtolower($title)
             ) {
                 $id = $childSection;
                 $last = $index;

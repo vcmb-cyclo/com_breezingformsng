@@ -1,4 +1,6 @@
 <?php
+
+use Vcmb\Component\BreezingformsNG\Administrator\Helper\Cast;
 /**
 * BreezingForms - A Joomla Forms Application
 * @package BreezingFormsNG
@@ -37,5 +39,5 @@ if (!isset(
 <?php echo $PROCESS_OPSYS ?>: <?php echo $OPSYS ?><?php echo $NL ?>
 
 <?php foreach ($MAILDATA as $DATA): ?>
-<?php echo $DATA[_FF_DATA_TITLE]?>: <?php echo $DATA[_FF_DATA_VALUE]?><?php echo $NL ?>
+<?php echo Cast::string($DATA[_FF_DATA_TITLE])?>: <?php echo Cast::string($DATA[_FF_DATA_VALUE])?><?php echo Cast::string($NL) ?>
 <?php endforeach; ?>

@@ -9,6 +9,7 @@ use Joomla\CMS\Language\Text;
 use Joomla\CMS\MVC\Controller\BaseController;
 use Joomla\Database\DatabaseInterface;
 use Vcmb\Component\BreezingformsNG\Administrator\Service\HiddenValidationRepair;
+use Vcmb\Component\BreezingformsNG\Administrator\Helper\Cast;
 
 /** @psalm-suppress PropertyNotSetInConstructor Joomla initializes dispatch properties when executing a task. */
 final class HiddenvalidationController extends BaseController
@@ -32,7 +33,7 @@ final class HiddenvalidationController extends BaseController
         $repair = new HiddenValidationRepair(Factory::getContainer()->get(DatabaseInterface::class));
         $session = Factory::getContainer()->get(\Joomla\Session\SessionInterface::class);
         $expected = $session->get('bfng.hidden.validation.preview', '');
-        if ($expected === '' || !hash_equals($expected, hash('sha256', serialize($repair->preview())))) {
+        if ($expected === '' || !hash_equals(Cast::string($expected), hash('sha256', serialize($repair->preview())))) {
             throw new \RuntimeException(Text::_('JLIB_APPLICATION_ERROR_RECORD_LOAD'), 409);
         }
         $backup = $repair->clean((string) $this->app->get('log_path'), $expected);
@@ -49,7 +50,7 @@ final class HiddenvalidationController extends BaseController
         $this->authorize();
         $this->checkToken();
         $session = Factory::getContainer()->get(\Joomla\Session\SessionInterface::class);
-        $backup = (string) $session->get('bfng.hidden.validation.backup', '');
+        $backup = Cast::string($session->get('bfng.hidden.validation.backup', ''));
         (new HiddenValidationRepair(Factory::getContainer()->get(DatabaseInterface::class)))
             ->restore((string) $this->app->get('log_path'), $backup);
         $session->set('bfng.hidden.validation.backup', '');

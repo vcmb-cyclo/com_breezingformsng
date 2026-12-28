@@ -15,6 +15,7 @@
 /** @var \Vcmb\Component\BreezingformsNG\Administrator\View\Recordstransfer\HtmlView $this */
 
 use Joomla\CMS\Language\Text;
+use Vcmb\Component\BreezingformsNG\Administrator\Helper\Cast;
 
 $sourceById = [];
 
@@ -57,9 +58,9 @@ $unused = array_filter($this->sourceElements, static fn (array $source): bool =>
           <tr>
             <th scope="row"><?= $source !== null ? $this->elementIcon($source) . $this->elementLabel($source) : '<span class="text-muted">' . Text::_('COM_BREEZINGFORMSNG_TRANSFER_NO_SOURCE') . '</span>'; ?></th>
             <td><?= $this->elementIcon($element); ?><?= $this->elementLabel($element); ?></td>
-            <td><?= $default !== '' ? $this->escape($default) : '<span class="text-muted">—</span>'; ?></td>
+            <td><?= Cast::string($default !== '' ? $this->escape($default) : '<span class="text-muted">—</span>'); ?></td>
             <?php $example = trim(preg_replace('/\s*\R\s*/u', ' / ', (string) ($this->example[$targetId] ?? '')) ?? ''); ?>
-            <td class="text-break"><?= $example !== '' ? $this->escape(mb_strimwidth($example, 0, 120, '…')) : '<span class="text-muted">—</span>'; ?></td>
+            <td class="text-break"><?= Cast::string($example !== '' ? $this->escape(mb_strimwidth($example, 0, 120, '…')) : '<span class="text-muted">—</span>'); ?></td>
           </tr>
         <?php endforeach; ?>
       </tbody>

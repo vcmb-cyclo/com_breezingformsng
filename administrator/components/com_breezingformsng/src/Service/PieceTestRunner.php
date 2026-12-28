@@ -17,6 +17,7 @@ defined('_JEXEC') or die('Direct Access to this location is not allowed.');
 use Joomla\Database\DatabaseInterface;
 use Throwable;
 use Joomla\CMS\Language\Text;
+use Vcmb\Component\BreezingformsNG\Administrator\Helper\Cast;
 
 class BFAdminPieceTestContext
 {
@@ -89,7 +90,7 @@ class PieceTestRunner
 
 	private static function normalizePieceCode(mixed $code): string
 	{
-		$code = trim((string) $code);
+		$code = trim(Cast::string($code));
 		$code = preg_replace('/^<\\?php\\s*/', '', $code) ?? '';
 		$code = preg_replace('/\\?>\\s*$/', '', $code) ?? '';
 		return $code;
@@ -197,7 +198,7 @@ class PieceTestRunner
 		$args = array();
 		foreach ($paramNames as $index => $name) {
 			$value = isset($paramValues[$index]) ? $paramValues[$index] : '';
-			$value = trim($value);
+			$value = trim(Cast::string($value));
 			$lower = strtolower($value);
 			if ($lower === 'null') {
 				$args[] = null;
@@ -231,7 +232,7 @@ class PieceTestRunner
 
 	private static function parseTestValue(mixed $value): mixed
 	{
-		$value = trim((string) $value);
+		$value = trim(Cast::string($value));
 		$lower = strtolower($value);
 
 		if ($lower === 'null') {

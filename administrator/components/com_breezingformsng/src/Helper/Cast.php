@@ -1,0 +1,46 @@
+<?php
+
+/**
+ * @package BreezingFormsNG
+ * @copyright Copyright (C) 2026 by XDA+GIL
+ * @license GNU General Public License version 2 or later; see LICENSE.txt
+ */
+
+namespace Vcmb\Component\BreezingformsNG\Administrator\Helper;
+
+\defined('_JEXEC') or die;
+
+/**
+ * Typed reading of an untyped value (database row, request, decoded JSON, parameter).
+ *
+ * A scalar is converted exactly as a PHP cast would; anything else (null, array,
+ * object without a string form) gives the empty value instead of a warning.
+ */
+final class Cast
+{
+    public static function string(mixed $value): string
+    {
+        if (\is_string($value)) {
+            return $value;
+        }
+
+        if (\is_scalar($value) || $value instanceof \Stringable) {
+            return (string) $value;
+        }
+
+        return '';
+    }
+
+    public static function int(mixed $value): int
+    {
+        if (\is_int($value)) {
+            return $value;
+        }
+
+        if (\is_scalar($value)) {
+            return (int) $value;
+        }
+
+        return 0;
+    }
+}

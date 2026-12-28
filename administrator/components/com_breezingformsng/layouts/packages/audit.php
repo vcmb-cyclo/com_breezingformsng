@@ -14,6 +14,7 @@
 
 use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
+use Vcmb\Component\BreezingformsNG\Administrator\Helper\Cast;
 
 /**
  * Audit trail (created, modified, and by whom) of the packages, in a collapsed accordion, as on
@@ -29,12 +30,12 @@ use Joomla\CMS\Language\Text;
  */
 
 $timezone = $displayData['timezone'];
-$escape = static fn (mixed $text): string => htmlspecialchars((string) ($text ?? ''), ENT_QUOTES, 'UTF-8');
+$escape = static fn (mixed $text): string => htmlspecialchars(Cast::string($text ?? ''), ENT_QUOTES, 'UTF-8');
 // Local time, with the time zone in the tooltip.
 $date = static fn (mixed $utc): string => $utc === null || $utc === '' ? '' : sprintf(
     '<span title="%s">%s</span>',
-    $escape(Text::sprintf('COM_BREEZINGFORMSNG_TIMEZONE_WITH_OFFSET', $timezone->getName(), HTMLHelper::_('date', (string) $utc, 'P'))),
-    HTMLHelper::_('date', (string) $utc, Text::_('DATE_FORMAT_LC6')),
+    $escape(Text::sprintf('COM_BREEZINGFORMSNG_TIMEZONE_WITH_OFFSET', $timezone->getName(), HTMLHelper::_('date', Cast::string($utc), 'P'))),
+    HTMLHelper::_('date', Cast::string($utc), Text::_('DATE_FORMAT_LC6')),
 );
 $stamp = static function (mixed $when, mixed $who) use ($date, $escape): string {
     $dateText = $date($when);

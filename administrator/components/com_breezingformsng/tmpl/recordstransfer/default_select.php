@@ -16,6 +16,7 @@
 
 use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
+use Vcmb\Component\BreezingformsNG\Administrator\Helper\Cast;
 
 $dateFormat = Text::_('DATE_FORMAT_LC6');
 ?>
@@ -37,7 +38,7 @@ $dateFormat = Text::_('DATE_FORMAT_LC6');
             <option value=""><?= Text::_('COM_BREEZINGFORMSNG_TRANSFER_SELECT_FORM'); ?></option>
             <?php foreach ($this->forms as $form) : ?>
                 <?php if ((int) $form->id !== $this->sourceId) : ?>
-                <option value="<?= (int) $form->id; ?>"<?= (int) $form->id === $this->targetId ? ' selected' : ''; ?>><?= $this->escape((string) $form->title); ?></option>
+                <option value="<?= (int) $form->id; ?>"<?= Cast::string((int) $form->id === $this->targetId ? ' selected' : ''); ?>><?= Cast::string($this->escape((string) $form->title)); ?></option>
                 <?php endif; ?>
             <?php endforeach; ?>
           </select>
@@ -54,7 +55,7 @@ $dateFormat = Text::_('DATE_FORMAT_LC6');
       <caption class="visually-hidden"><?= Text::_('COM_BREEZINGFORMSNG_RECORDS'); ?></caption>
       <thead>
         <tr>
-          <td class="w-1 text-center"><?= HTMLHelper::_('grid.checkall'); ?></td>
+          <td class="w-1 text-center"><?= Cast::string(HTMLHelper::_('grid.checkall')); ?></td>
           <th scope="col"><?= Text::_('COM_BREEZINGFORMSNG_ID'); ?></th>
           <th scope="col"><?= Text::_('COM_BREEZINGFORMSNG_SUBMITTED'); ?></th>
           <th scope="col"><?= Text::_('COM_BREEZINGFORMSNG_USER'); ?></th>
@@ -70,9 +71,9 @@ $dateFormat = Text::_('DATE_FORMAT_LC6');
                 <?= in_array($recordId, $this->keptIds, true) ? 'checked' : ''; ?> onclick="Joomla.isChecked(this.checked);">
             </td>
             <th scope="row"><label for="cb<?= $i; ?>"><?= $recordId; ?></label></th>
-            <td><?= HTMLHelper::_('date', (string) $record->submitted, $dateFormat); ?></td>
-            <td><?= $this->escape((string) ($record->user_full_name ?: $record->username)); ?></td>
-            <td><?= $this->escape((string) $record->ip); ?></td>
+            <td><?= Cast::string(HTMLHelper::_('date', (string) $record->submitted, $dateFormat)); ?></td>
+            <td><?= Cast::string($this->escape((string) ($record->user_full_name ?: $record->username))); ?></td>
+            <td><?= Cast::string($this->escape((string) $record->ip)); ?></td>
           </tr>
         <?php endforeach; ?>
       </tbody>

@@ -24,6 +24,7 @@ use Joomla\CMS\Session\Session;
 use Joomla\Database\DatabaseInterface;
 use Joomla\Registry\Registry;
 use RuntimeException;
+use Vcmb\Component\BreezingformsNG\Administrator\Helper\Cast;
 
 final class Dispatcher extends AbstractModuleDispatcher
 {
@@ -64,7 +65,7 @@ final class Dispatcher extends AbstractModuleDispatcher
 
         require_once JPATH_SITE . '/components/com_breezingformsng/src/Support/runtime_bootstrap.php';
         $input = $this->getApplication()->getInput();
-        $target = (int) $GLOBALS['ff_target'] + 1;
+        $target = Cast::int($GLOBALS['ff_target']) + 1;
         $isTarget = $input->getInt('ff_target', 1) === $target;
         $values = [
             // Resolve by name so the engine also applies private module parameters.

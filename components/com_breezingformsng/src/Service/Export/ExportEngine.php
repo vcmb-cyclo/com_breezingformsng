@@ -59,6 +59,7 @@ use Vcmb\Component\BreezingformsNG\Site\Service\Integration\ContentBuilderInstal
 use Vcmb\Component\BreezingformsNG\Site\Service\Integration\ContentBuilderRecordCleanup;
 use Vcmb\Component\BreezingformsNG\Site\Service\Integration\IntegrationOutboxWriter;
 use Vcmb\Component\BreezingformsNG\Site\Service\Integration\SubmissionIntegrationEventFactory;
+use Vcmb\Component\BreezingformsNG\Administrator\Helper\Cast;
 
 /**
  * Database logging, mailing primitives and PDF/CSV/XML exports.
@@ -126,7 +127,7 @@ final class ExportEngine
         $cbFileFields = array();
         if (!is_object($cbForm)) {
             $replacedUserId = $this->processor->editable && $this->processor->editable_override
-                ? (int) $user->get('id', 0)
+                ? Cast::int($user->get('id', 0))
                 : null;
 
             if (!$this->storeRecordWithValues($record, $replacedUserId)) {
@@ -208,7 +209,7 @@ final class ExportEngine
                                         }
                                         $_j++;
                                     }
-                                    $this->processor->savedata[$_i][_FF_DATA_VALUE] = rtrim($data[_FF_DATA_VALUE]);
+                                    $this->processor->savedata[$_i][_FF_DATA_VALUE] = rtrim(Cast::string($data[_FF_DATA_VALUE]));
                                     break;
                                 }
                             }
@@ -253,7 +254,7 @@ final class ExportEngine
                                 $cbData[$data[_FF_DATA_ID]] = '';
                                 $cbFileFields[] = $data[_FF_DATA_ID];
                             }
-                            $cbData[$data[_FF_DATA_ID]] .= $data[_FF_DATA_VALUE] . "\n";
+                            $cbData[$data[_FF_DATA_ID]] .= Cast::string($data[_FF_DATA_VALUE]) . "\n";
                             break;
                         default:
                             $cbData[$data[_FF_DATA_ID]] = $data[_FF_DATA_VALUE];
@@ -271,10 +272,10 @@ final class ExportEngine
 
                 foreach ($names as $id => $name) {
                     if (isset($cbData[$id])) {
-                        if (in_array($id, $cbFileFields) && trim($cbData[$id]) == '') {
+                        if (in_array($id, $cbFileFields) && trim(Cast::string($cbData[$id])) == '') {
                             $values[$id] = '';
-                        } elseif (in_array($id, $cbFileFields) && trim($cbData[$id]) != '') {
-                            $values[$id] = trim($cbData[$id]);
+                        } elseif (in_array($id, $cbFileFields) && trim(Cast::string($cbData[$id])) != '') {
+                            $values[$id] = trim(Cast::string($cbData[$id]));
                         } else {
                             $values[$id] = $cbData[$id];
                         }
@@ -332,7 +333,7 @@ final class ExportEngine
                             $sef = '';
                         }
                     } else {
-                        $defaultLangCode = (string) $cbResult['data']['default_lang_code'];
+                        $defaultLangCode = Cast::string($cbResult['data']['default_lang_code']);
                         $sefQuery = $db->createQuery()
                             ->select($db->quoteName('sef'))
                             ->from($db->quoteName('#__languages'))
@@ -484,7 +485,7 @@ final class ExportEngine
                     $config = array();
                     foreach ($this->savedRows() as $data) {
                         if ($data[_FF_DATA_NAME] == 'cb_article_category_id') {
-                            $config['bf_catid'] = intval($data[_FF_DATA_VALUE]);
+                            $config['bf_catid'] = intval(Cast::int($data[_FF_DATA_VALUE]));
                             break;
                         }
                     }
@@ -626,7 +627,7 @@ final class ExportEngine
             foreach ($this->processor->savedata ?? [] as $data) {
                 if ($data[_FF_DATA_TYPE] == 'File Upload') {
                     $uploads[$data[_FF_DATA_ID]] ??= '';
-                    $uploads[$data[_FF_DATA_ID]] .= $data[_FF_DATA_VALUE] . "\n";
+                    $uploads[$data[_FF_DATA_ID]] .= Cast::string($data[_FF_DATA_VALUE]) . "\n";
                 }
             }
 
@@ -639,7 +640,7 @@ final class ExportEngine
                 $subrecord->id = null;
                 $subrecord->element = $data[_FF_DATA_ID];
                 $subrecord->name = $data[_FF_DATA_NAME];
-                $subrecord->title = strip_tags($data[_FF_DATA_TITLE]);
+                $subrecord->title = strip_tags(Cast::string($data[_FF_DATA_TITLE]));
                 $subrecord->type = $data[_FF_DATA_TYPE];
                 $subrecord->value = isset($uploads[$data[_FF_DATA_ID]])
                     ? trim($uploads[$data[_FF_DATA_ID]])
@@ -667,7 +668,7 @@ final class ExportEngine
                     (int) $record->id,
                     (string) $this->processor->submitted,
                     array_values((array) $this->processor->savedata),
-                    (string) $this->processor->app->get('offset', 'UTC'),
+                    Cast::string($this->processor->app->get('offset', 'UTC')),
                 ));
             }
 
@@ -740,7 +741,7 @@ final class ExportEngine
             }
         }
 
-        $articleIds = $cleanup->removeData((int) $editableFormValue, array_column($records, 'id'));
+        $articleIds = $cleanup->removeData(Cast::int($editableFormValue), array_column($records, 'id'));
 
         foreach ($records as $record) {
             $recordIdToDelete = $record['id'];
@@ -848,16 +849,16 @@ final class ExportEngine
 
         try {
             $this->mailSender()->send(
-                (string) $from,
-                (string) $fromname,
+                Cast::string($from),
+                Cast::string($fromname),
                 $this->normalizeMailList($recipient),
-                (string) $subject,
-                (string) $body,
+                Cast::string($subject),
+                Cast::string($body),
                 $this->normalizeMailList($attachment),
                 isset($html) ? (bool) $html : null,
                 $this->normalizeMailList($cc),
                 $this->normalizeMailList($bcc),
-                (string) $alt_sender
+                Cast::string($alt_sender)
             );
         } catch (Throwable $e) {
             $this->processor->status = _FF_STATUS_SENDMAIL_FAILED;
@@ -941,7 +942,7 @@ final class ExportEngine
                     $this->processor->getFieldTranslated('label', $data[_FF_DATA_NAME], $title_translated);
                     $data[_FF_DATA_TITLE] = $title_translated != ''
                         ? $title_translated
-                        : strip_tags($data[_FF_DATA_TITLE]);
+                        : strip_tags(Cast::string($data[_FF_DATA_TITLE]));
                 }
                 $xmldata[] = $data;
                 //$processed[] = $data[_FF_DATA_NAME];
@@ -951,13 +952,13 @@ final class ExportEngine
         $submitted = $this->processor->submitted;
         $timestamp = $this->submissionTimestampFormatter()->format(
             (string) $this->processor->submitted,
-            (string) $this->processor->app->get('offset')
+            Cast::string($this->processor->app->get('offset'))
         );
         $this->processor->submitted = $timestamp->submittedAt;
         $date_stamp = $timestamp->fileStamp;
         $date_stamp2 = $this->submissionTimestampFormatter()->format(
             (string) $this->processor->submitted,
-            (string) $this->processor->app->get('offset')
+            Cast::string($this->processor->app->get('offset'))
         )->fileStamp;
 
         $this->processor->submitted = $submitted;
@@ -1033,11 +1034,11 @@ final class ExportEngine
                 $value = str_replace(
                     array('.', 'ä', 'ü', 'ö', 'Ä', 'Ü', 'Ö', 'ß'),
                     array('_', 'ae', 'ue', 'oe', 'Ae', 'Ue', 'Oe', 'ss'),
-                    $data[_FF_DATA_VALUE]
+                    Cast::string($data[_FF_DATA_VALUE])
                 );
 
                 $fm = str_replace(
-                    '{' . strtolower($data[_FF_DATA_NAME]) . ':value}',
+                    '{' . strtolower(Cast::string($data[_FF_DATA_NAME])) . ':value}',
                     File::makeSafe(trim($value)),
                     $fm
                 );
@@ -1046,9 +1047,9 @@ final class ExportEngine
             $user = $this->processor->app->getIdentity()
                 ?? throw new \RuntimeException('The current user is not loaded.');
             $fm = str_replace('{filemask:_separator}', '_', $fm);
-            $fm = str_replace('{filemask:_username}', trim($user->get('username')), $fm);
-            $fm = str_replace('{filemask:_userid}', trim($user->get('id')), $fm);
-            $fm = str_replace('{filemask:_name}', trim($user->get('name')), $fm);
+            $fm = str_replace('{filemask:_username}', trim(Cast::string($user->get('username'))), $fm);
+            $fm = str_replace('{filemask:_userid}', trim(Cast::string($user->get('id'))), $fm);
+            $fm = str_replace('{filemask:_name}', trim(Cast::string($user->get('name'))), $fm);
             $fm = str_replace('{filemask:_datetime}', trim($date_stamp), $fm);
             $fm = str_replace('{filemask:_date}', trim($date_stamp2), $fm);
             $fm = str_replace('{filemask:_timestamp}', (string) time(), $fm);
@@ -1108,7 +1109,7 @@ final class ExportEngine
 
         $timestamp = $this->submissionTimestampFormatter()->format(
             (string) $this->processor->submitted,
-            (string) $this->processor->app->get('offset')
+            Cast::string($this->processor->app->get('offset'))
         );
         $submitted = $timestamp->submittedAt;
         $date_stamp = $timestamp->fileStamp;
@@ -1127,8 +1128,8 @@ final class ExportEngine
         if (count($xmldata)) {
             foreach ($xmldata as $data) {
                 if (!in_array($data[_FF_DATA_NAME], $filter) && !in_array($data[_FF_DATA_NAME], $processed)) {
-                    $fields[strip_tags($data[_FF_DATA_TITLE])] = true;
-                    $lines[$lineNum][strip_tags($data[_FF_DATA_TITLE])][] = is_array($data[_FF_DATA_VALUE])
+                    $fields[strip_tags(Cast::string($data[_FF_DATA_TITLE]))] = true;
+                    $lines[$lineNum][strip_tags(Cast::string($data[_FF_DATA_TITLE]))][] = is_array($data[_FF_DATA_VALUE])
                         ? implode('|', $data[_FF_DATA_VALUE])
                         : $data[_FF_DATA_VALUE];
                     //$processed[] = $data[_FF_DATA_NAME];
@@ -1219,7 +1220,7 @@ final class ExportEngine
 
         $timestamp = $this->submissionTimestampFormatter()->format(
             (string) $this->processor->submitted,
-            (string) $this->processor->app->get('offset')
+            Cast::string($this->processor->app->get('offset'))
         );
         $submitted = $timestamp->submittedAt;
         $date_stamp = $timestamp->fileStamp;
@@ -1275,20 +1276,20 @@ final class ExportEngine
 
                 if (!in_array($data[_FF_DATA_NAME], $filter) && !in_array($data[_FF_DATA_NAME], $processed)) {
                     $xml .= indent(2) . '<subrecord>' . nl() .
-                    indent(3) . '<element>' . $data[_FF_DATA_ID] . '</element>' . nl() .
-                    indent(3) . '<name>' . $data[_FF_DATA_NAME] . '</name>' . nl() .
-                    indent(3) . '<title>' . htmlspecialchars(
-                        $title_translated != '' ? $title_translated : strip_tags($data[_FF_DATA_TITLE]),
+                    Cast::string(indent(3)) . '<element>' . Cast::string($data[_FF_DATA_ID]) . '</element>' . nl() .
+                    Cast::string(indent(3)) . '<name>' . Cast::string($data[_FF_DATA_NAME]) . '</name>' . nl() .
+                    Cast::string(indent(3)) . '<title>' . htmlspecialchars(
+                        Cast::string($title_translated != '' ? $title_translated : strip_tags(Cast::string($data[_FF_DATA_TITLE]))),
                         ENT_QUOTES,
                         'UTF-8'
                     ) . '</title>' . nl() .
-                    indent(3) . '<type>' . $data[_FF_DATA_TYPE] . '</type>' . nl() .
-                    indent(3) . '<value>' . htmlspecialchars(
-                        is_array($data[_FF_DATA_VALUE]) ? implode('|', $data[_FF_DATA_VALUE]) : $data[_FF_DATA_VALUE],
+                    Cast::string(indent(3)) . '<type>' . Cast::string($data[_FF_DATA_TYPE]) . '</type>' . nl() .
+                    Cast::string(indent(3)) . '<value>' . htmlspecialchars(
+                        Cast::string(is_array($data[_FF_DATA_VALUE]) ? implode('|', $data[_FF_DATA_VALUE]) : $data[_FF_DATA_VALUE]),
                         ENT_QUOTES,
                         'UTF-8'
                     ) . '</value>' . nl() .
-                    indent(2) . '</subrecord>' . nl();
+                    Cast::string(indent(2)) . '</subrecord>' . nl();
                     //$processed[] = $data[_FF_DATA_NAME];
                 }
             } // foreach

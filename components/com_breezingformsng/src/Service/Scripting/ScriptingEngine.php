@@ -40,6 +40,7 @@ use CB\Component\Contentbuilderng\Administrator\Helper\FormSourceFactory;
 use CB\Component\Contentbuilderng\Administrator\Service\ArticleService;
 use CB\Component\Contentbuilderng\Administrator\Service\ListSupportService;
 use CB\Component\Contentbuilderng\Administrator\Service\PermissionService;
+use Vcmb\Component\BreezingformsNG\Administrator\Helper\Cast;
 
 /**
  * Pieces, scripts, query columns, builtin JS library and code linking.
@@ -589,14 +590,14 @@ final class ScriptingEngine
                     $curr = $row->page;
                 } // if
                 if ($this->processor->trim($row->script3msg)) {
-                    $message = (string) $row->script3msg;
+                    $message = Cast::string($row->script3msg);
                     $res_msg = '';
                     $this->processor->getFieldTranslated('validationMessage', $row->name, $res_msg);
                     if ($res_msg != '') {
                         $message = $res_msg;
                     }
                     $msg = json_encode(
-                        $message . "\n",
+                        Cast::string($message) . "\n",
                         JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_INVALID_UTF8_SUBSTITUTE
                     );
                 } else {
@@ -883,7 +884,7 @@ final class ScriptingEngine
     {
         if ($this->processor->dying)
             return '';
-        return $this->scriptingRuntime()->compress((string) $str, _FF_PACKBREAKAFTER, nl());
+        return $this->scriptingRuntime()->compress(Cast::string($str), _FF_PACKBREAKAFTER, nl());
     }
 
     private function scriptingRuntime(): ScriptingRuntime

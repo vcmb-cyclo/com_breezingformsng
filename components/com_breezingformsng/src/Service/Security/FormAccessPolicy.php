@@ -6,6 +6,8 @@ namespace Vcmb\Component\BreezingformsNG\Site\Service\Security;
 
 \defined('_JEXEC') or die;
 
+use Vcmb\Component\BreezingformsNG\Administrator\Helper\Cast;
+
 /** Visibility is the intersection of the form and every parent category. */
 final class FormAccessPolicy
 {
@@ -20,7 +22,7 @@ final class FormAccessPolicy
         }
 
         foreach ($categories as $category) {
-            if ((int) $category['published'] !== 1 || !in_array((int) $category['access'], $levels, true)) {
+            if (Cast::int($category['published']) !== 1 || !in_array(Cast::int($category['access']), $levels, true)) {
                 return false;
             }
         }

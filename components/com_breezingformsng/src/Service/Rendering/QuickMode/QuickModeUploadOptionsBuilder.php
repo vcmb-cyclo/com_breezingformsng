@@ -12,6 +12,8 @@
 
 namespace Vcmb\Component\BreezingformsNG\Site\Service\Rendering\QuickMode;
 
+use Vcmb\Component\BreezingformsNG\Administrator\Helper\Cast;
+
 final class QuickModeUploadOptionsBuilder
 {
     /**
@@ -35,7 +37,7 @@ final class QuickModeUploadOptionsBuilder
             : '64';
 
         return [
-            'extensions' => (string) ($data['allowedFileExtensions'] ?? ''),
+            'extensions' => Cast::string($data['allowedFileExtensions'] ?? ''),
             'maxBytes' => is_numeric($bytes) && $bytes > 0 ? (int) $bytes : 0,
             'multiple' => !empty($data['flashUploaderMulti']),
             'buttonWidth' => $buttonWidth,

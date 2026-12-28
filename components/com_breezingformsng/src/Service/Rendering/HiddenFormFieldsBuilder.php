@@ -14,6 +14,8 @@ declare(strict_types=1);
 
 namespace Vcmb\Component\BreezingformsNG\Site\Service\Rendering;
 
+use Vcmb\Component\BreezingformsNG\Administrator\Helper\Cast;
+
 /**
  * Builds the hidden `<input>` fields the rendered form needs to submit
  * correctly - payment method, CSRF token, routing, submission mode and
@@ -46,7 +48,7 @@ final class HiddenFormFieldsBuilder
         foreach ($parameters as $name => $value) {
             $output .= $indentation . '<input type="hidden" name="'
                 . htmlentities((string) $name, ENT_QUOTES, 'UTF-8') . '" value="'
-                . htmlentities(urlencode((string) $value), ENT_QUOTES, 'UTF-8') . '"/>' . $newline;
+                . htmlentities(urlencode(Cast::string($value)), ENT_QUOTES, 'UTF-8') . '"/>' . $newline;
         }
 
         return $output;

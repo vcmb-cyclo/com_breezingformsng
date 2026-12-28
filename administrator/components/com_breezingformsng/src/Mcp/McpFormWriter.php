@@ -21,6 +21,7 @@ use Vcmb\Component\BreezingformsNG\Administrator\Service\ContentBuilderFormSync;
 use Vcmb\Component\BreezingformsNG\Administrator\Service\FormVersioning;
 use Vcmb\Component\BreezingformsNG\Administrator\Service\ItemName;
 use Vcmb\Component\BreezingformsNG\Site\Service\Submission\RequiredAnswerValidator;
+use Vcmb\Component\BreezingformsNG\Administrator\Helper\Cast;
 
 /**
  * Creates forms and applies bounded, permission-checked updates through MCP.
@@ -631,7 +632,7 @@ final class McpFormWriter
                     if (isset($change['new_name'])) {
                         $node['properties']['bfName'] = $change['new_name'];
                         if (preg_match('/^(bfQuickModeElement[1-9][0-9]*)_/', $this->stringValue($node['attributes']['id'] ?? null), $matches) === 1) {
-                            $node['attributes']['id'] = $matches[1] . '_' . strtolower($change['new_name']);
+                            $node['attributes']['id'] = $matches[1] . '_' . strtolower(Cast::string($change['new_name']));
                         }
                     }
                     $targetPage = $change['page'] ?? $currentPages[$key];

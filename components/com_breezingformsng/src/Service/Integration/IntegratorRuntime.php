@@ -13,6 +13,7 @@ use Joomla\CMS\User\User;
 use Joomla\Database\DatabaseInterface;
 use Joomla\Database\ParameterType;
 use Vcmb\Component\BreezingformsNG\Site\Service\Scripting\StoredPhpExecutor;
+use Vcmb\Component\BreezingformsNG\Administrator\Helper\Cast;
 
 /**
  * BreezingForms NG - A Joomla Forms Application
@@ -195,7 +196,7 @@ class IntegratorRuntime
      */
     public function field(array $data)
     {
-        $this->data['data' . $data[_FF_DATA_ID]] = $data;
+        $this->data['data' . Cast::string($data[_FF_DATA_ID])] = $data;
         foreach ($this->rules as $i => $rule) {
             $items = $this->getItems($rule['rule']->id);
             $j = 0;

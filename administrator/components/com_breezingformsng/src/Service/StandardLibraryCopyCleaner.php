@@ -16,6 +16,7 @@ namespace Vcmb\Component\BreezingformsNG\Administrator\Service;
 
 use Joomla\Database\DatabaseInterface;
 use Joomla\Database\ParameterType;
+use Vcmb\Component\BreezingformsNG\Administrator\Helper\Cast;
 
 \defined('_JEXEC') or die;
 
@@ -52,8 +53,8 @@ final class StandardLibraryCopyCleaner
         $library = [];
 
         foreach ($items as $item) {
-            if ($item['package'] === self::STANDARD_LIBRARY && (int) $item['published'] === 1) {
-                $library[mb_strtolower((string) $item['name'])][] = $item;
+            if ($item['package'] === self::STANDARD_LIBRARY && Cast::int($item['published']) === 1) {
+                $library[mb_strtolower(Cast::string($item['name']))][] = $item;
             }
         }
 
@@ -64,22 +65,22 @@ final class StandardLibraryCopyCleaner
                 continue;
             }
 
-            $label = $item['package'] . '/' . $item['name'];
-            $originals = $library[mb_strtolower((string) $item['name'])] ?? [];
+            $label = Cast::string($item['package']) . '/' . Cast::string($item['name']);
+            $originals = $library[mb_strtolower(Cast::string($item['name']))] ?? [];
 
-            if ((int) $item['published'] !== 1) {
-                $plan['kept'][(int) $item['id']] = $label . ': not active';
+            if (Cast::int($item['published']) !== 1) {
+                $plan['kept'][Cast::int($item['id'])] = $label . ': not active';
             } elseif ($originals === []) {
-                $plan['kept'][(int) $item['id']] = $label . ': no active FF item of this name';
+                $plan['kept'][Cast::int($item['id'])] = $label . ': no active FF item of this name';
             } else {
                 foreach ($originals as $original) {
                     if ($code($original) === $code($item)) {
-                        $plan['copies'][(int) $item['id']] = (int) $original['id'];
+                        $plan['copies'][Cast::int($item['id'])] = Cast::int($original['id']);
                         continue 2;
                     }
                 }
 
-                $plan['kept'][(int) $item['id']] = $label . ': code differs from FF';
+                $plan['kept'][Cast::int($item['id'])] = $label . ': code differs from FF';
             }
         }
 
@@ -100,20 +101,20 @@ final class StandardLibraryCopyCleaner
 
         foreach ($columns as $kind => $names) {
             foreach ($names as $column) {
-                $id = (int) ($row[$column] ?? 0);
+                $id = Cast::int($row[$column] ?? 0);
 
                 if (isset($copies[$kind][$id])) {
-                    $changes[$column] = ['old' => (string) $row[$column], 'new' => (string) $copies[$kind][$id]];
+                    $changes[$column] = ['old' => Cast::string($row[$column]), 'new' => Cast::string($copies[$kind][$id])];
                 }
             }
         }
 
         // The QuickMode structure repeats the script ids, and writes them back at each save.
         if (isset($row['template_code']) && ($copies['script'] ?? []) !== []) {
-            $code = PackageTemplateCode::remapIds((string) $row['template_code'], [], $copies['script']);
+            $code = PackageTemplateCode::remapIds(Cast::string($row['template_code']), [], $copies['script']);
 
-            if ($code !== (string) $row['template_code']) {
-                $changes['template_code'] = ['old' => (string) $row['template_code'], 'new' => $code];
+            if ($code !== Cast::string($row['template_code'])) {
+                $changes['template_code'] = ['old' => Cast::string($row['template_code']), 'new' => $code];
             }
         }
 
@@ -155,7 +156,7 @@ final class StandardLibraryCopyCleaner
 
             foreach ($work['deleted'] as $table => $items) {
                 foreach ($items as $item) {
-                    $this->delete($db, (string) $table, (int) $item['id']);
+                    $this->delete($db, (string) $table, Cast::int($item['id']));
                 }
             }
 
@@ -187,7 +188,7 @@ final class StandardLibraryCopyCleaner
                 static fn (string $reason): string => substr($reason, 0, -strlen(': code differs from FF')),
                 array_filter($plan['kept'], static fn (string $reason): bool => str_ends_with($reason, ': code differs from FF'))
             )));
-            $deleted[$table] = array_values(array_filter($items, static fn (array $item): bool => isset($plan['copies'][(int) $item['id']])));
+            $deleted[$table] = array_values(array_filter($items, static fn (array $item): bool => isset($plan['copies'][Cast::int($item['id'])])));
         }
 
         $changes = [];
@@ -199,7 +200,7 @@ final class StandardLibraryCopyCleaner
                 $rowChanges = self::rowChanges($row, $copies, $columns);
 
                 if ($rowChanges !== []) {
-                    $changes[$table][(int) $row['id']] = $rowChanges;
+                    $changes[$table][Cast::int($row['id'])] = $rowChanges;
                 }
             }
         }

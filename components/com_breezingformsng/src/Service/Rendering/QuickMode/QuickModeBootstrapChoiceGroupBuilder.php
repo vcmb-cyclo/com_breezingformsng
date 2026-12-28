@@ -15,6 +15,7 @@ declare(strict_types=1);
 namespace Vcmb\Component\BreezingformsNG\Site\Service\Rendering\QuickMode;
 
 use Closure;
+use Vcmb\Component\BreezingformsNG\Administrator\Helper\Cast;
 
 /**
  * Builds the Bootstrap/OnePage radio and checkbox group markup.
@@ -62,7 +63,7 @@ final class QuickModeBootstrapChoiceGroupBuilder
                 . ' style="display: inline-block; vertical-align: top;">';
         }
 
-        foreach (explode("\n", str_replace("\r", '', (string) $field['group'])) as $index => $line) {
+        foreach (explode("\n", str_replace("\r", '', Cast::string($field['group']))) as $index => $line) {
             $parts = explode(';', $line);
             if (count($parts) !== 3) {
                 continue;
@@ -74,15 +75,15 @@ final class QuickModeBootstrapChoiceGroupBuilder
             $html .= $this->optionBuilder->build(
                 $type,
                 'ff_elem form-check-input',
-                (string) $field['bfName'],
+                Cast::string($field['bfName']),
                 (string) $parts[2],
-                (string) $field['dbId'] . $idSuffix,
+                Cast::string($field['dbId']) . $idSuffix,
                 $parts[0] == 1,
                 $tabIndex . $eventAttributes . ($readonly ? ' disabled="disabled" ' : '')
             ) . "\n";
-            $html .= '<label class="' . $class($type === 'radio' ? 'radio' : 'checkbox')
-                . '" id="bfGroupLabel' . $field['dbId'] . $idSuffix
-                . '" for="ff_elem' . $field['dbId'] . $idSuffix . '">' . trim($parts[1]) . '</label>';
+            $html .= '<label class="' . Cast::string($class($type === 'radio' ? 'radio' : 'checkbox'))
+                . '" id="bfGroupLabel' . Cast::string($field['dbId']) . Cast::string($idSuffix)
+                . '" for="ff_elem' . Cast::string($field['dbId']) . Cast::string($idSuffix) . '">' . trim($parts[1]) . '</label>';
             $html .= '</div>';
         }
 

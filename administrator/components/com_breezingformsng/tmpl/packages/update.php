@@ -14,6 +14,7 @@ use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Layout\LayoutHelper;
 use Vcmb\Component\BreezingformsNG\Administrator\Service\PackageListRows;
+use Vcmb\Component\BreezingformsNG\Administrator\Helper\Cast;
 
 $profile = $this->profiles[$this->selectedPackage] ?? [];
 ?>
@@ -66,13 +67,13 @@ $profile = $this->profiles[$this->selectedPackage] ?? [];
                             <button class="btn btn-sm btn-secondary" type="button" id="bf-package-reset" hidden><?= Text::_('COM_BREEZINGFORMSNG_PACKAGE_TRANSFER_UPDATE_RESET'); ?></button>
                         </div>
                         <input type="hidden" name="task" value="packages.update">
-                        <?= HTMLHelper::_('form.token'); ?>
+                        <?= Cast::string(HTMLHelper::_('form.token')); ?>
                     </form>
                     <?php if ($existing) : ?>
                         <form action="index.php?option=com_breezingformsng" method="post" id="bf-package-remove" class="mt-4">
                             <input type="hidden" name="package" value="<?= htmlspecialchars($this->selectedPackage, ENT_QUOTES, 'UTF-8'); ?>">
                             <input type="hidden" name="task" value="packages.remove">
-                            <?= HTMLHelper::_('form.token'); ?>
+                            <?= Cast::string(HTMLHelper::_('form.token')); ?>
                         </form>
 
                         <?= LayoutHelper::render('packages.audit', ['profiles' => [$this->selectedPackage => $profile], 'selected' => $this->selectedPackage, 'timezone' => $this->timezone]); ?>

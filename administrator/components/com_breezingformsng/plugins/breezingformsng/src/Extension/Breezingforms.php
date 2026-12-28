@@ -29,6 +29,7 @@ use RuntimeException;
 use Vcmb\Component\BreezingformsNG\Site\Service\Security\FrontendMode;
 use Vcmb\Component\BreezingformsNG\Site\Service\Security\FormAccess;
 use Vcmb\Component\BreezingformsNG\Administrator\Service\Categories\CategoryFiler;
+use Vcmb\Component\BreezingformsNG\Administrator\Helper\Cast;
 
 final class Breezingforms extends CMSPlugin implements SubscriberInterface
 {
@@ -118,7 +119,7 @@ final class Breezingforms extends CMSPlugin implements SubscriberInterface
             $original[$key] = $input->get((string) $key, null, 'raw');
         }
         require_once JPATH_SITE . '/components/com_breezingformsng/src/Support/runtime_bootstrap.php';
-        $target = (int) $GLOBALS['ff_target'] + 1;
+        $target = Cast::int($GLOBALS['ff_target']) + 1;
         $isTarget = $input->getInt('ff_target', 1) === $target;
         $values = [
             'ff_form' => (int) $form->id,
@@ -152,8 +153,8 @@ final class Breezingforms extends CMSPlugin implements SubscriberInterface
         }
         $plg_editable = (int) ($matches[6] ?? 0);
         $plg_editable_override = (int) ($matches[7] ?? 0);
-        $app->getSession()->set('ff_editablePlg' . $contentId . $name, $plg_editable);
-        $app->getSession()->set('ff_editable_overridePlg' . $contentId . $name, $plg_editable_override);
+        $app->getSession()->set('ff_editablePlg' . Cast::string($contentId) . Cast::string($name), $plg_editable);
+        $app->getSession()->set('ff_editable_overridePlg' . Cast::string($contentId) . Cast::string($name), $plg_editable_override);
 
         if ($this->params->get('load_in_iframe', 0)) {
             $GLOBALS['ff_target'] = $target;

@@ -16,6 +16,7 @@ use Joomla\CMS\MVC\Model\BaseDatabaseModel;
 use Joomla\Database\DatabaseInterface;
 use Joomla\Database\ParameterType;
 use Vcmb\Component\BreezingformsNG\Administrator\Service\SqlDate;
+use Vcmb\Component\BreezingformsNG\Administrator\Helper\Cast;
 
 /**
  * Imports a FacileForms XML package (script and piece libraries).
@@ -234,14 +235,14 @@ class ImportModel extends BaseDatabaseModel
     {
         foreach ($item as $key => $value) {
             if ($key === 'published') {
-                if ((int) $existing['published'] !== (int) $value) {
+                if (Cast::int($existing['published']) !== Cast::int($value)) {
                     return false;
                 }
 
                 continue;
             }
 
-            if ((string) ($existing[$key] ?? '') !== (string) $value) {
+            if (Cast::string($existing[$key] ?? '') !== Cast::string($value)) {
                 return false;
             }
         }

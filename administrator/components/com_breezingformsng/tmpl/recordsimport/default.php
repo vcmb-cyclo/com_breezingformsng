@@ -17,6 +17,7 @@
 use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Router\Route;
+use Vcmb\Component\BreezingformsNG\Administrator\Helper\Cast;
 ?>
 <form action="<?= Route::_('index.php?option=com_breezingformsng&view=recordsimport'); ?>" method="post"
   enctype="multipart/form-data" name="adminForm" id="adminForm" class="form-validate">
@@ -29,5 +30,5 @@ use Joomla\CMS\Router\Route;
   </div>
 
   <input type="hidden" name="task" value="">
-  <?= HTMLHelper::_('form.token'); ?>
+  <?= Cast::string(HTMLHelper::_('form.token')); ?>
 </form>

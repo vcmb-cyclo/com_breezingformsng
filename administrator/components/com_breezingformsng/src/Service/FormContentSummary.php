@@ -14,6 +14,8 @@ namespace Vcmb\Component\BreezingformsNG\Administrator\Service;
 
 \defined('_JEXEC') or die;
 
+use Vcmb\Component\BreezingformsNG\Administrator\Helper\Cast;
+
 /**
  * The structure of a form as flat readable lines, kept in each version so that the Joomla comparison
  * can show what changed in
@@ -74,7 +76,7 @@ final class FormContentSummary
                 }
             }
         } else {
-            $parts = array_filter([(string) ($properties['bfType'] ?? '')]);
+            $parts = array_filter([Cast::string($properties['bfType'] ?? '')]);
 
             foreach (self::settings($properties) as $setting => $value) {
                 $parts[] = $setting . ': ' . self::text($value);
@@ -158,13 +160,13 @@ final class FormContentSummary
     private static function name(array $node, array &$names): string
     {
         $properties = \is_array($node['properties'] ?? null) ? $node['properties'] : [];
-        $type = (string) ($properties['type'] ?? '');
+        $type = Cast::string($properties['type'] ?? '');
 
         $name = match ($type) {
             'root' => 'form',
-            'page' => 'page ' . (int) ($properties['pageNumber'] ?? 0),
-            'element' => (string) ($properties['bfName'] ?? ''),
-            default => (string) ($properties['name'] ?? ''),
+            'page' => 'page ' . Cast::int($properties['pageNumber'] ?? 0),
+            'element' => Cast::string($properties['bfName'] ?? ''),
+            default => Cast::string($properties['name'] ?? ''),
         };
 
         if ($name === '') {

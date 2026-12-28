@@ -13,6 +13,7 @@ namespace Vcmb\Component\BreezingformsNG\Administrator\Mcp\Tool;
 use Joomla\CMS\User\User;
 use Vcmb\Component\BreezingformsNG\Administrator\Mcp\FormCatalog;
 use Vcmb\Component\BreezingformsNG\Administrator\Mcp\McpTool;
+use Vcmb\Component\BreezingformsNG\Administrator\Helper\Cast;
 
 /** Lists the forms of the site, with how many elements and records each has. */
 final class ListFormsTool implements McpTool
@@ -76,8 +77,8 @@ final class ListFormsTool implements McpTool
             'unpublished' => false,
             default => null,
         };
-        $result = $this->catalog->listForms(trim((string) $arguments['search']), $published, (int) $arguments['limit'], (int) $arguments['offset']);
+        $result = $this->catalog->listForms(trim(Cast::string($arguments['search'])), $published, Cast::int($arguments['limit']), Cast::int($arguments['offset']));
 
-        return ['total' => $result['total'], 'offset' => (int) $arguments['offset'], 'forms' => $result['forms']];
+        return ['total' => $result['total'], 'offset' => Cast::int($arguments['offset']), 'forms' => $result['forms']];
     }
 }

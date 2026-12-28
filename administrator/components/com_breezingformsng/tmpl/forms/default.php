@@ -12,17 +12,18 @@ use Joomla\CMS\Factory;
 use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Layout\LayoutHelper;
+use Vcmb\Component\BreezingformsNG\Administrator\Helper\Cast;
 
 $listOrder = $this->escape((string) $this->state->get('list.ordering'));
 $listDirn  = $this->escape((string) $this->state->get('list.direction'));
 $pagination = $this->pagination;
 $itemCount  = count($this->items);
-$saveOrder  = $listOrder === 'ordering' && strtolower($listDirn) === 'asc';
+$saveOrder  = $listOrder === 'ordering' && strtolower(Cast::string($listDirn)) === 'asc';
 $user = Factory::getApplication()->getIdentity() ?? throw new \RuntimeException('The current user is not loaded.');
 $userId = (int) $user->id;
 $canManageCheckin = $user->authorise('core.manage', 'com_checkin');
 $date = static function (mixed $value): string {
-    $value = (string) ($value ?? '');
+    $value = Cast::string($value ?? '');
 
     return $value !== '' && $value !== '0000-00-00 00:00:00'
         ? HTMLHelper::_('date', $value, 'Y-m-d')
@@ -30,7 +31,7 @@ $date = static function (mixed $value): string {
 };
 $authorNames = $this->authorNames;
 $author = function (mixed $value) use ($authorNames): string {
-    $value = (string) ($value ?? '');
+    $value = Cast::string($value ?? '');
 
     return $value !== '' ? htmlspecialchars($authorNames[$value] ?? $value, ENT_QUOTES, 'UTF-8') : '-';
 };
@@ -47,20 +48,20 @@ $author = function (mixed $value) use ($authorNames): string {
     <thead>
       <tr>
         <td class="w-1 text-center">
-          <?= HTMLHelper::_('grid.checkall'); ?>
+          <?= Cast::string(HTMLHelper::_('grid.checkall')); ?>
         </td>
-        <th class="text-center"><?= HTMLHelper::_('searchtools.sort', 'JGRID_HEADING_ID', 'id', $listDirn, $listOrder); ?></th>
-        <th class="bfng-form-title"><?= HTMLHelper::_('searchtools.sort', 'COM_BREEZINGFORMSNG_FORMS_TITLE', 'title', $listDirn, $listOrder); ?></th>
-        <th class="bfng-form-name"><?= HTMLHelper::_('searchtools.sort', 'COM_BREEZINGFORMSNG_FORMS_NAME', 'name', $listDirn, $listOrder); ?></th>
-        <th><?= HTMLHelper::_('searchtools.sort', 'JCATEGORY', 'category_title', $listDirn, $listOrder); ?></th>
-        <th class="text-center"><?= HTMLHelper::_('searchtools.sort', 'COM_BREEZINGFORMSNG_FORMS_PAGES', 'pages', $listDirn, $listOrder); ?></th>
-        <th class="text-center w-10" title="<?= $this->escape(Text::_('COM_BREEZINGFORMSNG_FORMS_COLUMN_DEBUG_TIP')); ?>"><?= HTMLHelper::_('searchtools.sort', 'COM_BREEZINGFORMSNG_FORMS_COLUMN_DEBUG', 'debug_mode', $listDirn, $listOrder); ?></th>
-        <th class="text-center w-10"><?= HTMLHelper::_('searchtools.sort', 'JPUBLISHED', 'published', $listDirn, $listOrder); ?></th>
-        <th class="text-center w-10"><?= HTMLHelper::_('searchtools.sort', 'JGRID_HEADING_ORDERING', 'ordering', $listDirn, $listOrder); ?></th>
-        <th class="d-none text-nowrap"><?= HTMLHelper::_('searchtools.sort', 'COM_BREEZINGFORMSNG_FORMS_CREATED', 'created', $listDirn, $listOrder); ?></th>
-        <th class="d-none"><?= HTMLHelper::_('searchtools.sort', 'COM_BREEZINGFORMSNG_FORMS_CREATED_BY', 'created_by', $listDirn, $listOrder); ?></th>
-        <th class="text-nowrap"><?= HTMLHelper::_('searchtools.sort', 'COM_BREEZINGFORMSNG_FORMS_MODIFIED', 'modified', $listDirn, $listOrder); ?></th>
-        <th class="d-none"><?= HTMLHelper::_('searchtools.sort', 'COM_BREEZINGFORMSNG_FORMS_MODIFIED_BY', 'modified_by', $listDirn, $listOrder); ?></th>
+        <th class="text-center"><?= Cast::string(HTMLHelper::_('searchtools.sort', 'JGRID_HEADING_ID', 'id', $listDirn, $listOrder)); ?></th>
+        <th class="bfng-form-title"><?= Cast::string(HTMLHelper::_('searchtools.sort', 'COM_BREEZINGFORMSNG_FORMS_TITLE', 'title', $listDirn, $listOrder)); ?></th>
+        <th class="bfng-form-name"><?= Cast::string(HTMLHelper::_('searchtools.sort', 'COM_BREEZINGFORMSNG_FORMS_NAME', 'name', $listDirn, $listOrder)); ?></th>
+        <th><?= Cast::string(HTMLHelper::_('searchtools.sort', 'JCATEGORY', 'category_title', $listDirn, $listOrder)); ?></th>
+        <th class="text-center"><?= Cast::string(HTMLHelper::_('searchtools.sort', 'COM_BREEZINGFORMSNG_FORMS_PAGES', 'pages', $listDirn, $listOrder)); ?></th>
+        <th class="text-center w-10" title="<?= Cast::string($this->escape(Text::_('COM_BREEZINGFORMSNG_FORMS_COLUMN_DEBUG_TIP'))); ?>"><?= Cast::string(HTMLHelper::_('searchtools.sort', 'COM_BREEZINGFORMSNG_FORMS_COLUMN_DEBUG', 'debug_mode', $listDirn, $listOrder)); ?></th>
+        <th class="text-center w-10"><?= Cast::string(HTMLHelper::_('searchtools.sort', 'JPUBLISHED', 'published', $listDirn, $listOrder)); ?></th>
+        <th class="text-center w-10"><?= Cast::string(HTMLHelper::_('searchtools.sort', 'JGRID_HEADING_ORDERING', 'ordering', $listDirn, $listOrder)); ?></th>
+        <th class="d-none text-nowrap"><?= Cast::string(HTMLHelper::_('searchtools.sort', 'COM_BREEZINGFORMSNG_FORMS_CREATED', 'created', $listDirn, $listOrder)); ?></th>
+        <th class="d-none"><?= Cast::string(HTMLHelper::_('searchtools.sort', 'COM_BREEZINGFORMSNG_FORMS_CREATED_BY', 'created_by', $listDirn, $listOrder)); ?></th>
+        <th class="text-nowrap"><?= Cast::string(HTMLHelper::_('searchtools.sort', 'COM_BREEZINGFORMSNG_FORMS_MODIFIED', 'modified', $listDirn, $listOrder)); ?></th>
+        <th class="d-none"><?= Cast::string(HTMLHelper::_('searchtools.sort', 'COM_BREEZINGFORMSNG_FORMS_MODIFIED_BY', 'modified_by', $listDirn, $listOrder)); ?></th>
       </tr>
     </thead>
     <tbody>
@@ -68,11 +69,11 @@ $author = function (mixed $value) use ($authorNames): string {
         <?php foreach ($this->items as $i => $form): ?>
                 <?php $debugLabel = Text::_((int) $form->debug_mode === 1 ? 'COM_BREEZINGFORMSNG_DEBUG_MODE_ENABLED' : 'COM_BREEZINGFORMSNG_DEBUG_MODE_DISABLED'); ?>
           <tr>
-            <td class="text-center"><?= HTMLHelper::_('grid.id', $i, $form->id); ?></td>
+            <td class="text-center"><?= Cast::string(HTMLHelper::_('grid.id', $i, $form->id)); ?></td>
             <td class="text-center"><?= (int) $form->id; ?></td>
             <td class="bfng-form-title">
               <?php if ((int) $form->checked_out > 0): ?>
-                <?= HTMLHelper::_('jgrid.checkedout', $i, (string) $form->editor, $form->checked_out_time, 'forms.', $canManageCheckin || (int) $form->checked_out === $userId); ?>
+                <?= Cast::string(HTMLHelper::_('jgrid.checkedout', $i, (string) $form->editor, $form->checked_out_time, 'forms.', $canManageCheckin || (int) $form->checked_out === $userId)); ?>
               <?php endif; ?>
               <a href="index.php?option=com_breezingformsng&task=quickmode.display&form=<?= (int) $form->id; ?>"
                  title="<?= Text::_('COM_BREEZINGFORMSNG_FORMS_OPEN_EDITOR'); ?>">
@@ -80,7 +81,7 @@ $author = function (mixed $value) use ($authorNames): string {
               </a>
             </td>
             <td class="bfng-form-name"><?= htmlspecialchars($form->name); ?></td>
-            <td><?= $this->escape((string) $form->category_title); ?></td>
+            <td><?= Cast::string($this->escape((string) $form->category_title)); ?></td>
             <td class="text-center"><?= (int) $form->pages; ?></td>
             <td class="text-center">
                 <?php if ((int) $form->published === -2 || !$user->authorise('core.edit', 'com_breezingformsng')) : ?>
@@ -96,9 +97,9 @@ $author = function (mixed $value) use ($authorNames): string {
                    data-state-type="debug"
                    data-icon-on="fa-solid fa-bug text-success"
                    data-icon-off="icon-unpublish"
-                   title="<?= $this->escape($debugLabel); ?>"
+                   title="<?= Cast::string($this->escape($debugLabel)); ?>"
                    aria-pressed="<?= (int) $form->debug_mode === 1 ? 'true' : 'false'; ?>"
-                   aria-label="<?= $this->escape($debugLabel); ?>">
+                   aria-label="<?= Cast::string($this->escape($debugLabel)); ?>">
                   <span class="<?= (int) $form->debug_mode === 1 ? 'fa-solid fa-bug text-success' : 'icon-unpublish'; ?>" aria-hidden="true"></span>
                 </button>
                 <?php endif; ?>
@@ -154,7 +155,7 @@ $author = function (mixed $value) use ($authorNames): string {
 
   <input type="hidden" name="task" value="">
   <input type="hidden" name="boxchecked" value="0">
-  <?= HTMLHelper::_('form.token'); ?>
+  <?= Cast::string(HTMLHelper::_('form.token')); ?>
   </div>
 </form>
 

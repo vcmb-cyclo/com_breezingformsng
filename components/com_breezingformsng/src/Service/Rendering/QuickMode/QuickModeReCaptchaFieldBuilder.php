@@ -19,6 +19,7 @@ namespace Vcmb\Component\BreezingformsNG\Site\Service\Rendering\QuickMode;
 use Joomla\CMS\Application\CMSApplication;
 use Joomla\CMS\Uri\Uri;
 use Vcmb\Component\BreezingformsNG\Site\Service\Runtime\RuntimeAssetLoader;
+use Vcmb\Component\BreezingformsNG\Administrator\Helper\Cast;
 
 /** Builds the shared ReCaptcha field markup and runtime assets. */
 final class QuickModeReCaptchaFieldBuilder
@@ -111,7 +112,7 @@ final class QuickModeReCaptchaFieldBuilder
                                                         </div>
 ';
             if ($includeVisibleWidget) {
-                $markup .= str_repeat(' ', 56) . '<div class="g-recaptcha" data-sitekey="' . $field['pubkey'] . '"></div>
+                $markup .= str_repeat(' ', 56) . '<div class="g-recaptcha" data-sitekey="' . Cast::string($field['pubkey']) . '"></div>
                                                     </div>
                                                     ';
             } else {
@@ -137,7 +138,7 @@ final class QuickModeReCaptchaFieldBuilder
         ?string $controlsClass,
         string $submitFunction
     ): string {
-        $badge = str_replace('invisible_', '', trim((string) $field['theme']));
+        $badge = str_replace('invisible_', '', trim(Cast::string($field['theme'])));
 
         if ($controlGroupClass === null || $controlsClass === null) {
             if ($badge === 'inline') {

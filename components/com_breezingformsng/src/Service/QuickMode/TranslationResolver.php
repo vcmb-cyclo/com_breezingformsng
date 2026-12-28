@@ -11,6 +11,8 @@ namespace Vcmb\Component\BreezingformsNG\Site\Service\QuickMode;
 
 \defined('_JEXEC') or die;
 
+use Vcmb\Component\BreezingformsNG\Administrator\Helper\Cast;
+
 final class TranslationResolver
 {
     /**
@@ -21,7 +23,7 @@ final class TranslationResolver
         $properties = $data['properties'] ?? [];
         $key = 'title_translation' . $this->translationTag($currentLanguage, $defaultLanguage);
 
-        return isset($properties[$key]) ? (string) $properties[$key] : '';
+        return isset($properties[$key]) ? Cast::string($properties[$key]) : '';
     }
 
     /**
@@ -60,12 +62,12 @@ final class TranslationResolver
 
         if (isset($data['attributes']) && is_array($properties)
             && ($properties['type'] ?? null) === 'element'
-            && trim((string) ($properties['bfName'] ?? '')) === trim($fieldName)
+            && trim(Cast::string($properties['bfName'] ?? '')) === trim($fieldName)
         ) {
             $key = $property . '_translation' . $languageTag;
 
             if (isset($properties[$key]) && $properties[$key] !== '') {
-                $translation = (string) $properties[$key];
+                $translation = Cast::string($properties[$key]);
             }
         }
 

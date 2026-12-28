@@ -29,6 +29,7 @@ use Vcmb\Component\BreezingformsNG\Site\Service\Widget\WidgetFieldBuilder;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Component\ComponentHelper;
 use Joomla\CMS\Editor\Editor;
+use Vcmb\Component\BreezingformsNG\Administrator\Helper\Cast;
 
 
 /**
@@ -865,13 +866,13 @@ float:left;
                 }
 
                 if ($mdata['bfType'] == 'bfFile') {
-                    echo '<span id="ff_elem' . $mdata['dbId'] . '_files"></span>';
+                    echo '<span id="ff_elem' . Cast::string($mdata['dbId']) . '_files"></span>';
                 }
 
                 echo $flashUploader;
 
                 if ($hintLine !== '') {
-                    echo '<small class="bfHint" id="bfHint' . (int) $mdata['dbId'] . '">'
+                    echo '<small class="bfHint" id="bfHint' . Cast::int($mdata['dbId']) . '">'
                         . htmlspecialchars($hintLine, ENT_QUOTES, 'UTF-8') . '</small>' . "\n";
                 }
 
@@ -911,7 +912,7 @@ float:left;
             }
         } elseif ($dataObject['properties']['type'] == 'page') {
             $pageTree = $this->pageRoutingTree();
-            $pageNumber = (int) $dataObject['properties']['pageNumber'];
+            $pageNumber = Cast::int($dataObject['properties']['pageNumber']);
             $isThankYouPage = $pageNumber === QuickModeThankYouPage::number($pageTree);
             $previousPage = QuickModeThankYouPage::previous($pageTree, $pageNumber);
             $nextPage = QuickModeThankYouPage::next($pageTree, $pageNumber);

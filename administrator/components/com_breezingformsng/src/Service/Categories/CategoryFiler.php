@@ -17,6 +17,7 @@ namespace Vcmb\Component\BreezingformsNG\Administrator\Service\Categories;
 use Joomla\CMS\Filter\OutputFilter;
 use Joomla\CMS\Table\Category;
 use Joomla\Database\DatabaseInterface;
+use Vcmb\Component\BreezingformsNG\Administrator\Helper\Cast;
 
 /**
  * Files forms, scripts and pieces in Joomla categories. No item is ever
@@ -75,8 +76,8 @@ final class CategoryFiler
                     // The alias comes from the identifier: renaming the category does not duplicate it.
                     $category = $this->findOrCreate(
                         $extension,
-                        OutputFilter::stringURLSafe($package) ?: 'package-' . hash('xxh128', $package),
-                        $title !== '' ? $title : trim($package)
+                        OutputFilter::stringURLSafe($package) ?: 'package-' . hash('xxh128', Cast::string($package)),
+                        $title !== '' ? $title : trim(Cast::string($package))
                     );
                 }
 
@@ -150,7 +151,7 @@ final class CategoryFiler
             !$category->bind($data) || !$category->check() || !$category->store()
             || !$category->rebuildPath($category->id)
         ) {
-            throw new \RuntimeException('Unable to create the category "' . $alias . '".');
+            throw new \RuntimeException('Unable to create the category "' . Cast::string($alias) . '".');
         }
 
         return (int) $category->id;

@@ -16,6 +16,8 @@ namespace Vcmb\Component\BreezingformsNG\Administrator\Service;
 
 \defined('_JEXEC') or die;
 
+use Vcmb\Component\BreezingformsNG\Administrator\Helper\Cast;
+
 /**
  * Keeps the code of a form (the PHP pieces and the scripts run on the site)
  * away from users who may edit forms but do not hold the "code" permission.
@@ -77,7 +79,7 @@ final class FormCodeGuard
             $stored = $existing === null ? '' : (string) ($existing->$column ?? '');
 
             // A field the screen did not post arrives as null: that is no change.
-            if (($data[$column] ?? null) !== null && $this->normalise((string) $data[$column]) !== $this->normalise($stored)) {
+            if (($data[$column] ?? null) !== null && $this->normalise(Cast::string($data[$column])) !== $this->normalise($stored)) {
                 $ignored[] = $column;
             }
 
@@ -111,7 +113,7 @@ final class FormCodeGuard
         $ignored = [];
 
         foreach (self::ELEMENT_CODE_COLUMNS as $column) {
-            $kept = (string) ($stored[$column] ?? '');
+            $kept = Cast::string($stored[$column] ?? '');
 
             if (!$this->sameElementValue($row[$column] ?? null, $kept)) {
                 $ignored[] = $column;
@@ -121,8 +123,8 @@ final class FormCodeGuard
         }
 
         foreach (['data1', 'data2', 'data3', 'mailbackfile'] as $column) {
-            $kept = $this->storedValue($stored ?? [], $column, isset($row['type']) ? (string) $row['type'] : null);
-            $posted = (string) ($row[$column] ?? '');
+            $kept = $this->storedValue($stored ?? [], $column, isset($row['type']) ? Cast::string($row['type']) : null);
+            $posted = Cast::string($row[$column] ?? '');
 
             if ($column === 'mailbackfile' || $this->containsPhp($posted) || $this->containsPhp($kept)) {
                 if (!$this->sameElementValue($row[$column] ?? null, $kept)) {
@@ -221,7 +223,7 @@ final class FormCodeGuard
         foreach ($decoded[0]['elements'] as $position => $element) {
             if (is_array($element)) {
                 $ignored = [];
-                $stored = $elements[(int) ($element['dbId'] ?? 0)] ?? [];
+                $stored = $elements[Cast::int($element['dbId'] ?? 0)] ?? [];
                 $guarded = $this->applyToElement($element, $stored, false)['data'];
                 foreach (array_intersect(array_keys($element), self::ELEMENT_GUARDED_COLUMNS) as $column) {
                     if ($guarded[$column] !== $element[$column]) {
@@ -241,7 +243,7 @@ final class FormCodeGuard
                 continue;
             }
 
-            $kept = $filepathsByName[(string) ($element['name'] ?? '')] ?? '';
+            $kept = $filepathsByName[Cast::string($element['name'] ?? '')] ?? '';
 
             if ($element['options'][self::FILEPATH_OPTION] !== $kept) {
                 $decoded[0]['elements'][$position]['options'][self::FILEPATH_OPTION] = $kept;
@@ -268,11 +270,11 @@ final class FormCodeGuard
             $type       = $properties['type'] ?? null;
 
             if ($type === 'element') {
-                $id = (int) ($properties['dbId'] ?? 0);
+                $id = Cast::int($properties['dbId'] ?? 0);
                 $properties = $this->guardValues($properties, $elements[$id] ?? [], $ignored);
 
                 foreach (self::ELEMENT_TREE_PROPERTIES as $property => $column) {
-                    $kept = (string) ($elements[$id][$column] ?? '');
+                    $kept = Cast::string($elements[$id][$column] ?? '');
 
                     if (!$this->sameElementValue($properties[$property] ?? null, $kept)) {
                         $ignored[] = $column;
@@ -284,18 +286,18 @@ final class FormCodeGuard
                 if (array_key_exists(self::FILEPATH_OPTION, $properties)) {
                     $kept = $filepaths[$id] ?? '';
 
-                    if ($properties[self::FILEPATH_OPTION] !== null && (string) $properties[self::FILEPATH_OPTION] !== $kept) {
+                    if ($properties[self::FILEPATH_OPTION] !== null && Cast::string($properties[self::FILEPATH_OPTION]) !== $kept) {
                         $ignored[] = self::FILEPATH_OPTION;
                     }
 
                     $properties[self::FILEPATH_OPTION] = $kept;
                 }
-            } elseif ($type === 'root' && (int) ($properties['submittedScriptCondidtion'] ?? -1) !== -1) {
+            } elseif ($type === 'root' && Cast::int($properties['submittedScriptCondidtion'] ?? -1) !== -1) {
                 // -1 is "do not write the script run after the submission": nothing to guard.
                 // The condition alone selects nothing new; the code is the stored one.
-                $keptCode = (string) ($form['script2code'] ?? '');
+                $keptCode = Cast::string($form['script2code'] ?? '');
 
-                if ($this->normalise((string) ($properties['submittedScriptCode'] ?? '')) !== $this->normalise($keptCode)) {
+                if ($this->normalise(Cast::string($properties['submittedScriptCode'] ?? '')) !== $this->normalise($keptCode)) {
                     $ignored[] = 'script2code';
                 }
 
@@ -348,7 +350,7 @@ final class FormCodeGuard
             $storedProperty = $options[$key] ?? '';
             $kept = isset($columns[$key]) ? $this->storedValue($stored, $columns[$key])
                 : (is_scalar($storedProperty) ? (string) $storedProperty : '');
-            $posted = (string) ($properties[$key] ?? '');
+            $posted = Cast::string($properties[$key] ?? '');
 
             if ($key !== 'mailbackfile' && !$this->containsPhp($posted) && !$this->containsPhp($kept)) {
                 continue;
@@ -372,12 +374,12 @@ final class FormCodeGuard
      */
     private function storedValue(array $stored, string $column, ?string $targetType = null): string
     {
-        $value = (string) ($stored[$column] ?? '');
+        $value = Cast::string($stored[$column] ?? '');
         if (!$this->containsPhp($value) || $column === 'mailbackfile') {
             return $value;
         }
 
-        $type = (string) ($stored['type'] ?? '');
+        $type = Cast::string($stored['type'] ?? '');
         foreach ([$type, $targetType ?? $type] as $checkedType) {
             $executable = $column === 'data1'
                 ? in_array($checkedType, ['Text', 'Textarea', 'Checkbox', 'Regular Button', 'Hidden Input', 'Number Input', 'Calendar'], true)
@@ -438,7 +440,7 @@ final class FormCodeGuard
     /** Absent or null is no change, as for the form: the screen did not post it. */
     private function sameElementValue(mixed $posted, string $kept): bool
     {
-        return $posted === null || $this->normalise((string) $posted) === $this->normalise($kept);
+        return $posted === null || $this->normalise(Cast::string($posted)) === $this->normalise($kept);
     }
 
     /** A browser posts line breaks as CRLF: the same code is not a change. */

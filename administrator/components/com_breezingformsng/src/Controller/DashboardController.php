@@ -33,6 +33,7 @@ use Vcmb\Component\BreezingformsNG\Administrator\Service\Categories\CategoryFile
 use Vcmb\Component\BreezingformsNG\Administrator\Service\DatabaseAuditService;
 use Vcmb\Component\BreezingformsNG\Administrator\Service\DatabaseRepairService;
 use Vcmb\Component\BreezingformsNG\Administrator\Service\TrashInventoryService;
+use Vcmb\Component\BreezingformsNG\Administrator\Helper\Cast;
 
 /** @property CMSApplication $app */
 class DashboardController extends BaseController
@@ -146,13 +147,13 @@ class DashboardController extends BaseController
             $summary = (array) ($report['summary'] ?? []);
             $this->app->setUserState('com_breezingformsng.dashboard.audit', $report);
 
-            if ((int) ($summary['audit_errors'] ?? 0) > 0) {
+            if (Cast::int($summary['audit_errors'] ?? 0) > 0) {
                 $this->setMessage(Text::sprintf(
                     'COM_BREEZINGFORMSNG_ABOUT_AUDIT_SUMMARY_ERRORS',
-                    (int) ($summary['audit_errors'] ?? 0),
-                    (int) ($summary['issues_total'] ?? 0)
+                    Cast::int($summary['audit_errors'] ?? 0),
+                    Cast::int($summary['issues_total'] ?? 0)
                 ), 'warning');
-            } elseif ((int) ($summary['issues_total'] ?? 0) === 0) {
+            } elseif (Cast::int($summary['issues_total'] ?? 0) === 0) {
                 $this->setMessage(Text::sprintf('COM_BREEZINGFORMSNG_ABOUT_AUDIT_SUMMARY_CLEAN', $summary['scanned_tables'], $summary['total_rows']), 'message');
             } else {
                 $this->setMessage(Text::sprintf('COM_BREEZINGFORMSNG_ABOUT_AUDIT_SUMMARY_ISSUES', $summary['issues_total'], $summary['scanned_tables']), 'warning');
@@ -207,8 +208,8 @@ class DashboardController extends BaseController
         }
 
         $this->sendJson(200, '', [
-            'issues' => (int) ($summary['issues_total'] ?? 0),
-            'errors' => (int) ($summary['audit_errors'] ?? 0),
+            'issues' => Cast::int($summary['issues_total'] ?? 0),
+            'errors' => Cast::int($summary['audit_errors'] ?? 0),
         ]);
     }
 
@@ -224,7 +225,7 @@ class DashboardController extends BaseController
                 ? [$singleToken]
                 : array_values(array_filter(
                     array_map(
-                        static fn($value): string => trim((string) $value),
+                        static fn($value): string => trim(Cast::string($value)),
                         (array) $this->input->post->get('duplicate_index_groups', [], 'array')
                     ),
                     static fn(string $value): bool => $value !== ''
@@ -272,7 +273,7 @@ class DashboardController extends BaseController
                 ? [$singleToken]
                 : array_values(array_filter(
                     array_map(
-                        static fn($value): string => trim((string) $value),
+                        static fn($value): string => trim(Cast::string($value)),
                         (array) $this->input->post->get('column_collation_issues', [], 'array')
                     ),
                     static fn(string $value): bool => $value !== ''
@@ -320,7 +321,7 @@ class DashboardController extends BaseController
                 ? [$singleToken]
                 : array_values(array_filter(
                     array_map(
-                        static fn($value): string => trim((string) $value),
+                        static fn($value): string => trim(Cast::string($value)),
                         (array) $this->input->post->get('table_collation_issues', [], 'array')
                     ),
                     static fn(string $value): bool => $value !== ''
@@ -368,7 +369,7 @@ class DashboardController extends BaseController
                 ? [$singlePath]
                 : array_values(array_filter(
                     array_map(
-                        static fn($value): string => trim((string) $value),
+                        static fn($value): string => trim(Cast::string($value)),
                         (array) $this->input->post->get('stale_installer_temp_dirs', [], 'array')
                     ),
                     static fn(string $value): bool => $value !== ''
@@ -472,7 +473,7 @@ class DashboardController extends BaseController
 
             foreach ((array) ($report['duplicate_forms'] ?? []) as $group) {
                 foreach ((array) ($group['drop'] ?? []) as $entry) {
-                    if ((int) ($entry['id'] ?? 0) === $formId) {
+                    if (Cast::int($entry['id'] ?? 0) === $formId) {
                         $candidate = $entry;
                         break 2;
                     }
@@ -483,10 +484,10 @@ class DashboardController extends BaseController
                 throw new \RuntimeException(Text::sprintf('COM_BREEZINGFORMSNG_ABOUT_AUDIT_DUPLICATE_FORM_NOT_CANDIDATE', $formId));
             }
 
-            if ((int) ($candidate['record_count'] ?? 0) > 0) {
+            if (Cast::int($candidate['record_count'] ?? 0) > 0) {
                 throw new \RuntimeException(Text::plural(
                     'COM_BREEZINGFORMSNG_ABOUT_AUDIT_DUPLICATE_FORM_RECORDS_BLOCK',
-                    (int) $candidate['record_count'],
+                    Cast::int($candidate['record_count']),
                     $formId
                 ));
             }
@@ -544,7 +545,7 @@ class DashboardController extends BaseController
             $reported = [];
 
             foreach ((array) ($auditService->run()['menu_issues'] ?? []) as $issue) {
-                $reported[(int) ($issue['menu_id'] ?? 0)] = true;
+                $reported[Cast::int($issue['menu_id'] ?? 0)] = true;
             }
 
             foreach ($menuIds as $menuId) {
@@ -1090,7 +1091,7 @@ class DashboardController extends BaseController
 
             foreach ((array) ($report['orphan_checks'] ?? []) as $check) {
                 if (($check['id'] ?? '') === $checkId) {
-                    $remaining = (int) ($check['count'] ?? 0);
+                    $remaining = Cast::int($check['count'] ?? 0);
                 }
             }
 
@@ -1178,7 +1179,7 @@ class DashboardController extends BaseController
     {
         return new DatabaseAuditService(
             $database ?? $this->getDatabase(),
-            (string) $this->app->get('tmp_path', JPATH_ROOT . '/tmp')
+            Cast::string($this->app->get('tmp_path', JPATH_ROOT . '/tmp'))
         );
     }
 
@@ -1186,7 +1187,7 @@ class DashboardController extends BaseController
     {
         return new DatabaseRepairService(
             $this->getDatabase(),
-            (string) $this->app->get('tmp_path', JPATH_ROOT . '/tmp')
+            Cast::string($this->app->get('tmp_path', JPATH_ROOT . '/tmp'))
         );
     }
 }

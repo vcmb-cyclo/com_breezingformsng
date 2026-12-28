@@ -28,6 +28,7 @@ use Vcmb\Component\BreezingformsNG\Administrator\Service\ContentBuilderFormSync;
 use Vcmb\Component\BreezingformsNG\Administrator\Service\FormVersioning;
 use Vcmb\Component\BreezingformsNG\Site\Service\Rendering\PreviewTicket;
 use Joomla\CMS\Uri\Uri;
+use Vcmb\Component\BreezingformsNG\Administrator\Helper\Cast;
 
 /** @property CMSApplication $app */
 class QuickmodeController extends BaseController
@@ -100,7 +101,7 @@ class QuickmodeController extends BaseController
             'httponly' => true,
             'samesite' => 'Strict',
         ]);
-        $ticket = PreviewTicket::issue($previewFormId, (string) $this->app->get('secret'), $nonce, time());
+        $ticket = PreviewTicket::issue($previewFormId, Cast::string($this->app->get('secret')), $nonce, time());
         $this->app->setHeader('Cache-Control', 'no-store', true);
         $this->app->setHeader('Referrer-Policy', 'no-referrer', true);
         $action = htmlspecialchars(Uri::root() . 'index.php?option=com_breezingformsng&tmpl=component', ENT_QUOTES, 'UTF-8');
@@ -192,7 +193,7 @@ class QuickmodeController extends BaseController
             return;
         }
 
-        $cacheDir = Path::clean((string) $app->get('tmp_path') . '/com_breezingformsng-quickmode');
+        $cacheDir = Path::clean(Cast::string($app->get('tmp_path')) . '/com_breezingformsng-quickmode');
 
         if (!is_dir($cacheDir) && !Folder::create($cacheDir)) {
             $app->setHeader('status', '500', true);

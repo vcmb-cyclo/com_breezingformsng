@@ -12,6 +12,7 @@ defined('_JEXEC') or die;
 /** @var array<int, string> $themes */
 /** @var array<int, string> $themesbootstrap */
 use Joomla\CMS\Language\Text;
+use Vcmb\Component\BreezingformsNG\Administrator\Helper\Cast;
 ?>
                                     <div class="bfAdvanced" id="bfPageAdvanced" style="display:none">
                                     </div>
@@ -198,7 +199,7 @@ use Joomla\CMS\Language\Text;
                                                 if (isset($dbObject['properties']['themebootstrap'])) {
                                                     $themeboostrapfolder = $dbObject['properties']['themebootstrap'];
                                                     $folder = 'themes-bootstrap5';
-                                                    $themesbootstrap_path = JPATH_SITE . '/media/com_breezingformsng/' . $folder . '/' . $themeboostrapfolder . '/';
+                                                    $themesbootstrap_path = JPATH_SITE . '/media/com_breezingformsng/' . Cast::string($folder) . '/' . Cast::string($themeboostrapfolder) . '/';
                                                     if (is_dir($themesbootstrap_path) && file_exists($themesbootstrap_path . 'vars.txt')) {
                                                         $varsfile = file_get_contents($themesbootstrap_path . 'vars.txt');
                                                         $varscontent = $varsfile !== false ? htmlentities($varsfile, ENT_QUOTES, 'UTF-8') : '';

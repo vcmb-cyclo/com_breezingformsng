@@ -10,6 +10,8 @@ namespace Vcmb\Component\BreezingformsNG\Administrator\Mcp;
 
 \defined('_JEXEC') or die;
 
+use Vcmb\Component\BreezingformsNG\Administrator\Helper\Cast;
+
 /**
  * Checks the arguments of a tool call against the schema of the tool, and
  * returns them with the defaults of the schema filled in.
@@ -74,11 +76,11 @@ final class ArgumentValidator
             default => false,
         };
         if (!$valid) {
-            throw new \InvalidArgumentException(sprintf('The argument "%s" must be of type %s.', $name, (string) $type));
+            throw new \InvalidArgumentException(sprintf('The argument "%s" must be of type %s.', $name, Cast::string($type)));
         }
 
         if ($type === 'integer') {
-            $value = (int) $value;
+            $value = Cast::int($value);
             if (isset($property['minimum']) && $value < $property['minimum']) {
                 throw new \InvalidArgumentException(sprintf('The argument "%s" must be at least %d.', $name, $property['minimum']));
             }
@@ -91,7 +93,7 @@ final class ArgumentValidator
             if (!mb_check_encoding($value, 'UTF-8')) {
                 throw new \InvalidArgumentException(sprintf('The argument "%s" must be UTF-8 text.', $name));
             }
-            $length = mb_strlen($value);
+            $length = mb_strlen(Cast::string($value));
             if (isset($property['minLength']) && $length < $property['minLength']) {
                 throw new \InvalidArgumentException(sprintf('The argument "%s" must have at least %d characters.', $name, $property['minLength']));
             }
@@ -111,7 +113,7 @@ final class ArgumentValidator
             /** @var array<string, mixed> $items */
             $items = $property['items'] ?? [];
             foreach ($value as $index => $item) {
-                $value[$index] = self::value($name . '[' . $index . ']', $item, $items);
+                $value[$index] = self::value($name . '[' . Cast::string($index) . ']', $item, $items);
             }
         }
 

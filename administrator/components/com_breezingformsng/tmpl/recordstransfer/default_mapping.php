@@ -15,6 +15,7 @@
 /** @var \Vcmb\Component\BreezingformsNG\Administrator\View\Recordstransfer\HtmlView $this */
 
 use Joomla\CMS\Language\Text;
+use Vcmb\Component\BreezingformsNG\Administrator\Helper\Cast;
 
 $sourceById = [];
 
@@ -53,11 +54,11 @@ foreach ($this->sourceElements as $source) {
               <?php $selected = $sourceById[$this->map[$targetId] ?? 0] ?? null; ?>
               <?php $selectedIcon = $selected !== null ? $this->elementIconUrl($selected) : ''; ?>
               <div class="d-flex align-items-center gap-2">
-                <img id="transfer-source-icon-<?= $targetId; ?>" class="bf-transfer-icon flex-shrink-0<?= $selectedIcon === '' ? ' invisible' : ''; ?>" width="20" height="20" alt=""<?= $selectedIcon === '' ? '' : ' src="' . $this->escape($selectedIcon) . '"'; ?>>
+                <img id="transfer-source-icon-<?= $targetId; ?>" class="bf-transfer-icon flex-shrink-0<?= $selectedIcon === '' ? ' invisible' : ''; ?>" width="20" height="20" alt=""<?= $selectedIcon === '' ? '' : ' src="' . Cast::string($this->escape($selectedIcon)) . '"'; ?>>
                 <select name="map[<?= $targetId; ?>]" id="map-<?= $targetId; ?>" class="form-select bf-transfer-source" data-bf-transfer-default="default-<?= $targetId; ?>">
                   <option value="0" data-icon=""><?= Text::_('COM_BREEZINGFORMSNG_TRANSFER_NO_SOURCE'); ?></option>
                   <?php foreach ($this->sourceOptions as $source) : ?>
-                    <option value="<?= (int) $source['id']; ?>" class="<?= $this->elementIconClass($source); ?>" data-icon="<?= $this->escape($this->elementIconUrl($source)); ?>"<?= (int) $source['id'] === ($this->map[$targetId] ?? 0) ? ' selected' : ''; ?>><?= $this->elementLabel($source); ?></option>
+                    <option value="<?= (int) $source['id']; ?>" class="<?= Cast::string($this->elementIconClass($source)); ?>" data-icon="<?= Cast::string($this->escape($this->elementIconUrl($source))); ?>"<?= Cast::string((int) $source['id'] === ($this->map[$targetId] ?? 0) ? ' selected' : ''); ?>><?= Cast::string($this->elementLabel($source)); ?></option>
                   <?php endforeach; ?>
                 </select>
               </div>
@@ -71,7 +72,7 @@ foreach ($this->sourceElements as $source) {
             <td>
               <label class="visually-hidden" for="default-<?= $targetId; ?>"><?= Text::_('COM_BREEZINGFORMSNG_TRANSFER_DEFAULT_VALUE'); ?> — <?= $this->elementLabel($element); ?></label>
               <input type="text" name="defaults[<?= $targetId; ?>]" id="default-<?= $targetId; ?>" class="form-control"
-                value="<?= $this->escape($this->defaults[$targetId] ?? ''); ?>"<?= ($this->map[$targetId] ?? 0) > 0 ? ' disabled' : ''; ?>>
+                value="<?= Cast::string($this->escape($this->defaults[$targetId] ?? '')); ?>"<?= Cast::string(($this->map[$targetId] ?? 0) > 0 ? ' disabled' : ''); ?>>
             </td>
           </tr>
         <?php endforeach; ?>

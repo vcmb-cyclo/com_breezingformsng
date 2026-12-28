@@ -15,6 +15,7 @@ use Vcmb\Component\BreezingformsNG\Administrator\Mcp\FormCatalog;
 use Vcmb\Component\BreezingformsNG\Administrator\Mcp\McpTool;
 use Vcmb\Component\BreezingformsNG\Administrator\Mcp\ToolException;
 use Vcmb\Component\BreezingformsNG\Administrator\Service\AreaAccess;
+use Vcmb\Component\BreezingformsNG\Administrator\Helper\Cast;
 
 /**
  * Reads one form: its settings and its elements, page by page. Its PHP and
@@ -90,7 +91,7 @@ final class GetFormTool implements McpTool
             throw new ToolException('You are not allowed to read the code of forms: call again without include_code.');
         }
 
-        $form = $this->catalog->getForm($id === null ? null : (int) $id, $name === null ? null : (string) $name, (bool) $arguments['include_code']);
+        $form = $this->catalog->getForm($id === null ? null : Cast::int($id), $name === null ? null : Cast::string($name), (bool) $arguments['include_code']);
         if ($form === null) {
             throw new ToolException('No form has this ' . ($id === null ? 'name.' : 'id.'));
         }

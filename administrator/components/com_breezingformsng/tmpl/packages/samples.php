@@ -17,6 +17,7 @@ defined("_JEXEC") or die;
 use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Router\Route;
+use Vcmb\Component\BreezingformsNG\Administrator\Helper\Cast;
 
 /** @psalm-suppress InvalidScope */
 $view = $this;
@@ -41,10 +42,10 @@ foreach ($view->samples as $candidate) {
         <?php endif; ?>
         <form class="pt-2" id="bf-tools-sample-form" method="post"
             action="<?= Route::_('index.php?option=com_breezingformsng&task=packages.installSample'); ?>"
-            data-confirm="<?= $view->escape(Text::_('COM_BREEZINGFORMSNG_TOOLS_SAMPLE_CONFIRM')); ?>">
+            data-confirm="<?= Cast::string($view->escape(Text::_('COM_BREEZINGFORMSNG_TOOLS_SAMPLE_CONFIRM'))); ?>">
             <p class="text-body-secondary small mb-3"><?= Text::_('COM_BREEZINGFORMSNG_TOOLS_SAMPLE_DESC'); ?></p>
             <?php foreach ($view->sampleGroups as $category => $slugs) : ?>
-                <fieldset class="mb-3" data-sample-group="<?= $view->escape($category); ?>">
+                <fieldset class="mb-3" data-sample-group="<?= Cast::string($view->escape($category)); ?>">
                     <legend class="bf-sample-group small text-uppercase text-body-secondary fw-semibold border-bottom pb-2 mb-0"><?= Text::_('COM_BREEZINGFORMSNG_TOOLS_SAMPLE_GROUP_' . strtoupper($category)); ?></legend>
                     <?php foreach ($slugs as $slug) : ?>
                         <?php
@@ -56,13 +57,13 @@ foreach ($view->samples as $candidate) {
                         // Joomla.checkAll only touches the ids with this prefix: an installed sample stays ticked.
                         $inputId = ($selectable ? 'bf-sample-cb-' : 'bf-sample-installed-') . $slug;
                         ?>
-                        <div class="bf-sample-row position-relative d-flex align-items-start gap-3 px-2 py-3 border-bottom<?= $selectable ? '' : ' is-fixed'; ?>" data-sample="<?= $view->escape($slug); ?>">
+                        <div class="bf-sample-row position-relative d-flex align-items-start gap-3 px-2 py-3 border-bottom<?= Cast::string($selectable ? '' : ' is-fixed'); ?>" data-sample="<?= Cast::string($view->escape($slug)); ?>">
                             <input class="form-check-input position-relative z-2 mt-1 ms-0 flex-shrink-0" type="checkbox" name="samples[]"
-                                id="<?= $view->escape($inputId); ?>" value="<?= $view->escape($slug); ?>"
-                                data-label="<?= $view->escape($label); ?>"
+                                id="<?= Cast::string($view->escape($inputId)); ?>" value="<?= Cast::string($view->escape($slug)); ?>"
+                                data-label="<?= Cast::string($view->escape($label)); ?>"
                                 <?= $installed ? 'checked' : ''; ?> <?= $selectable ? '' : 'disabled'; ?>>
-                            <label class="bf-sample-text flex-grow-1<?= $selectable ? ' stretched-link' : ''; ?>" for="<?= $view->escape($inputId); ?>">
-                                <span class="bf-sample-name d-block fw-medium"><?= $view->escape($label); ?>
+                            <label class="bf-sample-text flex-grow-1<?= Cast::string($selectable ? ' stretched-link' : ''); ?>" for="<?= Cast::string($view->escape($inputId)); ?>">
+                                <span class="bf-sample-name d-block fw-medium"><?= Cast::string($view->escape($label)); ?>
                                     <?php if ($installed) : ?>
                                         <span class="badge bg-success-subtle text-success-emphasis ms-1" data-tools-state="installed"><span class="icon-check" aria-hidden="true"></span> <?= Text::_('COM_BREEZINGFORMSNG_TOOLS_SAMPLE_INSTALLED'); ?></span>
                                     <?php endif; ?>
@@ -73,14 +74,14 @@ foreach ($view->samples as $candidate) {
                                 <?php endif; ?>
                             </label>
                             <?php if ($sample['manageId'] > 0) : ?>
-                                <a class="bf-sample-form position-relative z-2 flex-shrink-0 px-2" id="bf-tools-sample-form-<?= $view->escape($slug); ?>"
+                                <a class="bf-sample-form position-relative z-2 flex-shrink-0 px-2" id="bf-tools-sample-form-<?= Cast::string($view->escape($slug)); ?>"
                                     href="<?= Route::_('index.php?option=com_breezingformsng&task=quickmode.display&form=' . $sample['manageId']); ?>"
-                                    title="<?= $view->escape(Text::_('COM_BREEZINGFORMSNG_FORMS_OPEN_EDITOR')); ?>">
-                                    <?= $view->escape($sample['name']); ?>
+                                    title="<?= Cast::string($view->escape(Text::_('COM_BREEZINGFORMSNG_FORMS_OPEN_EDITOR'))); ?>">
+                                    <?= Cast::string($view->escape($sample['name'])); ?>
                                 </a>
                             <?php else : ?>
-                                <span class="bf-sample-form flex-shrink-0 px-2 text-body-secondary" id="bf-tools-sample-form-<?= $view->escape($slug); ?>">
-                                    <?= $view->escape($sample['name']); ?>
+                                <span class="bf-sample-form flex-shrink-0 px-2 text-body-secondary" id="bf-tools-sample-form-<?= Cast::string($view->escape($slug)); ?>">
+                                    <?= Cast::string($view->escape($sample['name'])); ?>
                                 </span>
                             <?php endif; ?>
                         </div>
@@ -88,7 +89,7 @@ foreach ($view->samples as $candidate) {
                 </fieldset>
             <?php endforeach; ?>
             <?php if ($view->canInstallSample) : ?>
-                <?= HTMLHelper::_('form.token'); ?>
+                <?= Cast::string(HTMLHelper::_('form.token')); ?>
                 <input type="hidden" name="boxchecked" value="0">
                 <div class="position-sticky bottom-0 bg-body border-top d-flex align-items-center flex-wrap gap-3 py-3">
                     <button type="submit" class="btn btn-primary" id="bf-tools-sample-install">

@@ -6,6 +6,7 @@ namespace Vcmb\Component\BreezingformsNG\Administrator\Service;
 
 use Joomla\Database\DatabaseInterface;
 use Joomla\CMS\Language\Text;
+use Vcmb\Component\BreezingformsNG\Administrator\Helper\Cast;
 
 /**
  * Database drivers can return numeric columns as strings; compare stored rows by value.
@@ -57,7 +58,7 @@ final class HiddenValidationRepair
             foreach (json_decode($form['template_areas'] ?? '', true) ?? [] as $area) {
                 foreach ($area['elements'] ?? [] as $element) {
                     if (is_array($element) && HiddenInputValidation::element($element) != $element) {
-                        $names[] = (string) ($element['name'] ?? '');
+                        $names[] = Cast::string($element['name'] ?? '');
                     }
                 }
             }
@@ -133,7 +134,7 @@ final class HiddenValidationRepair
         try {
             foreach ($items as $item) {
                 $original = $item['form'];
-                $id = (int) $original['id'];
+                $id = Cast::int($original['id']);
                 $current = $this->db->setQuery(
                     'SELECT * FROM #__facileforms_forms WHERE id = ' . $id . ' FOR UPDATE'
                 )->loadAssoc();

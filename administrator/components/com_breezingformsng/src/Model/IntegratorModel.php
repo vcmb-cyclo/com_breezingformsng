@@ -19,6 +19,7 @@ use Joomla\Database\DatabaseInterface;
 use Joomla\Database\ParameterType;
 use Vcmb\Component\BreezingformsNG\Administrator\Service\IntegratorVersioning;
 use Vcmb\Component\BreezingformsNG\Site\Service\Integration\IntegratorCriteriaPolicy;
+use Vcmb\Component\BreezingformsNG\Administrator\Helper\Cast;
 
 class IntegratorModel extends BaseDatabaseModel
 {
@@ -248,7 +249,7 @@ class IntegratorModel extends BaseDatabaseModel
             ->bind(':referenceTable', $tbl, ParameterType::STRING)
             ->bind(':type', $type, ParameterType::STRING);
         $db->setQuery($query)->execute();
-        $id = (int) $db->insertid();
+        $id = Cast::int($db->insertid());
         $this->versions()->record($id);
 
         return $id;

@@ -17,6 +17,7 @@ use Joomla\CMS\Log\Log;
 use Joomla\CMS\Uri\Uri;
 use Vcmb\Component\BreezingformsNG\Site\Service\Submission\PayPalPayment;
 use Joomla\Http\Http;
+use Vcmb\Component\BreezingformsNG\Administrator\Helper\Cast;
 
 /**
  * PayPal payment callbacks: IPN notification, return-URL confirmation,
@@ -59,12 +60,12 @@ final class PayPalCallback
                     $options = $element['options'];
 
                     $auth_token = $options['token'];
-                    $business = (string) ($options['business'] ?? '');
+                    $business = Cast::string($options['business'] ?? '');
                     $paypal = 'https://www.paypal.com';
                     if ($options['testaccount']) {
                         $paypal = 'https://www.sandbox.paypal.com';
                         $auth_token = $options['testToken'];
-                        $business = (string) ($options['testBusiness'] ?? '');
+                        $business = Cast::string($options['testBusiness'] ?? '');
                     }
 
                     $req = 'cmd=_notify-validate';
@@ -75,7 +76,7 @@ final class PayPalCallback
                             continue;
                         }
 
-                        $value = urlencode(stripslashes($value));
+                        $value = urlencode(stripslashes(Cast::string($value)));
                         $req .= "&$key=$value";
                     }
 
@@ -89,7 +90,7 @@ final class PayPalCallback
                         $expected = $payment->verify(
                             (string) $input->post->getString('custom', ''),
                             $recordId,
-                            (string) $this->application->get('secret')
+                            Cast::string($this->application->get('secret'))
                         );
 
                         // Only a completed payment for this record, of the amount the
@@ -196,7 +197,7 @@ final class PayPalCallback
                     $req = 'cmd=_notify-synch';
 
                     $tx_token = $input->getString('tx', '0');
-                    $req .= "&tx=" . urlencode($tx_token) . "&at=" . urlencode($auth_token);
+                    $req .= "&tx=" . urlencode(Cast::string($tx_token)) . "&at=" . urlencode(Cast::string($auth_token));
 
                     $lines = explode("\n", $this->requestVerification($paypal, $req));
                     $keyarray = array();
@@ -213,7 +214,7 @@ final class PayPalCallback
                         $expected = $payment->verify(
                             (string) ($keyarray['custom'] ?? ''),
                             $input->getInt('record_id', -1),
-                            (string) $this->application->get('secret')
+                            Cast::string($this->application->get('secret'))
                         );
 
                         // The amount and currency are the ones the server signed for this

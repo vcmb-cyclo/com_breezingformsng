@@ -11,6 +11,7 @@ declare(strict_types=1);
 namespace Vcmb\Component\BreezingformsNG\Site\Service\Submission;
 
 use Vcmb\Component\BreezingformsNG\Site\Service\Rendering\QuickMode\QuickModeThankYouPage;
+use Vcmb\Component\BreezingformsNG\Administrator\Helper\Cast;
 
 /**
  * Server-side check of the required select, radio and number fields.
@@ -55,7 +56,7 @@ final class RequiredAnswerValidator
 
         // Direct children of a page only: a section can be hidden as a whole.
         foreach ($pages as $index => $page) {
-            if ($thankYouPage !== null && (int) ($page['properties']['pageNumber'] ?? ($index + 1)) === $thankYouPage) {
+            if ($thankYouPage !== null && Cast::int($page['properties']['pageNumber'] ?? ($index + 1)) === $thankYouPage) {
                 continue;
             }
             foreach (\is_array($page['children'] ?? null) ? $page['children'] : [] as $node) {
@@ -92,7 +93,7 @@ final class RequiredAnswerValidator
         return ($properties[self::MARKER] ?? false) === true
             && \in_array($properties['bfType'] ?? '', self::TYPES, true)
             && ($properties['validationFunctionName'] ?? '') === self::requiredCheck((string) $properties['bfType'])
-            && (int) ($properties['validationCondition'] ?? 0) === 1;
+            && Cast::int($properties['validationCondition'] ?? 0) === 1;
     }
 
     /** @param list<string> $values */

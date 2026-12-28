@@ -17,6 +17,7 @@ use Joomla\CMS\Table\ContentHistory;
 use Joomla\CMS\Versioning\Versioning;
 use Joomla\Database\DatabaseInterface;
 use Joomla\Database\ParameterType;
+use Vcmb\Component\BreezingformsNG\Administrator\Helper\Cast;
 
 /**
  * Versions of an Integrator rule, kept in the Joomla content history.
@@ -167,7 +168,7 @@ final class IntegratorVersioning
             $this->restoreRule($ruleId, $data);
 
             foreach (self::CHILDREN as $key => [$table, $elementColumn]) {
-                $rows = json_decode((string) ($data[$key] ?? '[]'), true);
+                $rows = json_decode(Cast::string($data[$key] ?? '[]'), true);
                 $this->restoreRows($ruleId, $formId, $table, $elementColumn, \is_array($rows) ? $rows : []);
             }
 
@@ -236,7 +237,7 @@ final class IntegratorVersioning
                 continue;
             }
 
-            $query->set($db->quoteName($column) . ' = ' . ($value === null ? 'NULL' : $db->quote((string) $value)));
+            $query->set($db->quoteName($column) . ' = ' . ($value === null ? 'NULL' : $db->quote(Cast::string($value))));
         }
 
         $query->where($db->quoteName('id') . ' = :id')->bind(':id', $ruleId, ParameterType::INTEGER);
@@ -270,7 +271,7 @@ final class IntegratorVersioning
                 continue;
             }
 
-            if ($elementColumn !== null && !\in_array((int) ($row[$elementColumn] ?? 0), $elements, true)) {
+            if ($elementColumn !== null && !\in_array(Cast::int($row[$elementColumn] ?? 0), $elements, true)) {
                 continue;
             }
 

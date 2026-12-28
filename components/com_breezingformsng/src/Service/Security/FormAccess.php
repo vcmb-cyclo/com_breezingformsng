@@ -13,6 +13,7 @@ use Joomla\CMS\Language\Text;
 use Joomla\CMS\User\User;
 use Joomla\Database\DatabaseInterface;
 use Joomla\Database\ParameterType;
+use Vcmb\Component\BreezingformsNG\Administrator\Helper\Cast;
 
 /** The same frontend controls apply to component, module and content-plugin forms. */
 final class FormAccess
@@ -70,7 +71,7 @@ final class FormAccess
     public function allows(\stdClass|\Vcmb\Component\BreezingformsNG\Site\Table\FormTable $form, ?User $user, string $action): bool
     {
         $path = $this->categories((int) $form->catid);
-        $asset = (int) ($path[array_key_last($path)]['asset_id'] ?? 0);
+        $asset = Cast::int($path[array_key_last($path)]['asset_id'] ?? 0);
 
         return $this->granted($asset, (string) ($form->acl_rules ?? '{}'), $user, $action);
     }

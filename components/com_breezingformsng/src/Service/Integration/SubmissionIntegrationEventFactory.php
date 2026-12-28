@@ -15,6 +15,7 @@ namespace Vcmb\Component\BreezingformsNG\Site\Service\Integration;
 use DateTimeImmutable;
 use DateTimeZone;
 use Vcmb\Component\BreezingformsNG\Site\Service\Integration\Value\IntegrationEvent;
+use Vcmb\Component\BreezingformsNG\Administrator\Helper\Cast;
 
 /** Builds the stable, privacy-filtered event payload from the legacy submit rows. */
 final class SubmissionIntegrationEventFactory
@@ -34,8 +35,8 @@ final class SubmissionIntegrationEventFactory
         $sensitiveFields = [];
 
         foreach ($savedData as $row) {
-            $name = trim((string) ($row[1] ?? ''));
-            $type = trim((string) ($row[3] ?? ''));
+            $name = trim(Cast::string($row[1] ?? ''));
+            $type = trim(Cast::string($row[3] ?? ''));
             if ($name === '') {
                 continue;
             }
@@ -82,7 +83,7 @@ final class SubmissionIntegrationEventFactory
             return array_map($this->normalizeValue(...), $value);
         }
 
-        return (string) $value;
+        return Cast::string($value);
     }
 
     private function uuidV4(): string

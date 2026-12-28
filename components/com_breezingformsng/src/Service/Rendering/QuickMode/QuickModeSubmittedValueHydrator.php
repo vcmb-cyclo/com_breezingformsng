@@ -17,6 +17,7 @@ namespace Vcmb\Component\BreezingformsNG\Site\Service\Rendering\QuickMode;
 \defined('_JEXEC') or die;
 
 use HTML_facileFormsProcessor;
+use Vcmb\Component\BreezingformsNG\Administrator\Helper\Cast;
 
 /**
  * Hydrates QuickMode metadata from the submitted record rows.
@@ -66,7 +67,7 @@ final class QuickModeSubmittedValueHydrator
                 if (isset($metadata[$valueTranslationKey]) && $metadata[$valueTranslationKey] != '') {
                     $metadata[$valueTranslationKey] = $processor->replaceCode(
                         $metadata[$valueTranslationKey],
-                        'data1 of ' . $metadata['bfName'],
+                        'data1 of ' . Cast::string($metadata['bfName']),
                         'e',
                         $metadata['dbId'],
                         0
@@ -77,7 +78,7 @@ final class QuickModeSubmittedValueHydrator
                 if (isset($metadata[$groupTranslationKey]) && $metadata[$groupTranslationKey] != '') {
                     $metadata[$groupTranslationKey] = $processor->replaceCode(
                         $metadata[$groupTranslationKey],
-                        'data2 of ' . $metadata['bfName'],
+                        'data2 of ' . Cast::string($metadata['bfName']),
                         'e',
                         $metadata['dbId'],
                         0
@@ -88,7 +89,7 @@ final class QuickModeSubmittedValueHydrator
                 if (isset($metadata[$listTranslationKey]) && $metadata[$listTranslationKey] != '') {
                     $metadata[$listTranslationKey] = $processor->replaceCode(
                         $metadata[$listTranslationKey],
-                        'data2 of ' . $metadata['bfName'],
+                        'data2 of ' . Cast::string($metadata['bfName']),
                         'e',
                         $metadata['dbId'],
                         0
@@ -98,7 +99,7 @@ final class QuickModeSubmittedValueHydrator
                 if ($metadata['bfType'] == 'bfSelect') {
                     $metadata['list'] = $processor->replaceCode(
                         $row->data2,
-                        'data2 of ' . $metadata['bfName'],
+                        'data2 of ' . Cast::string($metadata['bfName']),
                         'e',
                         $metadata['dbId'],
                         0
@@ -106,7 +107,7 @@ final class QuickModeSubmittedValueHydrator
                 } elseif ($metadata['bfType'] == 'bfCheckboxGroup' || $metadata['bfType'] == 'bfRadioGroup') {
                     $metadata['group'] = $processor->replaceCode(
                         $row->data2,
-                        'data2 of ' . $metadata['bfName'],
+                        'data2 of ' . Cast::string($metadata['bfName']),
                         'e',
                         $metadata['dbId'],
                         0
@@ -114,7 +115,7 @@ final class QuickModeSubmittedValueHydrator
                 } else {
                     $metadata['value'] = $processor->replaceCode(
                         $row->data1,
-                        'data1 of ' . $metadata['bfName'],
+                        'data1 of ' . Cast::string($metadata['bfName']),
                         'e',
                         $metadata['dbId'],
                         0
@@ -127,7 +128,7 @@ final class QuickModeSubmittedValueHydrator
             }
 
             if (
-                isset($metadata['choiceDefaultValue']) && trim((string) $metadata['choiceDefaultValue']) !== ''
+                isset($metadata['choiceDefaultValue']) && trim(Cast::string($metadata['choiceDefaultValue'])) !== ''
                 && in_array($metadata['bfType'], ['bfSelect', 'bfRadioGroup', 'bfCheckboxGroup'], true)
                 && $processor->app->getInput()->getInt('ff_form_submitted', 0) === 0
                 && !$processor->app->getInput()->getCmd('cb_record_id', '')
@@ -135,7 +136,7 @@ final class QuickModeSubmittedValueHydrator
             ) {
                 $default = $processor->replaceCode(
                     $metadata['choiceDefaultValue'],
-                    'choice default of ' . $metadata['bfName'],
+                    'choice default of ' . Cast::string($metadata['bfName']),
                     'e',
                     $metadata['dbId'],
                     0
@@ -143,11 +144,11 @@ final class QuickModeSubmittedValueHydrator
                 $key = $metadata['bfType'] === 'bfSelect' ? 'list' : 'group';
                 $multiple = $metadata['bfType'] === 'bfCheckboxGroup'
                     || ($metadata['bfType'] === 'bfSelect' && !empty($metadata['multiple']));
-                $metadata[$key] = ChoiceDefaultValue::apply((string) $metadata[$key], (string) $default, $multiple);
+                $metadata[$key] = ChoiceDefaultValue::apply(Cast::string($metadata[$key]), Cast::string($default), $multiple);
                 $translationKey = $key . '_translation' . $languageTag;
                 if (!empty($metadata[$translationKey])) {
                     $metadata[$translationKey] = ChoiceDefaultValue::apply(
-                        (string) $metadata[$translationKey],
+                        Cast::string($metadata[$translationKey]),
                         (string) $default,
                         $multiple
                     );

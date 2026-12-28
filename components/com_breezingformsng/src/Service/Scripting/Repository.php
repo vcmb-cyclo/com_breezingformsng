@@ -13,6 +13,7 @@ namespace Vcmb\Component\BreezingformsNG\Site\Service\Scripting;
 
 use Joomla\Database\DatabaseInterface;
 use Joomla\Database\ParameterType;
+use Vcmb\Component\BreezingformsNG\Administrator\Helper\Cast;
 
 final class Repository
 {
@@ -126,6 +127,6 @@ final class Repository
      */
     private function storedCodeFromRow(array $row): StoredCode
     {
-        return new StoredCode((int) $row['id'], (string) $row['name'], (string) $row['code']);
+        return new StoredCode(Cast::int($row['id']), Cast::string($row['name']), Cast::string($row['code']));
     }
 }

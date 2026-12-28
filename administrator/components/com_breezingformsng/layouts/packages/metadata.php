@@ -13,6 +13,7 @@
 \defined('_JEXEC') or die;
 
 use Joomla\CMS\Language\Text;
+use Vcmb\Component\BreezingformsNG\Administrator\Helper\Cast;
 
 /**
  * The details of a package (name, version, title, author, e-mail, URL, description, copyright)
@@ -36,7 +37,7 @@ $fields = [
     'description' => Text::_('COM_BREEZINGFORMSNG_INSTALLER_DESC'),
     'copyright' => Text::_('COM_BREEZINGFORMSNG_INSTALLER_CPYRT'),
 ];
-$escape = static fn (mixed $text): string => htmlspecialchars((string) ($text ?? ''), ENT_QUOTES, 'UTF-8');
+$escape = static fn (mixed $text): string => htmlspecialchars(Cast::string($text ?? ''), ENT_QUOTES, 'UTF-8');
 ?>
 <table class="table table-striped mb-4" id="bf-package-info">
     <tbody><tr class="table-primary"><th>

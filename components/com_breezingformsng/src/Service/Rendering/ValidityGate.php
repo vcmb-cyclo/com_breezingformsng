@@ -17,6 +17,7 @@ use Joomla\CMS\Language\Text;
 use Joomla\Database\DatabaseInterface;
 use Joomla\Database\ParameterType;
 use Vcmb\Component\BreezingformsNG\Site\Service\Rendering\QuickMode\QuickModeThankYouPage;
+use Vcmb\Component\BreezingformsNG\Administrator\Helper\Cast;
 
 /**
  * Applies the validity period to a form about to be displayed.
@@ -165,7 +166,7 @@ final class ValidityGate
      */
     private function period(HTML_facileFormsProcessor $processor, array $tree): ValidityPeriod
     {
-        $zone = new \DateTimeZone((string) $processor->app->get('offset', 'UTC'));
+        $zone = new \DateTimeZone(Cast::string($processor->app->get('offset', 'UTC')));
 
         return ValidityPeriod::fromProperties($tree['properties'], $zone);
     }

@@ -17,6 +17,7 @@ use Joomla\CMS\Language\Text;
 use Joomla\CMS\Router\Route;
 use Vcmb\Component\BreezingformsNG\Administrator\Service\DatabaseRepairService;
 use Vcmb\Component\BreezingformsNG\Administrator\Service\ExtensionAdminLink;
+use Vcmb\Component\BreezingformsNG\Administrator\Helper\Cast;
 
 /** @var \Vcmb\Component\BreezingformsNG\Administrator\View\Dashboard\HtmlView $this */
 
@@ -60,8 +61,8 @@ $auditMissingTables = $auditStringList($auditReport['missing_tables'] ?? array()
 $auditUnexpectedTables = $auditEntryList($auditReport['unexpected_tables'] ?? array());
 $auditMissingColumns = $auditEntryList($auditReport['missing_columns'] ?? array());
 $auditDebugForms = $auditEntryList($auditReport['debug_forms'] ?? array());
-$auditTrashedRecordsTotal = (int) ($auditSummary['trashed_records'] ?? 0);
-$auditTrashedItemsTotal = (int) ($auditSummary['trashed_items'] ?? 0);
+$auditTrashedRecordsTotal = Cast::int($auditSummary['trashed_records'] ?? 0);
+$auditTrashedItemsTotal = Cast::int($auditSummary['trashed_items'] ?? 0);
 $auditStaleLanguageFiles = $auditStringList($auditReport['stale_language_files'] ?? array());
 $auditStaleInstallerTempDirs = $auditStringList($auditReport['stale_installer_temp_dirs'] ?? array());
 $auditCollationIssues = $auditEntryList($auditReport['collation_issues'] ?? array());
@@ -83,25 +84,25 @@ $auditCollationGroups = array();
 $auditColumnCollationGroups = array();
 
 foreach ($auditCollationIssues as $auditIndex => $auditIssue) {
-    $auditCollationGroups[(string) ($auditIssue['collation'] ?? '')][$auditIndex] = $auditIssue;
+    $auditCollationGroups[Cast::string($auditIssue['collation'] ?? '')][$auditIndex] = $auditIssue;
 }
 
 foreach ($auditColumnCollationIssues as $auditIndex => $auditIssue) {
-    $auditColumnCollationGroups[(string) ($auditIssue['table'] ?? '')][$auditIndex] = $auditIssue;
+    $auditColumnCollationGroups[Cast::string($auditIssue['table'] ?? '')][$auditIndex] = $auditIssue;
 }
 
 $auditTablesByCollation = array();
 
 foreach ($auditEntryList($auditReport['tables'] ?? array()) as $auditTable) {
-    $auditTablesByCollation[(string) ($auditTable['collation'] ?? '')][] = $auditTable;
+    $auditTablesByCollation[Cast::string($auditTable['collation'] ?? '')][] = $auditTable;
 }
 
 // The tables that do not use the target collation are the ones the table-collation repair converts.
-$auditTargetCollation = (string) ($auditReport['target_collation'] ?? '');
+$auditTargetCollation = Cast::string($auditReport['target_collation'] ?? '');
 $auditCollationIssueByTable = array();
 
 foreach ($auditCollationIssues as $auditIssue) {
-    $auditCollationIssueByTable[(string) ($auditIssue['table'] ?? '')] = $auditIssue;
+    $auditCollationIssueByTable[Cast::string($auditIssue['table'] ?? '')] = $auditIssue;
 }
 $auditDuplicateIndexes = $auditEntryList($auditReport['duplicate_indexes'] ?? array());
 $auditMenuIssues = $auditEntryList($auditReport['menu_issues'] ?? array());
@@ -125,9 +126,9 @@ $notAvailable = Text::_('COM_BREEZINGFORMSNG_NOT_AVAILABLE');
 $auditGeneratedAt = $notAvailable;
 if (($auditReport['generated_at'] ?? '') !== '') {
     try {
-        $auditGeneratedAt = HTMLHelper::_('date', (string) $auditReport['generated_at'], 'Y-m-d H:i:s', false);
+        $auditGeneratedAt = HTMLHelper::_('date', Cast::string($auditReport['generated_at']), 'Y-m-d H:i:s', false);
     } catch (\Throwable) {
-        $auditGeneratedAt = (string) $auditReport['generated_at'];
+        $auditGeneratedAt = Cast::string($auditReport['generated_at']);
     }
 }
 ?>
@@ -145,7 +146,7 @@ if (($auditReport['generated_at'] ?? '') !== '') {
                     <span class="text-muted small">
                         <?php echo Text::sprintf(
                             'COM_BREEZINGFORMSNG_ABOUT_AUDIT_GENERATED_AT',
-                            htmlspecialchars($auditGeneratedAt, ENT_QUOTES, 'UTF-8')
+                            htmlspecialchars(Cast::string($auditGeneratedAt), ENT_QUOTES, 'UTF-8')
                         ); ?>
                     </span>
                 <?php endif; ?>
@@ -162,11 +163,11 @@ if (($auditReport['generated_at'] ?? '') !== '') {
                     <?php echo Text::_('COM_BREEZINGFORMSNG_ABOUT_AUDIT_EMPTY'); ?>
                 </div>
             <?php else : ?>
-                <?php if ((int) ($auditSummary['audit_errors'] ?? 0) > 0) : ?>
+                <?php if (Cast::int($auditSummary['audit_errors'] ?? 0) > 0) : ?>
                     <div class="alert alert-danger bf-audit-error-alert">
-                        <?php echo Text::plural('COM_BREEZINGFORMSNG_ABOUT_AUDIT_REPORT_ERRORS', (int) ($auditSummary['audit_errors'] ?? 0)); ?>
+                        <?php echo Text::plural('COM_BREEZINGFORMSNG_ABOUT_AUDIT_REPORT_ERRORS', Cast::int($auditSummary['audit_errors'] ?? 0)); ?>
                     </div>
-                <?php elseif ((int) ($auditSummary['issues_total'] ?? 0) === 0) : ?>
+                <?php elseif (Cast::int($auditSummary['issues_total'] ?? 0) === 0) : ?>
                     <div class="alert alert-success bf-audit-ok-alert">
                         <span class="bf-audit-section-title">
                             <span class="bf-audit-ok-check icon-check-circle" aria-hidden="true"></span>
@@ -175,7 +176,7 @@ if (($auditReport['generated_at'] ?? '') !== '') {
                     </div>
                 <?php else : ?>
                     <div class="alert alert-warning bf-audit-warning-alert">
-                        <?php echo Text::plural('COM_BREEZINGFORMSNG_ABOUT_AUDIT_REPORT_ISSUES', (int) ($auditSummary['issues_total'] ?? 0)); ?>
+                        <?php echo Text::plural('COM_BREEZINGFORMSNG_ABOUT_AUDIT_REPORT_ISSUES', Cast::int($auditSummary['issues_total'] ?? 0)); ?>
                     </div>
                 <?php endif; ?>
 
@@ -200,20 +201,20 @@ if (($auditReport['generated_at'] ?? '') !== '') {
                             </tr>
                         </thead>
                         <tbody>
-                            <tr class="<?php echo (int) ($auditSummary['issues_total'] ?? 0) > 0 ? 'table-warning' : ''; ?>">
+                            <tr class="<?php echo Cast::int($auditSummary['issues_total'] ?? 0) > 0 ? 'table-warning' : ''; ?>">
                                 <td class="text-muted text-end pe-2">1</td>
                                 <th scope="row"><?php echo Text::_('COM_BREEZINGFORMSNG_ABOUT_AUDIT_ISSUES_TOTAL'); ?></th>
-                                <td><?php echo (int) ($auditSummary['issues_total'] ?? 0); ?></td>
+                                <td><?php echo Cast::int($auditSummary['issues_total'] ?? 0); ?></td>
                             </tr>
                             <tr>
                                 <td class="text-muted text-end pe-2">2</td>
                                 <th scope="row"><?php echo Text::_('COM_BREEZINGFORMSNG_ABOUT_AUDIT_TABLES'); ?></th>
-                                <td><?php echo (int) ($auditSummary['scanned_tables'] ?? 0); ?> / <?php echo (int) ($auditSummary['expected_tables'] ?? 0); ?></td>
+                                <td><?php echo Cast::int($auditSummary['scanned_tables'] ?? 0); ?> / <?php echo Cast::int($auditSummary['expected_tables'] ?? 0); ?></td>
                             </tr>
-                            <tr class="<?php echo (int) ($auditSummary['orphan_rows'] ?? 0) > 0 ? 'table-warning' : ''; ?>">
+                            <tr class="<?php echo Cast::int($auditSummary['orphan_rows'] ?? 0) > 0 ? 'table-warning' : ''; ?>">
                                 <td class="text-muted text-end pe-2">3</td>
                                 <th scope="row"><?php echo Text::_('COM_BREEZINGFORMSNG_ABOUT_AUDIT_ORPHANS'); ?></th>
-                                <td><?php echo (int) ($auditSummary['orphan_rows'] ?? 0); ?></td>
+                                <td><?php echo Cast::int($auditSummary['orphan_rows'] ?? 0); ?></td>
                             </tr>
                             <tr class="<?php echo $auditMissingTables !== array() ? 'table-warning' : ''; ?>">
                                 <td class="text-muted text-end pe-2">4</td>
@@ -228,12 +229,12 @@ if (($auditReport['generated_at'] ?? '') !== '') {
                             <tr>
                                 <td class="text-muted text-end pe-2">6</td>
                                 <th scope="row"><?php echo Text::_('COM_BREEZINGFORMSNG_ABOUT_AUDIT_ROWS'); ?></th>
-                                <td><?php echo number_format((int) ($auditSummary['total_rows'] ?? 0), 0, '.', ' '); ?></td>
+                                <td><?php echo number_format(Cast::int($auditSummary['total_rows'] ?? 0), 0, '.', ' '); ?></td>
                             </tr>
                             <tr class="<?php echo $auditMissingColumns !== array() ? 'table-warning' : ''; ?>">
                                 <td class="text-muted text-end pe-2">7</td>
                                 <th scope="row"><?php echo Text::_('COM_BREEZINGFORMSNG_ABOUT_AUDIT_MISSING_COLUMNS'); ?></th>
-                                <td><?php echo (int) ($auditSummary['missing_columns'] ?? 0); ?></td>
+                                <td><?php echo Cast::int($auditSummary['missing_columns'] ?? 0); ?></td>
                             </tr>
                             <tr class="<?php echo $auditDebugForms !== array() ? 'table-warning' : ''; ?>">
                                 <td class="text-muted text-end pe-2">8</td>
@@ -274,7 +275,7 @@ if (($auditReport['generated_at'] ?? '') !== '') {
                         <ul class="mb-0">
                             <?php foreach ($auditMissingColumns as $entry) : ?>
                                 <li>
-                                    <code><?php echo htmlspecialchars((string) ($entry['table'] ?? ''), ENT_QUOTES, 'UTF-8'); ?></code>
+                                    <code><?php echo htmlspecialchars(Cast::string($entry['table'] ?? ''), ENT_QUOTES, 'UTF-8'); ?></code>
                                     &mdash;
                                     <?php foreach ($auditStringList($entry['columns'] ?? array()) as $column) : ?>
                                         <code><?php echo htmlspecialchars((string) $column, ENT_QUOTES, 'UTF-8'); ?></code>
@@ -291,12 +292,12 @@ if (($auditReport['generated_at'] ?? '') !== '') {
                         <p class="text-muted small mb-2"><?php echo Text::_('COM_BREEZINGFORMSNG_ABOUT_AUDIT_DEBUG_FORMS_DESC'); ?></p>
                         <ul class="mb-0">
                             <?php foreach ($auditDebugForms as $form) : ?>
-                                <?php $debugFormId = (int) ($form['id'] ?? 0); ?>
+                                <?php $debugFormId = Cast::int($form['id'] ?? 0); ?>
                                 <li>
-                                    <code><?php echo htmlspecialchars((string) ($form['name'] ?? ''), ENT_QUOTES, 'UTF-8'); ?></code>
+                                    <code><?php echo htmlspecialchars(Cast::string($form['name'] ?? ''), ENT_QUOTES, 'UTF-8'); ?></code>
                                     <span class="text-muted">(#<?php echo $debugFormId; ?>)</span>
                                     <a class="btn btn-sm btn-outline-secondary ms-2" target="_blank" rel="noopener"
-                                        href="index.php?option=com_breezingformsng&amp;task=quickmode.display&amp;form=<?php echo $debugFormId; ?>&amp;pkg=<?php echo rawurlencode((string) ($form['package'] ?? '')); ?>">
+                                        href="index.php?option=com_breezingformsng&amp;task=quickmode.display&amp;form=<?php echo $debugFormId; ?>&amp;pkg=<?php echo rawurlencode(Cast::string($form['package'] ?? '')); ?>">
                                         <?php echo Text::_('COM_BREEZINGFORMSNG_ABOUT_AUDIT_FORM_EDIT'); ?>
                                     </a>
                                 </li>
@@ -311,8 +312,8 @@ if (($auditReport['generated_at'] ?? '') !== '') {
                         <ul class="mb-0">
                             <?php foreach ($auditUnexpectedTables as $entry) : ?>
                                 <?php
-                                $table = (string) ($entry['table'] ?? '');
-                                $rows = (int) ($entry['rows'] ?? 0);
+                                $table = Cast::string($entry['table'] ?? '');
+                                $rows = Cast::int($entry['rows'] ?? 0);
                                 ?>
                                 <li>
                                     <code><?php echo htmlspecialchars($table, ENT_QUOTES, 'UTF-8'); ?></code>
@@ -405,7 +406,7 @@ if (($auditReport['generated_at'] ?? '') !== '') {
                                 <thead><tr><th class="w-1"><input type="checkbox" class="form-check-input" data-bf-select-all="menu-items" aria-label="<?php echo htmlspecialchars(Text::_('COM_BREEZINGFORMSNG_ABOUT_AUDIT_DUPLICATE_INDEX_SELECT_ALL'), ENT_QUOTES, 'UTF-8'); ?>"></th><th><?php echo Text::_('COM_BREEZINGFORMSNG_ABOUT_AUDIT_MENU'); ?></th><th><?php echo Text::_('COM_BREEZINGFORMSNG_ABOUT_AUDIT_MENU_FORM'); ?></th><th><?php echo Text::_('COM_BREEZINGFORMSNG_ABOUT_AUDIT_ISSUE'); ?></th><th><?php echo Text::_('COM_BREEZINGFORMSNG_ABOUT_AUDIT_ACTIONS'); ?></th></tr></thead>
                                 <tbody>
                                 <?php foreach ($auditMenuIssues as $issue) : ?>
-                                    <?php $menuId = (int) ($issue['menu_id'] ?? 0); ?>
+                                    <?php $menuId = Cast::int($issue['menu_id'] ?? 0); ?>
                                     <tr class="table-warning">
                                         <td>
                                             <?php if ($menuId > 0) : ?>
@@ -413,7 +414,7 @@ if (($auditReport['generated_at'] ?? '') !== '') {
                                             <?php endif; ?>
                                         </td>
                                         <td>
-                                            <?php $menuTitle = htmlspecialchars((string) ($issue['title'] ?? ''), ENT_QUOTES, 'UTF-8'); ?>
+                                            <?php $menuTitle = htmlspecialchars(Cast::string($issue['title'] ?? ''), ENT_QUOTES, 'UTF-8'); ?>
                                             <?php if ($menuId > 0) : ?>
                                                 <a href="index.php?option=com_menus&amp;task=item.edit&amp;id=<?php echo $menuId; ?>" target="_blank" rel="noopener"
                                                     title="<?php echo htmlspecialchars(Text::_('COM_BREEZINGFORMSNG_ABOUT_AUDIT_MENU_EDIT'), ENT_QUOTES, 'UTF-8'); ?>"><?php echo $menuTitle; ?> <span class="icon-external-link small" aria-hidden="true"></span></a>
@@ -422,7 +423,7 @@ if (($auditReport['generated_at'] ?? '') !== '') {
                                             <?php endif; ?>
                                             <span class="text-muted">(#<?php echo $menuId; ?>)</span>
                                         </td>
-                                        <td><code><?php echo htmlspecialchars((string) ($issue['form_name'] ?? ''), ENT_QUOTES, 'UTF-8'); ?></code></td>
+                                        <td><code><?php echo htmlspecialchars(Cast::string($issue['form_name'] ?? ''), ENT_QUOTES, 'UTF-8'); ?></code></td>
                                         <td>
                                             <?php foreach ($auditStringList($issue['issues'] ?? array()) as $code) : ?>
                                                 <?php echo Text::_('COM_BREEZINGFORMSNG_ABOUT_AUDIT_MENU_' . strtoupper((string) $code)); ?><br />
@@ -453,20 +454,20 @@ if (($auditReport['generated_at'] ?? '') !== '') {
                         <ul class="mb-0">
                             <?php foreach ($auditDuplicateForms as $group) : ?>
                                 <li>
-                                    <code><?php echo htmlspecialchars((string) ($group['name'] ?? ''), ENT_QUOTES, 'UTF-8'); ?></code>
-                                    <?php if ((string) ($group['package'] ?? '') !== '') : ?>
-                                        <span class="text-muted">(<?php echo htmlspecialchars((string) $group['package'], ENT_QUOTES, 'UTF-8'); ?>)</span>
+                                    <code><?php echo htmlspecialchars(Cast::string($group['name'] ?? ''), ENT_QUOTES, 'UTF-8'); ?></code>
+                                    <?php if (Cast::string($group['package'] ?? '') !== '') : ?>
+                                        <span class="text-muted">(<?php echo htmlspecialchars(Cast::string($group['package']), ENT_QUOTES, 'UTF-8'); ?>)</span>
                                     <?php endif; ?>
                                     &mdash;
                                     <?php echo Text::plural(
                                         'COM_BREEZINGFORMSNG_ABOUT_AUDIT_DUPLICATE_FORMS_HINT_KEEP',
-                                        (int) ($group['keep']['record_count'] ?? 0),
-                                        (int) ($group['keep']['id'] ?? 0)
+                                        Cast::int($group['keep']['record_count'] ?? 0),
+                                        Cast::int($group['keep']['id'] ?? 0)
                                     ); ?>
                                     <?php foreach ($auditEntryList($group['drop'] ?? array()) as $entry) : ?>
                                         <?php
-                                        $dropId = (int) ($entry['id'] ?? 0);
-                                        $dropRecordCount = (int) ($entry['record_count'] ?? 0);
+                                        $dropId = Cast::int($entry['id'] ?? 0);
+                                        $dropRecordCount = Cast::int($entry['record_count'] ?? 0);
                                         ?>
                                         <span class="text-nowrap me-1">
                                             #<?php echo $dropId; ?><?php if ($dropRecordCount > 0) :
@@ -495,15 +496,15 @@ if (($auditReport['generated_at'] ?? '') !== '') {
                             <?php foreach ($auditDuplicateLibraryItems as $group) : ?>
                                 <li>
                                     <span class="text-muted"><?php echo Text::_(($group['kind'] ?? '') === 'piece' ? 'COM_BREEZINGFORMSNG_ABOUT_AUDIT_DUPLICATE_LIBRARY_KIND_PIECE' : 'COM_BREEZINGFORMSNG_ABOUT_AUDIT_DUPLICATE_LIBRARY_KIND_SCRIPT'); ?></span>
-                                    <code><?php echo htmlspecialchars((string) ($group['name'] ?? ''), ENT_QUOTES, 'UTF-8'); ?></code>
+                                    <code><?php echo htmlspecialchars(Cast::string($group['name'] ?? ''), ENT_QUOTES, 'UTF-8'); ?></code>
                                     &mdash;
                                     <?php foreach ($auditEntryList($group['items'] ?? array()) as $entry) : ?>
                                         <?php
-                                        $libraryId = (int) ($entry['id'] ?? 0);
+                                        $libraryId = Cast::int($entry['id'] ?? 0);
                                         $libraryUrl = Route::_('index.php?option=com_breezingformsng&view=' . (($group['kind'] ?? '') === 'piece' ? 'piece' : 'script') . '&layout=view&id=' . $libraryId, false);
-                                        $libraryPackage = (string) ($entry['package'] ?? '') !== ''
+                                        $libraryPackage = Cast::string($entry['package'] ?? '') !== ''
                                             ? '<span class="text-muted"> ('
-                                                . htmlspecialchars((string) $entry['package'], ENT_QUOTES, 'UTF-8')
+                                                . htmlspecialchars(Cast::string($entry['package']), ENT_QUOTES, 'UTF-8')
                                                 . ')</span>'
                                             : '';
                                         ?>
@@ -528,11 +529,11 @@ if (($auditReport['generated_at'] ?? '') !== '') {
                         <ul class="mb-0">
                             <?php foreach ($auditExtensionDuplicates as $group) : ?>
                                 <li>
-                                    <code><?php echo htmlspecialchars((string) ($group['keep']['type'] ?? '') . '/' . (string) ($group['keep']['element'] ?? ''), ENT_QUOTES, 'UTF-8'); ?></code>
+                                    <code><?php echo htmlspecialchars(Cast::string($group['keep']['type'] ?? '') . '/' . Cast::string($group['keep']['element'] ?? ''), ENT_QUOTES, 'UTF-8'); ?></code>
                                     &mdash;
                                     <?php echo Text::sprintf(
                                         'COM_BREEZINGFORMSNG_ABOUT_AUDIT_EXTENSION_DUPLICATE_HINT',
-                                        (int) ($group['keep']['extension_id'] ?? 0),
+                                        Cast::int($group['keep']['extension_id'] ?? 0),
                                         htmlspecialchars(implode(', ', array_map(
                                             static fn(array $entry): string => '#' . (int) ($entry['extension_id'] ?? 0),
                                             $auditEntryList($group['drop'] ?? array())
@@ -557,11 +558,11 @@ if (($auditReport['generated_at'] ?? '') !== '') {
                         </div>
                         <ul class="list-unstyled mb-0">
                             <?php foreach ($auditExtensionLegacy as $index => $entry) : ?>
-                                <?php $legacyId = (int) ($entry['extension_id'] ?? 0); ?>
+                                <?php $legacyId = Cast::int($entry['extension_id'] ?? 0); ?>
                                 <?php $legacyUrl = $auditLegacyUrl($entry); ?>
                                 <li class="d-flex align-items-center gap-2 mb-1">
                                     <input type="checkbox" class="form-check-input mt-0" data-bf-select-item="legacy-extensions" name="legacy_extensions[]" value="<?php echo $legacyId; ?>" aria-label="<?php echo htmlspecialchars(Text::sprintf('COM_BREEZINGFORMSNG_ABOUT_AUDIT_EXTENSION_LEGACY_SELECT_ONE', (int) $index + 1), ENT_QUOTES, 'UTF-8'); ?>">
-                                    <a href="<?php echo htmlspecialchars(Route::_($legacyUrl, false), ENT_QUOTES, 'UTF-8'); ?>" target="_blank" rel="noopener" title="<?php echo htmlspecialchars(Text::_('COM_BREEZINGFORMSNG_ABOUT_AUDIT_EXTENSION_LEGACY_MANAGE'), ENT_QUOTES, 'UTF-8'); ?>"><code><?php echo htmlspecialchars((string) ($entry['type'] ?? '') . '/' . ((string) ($entry['folder'] ?? '') !== '' ? (string) $entry['folder'] . '/' : '') . (string) ($entry['element'] ?? ''), ENT_QUOTES, 'UTF-8'); ?></code></a>
+                                    <a href="<?php echo htmlspecialchars(Route::_($legacyUrl, false), ENT_QUOTES, 'UTF-8'); ?>" target="_blank" rel="noopener" title="<?php echo htmlspecialchars(Text::_('COM_BREEZINGFORMSNG_ABOUT_AUDIT_EXTENSION_LEGACY_MANAGE'), ENT_QUOTES, 'UTF-8'); ?>"><code><?php echo htmlspecialchars(Cast::string($entry['type'] ?? '') . '/' . (Cast::string($entry['folder'] ?? '') !== '' ? Cast::string($entry['folder']) . '/' : '') . Cast::string($entry['element'] ?? ''), ENT_QUOTES, 'UTF-8'); ?></code></a>
                                     <span class="text-muted">(#<?php echo $legacyId; ?>)</span>
                                     <button type="submit" class="btn btn-sm btn-warning" title="<?php echo htmlspecialchars(Text::_('COM_BREEZINGFORMSNG_ABOUT_AUDIT_EXTENSION_LEGACY_REMOVE_TIP'), ENT_QUOTES, 'UTF-8'); ?>" aria-label="<?php echo htmlspecialchars(Text::_('COM_BREEZINGFORMSNG_ABOUT_AUDIT_EXTENSION_LEGACY_REMOVE'), ENT_QUOTES, 'UTF-8'); ?>" onclick="if (!window.confirm('<?php echo htmlspecialchars(Text::_('COM_BREEZINGFORMSNG_ABOUT_AUDIT_EXTENSION_LEGACY_CONFIRM'), ENT_QUOTES, 'UTF-8'); ?>')) { return false; } document.getElementById('bf-about-task').value='dashboard.removeLegacyExtensions';document.getElementById('bf-legacy-extension').value='<?php echo $legacyId; ?>';"><span class="icon-trash" aria-hidden="true"></span></button>
                                 </li>
@@ -589,7 +590,7 @@ if (($auditReport['generated_at'] ?? '') !== '') {
                                 <tbody>
                                 <?php foreach ($groupIssues as $index => $issue) : ?>
                                     <?php $tableCollationToken = DatabaseRepairService::getTableCollationSelectionToken((array) $issue); ?>
-                                    <tr class="table-warning"><td><input type="checkbox" class="form-check-input" data-bf-select-item="table-collations" name="table_collation_issues[]" value="<?php echo htmlspecialchars($tableCollationToken, ENT_QUOTES, 'UTF-8'); ?>" aria-label="<?php echo htmlspecialchars(Text::sprintf('COM_BREEZINGFORMSNG_ABOUT_AUDIT_DUPLICATE_INDEX_SELECT_ONE', (int) $index + 1), ENT_QUOTES, 'UTF-8'); ?>"></td><td><code><?php echo htmlspecialchars((string) ($issue['table'] ?? ''), ENT_QUOTES, 'UTF-8'); ?></code></td><td><?php echo htmlspecialchars((string) ($issue['collation'] ?? ''), ENT_QUOTES, 'UTF-8'); ?></td><td><?php echo htmlspecialchars((string) ($issue['expected'] ?? ''), ENT_QUOTES, 'UTF-8'); ?></td><td class="text-nowrap"><button type="submit" class="btn btn-sm btn-warning" onclick="document.getElementById('bf-about-task').value='dashboard.repairTableCollations';document.getElementById('bf-table-collation-issue').value='<?php echo $tableCollationToken; ?>';" title="<?php echo htmlspecialchars(Text::_('COM_BREEZINGFORMSNG_ABOUT_AUDIT_TABLE_COLLATION_REPAIR'), ENT_QUOTES, 'UTF-8'); ?>" aria-label="<?php echo htmlspecialchars(Text::_('COM_BREEZINGFORMSNG_ABOUT_AUDIT_TABLE_COLLATION_REPAIR'), ENT_QUOTES, 'UTF-8'); ?>"><span class="fa-solid fa-wrench" aria-hidden="true"></span></button></td></tr>
+                                    <tr class="table-warning"><td><input type="checkbox" class="form-check-input" data-bf-select-item="table-collations" name="table_collation_issues[]" value="<?php echo htmlspecialchars($tableCollationToken, ENT_QUOTES, 'UTF-8'); ?>" aria-label="<?php echo htmlspecialchars(Text::sprintf('COM_BREEZINGFORMSNG_ABOUT_AUDIT_DUPLICATE_INDEX_SELECT_ONE', (int) $index + 1), ENT_QUOTES, 'UTF-8'); ?>"></td><td><code><?php echo htmlspecialchars(Cast::string($issue['table'] ?? ''), ENT_QUOTES, 'UTF-8'); ?></code></td><td><?php echo htmlspecialchars(Cast::string($issue['collation'] ?? ''), ENT_QUOTES, 'UTF-8'); ?></td><td><?php echo htmlspecialchars(Cast::string($issue['expected'] ?? ''), ENT_QUOTES, 'UTF-8'); ?></td><td class="text-nowrap"><button type="submit" class="btn btn-sm btn-warning" onclick="document.getElementById('bf-about-task').value='dashboard.repairTableCollations';document.getElementById('bf-table-collation-issue').value='<?php echo $tableCollationToken; ?>';" title="<?php echo htmlspecialchars(Text::_('COM_BREEZINGFORMSNG_ABOUT_AUDIT_TABLE_COLLATION_REPAIR'), ENT_QUOTES, 'UTF-8'); ?>" aria-label="<?php echo htmlspecialchars(Text::_('COM_BREEZINGFORMSNG_ABOUT_AUDIT_TABLE_COLLATION_REPAIR'), ENT_QUOTES, 'UTF-8'); ?>"><span class="fa-solid fa-wrench" aria-hidden="true"></span></button></td></tr>
                                 <?php endforeach; ?>
                                 </tbody>
                             </table>
@@ -630,7 +631,7 @@ if (($auditReport['generated_at'] ?? '') !== '') {
                                 <tbody>
                                 <?php foreach ($groupIssues as $index => $issue) : ?>
                                     <?php $columnCollationToken = DatabaseRepairService::getColumnCollationSelectionToken((array) $issue); ?>
-                                    <tr class="table-warning"><td><input type="checkbox" class="form-check-input" data-bf-select-item="column-collations" name="column_collation_issues[]" value="<?php echo htmlspecialchars($columnCollationToken, ENT_QUOTES, 'UTF-8'); ?>" aria-label="<?php echo htmlspecialchars(Text::sprintf('COM_BREEZINGFORMSNG_ABOUT_AUDIT_COLUMN_COLLATION_SELECT_ONE', (int) $index + 1), ENT_QUOTES, 'UTF-8'); ?>"></td><td><code><?php echo htmlspecialchars((string) ($issue['table'] ?? ''), ENT_QUOTES, 'UTF-8'); ?></code></td><td><code><?php echo htmlspecialchars((string) ($issue['column'] ?? ''), ENT_QUOTES, 'UTF-8'); ?></code></td><td><?php echo htmlspecialchars((string) ($issue['charset'] ?? ''), ENT_QUOTES, 'UTF-8'); ?></td><td><?php echo htmlspecialchars((string) ($issue['collation'] ?? ''), ENT_QUOTES, 'UTF-8'); ?></td><td><?php echo htmlspecialchars((string) ($issue['expected_charset'] ?? '') . ' / ' . (string) ($issue['expected'] ?? ''), ENT_QUOTES, 'UTF-8'); ?></td><td class="text-nowrap"><button type="submit" class="btn btn-sm btn-warning" onclick="document.getElementById('bf-about-task').value='dashboard.repairColumnCollations';document.getElementById('bf-column-collation-issue').value='<?php echo $columnCollationToken; ?>';" title="<?php echo htmlspecialchars(Text::_('COM_BREEZINGFORMSNG_ABOUT_AUDIT_COLUMN_COLLATION_REPAIR_TIP'), ENT_QUOTES, 'UTF-8'); ?>" aria-label="<?php echo htmlspecialchars(Text::_('COM_BREEZINGFORMSNG_ABOUT_AUDIT_COLUMN_COLLATION_REPAIR'), ENT_QUOTES, 'UTF-8'); ?>"><span class="fa-solid fa-wrench" aria-hidden="true"></span></button></td></tr>
+                                    <tr class="table-warning"><td><input type="checkbox" class="form-check-input" data-bf-select-item="column-collations" name="column_collation_issues[]" value="<?php echo htmlspecialchars($columnCollationToken, ENT_QUOTES, 'UTF-8'); ?>" aria-label="<?php echo htmlspecialchars(Text::sprintf('COM_BREEZINGFORMSNG_ABOUT_AUDIT_COLUMN_COLLATION_SELECT_ONE', (int) $index + 1), ENT_QUOTES, 'UTF-8'); ?>"></td><td><code><?php echo htmlspecialchars(Cast::string($issue['table'] ?? ''), ENT_QUOTES, 'UTF-8'); ?></code></td><td><code><?php echo htmlspecialchars(Cast::string($issue['column'] ?? ''), ENT_QUOTES, 'UTF-8'); ?></code></td><td><?php echo htmlspecialchars(Cast::string($issue['charset'] ?? ''), ENT_QUOTES, 'UTF-8'); ?></td><td><?php echo htmlspecialchars(Cast::string($issue['collation'] ?? ''), ENT_QUOTES, 'UTF-8'); ?></td><td><?php echo htmlspecialchars(Cast::string($issue['expected_charset'] ?? '') . ' / ' . Cast::string($issue['expected'] ?? ''), ENT_QUOTES, 'UTF-8'); ?></td><td class="text-nowrap"><button type="submit" class="btn btn-sm btn-warning" onclick="document.getElementById('bf-about-task').value='dashboard.repairColumnCollations';document.getElementById('bf-column-collation-issue').value='<?php echo $columnCollationToken; ?>';" title="<?php echo htmlspecialchars(Text::_('COM_BREEZINGFORMSNG_ABOUT_AUDIT_COLUMN_COLLATION_REPAIR_TIP'), ENT_QUOTES, 'UTF-8'); ?>" aria-label="<?php echo htmlspecialchars(Text::_('COM_BREEZINGFORMSNG_ABOUT_AUDIT_COLUMN_COLLATION_REPAIR'), ENT_QUOTES, 'UTF-8'); ?>"><span class="fa-solid fa-wrench" aria-hidden="true"></span></button></td></tr>
                                 <?php endforeach; ?>
                                 </tbody>
                             </table>
@@ -651,7 +652,7 @@ if (($auditReport['generated_at'] ?? '') !== '') {
                             ?>
                             <details class="bf-audit-subsection mb-1">
                                 <summary>
-                                    <code><?php echo htmlspecialchars((string) $collationName, ENT_QUOTES, 'UTF-8'); ?></code>: <strong><?php echo (int) $count; ?></strong>
+                                    <code><?php echo htmlspecialchars((string) $collationName, ENT_QUOTES, 'UTF-8'); ?></code>: <strong><?php echo Cast::int($count); ?></strong>
                                     <?php if ($mixedIsTarget) : ?>
                                         <span class="badge bg-success ms-1"><?php echo Text::_('COM_BREEZINGFORMSNG_ABOUT_AUDIT_TARGET_COLLATION'); ?></span>
                                     <?php endif; ?>
@@ -678,17 +679,17 @@ if (($auditReport['generated_at'] ?? '') !== '') {
                                         </thead>
                                         <tbody>
                                             <?php foreach ($mixedTables as $mixedTable) : ?>
-                                                <?php $mixedIssue = $auditCollationIssueByTable[(string) ($mixedTable['table'] ?? '')] ?? null; ?>
+                                                <?php $mixedIssue = $auditCollationIssueByTable[Cast::string($mixedTable['table'] ?? '')] ?? null; ?>
                                                 <tr>
                                                     <?php if (!$mixedIsTarget) : ?>
                                                         <td>
                                                             <?php if ($mixedIssue !== null) : ?>
-                                                                <input type="checkbox" class="form-check-input" data-bf-select-item="<?php echo $mixedGroup; ?>" name="table_collation_issues[]" value="<?php echo htmlspecialchars(DatabaseRepairService::getTableCollationSelectionToken((array) $mixedIssue), ENT_QUOTES, 'UTF-8'); ?>" aria-label="<?php echo htmlspecialchars((string) ($mixedTable['table'] ?? ''), ENT_QUOTES, 'UTF-8'); ?>">
+                                                                <input type="checkbox" class="form-check-input" data-bf-select-item="<?php echo $mixedGroup; ?>" name="table_collation_issues[]" value="<?php echo htmlspecialchars(DatabaseRepairService::getTableCollationSelectionToken((array) $mixedIssue), ENT_QUOTES, 'UTF-8'); ?>" aria-label="<?php echo htmlspecialchars(Cast::string($mixedTable['table'] ?? ''), ENT_QUOTES, 'UTF-8'); ?>">
                                                             <?php endif; ?>
                                                         </td>
                                                     <?php endif; ?>
-                                                    <td><code><?php echo htmlspecialchars((string) ($mixedTable['table'] ?? ''), ENT_QUOTES, 'UTF-8'); ?></code></td>
-                                                    <td><?php echo (int) ($mixedTable['rows'] ?? 0); ?></td>
+                                                    <td><code><?php echo htmlspecialchars(Cast::string($mixedTable['table'] ?? ''), ENT_QUOTES, 'UTF-8'); ?></code></td>
+                                                    <td><?php echo Cast::int($mixedTable['rows'] ?? 0); ?></td>
                                                 </tr>
                                             <?php endforeach; ?>
                                         </tbody>
@@ -733,13 +734,13 @@ if (($auditReport['generated_at'] ?? '') !== '') {
                                         value="<?php echo htmlspecialchars($duplicateIndexToken, ENT_QUOTES, 'UTF-8'); ?>"
                                         aria-label="<?php echo htmlspecialchars(Text::sprintf('COM_BREEZINGFORMSNG_ABOUT_AUDIT_DUPLICATE_INDEX_SELECT_ONE', (int) $index + 1), ENT_QUOTES, 'UTF-8'); ?>"
                                     >
-                                    <code><?php echo htmlspecialchars((string) ($issue['table'] ?? ''), ENT_QUOTES, 'UTF-8'); ?></code>:
+                                    <code><?php echo htmlspecialchars(Cast::string($issue['table'] ?? ''), ENT_QUOTES, 'UTF-8'); ?></code>:
                                     <?php echo htmlspecialchars(implode(', ', $auditStringList($issue['indexes'] ?? array())), ENT_QUOTES, 'UTF-8'); ?>
                                     <?php if (($issue['keep'] ?? '') !== '' && $auditStringList($issue['drop'] ?? array()) !== array()) : ?>
                                         &mdash;
                                         <?php echo Text::sprintf(
                                             'COM_BREEZINGFORMSNG_ABOUT_AUDIT_DUPLICATE_INDEX_HINT',
-                                            htmlspecialchars((string) $issue['keep'], ENT_QUOTES, 'UTF-8'),
+                                            htmlspecialchars(Cast::string($issue['keep']), ENT_QUOTES, 'UTF-8'),
                                             htmlspecialchars(implode(', ', (array) $issue['drop']), ENT_QUOTES, 'UTF-8')
                                         ); ?>
                                     <?php endif; ?>
@@ -763,15 +764,15 @@ if (($auditReport['generated_at'] ?? '') !== '') {
                         <?php foreach ($auditOrphanChecks as $check) : ?>
                             <?php
                             $orphanGroups = $auditEntryList($check['groups'] ?? array());
-                            $orphanParent = strtoupper((string) ($check['parent'] ?? ''));
-                            $orphanHidden = (int) ($check['parents'] ?? 0) - count($orphanGroups);
+                            $orphanParent = strtoupper(Cast::string($check['parent'] ?? ''));
+                            $orphanHidden = Cast::int($check['parents'] ?? 0) - count($orphanGroups);
                             $orphanHasLabel = array_filter(array_column($orphanGroups, 'label')) !== array();
                             $orphanValues = ($check['id'] ?? '') === 'subrecords_without_element';
                             // Values of a record that no longer exists: nothing can show them, they can be deleted.
                             $orphanRecordValues = ($check['id'] ?? '') === 'subrecords_without_record';
                             // Records and elements of a deleted form: one trash button per form, and a selection to delete several.
                             $orphanSelectable = in_array(
-                                (string) ($check['id'] ?? ''),
+                                Cast::string($check['id'] ?? ''),
                                 array('records_without_form', 'elements_without_form', 'subrecords_without_element', 'subrecords_without_record'),
                                 true
                             );
@@ -781,23 +782,23 @@ if (($auditReport['generated_at'] ?? '') !== '') {
                                 'records_without_form' => 'dashboard.trashOrphanRecords',
                                 'subrecords_without_element' => 'dashboard.deleteOrphanValues',
                                 'subrecords_without_record' => 'dashboard.deleteOrphanSubrecords',
-                            )[(string) ($check['id'] ?? '')] ?? 'dashboard.deleteOrphanElements';
+                            )[Cast::string($check['id'] ?? '')] ?? 'dashboard.deleteOrphanElements';
                             // Records go to the trash of the records; elements are deleted.
                             $orphanActionKey = ($check['id'] ?? '') === 'records_without_form' ? 'TRASH' : 'DELETE';
                             $orphanDeleteKey = array(
                                 'records_without_form' => 'RECORDS',
                                 'subrecords_without_element' => 'VALUES',
                                 'subrecords_without_record' => 'RECORD_VALUES',
-                            )[(string) ($check['id'] ?? '')] ?? 'ELEMENTS';
+                            )[Cast::string($check['id'] ?? '')] ?? 'ELEMENTS';
                             $orphanHasForm = array_filter(array_column($orphanGroups, 'form_id')) !== array();
                             $orphanHasPeriod = array_filter(array_column($orphanGroups, 'first')) !== array();
                             // Records of a deleted form: link to the records list filtered on it, all states.
                             $orphanRecordsLink = ($check['id'] ?? '') === 'records_without_form';
                             ?>
-                            <details class="bf-audit-orphans mb-1" data-bf-orphan-check="<?php echo htmlspecialchars((string) ($check['id'] ?? ''), ENT_QUOTES, 'UTF-8'); ?>">
-                                <summary><?php echo Text::_('COM_BREEZINGFORMSNG_ABOUT_AUDIT_' . strtoupper((string) ($check['id'] ?? ''))); ?>: <strong class="bf-orphan-count"><?php echo (int) ($check['count'] ?? 0); ?></strong></summary>
+                            <details class="bf-audit-orphans mb-1" data-bf-orphan-check="<?php echo htmlspecialchars(Cast::string($check['id'] ?? ''), ENT_QUOTES, 'UTF-8'); ?>">
+                                <summary><?php echo Text::_('COM_BREEZINGFORMSNG_ABOUT_AUDIT_' . strtoupper(Cast::string($check['id'] ?? ''))); ?>: <strong class="bf-orphan-count"><?php echo Cast::int($check['count'] ?? 0); ?></strong></summary>
                                 <div class="bf-audit-orphan-actions d-flex flex-wrap gap-2 align-items-center mt-2 mb-2">
-                                    <?php if ($orphanValues && (int) ($check['reassignable'] ?? 0) > 0) : ?>
+                                    <?php if ($orphanValues && Cast::int($check['reassignable'] ?? 0) > 0) : ?>
                                         <button
                                             id="bf-audit-reassign-all-orphan-values"
                                             type="button"
@@ -806,10 +807,10 @@ if (($auditReport['generated_at'] ?? '') !== '') {
                                             <?php echo $this->canDeleteOrphans ? '' : ' disabled'; ?>
                                             data-bf-orphan-element="0"
                                             data-bf-orphan-all="1"
-                                            data-bf-confirm="<?php echo htmlspecialchars(Text::plural('COM_BREEZINGFORMSNG_ABOUT_AUDIT_ORPHAN_VALUES_REASSIGN_ALL_CONFIRM', (int) ($check['reassignable'] ?? 0)), ENT_QUOTES, 'UTF-8'); ?>"
+                                            data-bf-confirm="<?php echo htmlspecialchars(Text::plural('COM_BREEZINGFORMSNG_ABOUT_AUDIT_ORPHAN_VALUES_REASSIGN_ALL_CONFIRM', Cast::int($check['reassignable'] ?? 0)), ENT_QUOTES, 'UTF-8'); ?>"
                                         ><span class="icon-shuffle" aria-hidden="true"></span> <?php echo Text::_('COM_BREEZINGFORMSNG_ABOUT_AUDIT_ORPHAN_VALUES_REASSIGN_ALL'); ?></button>
                                     <?php endif; ?>
-                                    <?php if ($orphanValues && (int) ($check['deletable'] ?? 0) === (int) ($check['count'] ?? 0)) : ?>
+                                    <?php if ($orphanValues && Cast::int($check['deletable'] ?? 0) === Cast::int($check['count'] ?? 0)) : ?>
                                         <button
                                             id="bf-audit-delete-all-orphan-values"
                                             type="button"
@@ -818,7 +819,7 @@ if (($auditReport['generated_at'] ?? '') !== '') {
                                             <?php echo $this->canDeleteOrphans ? '' : ' disabled'; ?>
                                             data-bf-orphan-element="0"
                                             data-bf-orphan-all="1"
-                                            data-bf-confirm="<?php echo htmlspecialchars(Text::plural('COM_BREEZINGFORMSNG_ABOUT_AUDIT_ORPHAN_VALUES_DELETE_ALL_CONFIRM', (int) ($check['count'] ?? 0)), ENT_QUOTES, 'UTF-8'); ?>"
+                                            data-bf-confirm="<?php echo htmlspecialchars(Text::plural('COM_BREEZINGFORMSNG_ABOUT_AUDIT_ORPHAN_VALUES_DELETE_ALL_CONFIRM', Cast::int($check['count'] ?? 0)), ENT_QUOTES, 'UTF-8'); ?>"
                                         ><span class="icon-trash" aria-hidden="true"></span> <?php echo Text::_('COM_BREEZINGFORMSNG_ABOUT_AUDIT_ORPHAN_VALUES_DELETE_ALL'); ?></button>
                                     <?php endif; ?>
                                     <?php if ($orphanSelectable) : ?>
@@ -834,7 +835,7 @@ if (($auditReport['generated_at'] ?? '') !== '') {
                                             disabled
                                         ><span class="icon-trash" aria-hidden="true"></span> <?php echo Text::_('COM_BREEZINGFORMSNG_ABOUT_AUDIT_ORPHAN_SELECTED_DELETE'); ?> <span data-bf-orphan-selected-count></span></button>
                                     <?php endif; ?>
-                                    <?php if ($orphanRecordValues && (int) ($check['count'] ?? 0) > 0) : ?>
+                                    <?php if ($orphanRecordValues && Cast::int($check['count'] ?? 0) > 0) : ?>
                                         <button
                                             id="bf-audit-delete-all-orphan-record-values"
                                             type="button"
@@ -843,7 +844,7 @@ if (($auditReport['generated_at'] ?? '') !== '') {
                                             <?php echo $this->canDeleteOrphans ? '' : ' disabled'; ?>
                                             data-bf-orphan-element="0"
                                             data-bf-orphan-all="1"
-                                            data-bf-confirm="<?php echo htmlspecialchars(Text::plural('COM_BREEZINGFORMSNG_ABOUT_AUDIT_ORPHAN_RECORD_VALUES_DELETE_ALL_CONFIRM', (int) ($check['count'] ?? 0)), ENT_QUOTES, 'UTF-8'); ?>"
+                                            data-bf-confirm="<?php echo htmlspecialchars(Text::plural('COM_BREEZINGFORMSNG_ABOUT_AUDIT_ORPHAN_RECORD_VALUES_DELETE_ALL_CONFIRM', Cast::int($check['count'] ?? 0)), ENT_QUOTES, 'UTF-8'); ?>"
                                         ><span class="icon-trash" aria-hidden="true"></span> <?php echo Text::_('COM_BREEZINGFORMSNG_ABOUT_AUDIT_ORPHAN_VALUES_DELETE'); ?></button>
                                     <?php endif; ?>
                                     <?php if (($check['id'] ?? '') === 'elements_without_form') : ?>
@@ -854,7 +855,7 @@ if (($auditReport['generated_at'] ?? '') !== '') {
                                             data-bf-orphan-task="dashboard.deleteOrphanElements"
                                             <?php echo $this->canDeleteOrphans ? '' : ' disabled'; ?>
                                             data-bf-orphan-all="1"
-                                            data-bf-confirm="<?php echo htmlspecialchars(Text::plural('COM_BREEZINGFORMSNG_ABOUT_AUDIT_ORPHAN_ELEMENTS_DELETE_CONFIRM', (int) ($check['count'] ?? 0)), ENT_QUOTES, 'UTF-8'); ?>"
+                                            data-bf-confirm="<?php echo htmlspecialchars(Text::plural('COM_BREEZINGFORMSNG_ABOUT_AUDIT_ORPHAN_ELEMENTS_DELETE_CONFIRM', Cast::int($check['count'] ?? 0)), ENT_QUOTES, 'UTF-8'); ?>"
                                         ><span class="icon-trash" aria-hidden="true"></span> <?php echo Text::_('COM_BREEZINGFORMSNG_ABOUT_AUDIT_ORPHAN_ELEMENTS_DELETE'); ?></button>
                                     <?php endif; ?>
                                 </div>
@@ -898,16 +899,16 @@ if (($auditReport['generated_at'] ?? '') !== '') {
                                                     <?php if ($orphanSelectable) : ?>
                                                         <td>
                                                             <input type="checkbox" class="form-check-input" data-bf-orphan-select
-                                                                value="<?php echo (int) ($orphanGroup['parent_id'] ?? 0); ?>"
-                                                                data-bf-count="<?php echo (int) ($orphanGroup['count'] ?? 0); ?>"
-                                                                aria-label="<?php echo htmlspecialchars(Text::sprintf('COM_BREEZINGFORMSNG_ABOUT_AUDIT_ORPHAN_SELECT_ONE', '#' . (int) ($orphanGroup['parent_id'] ?? 0)), ENT_QUOTES, 'UTF-8'); ?>"
+                                                                value="<?php echo Cast::int($orphanGroup['parent_id'] ?? 0); ?>"
+                                                                data-bf-count="<?php echo Cast::int($orphanGroup['count'] ?? 0); ?>"
+                                                                aria-label="<?php echo htmlspecialchars(Text::sprintf('COM_BREEZINGFORMSNG_ABOUT_AUDIT_ORPHAN_SELECT_ONE', '#' . Cast::int($orphanGroup['parent_id'] ?? 0)), ENT_QUOTES, 'UTF-8'); ?>"
                                                                 <?php echo $this->canDeleteOrphans
-                                                                    && (!$orphanValues || (int) ($orphanGroup['parent_id'] ?? 0) > 0)
-                                                                    && (!$orphanRecordValues || (int) ($orphanGroup['parent_id'] ?? 0) > 0) ? '' : ' disabled'; ?>>
+                                                                    && (!$orphanValues || Cast::int($orphanGroup['parent_id'] ?? 0) > 0)
+                                                                    && (!$orphanRecordValues || Cast::int($orphanGroup['parent_id'] ?? 0) > 0) ? '' : ' disabled'; ?>>
                                                         </td>
                                                     <?php endif; ?>
-                                                    <?php $orphanLabel = htmlspecialchars((string) ($orphanGroup['label'] ?? ''), ENT_QUOTES, 'UTF-8'); ?>
-                                                    <?php $orphanId = '#' . (int) ($orphanGroup['parent_id'] ?? 0); ?>
+                                                    <?php $orphanLabel = htmlspecialchars(Cast::string($orphanGroup['label'] ?? ''), ENT_QUOTES, 'UTF-8'); ?>
+                                                    <?php $orphanId = '#' . Cast::int($orphanGroup['parent_id'] ?? 0); ?>
                                                     <?php if ($orphanValues) : ?>
                                                         <td>
                                                             <?php echo $orphanLabel !== '' ? '<div>' . $orphanLabel . '</div>' : ''; ?>
@@ -920,27 +921,27 @@ if (($auditReport['generated_at'] ?? '') !== '') {
                                                         <?php endif; ?>
                                                     <?php endif; ?>
                                                     <?php if ($orphanHasForm) : ?>
-                                                        <?php $orphanFormId = (int) ($orphanGroup['form_id'] ?? 0); ?>
+                                                        <?php $orphanFormId = Cast::int($orphanGroup['form_id'] ?? 0); ?>
                                                         <td>
                                                             <?php if ($orphanFormId > 0) : ?>
                                                                 <?php if ($orphanValues) : ?>
                                                                     <a href="<?php echo Route::_('index.php?option=com_breezingformsng&task=quickmode.display&form=' . $orphanFormId); ?>" target="_blank" rel="noopener"
-                                                                        title="<?php echo htmlspecialchars(Text::_('COM_BREEZINGFORMSNG_FORMS_OPEN_EDITOR'), ENT_QUOTES, 'UTF-8'); ?>"><?php echo htmlspecialchars(trim((string) ($orphanGroup['form_title'] ?? '')) !== '' ? trim((string) $orphanGroup['form_title']) : '#' . $orphanFormId, ENT_QUOTES, 'UTF-8'); ?></a>
+                                                                        title="<?php echo htmlspecialchars(Text::_('COM_BREEZINGFORMSNG_FORMS_OPEN_EDITOR'), ENT_QUOTES, 'UTF-8'); ?>"><?php echo htmlspecialchars(trim(Cast::string($orphanGroup['form_title'] ?? '')) !== '' ? trim(Cast::string($orphanGroup['form_title'])) : '#' . $orphanFormId, ENT_QUOTES, 'UTF-8'); ?></a>
                                                                 <?php else : ?>
-                                                                    <?php echo $orphanLink(true, array('parent_id' => $orphanFormId), htmlspecialchars(trim((string) ($orphanGroup['form_title'] ?? '') . ' #' . $orphanFormId), ENT_QUOTES, 'UTF-8')); ?>
+                                                                    <?php echo $orphanLink(true, array('parent_id' => $orphanFormId), htmlspecialchars(trim(Cast::string($orphanGroup['form_title'] ?? '') . ' #' . $orphanFormId), ENT_QUOTES, 'UTF-8')); ?>
                                                                 <?php endif; ?>
-                                                                <?php if ((int) ($orphanGroup['forms'] ?? 1) > 1) : ?>
-                                                                    <span class="text-muted">+<?php echo (int) $orphanGroup['forms'] - 1; ?></span>
+                                                                <?php if (Cast::int($orphanGroup['forms'] ?? 1) > 1) : ?>
+                                                                    <span class="text-muted">+<?php echo Cast::int($orphanGroup['forms']) - 1; ?></span>
                                                                 <?php endif; ?>
                                                             <?php endif; ?>
                                                         </td>
                                                     <?php endif; ?>
                                                     <td class="<?php echo $orphanValues ? 'text-center' : 'text-end'; ?>">
-                                                        <?php if ($orphanValues && (int) ($orphanGroup['parent_id'] ?? 0) > 0) : ?>
-                                                            <a href="<?php echo Route::_('index.php?option=com_breezingformsng&view=records&filter[orphan_element]=' . (int) $orphanGroup['parent_id'] . '&filter[state]=*'); ?>" target="_blank" rel="noopener"
-                                                                title="<?php echo htmlspecialchars(Text::_('COM_BREEZINGFORMSNG_ABOUT_AUDIT_ORPHAN_SHOW_RECORDS'), ENT_QUOTES, 'UTF-8'); ?>"><?php echo (int) ($orphanGroup['records'] ?? 0); ?></a>
+                                                        <?php if ($orphanValues && Cast::int($orphanGroup['parent_id'] ?? 0) > 0) : ?>
+                                                            <a href="<?php echo Route::_('index.php?option=com_breezingformsng&view=records&filter[orphan_element]=' . Cast::int($orphanGroup['parent_id']) . '&filter[state]=*'); ?>" target="_blank" rel="noopener"
+                                                                title="<?php echo htmlspecialchars(Text::_('COM_BREEZINGFORMSNG_ABOUT_AUDIT_ORPHAN_SHOW_RECORDS'), ENT_QUOTES, 'UTF-8'); ?>"><?php echo Cast::int($orphanGroup['records'] ?? 0); ?></a>
                                                         <?php else : ?>
-                                                            <?php echo (int) ($orphanGroup['count'] ?? 0); ?>
+                                                            <?php echo Cast::int($orphanGroup['count'] ?? 0); ?>
                                                         <?php endif; ?>
                                                     </td>
                                                     <?php if ($orphanValues) : ?>
@@ -950,12 +951,12 @@ if (($auditReport['generated_at'] ?? '') !== '') {
                                                                 <span class="text-muted"><span class="fa-solid fa-arrow-right-long me-1" aria-hidden="true"></span><?php echo Text::_('COM_BREEZINGFORMSNG_ABOUT_AUDIT_ORPHAN_TARGET_NONE'); ?></span>
                                                             <?php else : ?>
                                                                 <?php
-                                                                $orphanSelectId = 'bf-orphan-target-' . (int) ($orphanGroup['parent_id'] ?? 0);
-                                                                $orphanPreselected = (int) ($orphanGroup['target_id'] ?? 0);
+                                                                $orphanSelectId = 'bf-orphan-target-' . Cast::int($orphanGroup['parent_id'] ?? 0);
+                                                                $orphanPreselected = Cast::int($orphanGroup['target_id'] ?? 0);
                                                                 $orphanOptions = array();
                                                                 foreach ($orphanCandidates as $candidate) {
-                                                                    $orphanOptions[(int) $candidate['form']]['title'] = (string) $candidate['form_title'];
-                                                                    $orphanOptions[(int) $candidate['form']]['items'][] = $candidate;
+                                                                    $orphanOptions[Cast::int($candidate['form'])]['title'] = Cast::string($candidate['form_title']);
+                                                                    $orphanOptions[Cast::int($candidate['form'])]['items'][] = $candidate;
                                                                 }
                                                                 ?>
                                                                 <div class="input-group input-group-sm">
@@ -964,7 +965,7 @@ if (($auditReport['generated_at'] ?? '') !== '') {
                                                                         <?php foreach ($orphanOptions as $optionForm => $optionGroup) : ?>
                                                                             <optgroup label="<?php echo htmlspecialchars(trim($optionGroup['title'] . ' #' . $optionForm), ENT_QUOTES, 'UTF-8'); ?>">
                                                                                 <?php foreach ($optionGroup['items'] as $candidate) : ?>
-                                                                                    <option value="<?php echo (int) $candidate['id']; ?>"<?php echo (int) $candidate['id'] === $orphanPreselected ? ' selected' : ''; ?>><?php echo htmlspecialchars(trim((string) $candidate['name'] . ' ' . ((string) $candidate['title'] !== '' ? '(' . $candidate['title'] . ')' : '') . ' #' . (int) $candidate['id']), ENT_QUOTES, 'UTF-8'); ?></option>
+                                                                                    <option value="<?php echo Cast::int($candidate['id']); ?>"<?php echo Cast::int($candidate['id']) === $orphanPreselected ? ' selected' : ''; ?>><?php echo htmlspecialchars(trim(Cast::string($candidate['name']) . ' ' . (Cast::string(Cast::string($candidate['title']) !== '' ? '(' . Cast::string($candidate['title']) . ')' : '')) . ' #' . Cast::int($candidate['id'])), ENT_QUOTES, 'UTF-8'); ?></option>
                                                                                 <?php endforeach; ?>
                                                                             </optgroup>
                                                                         <?php endforeach; ?>
@@ -976,23 +977,23 @@ if (($auditReport['generated_at'] ?? '') !== '') {
                                                                         data-bf-orphan-preview
                                                                         data-bf-orphan-target-select="<?php echo $orphanSelectId; ?>"
                                                                         <?php echo $this->canDeleteOrphans ? '' : ' disabled'; ?>
-                                                                        data-bf-orphan-element="<?php echo (int) ($orphanGroup['parent_id'] ?? 0); ?>"
+                                                                        data-bf-orphan-element="<?php echo Cast::int($orphanGroup['parent_id'] ?? 0); ?>"
                                                                     ><span class="icon-shuffle" aria-hidden="true"></span><span class="visually-hidden"><?php echo Text::_('COM_BREEZINGFORMSNG_ABOUT_AUDIT_ORPHAN_VALUES_REASSIGN'); ?></span></button>
                                                                 </div>
                                                             <?php endif; ?>
                                                         </td>
                                                         <td>
-                                                            <?php if ((int) ($orphanGroup['deletable'] ?? 0) === (int) ($orphanGroup['count'] ?? 0)) : ?>
+                                                            <?php if (Cast::int($orphanGroup['deletable'] ?? 0) === Cast::int($orphanGroup['count'] ?? 0)) : ?>
                                                             <button
                                                                 type="button"
                                                                 class="btn btn-sm btn-outline-danger"
                                                                 title="<?php echo htmlspecialchars(Text::_('COM_BREEZINGFORMSNG_ABOUT_AUDIT_ORPHAN_VALUES_DELETE'), ENT_QUOTES, 'UTF-8'); ?>"
                                                                 data-bf-orphan-task="dashboard.deleteOrphanValues"
                                                                 <?php echo $this->canDeleteOrphans ? '' : ' disabled'; ?>
-                                                                data-bf-orphan-element="<?php echo (int) ($orphanGroup['parent_id'] ?? 0); ?>"
-                                                                data-bf-confirm="<?php echo htmlspecialchars(Text::plural('COM_BREEZINGFORMSNG_ABOUT_AUDIT_ORPHAN_VALUES_DELETE_CONFIRM', (int) ($orphanGroup['count'] ?? 0)), ENT_QUOTES, 'UTF-8'); ?>"
+                                                                data-bf-orphan-element="<?php echo Cast::int($orphanGroup['parent_id'] ?? 0); ?>"
+                                                                data-bf-confirm="<?php echo htmlspecialchars(Text::plural('COM_BREEZINGFORMSNG_ABOUT_AUDIT_ORPHAN_VALUES_DELETE_CONFIRM', Cast::int($orphanGroup['count'] ?? 0)), ENT_QUOTES, 'UTF-8'); ?>"
                                                             ><span class="icon-trash" aria-hidden="true"></span><span class="visually-hidden"><?php echo Text::_('COM_BREEZINGFORMSNG_ABOUT_AUDIT_ORPHAN_VALUES_DELETE'); ?></span></button>
-                                                            <?php elseif ((int) ($orphanGroup['parent_id'] ?? 0) > 0) : ?>
+                                                            <?php elseif (Cast::int($orphanGroup['parent_id'] ?? 0) > 0) : ?>
                                                             <button
                                                                 type="button"
                                                                 class="btn btn-sm btn-danger"
@@ -1000,8 +1001,8 @@ if (($auditReport['generated_at'] ?? '') !== '') {
                                                                 data-bf-orphan-task="dashboard.deleteOrphanValuesWithRecords"
                                                                 data-bf-orphan-acknowledge="1"
                                                                 <?php echo $this->canDeleteOrphans ? '' : ' disabled'; ?>
-                                                                data-bf-orphan-element="<?php echo (int) $orphanGroup['parent_id']; ?>"
-                                                                data-bf-confirm="<?php echo htmlspecialchars(Text::plural('COM_BREEZINGFORMSNG_ABOUT_AUDIT_ORPHAN_VALUES_DELETE_LIVE_CONFIRM', (int) ($orphanGroup['count'] ?? 0)), ENT_QUOTES, 'UTF-8'); ?>"
+                                                                data-bf-orphan-element="<?php echo Cast::int($orphanGroup['parent_id']); ?>"
+                                                                data-bf-confirm="<?php echo htmlspecialchars(Text::plural('COM_BREEZINGFORMSNG_ABOUT_AUDIT_ORPHAN_VALUES_DELETE_LIVE_CONFIRM', Cast::int($orphanGroup['count'] ?? 0)), ENT_QUOTES, 'UTF-8'); ?>"
                                                             ><span class="icon-trash" aria-hidden="true"></span><span class="visually-hidden"><?php echo Text::_('COM_BREEZINGFORMSNG_ABOUT_AUDIT_ORPHAN_VALUES_DELETE_LIVE'); ?></span></button>
                                                             <?php endif; ?>
                                                         </td>
@@ -1014,8 +1015,8 @@ if (($auditReport['generated_at'] ?? '') !== '') {
                                                                 title="<?php echo htmlspecialchars(Text::_('COM_BREEZINGFORMSNG_ABOUT_AUDIT_ORPHAN_' . $orphanDeleteKey . '_' . $orphanActionKey), ENT_QUOTES, 'UTF-8'); ?>"
                                                                 data-bf-orphan-task="<?php echo $orphanDeleteTask; ?>"
                                                                 <?php echo $this->canDeleteOrphans ? '' : ' disabled'; ?>
-                                                                data-bf-orphan-element="<?php echo (int) ($orphanGroup['parent_id'] ?? 0); ?>"
-                                                                data-bf-confirm="<?php echo htmlspecialchars(Text::plural('COM_BREEZINGFORMSNG_ABOUT_AUDIT_ORPHAN_' . $orphanDeleteKey . '_' . $orphanActionKey . '_CONFIRM', (int) ($orphanGroup['count'] ?? 0)), ENT_QUOTES, 'UTF-8'); ?>"
+                                                                data-bf-orphan-element="<?php echo Cast::int($orphanGroup['parent_id'] ?? 0); ?>"
+                                                                data-bf-confirm="<?php echo htmlspecialchars(Text::plural('COM_BREEZINGFORMSNG_ABOUT_AUDIT_ORPHAN_' . $orphanDeleteKey . '_' . $orphanActionKey . '_CONFIRM', Cast::int($orphanGroup['count'] ?? 0)), ENT_QUOTES, 'UTF-8'); ?>"
                                                             ><span class="icon-trash" aria-hidden="true"></span><span class="visually-hidden"><?php echo Text::_('COM_BREEZINGFORMSNG_ABOUT_AUDIT_ORPHAN_' . $orphanDeleteKey . '_' . $orphanActionKey); ?></span></button>
                                                         </td>
                                                     <?php endif; ?>
@@ -1027,13 +1028,13 @@ if (($auditReport['generated_at'] ?? '') !== '') {
                                                                 title="<?php echo htmlspecialchars(Text::_('COM_BREEZINGFORMSNG_ABOUT_AUDIT_ORPHAN_VALUES_DELETE'), ENT_QUOTES, 'UTF-8'); ?>"
                                                                 data-bf-orphan-task="dashboard.deleteOrphanSubrecords"
                                                                 <?php echo $this->canDeleteOrphans ? '' : ' disabled'; ?>
-                                                                data-bf-orphan-element="<?php echo (int) ($orphanGroup['parent_id'] ?? 0); ?>"
-                                                                data-bf-confirm="<?php echo htmlspecialchars(Text::plural('COM_BREEZINGFORMSNG_ABOUT_AUDIT_ORPHAN_RECORD_VALUES_DELETE_CONFIRM', (int) ($orphanGroup['count'] ?? 0)), ENT_QUOTES, 'UTF-8'); ?>"
+                                                                data-bf-orphan-element="<?php echo Cast::int($orphanGroup['parent_id'] ?? 0); ?>"
+                                                                data-bf-confirm="<?php echo htmlspecialchars(Text::plural('COM_BREEZINGFORMSNG_ABOUT_AUDIT_ORPHAN_RECORD_VALUES_DELETE_CONFIRM', Cast::int($orphanGroup['count'] ?? 0)), ENT_QUOTES, 'UTF-8'); ?>"
                                                             ><span class="icon-trash" aria-hidden="true"></span><span class="visually-hidden"><?php echo Text::_('COM_BREEZINGFORMSNG_ABOUT_AUDIT_ORPHAN_VALUES_DELETE'); ?></span></button>
                                                         </td>
                                                     <?php endif; ?>
                                                     <?php if ($orphanHasPeriod) : ?>
-                                                        <td class="text-nowrap"><?php echo htmlspecialchars(substr((string) ($orphanGroup['first'] ?? ''), 0, 10) . ' → ' . substr((string) ($orphanGroup['last'] ?? ''), 0, 10), ENT_QUOTES, 'UTF-8'); ?></td>
+                                                        <td class="text-nowrap"><?php echo htmlspecialchars(substr(Cast::string($orphanGroup['first'] ?? ''), 0, 10) . ' → ' . substr(Cast::string($orphanGroup['last'] ?? ''), 0, 10), ENT_QUOTES, 'UTF-8'); ?></td>
                                                     <?php endif; ?>
                                                 </tr>
                                             <?php endforeach; ?>
@@ -1065,7 +1066,7 @@ if (($auditReport['generated_at'] ?? '') !== '') {
     <input type="hidden" name="column_collation_issue" id="bf-column-collation-issue" value="" />
     <input type="hidden" name="table_collation_issue" id="bf-table-collation-issue" value="" />
     <input type="hidden" name="legacy_extension" id="bf-legacy-extension" value="" />
-    <?php echo HTMLHelper::_('form.token'); ?>
+    <?php echo Cast::string(HTMLHelper::_('form.token')); ?>
 </form>
 
 <dialog id="bf-orphan-reassign-dialog" class="bf-orphan-reassign" aria-labelledby="bf-orphan-reassign-title"

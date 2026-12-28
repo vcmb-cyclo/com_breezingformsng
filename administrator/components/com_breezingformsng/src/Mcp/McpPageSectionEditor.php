@@ -11,6 +11,7 @@ namespace Vcmb\Component\BreezingformsNG\Administrator\Mcp;
 \defined('_JEXEC') or die;
 
 use Joomla\CMS\Language\Text;
+use Vcmb\Component\BreezingformsNG\Administrator\Helper\Cast;
 
 /**
  * The page and section changes of a manage-fields call, made on the pages of the tree being saved.
@@ -102,7 +103,7 @@ final class McpPageSectionEditor
                 $nodeSection = $node['section'] ?? null;
                 if (
                     is_string($nodeSection) && isset($sectionNodes[$nodeSection])
-                    && mb_strtolower((string) $sectionNodes[$nodeSection]['properties']['title']) === mb_strtolower(trim($sectionUpdate['title']))
+                    && mb_strtolower(Cast::string($sectionNodes[$nodeSection]['properties']['title'])) === mb_strtolower(trim(Cast::string($sectionUpdate['title'])))
                 ) {
                     $sectionId = $nodeSection;
                     break;
@@ -122,7 +123,7 @@ final class McpPageSectionEditor
             if (array_key_exists('description', $sectionUpdate)) {
                 $sectionNodes[$sectionId]['properties']['description'] = $this->input->normalizeSectionDescription($sectionUpdate['description']);
             }
-            $sectionsUpdated[] = (string) $sectionNodes[$sectionId]['properties']['title'];
+            $sectionsUpdated[] = Cast::string($sectionNodes[$sectionId]['properties']['title']);
         }
 
         return $sectionsUpdated;

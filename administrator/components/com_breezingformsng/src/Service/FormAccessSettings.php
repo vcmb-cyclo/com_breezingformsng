@@ -13,6 +13,7 @@ use Joomla\CMS\Language\Text;
 use Joomla\Database\DatabaseInterface;
 use Joomla\Database\ParameterType;
 use Vcmb\Component\BreezingformsNG\Site\Service\Security\FormAccess;
+use Vcmb\Component\BreezingformsNG\Administrator\Helper\Cast;
 
 final class FormAccessSettings
 {
@@ -27,7 +28,7 @@ final class FormAccessSettings
         $rules = json_decode((string) ($item->acl_rules ?? '{}'), true, 512, JSON_THROW_ON_ERROR);
         $path = (new FormAccess($this->db))->categories((int) ($item->catid ?? 0));
         $form->bind([
-            'category_asset_id' => (int) ($path[array_key_last($path)]['asset_id'] ?? 0),
+            'category_asset_id' => Cast::int($path[array_key_last($path)]['asset_id'] ?? 0),
             'bf_mode' => $item->bf_mode ?? 'inherit',
             'access' => (int) ($item->access ?? 0),
             'rules' => is_array($rules) ? $rules : [],

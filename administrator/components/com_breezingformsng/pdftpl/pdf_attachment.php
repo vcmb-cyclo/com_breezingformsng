@@ -19,6 +19,7 @@ if (
 }
 
 use Joomla\CMS\Language\Text;
+use Vcmb\Component\BreezingformsNG\Administrator\Helper\Cast;
 // IMPORTANT!
 // Supported Tags: h1, h2, h3, h4, h5, h6, b, u, i, a, img, p, br, strong, em, font, blockquote, li, ul, ol, hr, td, th, tr, table, sup, sub, small
 ?>
@@ -79,10 +80,10 @@ use Joomla\CMS\Language\Text;
 			?>
 			<tr>
 				<td>
-					<strong><?php echo wordwrap(htmlentities($data[_FF_DATA_TITLE], ENT_QUOTES, 'UTF-8'), 40, '<br />', true); ?>:</strong>
+					<strong><?php echo wordwrap(htmlentities(Cast::string($data[_FF_DATA_TITLE]), ENT_QUOTES, 'UTF-8'), 40, '<br />', true); ?>:</strong>
 				</td>
 				<td>
-					<?php echo $data[_FF_DATA_TYPE] == 'Signature' && file_exists(JPATH_SITE.'/media/breezingforms/signatures/'.$data[_FF_DATA_VALUE]) ? '<img src="'.JPATH_SITE.'/media/breezingforms/signatures/'.$data[_FF_DATA_VALUE].'" />' : nl2br(htmlentities(substr(is_array($data[_FF_DATA_VALUE]) ? implode('|',$data[_FF_DATA_VALUE]) : $data[_FF_DATA_VALUE],0,10000), ENT_QUOTES, 'UTF-8')); ?>
+					<?php echo $data[_FF_DATA_TYPE] == 'Signature' && file_exists(JPATH_SITE.'/media/breezingforms/signatures/'.Cast::string($data[_FF_DATA_VALUE])) ? '<img src="'.JPATH_SITE.'/media/breezingforms/signatures/'.Cast::string($data[_FF_DATA_VALUE]).'" />' : nl2br(htmlentities(substr(Cast::string(is_array($data[_FF_DATA_VALUE]) ? implode('|',$data[_FF_DATA_VALUE]) : $data[_FF_DATA_VALUE]),0,10000), ENT_QUOTES, 'UTF-8')); ?>
 				</td>
 			</tr>
 			<?php

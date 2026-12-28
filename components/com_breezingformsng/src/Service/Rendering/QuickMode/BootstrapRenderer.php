@@ -26,6 +26,7 @@ use Joomla\CMS\Language\Text;
 use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Editor\Editor;
 use Joomla\CMS\Component\ComponentHelper;
+use Vcmb\Component\BreezingformsNG\Administrator\Helper\Cast;
 
 
 
@@ -335,7 +336,7 @@ class BootstrapRenderer
           ACTION STATE TARGETCATEGORY TARGETNAME if SRCNAME is VALUE
          */
 
-        return (new QuickModeToggleFieldsParser())->parse((string) $code);
+        return (new QuickModeToggleFieldsParser())->parse(Cast::string($code));
     }
 
     /**
@@ -498,13 +499,13 @@ class BootstrapRenderer
                 $display = ' style="display:none;"';
                 if ($this->p->app->getInput()->getInt('ff_form_submitted', 0) == 0 && (int) $this->p->page == $parentPage['pageNumber']) {
                     $display = '';
-                } elseif ($this->p->app->getInput()->getInt('ff_form_submitted', 0) == 1 && (int) $parentPage['pageNumber'] === QuickModeThankYouPage::number($this->pageRoutingTree())) {
+                } elseif ($this->p->app->getInput()->getInt('ff_form_submitted', 0) == 1 && Cast::int($parentPage['pageNumber']) === QuickModeThankYouPage::number($this->pageRoutingTree())) {
                     $display = '';
                 } elseif ($this->p->app->getInput()->getInt('ff_form_submitted', 0) == 1 && QuickModeThankYouPage::number($this->pageRoutingTree()) === null && $parentPage['pageNumber'] == QuickModeThankYouPage::firstInputPage($this->pageRoutingTree())) {
                     $display = '';
                 }
 
-                echo '<div id="bfPage' . $parentPage['pageNumber'] . '" class="bfPage"' . $display . '>' . "\n"; // opening current page
+                echo '<div id="bfPage' . Cast::string($parentPage['pageNumber']) . '" class="bfPage"' . Cast::string($display) . '>' . "\n"; // opening current page
 
                 /* translatables */
                 if (isset($mdata['pageIntro_translation' . $this->language_tag]) && $mdata['pageIntro_translation' . $this->language_tag] != '') {
@@ -512,13 +513,13 @@ class BootstrapRenderer
                 }
                 /* translatables end */
 
-                if (trim($mdata['pageIntro']) != '') {
+                if (trim(Cast::string($mdata['pageIntro'])) != '') {
                     echo '<div class="' . (isset($this->rootMdata['themebootstrapUseHeroUnit']) && $this->rootMdata['themebootstrapUseHeroUnit'] ? $this->bsClass('hero-unit') : '') . $this->fadingClass . '">' . "\n";
 
                     $regex = '/{loadposition\s+(.*?)}/i';
                     $introtext = $mdata['pageIntro'];
 
-                    preg_match_all($regex, $introtext, $matches, PREG_SET_ORDER);
+                    preg_match_all($regex, Cast::string($introtext), $matches, PREG_SET_ORDER);
 
                     $document = $this->p->app->getDocument() ?? throw new \RuntimeException('The document is not available.');
                     $renderer = $document->loadRenderer('modules');
@@ -531,7 +532,7 @@ class BootstrapRenderer
                         $introtext = preg_replace("|$match[0]|", addcslashes($output, '\\'), $introtext, 1);
                     }
 
-                    echo $introtext . "\n";
+                    echo Cast::string($introtext) . "\n";
 
                     echo '</div>' . "\n";
                 }
@@ -558,10 +559,10 @@ class BootstrapRenderer
                 $normal = false;
 
                 if ($mdata['bfType'] == 'section') {
-                    echo '<fieldset' . (isset($mdata['off']) && $mdata['off'] ? ' style="display:none" ' : '') . '' . (isset($mdata['off']) && $mdata['off'] ? '' : ' class="' . $span . ' ' . $this->fadingClass . '"') . (isset($dataObject['properties']['name']) && $dataObject['properties']['name'] != "" ? ' id="' . $dataObject['properties']['name'] . '"' : '') . '>' . "\n";
+                    echo '<fieldset' . (Cast::string(isset($mdata['off']) && $mdata['off'] ? ' style="display:none" ' : '')) . '' . (Cast::string(isset($mdata['off']) && $mdata['off'] ? '' : ' class="' . Cast::string($span) . ' ' . Cast::string($this->fadingClass) . '"')) . (Cast::string(isset($dataObject['properties']['name']) && $dataObject['properties']['name'] != "" ? ' id="' . Cast::string($dataObject['properties']['name']) . '"' : '')) . '>' . "\n";
 
-                    if (trim($mdata['title']) != '') {
-                        echo '<legend>' . htmlentities(trim($mdata['title']), ENT_QUOTES, 'UTF-8') . '</legend>' . "\n";
+                    if (trim(Cast::string($mdata['title'])) != '') {
+                        echo '<legend>' . htmlentities(trim(Cast::string($mdata['title'])), ENT_QUOTES, 'UTF-8') . '</legend>' . "\n";
                     }
 
                     echo '<div>';
@@ -569,7 +570,7 @@ class BootstrapRenderer
                     $normal = true;
 
                     if (isset($dataObject['properties']['name']) && $dataObject['properties']['name'] != '') {
-                        echo '<section ' . (isset($mdata['off']) && $mdata['off'] ? 'style="display:none" ' : ' class="' . $span . ' ' . $this->fadingClass . '"') . (isset($dataObject['properties']['name']) && $dataObject['properties']['name'] != "" ? ' id="' . $dataObject['properties']['name'] . '"' : '') . '>' . "\n";
+                        echo '<section ' . (Cast::string(isset($mdata['off']) && $mdata['off'] ? 'style="display:none" ' : ' class="' . Cast::string($span) . ' ' . Cast::string($this->fadingClass) . '"')) . (Cast::string(isset($dataObject['properties']['name']) && $dataObject['properties']['name'] != "" ? ' id="' . Cast::string($dataObject['properties']['name']) . '"' : '')) . '>' . "\n";
                         echo '<div>';
                     }
                 }
@@ -580,13 +581,13 @@ class BootstrapRenderer
                 }
                 /* translatables end */
 
-                if (trim($mdata['description']) != '') {
+                if (trim(Cast::string($mdata['description'])) != '') {
                     echo '<div class="bfSectionDescription mb-2' . (isset($this->rootMdata['themebootstrapUseWell']) && $this->rootMdata['themebootstrapUseWell'] ? ' ' . $this->bsClass('well') . ' ' . $this->bsClass('well-small') : '') . '">' . "\n";
 
                     $regex = '/{loadposition\s+(.*?)}/i';
                     $introtext = $mdata['description'];
 
-                    preg_match_all($regex, $introtext, $matches, PREG_SET_ORDER);
+                    preg_match_all($regex, Cast::string($introtext), $matches, PREG_SET_ORDER);
 
                     if ($matches) {
                         $document = $this->p->app->getDocument() ?? throw new \RuntimeException('The document is not available.');
@@ -601,37 +602,37 @@ class BootstrapRenderer
                         }
                     }
 
-                    echo $introtext . "\n";
+                    echo Cast::string($introtext) . "\n";
                     echo '</div>' . "\n";
                 }
             } elseif ($mdata['type'] == 'element') {
                 $onclick = '';
                 if (isset($mdata['actionClick']) && $mdata['actionClick'] == 1) {
-                    $onclick = 'onclick="' . $mdata['actionFunctionName'] . '(this,\'click\');" ';
+                    $onclick = 'onclick="' . Cast::string($mdata['actionFunctionName']) . '(this,\'click\');" ';
                 }
 
                 $onblur = '';
                 if (isset($mdata['actionBlur']) && $mdata['actionBlur'] == 1) {
-                    $onblur = 'onblur="' . $mdata['actionFunctionName'] . '(this,\'blur\');" ';
+                    $onblur = 'onblur="' . Cast::string($mdata['actionFunctionName']) . '(this,\'blur\');" ';
                 }
 
                 $onchange = '';
                 if (isset($mdata['actionChange']) && $mdata['actionChange'] == 1) {
-                    $onchange = 'onchange="' . $mdata['actionFunctionName'] . '(this,\'change\');" ';
+                    $onchange = 'onchange="' . Cast::string($mdata['actionFunctionName']) . '(this,\'change\');" ';
                 }
 
                 $onfocus = '';
                 if (isset($mdata['actionFocus']) && $mdata['actionFocus'] == 1) {
-                    $onfocus = 'onfocus="' . $mdata['actionFunctionName'] . '(this,\'focus\');" ';
+                    $onfocus = 'onfocus="' . Cast::string($mdata['actionFunctionName']) . '(this,\'focus\');" ';
                 }
 
                 $onselect = '';
                 if (isset($mdata['actionSelect']) && $mdata['actionSelect'] == 1) {
-                    $onselect = 'onselect="' . $mdata['actionFunctionName'] . '(this,\'select\');" ';
+                    $onselect = 'onselect="' . Cast::string($mdata['actionFunctionName']) . '(this,\'select\');" ';
                 }
 
                 if ($mdata['bfType'] != 'bfHidden') {
-                    echo '<div ' . (isset($mdata['off']) && $mdata['off'] ? 'style="display:none" ' : '') . 'class="bfElemWrap ' . $this->bsClass('control-group') . '' . $span . (isset($mdata['off']) && $mdata['off'] ? '' : $this->fadingClass) . '" id="bfElemWrap' . $mdata['dbId'] . '">' . "\n";
+                    echo '<div ' . (Cast::string(isset($mdata['off']) && $mdata['off'] ? 'style="display:none" ' : '')) . 'class="bfElemWrap ' . Cast::string($this->bsClass('control-group')) . '' . Cast::string($span) . (Cast::string(isset($mdata['off']) && $mdata['off'] ? '' : $this->fadingClass)) . '" id="bfElemWrap' . Cast::string($mdata['dbId']) . '">' . "\n";
                 }
 
                 $label = '';
@@ -639,13 +640,13 @@ class BootstrapRenderer
                     $badge = '';
 
                     if (isset($mdata['theme'])) {
-                        $badge = str_replace('invisible_', '', trim($mdata['theme']));
+                        $badge = str_replace('invisible_', '', trim(Cast::string($mdata['theme'])));
                     }
 
                     if (!($mdata['bfType'] == 'bfReCaptcha' && isset($mdata['invisibleCaptcha']) && $mdata['invisibleCaptcha'] && $badge != 'inline')) {
                         $maxlengthCounter = '';
                         if ($mdata['bfType'] == 'bfTextarea' && isset($mdata['maxlength']) && $mdata['maxlength'] > 0 && isset($mdata['showMaxlengthCounter']) && $mdata['showMaxlengthCounter']) {
-                            $maxlengthCounter = $this->quickModeMaxLengthCounterBuilder()->build((int) $mdata['dbId'], (int) $mdata['maxlength'], Text::_('COM_BREEZINGFORMSNG_CHARS_LEFT'));
+                            $maxlengthCounter = $this->quickModeMaxLengthCounterBuilder()->build(Cast::int($mdata['dbId']), Cast::int($mdata['maxlength']), Text::_('COM_BREEZINGFORMSNG_CHARS_LEFT'));
                         }
 
                         /* translatables */
@@ -659,12 +660,12 @@ class BootstrapRenderer
 
                         $tipOpen = '';
                         $tipClose = '';
-                        $labelText = trim($mdata['label']) . str_replace("***", "\"", $maxlengthCounter);
-                        if (trim($mdata['hint']) != '') {
+                        $labelText = trim(Cast::string($mdata['label'])) . str_replace("***", "\"", $maxlengthCounter);
+                        if (trim(Cast::string($mdata['hint'])) != '') {
                             if (isset($this->rootMdata['joomlaHint']) && $this->rootMdata['joomlaHint']) {
                                 HTMLHelper::_('bootstrap.tooltip', '.hasTooltip');
-                                $content = trim($mdata['hint']);
-                                $tipOpen = '<span title="' . htmlspecialchars(trim($mdata['label']), ENT_QUOTES, 'UTF-8') . '::' . str_replace(
+                                $content = trim(Cast::string($mdata['hint']));
+                                $tipOpen = '<span title="' . htmlspecialchars(trim(Cast::string($mdata['label'])), ENT_QUOTES, 'UTF-8') . '::' . str_replace(
                                     array(
                                         "\n",
                                         "\r"
@@ -678,7 +679,7 @@ class BootstrapRenderer
                                 $tipClose = '</span>';
                             } else {
                                 $content = $this->quickModeHintContentResolver()->resolve(
-                                    (string) $mdata['hint'],
+                                    Cast::string($mdata['hint']),
                                     false
                                 );
                                 $tipOpen = '<span class="hasTooltip" title="' . HTMLHelper::tooltipText($content) . '">';
@@ -701,7 +702,7 @@ class BootstrapRenderer
                             $mdata['bfType'] == 'bfNumberInput' ||
                             ($mdata['bfType'] == 'bfFile' && ((!isset($mdata['flashUploader']) && !isset($mdata['html5'])) || (isset($mdata['flashUploader']) && !$mdata['flashUploader']) && (isset($mdata['html5']) && !$mdata['html5'])))
                         ) {
-                            $for = 'for="ff_elem' . $mdata['dbId'] . '"';
+                            $for = 'for="ff_elem' . Cast::string($mdata['dbId']) . '"';
                         }
 
                         if ($mdata['bfType'] == 'bfCaptcha') {
@@ -714,7 +715,7 @@ class BootstrapRenderer
                             $required = ' ' . $this->quickModeRequiredMarkupBuilder()->marker('<i class="' . $this->bsClass('icon-asterisk') . '" aria-hidden="true"></i>');
                         }
                         $labelTag = in_array($mdata['bfType'], ['bfRadioGroup', 'bfCheckboxGroup'], true) ? 'legend' : 'label';
-                        $label = '<' . $labelTag . ' class="' . $this->bsClass('control-label') . (isset($this->rootMdata['themebootstrapLabelTop']) && $this->rootMdata['themebootstrapLabelTop'] ? ' bfLabelBlock' : '') . '" id="bfLabel' . $mdata['dbId'] . '" ' . $for . '>' . $tipOpen . str_replace("***", "\"", $labelText) . $tipClose . $required . '</' . $labelTag . '>' . "\n";
+                        $label = '<' . Cast::string($labelTag) . ' class="' . Cast::string($this->bsClass('control-label')) . (Cast::string(isset($this->rootMdata['themebootstrapLabelTop']) && $this->rootMdata['themebootstrapLabelTop'] ? ' bfLabelBlock' : '')) . '" id="bfLabel' . Cast::string($mdata['dbId']) . '" ' . Cast::string($for) . '>' . Cast::string($tipOpen) . str_replace("***", "\"", $labelText) . Cast::string($tipClose) . Cast::string($required) . '</' . Cast::string($labelTag) . '>' . "\n";
                     }
                 }
 
@@ -727,7 +728,7 @@ class BootstrapRenderer
                 if ($mdata['tabIndex'] != -1 && is_numeric($mdata['tabIndex'])) {
                     $tabIndex = 'tabindex="' . intval($mdata['tabIndex']) . '" ';
                 }
-                $tabIndex .= $this->quickModeRequiredMarkupBuilder()->ariaRequiredAttribute((string) $mdata['bfType'], !empty($mdata['required']));
+                $tabIndex .= $this->quickModeRequiredMarkupBuilder()->ariaRequiredAttribute(Cast::string($mdata['bfType']), !empty($mdata['required']));
 
                 $mdata = QuickModeSubmittedValueHydrator::hydrate($this->p, $mdata, $this->language_tag);
 
@@ -748,11 +749,11 @@ class BootstrapRenderer
                     case 'bfTextarea':
                         $width = '';
                         if ($mdata['width'] != '') {
-                            $width = 'width:' . htmlentities(strip_tags($mdata['width'])) . ' !important; min-width:' . htmlentities(strip_tags($mdata['width'])) . ' !important;';
+                            $width = 'width:' . htmlentities(strip_tags(Cast::string($mdata['width']))) . ' !important; min-width:' . htmlentities(strip_tags(Cast::string($mdata['width']))) . ' !important;';
                         }
                         $height = '';
                         if ($mdata['height'] != '') {
-                            $height = 'height:' . htmlentities(strip_tags($mdata['height'])) . ';';
+                            $height = 'height:' . htmlentities(strip_tags(Cast::string($mdata['height']))) . ';';
                         }
                         $size = '';
                         if ($height != '' || $width != '') {
@@ -763,13 +764,13 @@ class BootstrapRenderer
                             if (!isset($mdata['icon']) || $mdata['icon'] == '') {
                                 $icon = '<i class="fa-solid fa-pencil iconf--fumi" aria-hidden="true"></i>';
                             } else {
-                                $icon = '<i class="fa-solid ' . htmlentities($mdata['icon'], ENT_QUOTES, 'UTF-8') . ' iconf--fumi" aria-hidden="true"></i>';
+                                $icon = '<i class="fa-solid ' . htmlentities(Cast::string($mdata['icon']), ENT_QUOTES, 'UTF-8') . ' iconf--fumi" aria-hidden="true"></i>';
                             }
                         }
 
                         $onkeyup = '';
                         if (isset($mdata['maxlength']) && $mdata['maxlength'] > 0) {
-                            $onkeyup = 'onkeyup="bfCheckMaxlength(' . intval($mdata['dbId']) . ', ' . intval($mdata['maxlength']) . ', ' . (isset($mdata['showMaxlengthCounter']) && $mdata['showMaxlengthCounter'] ? 'true' : 'false') . ')" ';
+                            $onkeyup = 'onkeyup="bfCheckMaxlength(' . intval(Cast::int($mdata['dbId'])) . ', ' . intval(Cast::int($mdata['maxlength'])) . ', ' . (isset($mdata['showMaxlengthCounter']) && $mdata['showMaxlengthCounter'] ? 'true' : 'false') . ')" ';
                         }
 
                         /* translatables */
@@ -786,11 +787,11 @@ class BootstrapRenderer
                         echo $label;
                         echo $icon;
                         if (isset($mdata['is_html']) && $mdata['is_html']) {
-                            echo '<div style="display: inline-block; vertical-align: top; width: ' . strip_tags($mdata['width']) . ';">';
+                            echo '<div style="display: inline-block; vertical-align: top; width: ' . strip_tags(Cast::string($mdata['width'])) . ';">';
                             $editor = Editor::getInstance('tinymce');
-                            $this->htmltextareas[] = 'ff_nm_' . $mdata['bfName'] . '[]';
-                            $this->htmltextareasDbIds[] = 'ff_elem' . $mdata['dbId'];
-                            echo $editor->display('ff_nm_' . $mdata['bfName'] . '[]', htmlentities(trim($mdata['value']), ENT_QUOTES, 'UTF-8'), strip_tags($mdata['width']), strip_tags($mdata['height']), 75, 20, true, 'ff_elem' . $mdata['dbId']);
+                            $this->htmltextareas[] = 'ff_nm_' . Cast::string($mdata['bfName']) . '[]';
+                            $this->htmltextareasDbIds[] = 'ff_elem' . Cast::string($mdata['dbId']);
+                            echo $editor->display('ff_nm_' . Cast::string($mdata['bfName']) . '[]', htmlentities(trim(Cast::string($mdata['value'])), ENT_QUOTES, 'UTF-8'), strip_tags(Cast::string($mdata['width'])), strip_tags(Cast::string($mdata['height'])), 75, 20, true, 'ff_elem' . Cast::string($mdata['dbId']));
                             echo '</div>';
                             echo '<style type="text/css">.toggle-editor{display: none;}</style>';
                         } else {
@@ -829,17 +830,17 @@ class BootstrapRenderer
                         echo $label;
                         echo '<span class="' . $this->bsClass('nonform-control') . '">';
                         if ((isset($mdata['flashUploader']) && $mdata['flashUploader']) || (isset($mdata['html5']) && $mdata['html5'])) {
-                            echo '<input type="hidden" id="flashUpload' . $mdata['bfName'] . '" name="flashUpload' . $mdata['bfName'] . '" value="bfFlashFileQueue' . $mdata['dbId'] . '"/>' . "\n";
+                            echo '<input type="hidden" id="flashUpload' . Cast::string($mdata['bfName']) . '" name="flashUpload' . Cast::string($mdata['bfName']) . '" value="bfFlashFileQueue' . Cast::string($mdata['dbId']) . '"/>' . "\n";
                             $this->hasFlashUpload = true;
                             $uploadOptions = $this->quickModeUploadOptionsBuilder()->build($mdata);
                             echo "
-							<label id=\"bfUploadContainer" . $mdata['dbId'] . "\">
-							<div class=\"" . $this->bsClass('btn') . " " . $this->bsClass('btn-primary') . " bfUploadButton button\" id=\"bfPickFiles" . $mdata['dbId'] . "\"><i class=\"" . $this->bsClass('icon-upload') . "\"></i></div>
+							<label id=\"bfUploadContainer" . Cast::string($mdata['dbId']) . "\">
+							<div class=\"" . Cast::string($this->bsClass('btn')) . " " . Cast::string($this->bsClass('btn-primary')) . " bfUploadButton button\" id=\"bfPickFiles" . Cast::string($mdata['dbId']) . "\"><i class=\"" . Cast::string($this->bsClass('icon-upload')) . "\"></i></div>
 </label>
-                                                        <span id=\"bfUploader" . $mdata['bfName'] . "\"></span>
-                                                        <div class=\"" . $this->bsClass('row') . " bfFlashFileQueueClass\" id=\"bfFlashFileQueue" . $mdata['dbId'] . "\"></div>
+                                                        <span id=\"bfUploader" . Cast::string($mdata['bfName']) . "\"></span>
+                                                        <div class=\"" . Cast::string($this->bsClass('row')) . " bfFlashFileQueueClass\" id=\"bfFlashFileQueue" . Cast::string($mdata['dbId']) . "\"></div>
 "
-                            . (new QuickModeUploadScriptBuilder())->build(
+                            . Cast::string((new QuickModeUploadScriptBuilder())->build(
                                 (int) $this->p->form,
                                 $mdata['bfName'],
                                 $mdata['dbId'],
@@ -849,28 +850,28 @@ class BootstrapRenderer
                                 $uploadOptions,
                                 false,
                                 $this->quickModeUploadMessages()
-                            );
+                            ));
                             echo QuickModeFileInputBuilder::build(
                                 $tabIndex . $onclick . $onblur . $onchange . $onfocus . $onselect . $readonly,
                                 'hidden',
-                                (string) $mdata['bfName'],
-                                (int) $mdata['dbId'],
+                                Cast::string($mdata['bfName']),
+                                Cast::int($mdata['dbId']),
                                 WidgetFieldBuilder::fileAttributes($mdata)
                             );
                         } else {
                             echo QuickModeFileInputBuilder::build(
                                 $tabIndex . $onclick . $onblur . $onchange . $onfocus . $onselect . $readonly,
                                 'file',
-                                (string) $mdata['bfName'],
-                                (int) $mdata['dbId'],
+                                Cast::string($mdata['bfName']),
+                                Cast::int($mdata['dbId']),
                                 WidgetFieldBuilder::fileAttributes($mdata)
                             );
                         }
                         if ($mdata['attachToAdminMail']) {
-                            echo '<input type="hidden" name="attachToAdminMail[' . $mdata['bfName'] . ']" value="true"/>' . "\n";
+                            echo '<input type="hidden" name="attachToAdminMail[' . Cast::string($mdata['bfName']) . ']" value="true"/>' . "\n";
                         }
                         if ($mdata['attachToUserMail']) {
-                            echo '<input type="hidden" name="attachToUserMail[' . $mdata['bfName'] . ']" value="true"/>' . "\n";
+                            echo '<input type="hidden" name="attachToUserMail[' . Cast::string($mdata['bfName']) . ']" value="true"/>' . "\n";
                         }
                         echo '</span>';
                         echo '</div>';
@@ -929,7 +930,7 @@ class BootstrapRenderer
                         echo '<div style="display: inline-block;">';
 
                         echo $this->quickModeCaptchaMarkupBuilder()->buildImage(
-                            isset($mdata['width']) && intval($mdata['width']) > 0 ? ' style="width: ' . intval($mdata['width']) . 'px;max-width: 100% !important;height: auto;"' : 'style="width: 230px;max-width: 100% !important;height: auto;"',
+                            isset($mdata['width']) && intval(Cast::int($mdata['width'])) > 0 ? ' style="width: ' . intval(Cast::int($mdata['width'])) . 'px;max-width: 100% !important;height: auto;"' : 'style="width: 230px;max-width: 100% !important;height: auto;"',
                             'ff_capimgValue',
                             'ff_capimg ' . $this->bsClass('img-thumbnail'),
                             $captcha_url,
@@ -939,7 +940,7 @@ class BootstrapRenderer
                         echo '<div style="height: 10px;"></div>';
                         echo '<div class="' . $this->bsClass('input-append') . '">';
                         echo $this->quickModeCaptchaMarkupBuilder()->buildResponseInput(
-                            isset($mdata['width']) && intval($mdata['width']) > 0 ? ' style="width:' . (intval($mdata['width']) - 45) . 'px !important;min-width:' . (intval($mdata['width']) - 45) . 'px !important;max-width:' . (intval($mdata['width']) - 45) . 'px !important;"' : '',
+                            isset($mdata['width']) && intval(Cast::int($mdata['width'])) > 0 ? ' style="width:' . (intval(Cast::int($mdata['width'])) - 45) . 'px !important;min-width:' . (intval(Cast::int($mdata['width'])) - 45) . 'px !important;max-width:' . (intval($mdata['width']) - 45) . 'px !important;"' : '',
                             $this->bsClass('form-control') . ' ' . $this->bsClass('custom-form-control') . ' ff_elem bfCaptchaField',
                             '',
                             true
@@ -980,7 +981,7 @@ class BootstrapRenderer
                 }
 
                 if ($mdata['bfType'] == 'bfFile') {
-                    echo '<span id="ff_elem' . $mdata['dbId'] . '_files"></span>';
+                    echo '<span id="ff_elem' . Cast::string($mdata['dbId']) . '_files"></span>';
                 }
 
                 if ($mdata['bfType'] != 'bfHidden') {
@@ -1017,7 +1018,7 @@ class BootstrapRenderer
             }
         } elseif (isset($dataObject['properties']) && $dataObject['properties']['type'] == 'page') {
             $pageTree = $this->pageRoutingTree();
-            $pageNumber = (int) $dataObject['properties']['pageNumber'];
+            $pageNumber = Cast::int($dataObject['properties']['pageNumber']);
             $isThankYouPage = $pageNumber === QuickModeThankYouPage::number($pageTree);
             $previousPage = QuickModeThankYouPage::previous($pageTree, $pageNumber);
             $nextPage = QuickModeThankYouPage::next($pageTree, $pageNumber);
@@ -1033,7 +1034,7 @@ class BootstrapRenderer
                         $this->rootMdata['pagingPrevLabel'] = $this->rootMdata['pagingPrevLabel_translation' . $this->language_tag];
                     }
                     /* translatables end */
-                    echo '<button type="button" class="bfPrevButton ' . $this->bsClass('btn') . ' ' . $this->bsClass('btn-primary') . ' ' . $this->bsClass('float-start') . ' button' . $this->fadingClass . '" type="submit" onclick="' . $this->quickModePagingActionBuilder()->previous() . '" value="' . htmlentities(trim($this->rootMdata['pagingPrevLabel']), ENT_QUOTES, 'UTF-8') . '"><span>' . htmlentities(trim($this->rootMdata['pagingPrevLabel']), ENT_QUOTES, 'UTF-8') . '</span></button>' . "\n";
+                    echo '<button type="button" class="bfPrevButton ' . $this->bsClass('btn') . ' ' . $this->bsClass('btn-primary') . ' ' . $this->bsClass('float-start') . ' button' . $this->fadingClass . '" type="submit" onclick="' . $this->quickModePagingActionBuilder()->previous() . '" value="' . htmlentities(trim(Cast::string($this->rootMdata['pagingPrevLabel'])), ENT_QUOTES, 'UTF-8') . '"><span>' . htmlentities(trim(Cast::string($this->rootMdata['pagingPrevLabel'])), ENT_QUOTES, 'UTF-8') . '</span></button>' . "\n";
                 }
 
                 if ($this->rootMdata['pagingInclude'] && $nextPage !== null) {
@@ -1042,7 +1043,7 @@ class BootstrapRenderer
                         $this->rootMdata['pagingNextLabel'] = $this->rootMdata['pagingNextLabel_translation' . $this->language_tag];
                     }
                     /* translatables end */
-                    echo '<button type="button" class="bfNextButton ' . $this->bsClass('btn') . ' ' . $this->bsClass('btn-primary') . ' ' . $this->bsClass('float-end') . ' button' . $this->fadingClass . '" type="submit" onclick="' . $this->quickModePagingActionBuilder()->next() . '" value="' . htmlentities(trim($this->rootMdata['pagingNextLabel']), ENT_QUOTES, 'UTF-8') . '"><span>' . htmlentities(trim($this->rootMdata['pagingNextLabel']), ENT_QUOTES, 'UTF-8') . '</span></button>' . "\n";
+                    echo '<button type="button" class="bfNextButton ' . $this->bsClass('btn') . ' ' . $this->bsClass('btn-primary') . ' ' . $this->bsClass('float-end') . ' button' . $this->fadingClass . '" type="submit" onclick="' . $this->quickModePagingActionBuilder()->next() . '" value="' . htmlentities(trim(Cast::string($this->rootMdata['pagingNextLabel'])), ENT_QUOTES, 'UTF-8') . '"><span>' . htmlentities(trim(Cast::string($this->rootMdata['pagingNextLabel'])), ENT_QUOTES, 'UTF-8') . '</span></button>' . "\n";
                 }
 
                 $callSubmit = $this->quickModeSubmitActionBuilder()->build(false, $this->hasFlashUpload);
@@ -1052,7 +1053,7 @@ class BootstrapRenderer
                         $this->rootMdata['submitLabel'] = $this->rootMdata['submitLabel_translation' . $this->language_tag];
                     }
                     /* translatables end */
-                    echo '<button type="button" id="bfSubmitButton" class="bfSubmitButton ' . $this->bsClass('btn') . ' ' . $this->bsClass('btn-primary') . ' ' . $this->bsClass('float-end') . ' button' . $this->fadingClass . '" onclick="this.disabled=true;if(typeof bf_htmltextareainit != \'undefined\'){ bf_htmltextareainit() }if(document.getElementById(\'bfPaymentMethod\')){document.getElementById(\'bfPaymentMethod\').value=\'\';};' . $callSubmit . ';" value="' . htmlentities(trim($this->rootMdata['submitLabel']), ENT_QUOTES, 'UTF-8') . '"><span>' . htmlentities(trim($this->rootMdata['submitLabel']), ENT_QUOTES, 'UTF-8') . '</span></button>' . "\n";
+                    echo '<button type="button" id="bfSubmitButton" class="bfSubmitButton ' . $this->bsClass('btn') . ' ' . $this->bsClass('btn-primary') . ' ' . $this->bsClass('float-end') . ' button' . $this->fadingClass . '" onclick="this.disabled=true;if(typeof bf_htmltextareainit != \'undefined\'){ bf_htmltextareainit() }if(document.getElementById(\'bfPaymentMethod\')){document.getElementById(\'bfPaymentMethod\').value=\'\';};' . $callSubmit . ';" value="' . htmlentities(trim(Cast::string($this->rootMdata['submitLabel'])), ENT_QUOTES, 'UTF-8') . '"><span>' . htmlentities(trim(Cast::string($this->rootMdata['submitLabel'])), ENT_QUOTES, 'UTF-8') . '</span></button>' . "\n";
                 }
 
                 if ($this->rootMdata['cancelInclude'] && $nextPage === null) {
@@ -1061,7 +1062,7 @@ class BootstrapRenderer
                         $this->rootMdata['cancelLabel'] = $this->rootMdata['cancelLabel_translation' . $this->language_tag];
                     }
                     /* translatables end */
-                    echo '<button class="bfCancelButton ' . $this->bsClass('btn') . ' ' . $this->bsClass('btn-secondary') . ' button' . $this->fadingClass . '" type="button" onclick="' . $this->quickModePagingActionBuilder()->cancel() . '"  value="' . htmlentities(trim($this->rootMdata['cancelLabel']), ENT_QUOTES, 'UTF-8') . '"><span>' . htmlentities(trim($this->rootMdata['cancelLabel']), ENT_QUOTES, 'UTF-8') . '</span></button>' . "\n";
+                    echo '<button class="bfCancelButton ' . $this->bsClass('btn') . ' ' . $this->bsClass('btn-secondary') . ' button' . $this->fadingClass . '" type="button" onclick="' . $this->quickModePagingActionBuilder()->cancel() . '"  value="' . htmlentities(trim(Cast::string($this->rootMdata['cancelLabel'])), ENT_QUOTES, 'UTF-8') . '"><span>' . htmlentities(trim(Cast::string($this->rootMdata['cancelLabel'])), ENT_QUOTES, 'UTF-8') . '</span></button>' . "\n";
                 }
 
                 echo '</div>';
@@ -1129,7 +1130,7 @@ var toggleFieldsArray = ' . $this->toggleFields . ';
                 RuntimeAssetLoader::script($this->p->app, Uri::root(true) . '/media/com_breezingformsng/js/site/quickmode-fade.js');
             }
 
-            if ($this->rollover && trim($this->rolloverColor) != '') {
+            if ($this->rollover && trim(Cast::string($this->rolloverColor)) != '') {
                 // removed in bootstrap
             }
         }

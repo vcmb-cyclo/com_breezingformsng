@@ -17,6 +17,7 @@ namespace Vcmb\Component\BreezingformsNG\Administrator\Service;
 use Joomla\CMS\Table\Menu;
 use Joomla\Database\DatabaseInterface;
 use Joomla\Database\ParameterType;
+use Vcmb\Component\BreezingformsNG\Administrator\Helper\Cast;
 
 /**
  * The sample forms shipped with the component: where their package file is, whether
@@ -275,7 +276,7 @@ final class SampleFormService
     private function storeItem(array $data): int
     {
         $table = new Menu($this->db);
-        $table->setLocation((int) $data['parent_id'], 'last-child');
+        $table->setLocation(Cast::int($data['parent_id']), 'last-child');
         $data += [
             'note' => '', 'published' => 1, 'checked_out' => 0, 'checked_out_time' => null, 'browserNav' => 0,
             'access' => 1, 'img' => '', 'template_style_id' => 0, 'home' => 0, 'language' => '*', 'client_id' => 0,

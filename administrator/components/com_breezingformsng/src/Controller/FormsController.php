@@ -27,6 +27,7 @@ use Vcmb\Component\BreezingformsNG\Administrator\Service\AjaxStateService;
 use Vcmb\Component\BreezingformsNG\Administrator\Service\ActionLogger;
 use Vcmb\Component\BreezingformsNG\Administrator\Service\FormVersioning;
 use Vcmb\Component\BreezingformsNG\Site\Service\Rendering\ValidityPeriod;
+use Vcmb\Component\BreezingformsNG\Administrator\Helper\Cast;
 
 /** @property CMSApplication $app */
 class FormsController extends AdminController
@@ -212,7 +213,7 @@ class FormsController extends AdminController
             ));
         }
 
-        $id = (int) ($data['id'] ?? 0);
+        $id = Cast::int($data['id'] ?? 0);
         if ($id > 0 && $data['salesforce_password'] === '') {
             $data['salesforce_password'] = (string) ($this->getOptionsModel()->getForm($id)->salesforce_password ?? '');
         }
@@ -242,14 +243,14 @@ class FormsController extends AdminController
     private function storeOptions(array $data): int
     {
         $app = $this->app;
-        $id  = (int) ($data['id'] ?? 0);
+        $id  = Cast::int($data['id'] ?? 0);
         $this->assertFormEditPermission($id);
 
         if (
             $id > 0 && isset($data['dblog'])
             && ValidityPeriod::limitWithoutRecords(
                 (string) ($this->getOptionsModel()->getForm($id)->template_code ?? ''),
-                (int) $data['dblog']
+                Cast::int($data['dblog'])
             )
         ) {
             throw new \RuntimeException(Text::_('COM_BREEZINGFORMSNG_VALIDITY_LIMIT_NEEDS_RECORDS'));
@@ -285,7 +286,7 @@ class FormsController extends AdminController
         } catch (\Throwable $e) {
             $app->enqueueMessage(Text::sprintf('COM_BREEZINGFORMSNG_FORM_VERSION_NOT_KEPT', $e->getMessage()), 'warning');
         }
-        $title = trim((string) ($data['title'] ?? ''));
+        $title = trim(Cast::string($data['title'] ?? ''));
         $app->enqueueMessage(
             $title !== ''
                 ? Text::sprintf('COM_BREEZINGFORMSNG_FORM_SAVE_SUCCESS', $title)

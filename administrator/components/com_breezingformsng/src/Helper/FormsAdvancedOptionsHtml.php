@@ -360,8 +360,8 @@ final class FormsAdvancedOptionsHtml
 
         foreach ($model->getPackageProfiles() as $id => $profile) {
             $id = (string) $id;
-            $title = trim((string) ($profile['title'] ?? ''));
-            $name = trim((string) ($profile['name'] ?? ''));
+            $title = trim(Cast::string($profile['title'] ?? ''));
+            $name = trim(Cast::string($profile['name'] ?? ''));
             // The title alone: the identifier is kept as the value, not shown.
             $packages[$id] = $title !== '' ? $title : ($name !== '' ? $name : $id);
         }

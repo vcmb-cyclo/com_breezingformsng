@@ -27,6 +27,7 @@ use Joomla\CMS\Uri\Uri;
 use stdClass;
 use Vcmb\Component\BreezingformsNG\Administrator\Model\FormOptionsModel;
 use Vcmb\Component\BreezingformsNG\Site\Service\Runtime\RuntimeAssetLoader;
+use Vcmb\Component\BreezingformsNG\Administrator\Helper\Cast;
 
 /**
  * Debug bar of one form rendering: marks its place above the form, then fills it
@@ -107,7 +108,7 @@ final class FormDebugBar
             $app->getInput()->getCmd(FormDebugContext::THEME_PARAM, ''),
             $themes
         );
-        $stored = (string) ($properties[$classic ? 'theme' : 'themebootstrap'] ?? '');
+        $stored = Cast::string($properties[$classic ? 'theme' : 'themebootstrap'] ?? '');
         $options = [];
 
         foreach ($themes as $theme) {

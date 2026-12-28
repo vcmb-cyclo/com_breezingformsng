@@ -24,6 +24,7 @@ use Vcmb\Component\BreezingformsNG\Administrator\Model\RecordstransferModel;
 use Vcmb\Component\BreezingformsNG\Administrator\Service\ActionLogger;
 use Vcmb\Component\BreezingformsNG\Administrator\Service\RecordState;
 use Vcmb\Component\BreezingformsNG\Administrator\Service\RecordTransfer;
+use Vcmb\Component\BreezingformsNG\Administrator\Helper\Cast;
 
 /**
  * Transfer of records to another form, in four screens: the records and the
@@ -391,7 +392,7 @@ class RecordstransferController extends BaseController
             || is_array($transfer['report'] ?? null)
             || !is_string($transfer['operation'] ?? null)
             || !preg_match('/\A[0-9a-f]{32}\z/', $transfer['operation'])
-            || ($needsTarget && (int) ($transfer['target'] ?? 0) < 1)
+            || ($needsTarget && Cast::int($transfer['target'] ?? 0) < 1)
             || ($needsTarget && (array) $transfer['ids'] === [])
         ) {
             $this->back(self::LIST_URL, Text::_('COM_BREEZINGFORMSNG_TRANSFER_ERROR_EXPIRED'), 'warning');
@@ -402,8 +403,8 @@ class RecordstransferController extends BaseController
         return [
             'all' => array_map('intval', (array) $transfer['all']),
             'ids' => array_map('intval', (array) $transfer['ids']),
-            'source' => (int) $transfer['source'],
-            'target' => (int) ($transfer['target'] ?? 0),
+            'source' => Cast::int($transfer['source']),
+            'target' => Cast::int($transfer['target'] ?? 0),
             'map' => array_map('intval', (array) ($transfer['map'] ?? [])),
             'defaults' => array_map('strval', (array) ($transfer['defaults'] ?? [])),
             'trash' => (bool) ($transfer['trash'] ?? false),

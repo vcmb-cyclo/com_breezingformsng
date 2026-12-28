@@ -15,6 +15,7 @@ defined('_JEXEC') or die('Direct Access to this location is not allowed.');
 use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Router\Route;
+use Vcmb\Component\BreezingformsNG\Administrator\Helper\Cast;
 
 /** @var \Vcmb\Component\BreezingformsNG\Administrator\View\Dashboard\HtmlView $this */
 
@@ -34,7 +35,7 @@ $auditHelp = static function (string $key): string {
 ?>
 
 <form action="<?php echo Route::_('index.php?option=com_breezingformsng&task=dashboard.runAudit'); ?>" method="post" id="bf-stats-audit-form" class="d-none">
-    <?php echo HTMLHelper::_('form.token'); ?>
+    <?php echo Cast::string(HTMLHelper::_('form.token')); ?>
 </form>
 
 <div class="card mt-3" id="bf-records-inventory">
@@ -122,14 +123,14 @@ $auditHelp = static function (string $key): string {
                             <tbody>
                             <?php foreach ($auditTables as $table) : ?>
                                 <?php
-                                $tableName = (string) ($table['table'] ?? '');
+                                $tableName = Cast::string($table['table'] ?? '');
                                 $tableSlug = preg_replace('/^#__facileforms_/', '', $tableName);
                                 $tableDescKey = 'COM_BREEZINGFORMSNG_ABOUT_AUDIT_TABLE_DESC_' . strtoupper((string) $tableSlug);
                                 $tableDesc = Text::_($tableDescKey);
                                 ?>
-                                <tr><td><code<?php echo $tableDesc !== $tableDescKey ? ' title="' . htmlspecialchars($tableDesc, ENT_QUOTES, 'UTF-8') . '"' : ''; ?>><?php echo htmlspecialchars($tableName, ENT_QUOTES, 'UTF-8'); ?></code></td><td data-bf-sort-value="<?php echo (int) ($table['rows'] ?? 0); ?>"><?php echo number_format((int) ($table['rows'] ?? 0), 0, '.', ' '); ?></td><td><?php echo htmlspecialchars((string) ($table['engine'] ?? ''), ENT_QUOTES, 'UTF-8'); ?></td><td><?php echo htmlspecialchars((string) ($table['collation'] ?? ''), ENT_QUOTES, 'UTF-8'); ?><?php if (($columnMismatches[$tableName] ?? 0) > 0) :
+                                <tr><td><code<?php echo $tableDesc !== $tableDescKey ? ' title="' . htmlspecialchars($tableDesc, ENT_QUOTES, 'UTF-8') . '"' : ''; ?>><?php echo htmlspecialchars($tableName, ENT_QUOTES, 'UTF-8'); ?></code></td><td data-bf-sort-value="<?php echo Cast::int($table['rows'] ?? 0); ?>"><?php echo number_format(Cast::int($table['rows'] ?? 0), 0, '.', ' '); ?></td><td><?php echo htmlspecialchars(Cast::string($table['engine'] ?? ''), ENT_QUOTES, 'UTF-8'); ?></td><td><?php echo htmlspecialchars(Cast::string($table['collation'] ?? ''), ENT_QUOTES, 'UTF-8'); ?><?php if (($columnMismatches[$tableName] ?? 0) > 0) :
                                     ?> <button type="submit" form="bf-stats-audit-form" class="btn btn-link p-0 ms-2 align-baseline small text-body-secondary" title="<?php echo htmlspecialchars(Text::_('COM_BREEZINGFORMSNG_TOOLS_STATISTICS_MISMATCH_HINT'), ENT_QUOTES, 'UTF-8'); ?>" data-bf-column-mismatch="<?php echo (int) $columnMismatches[$tableName]; ?>"><span class="icon-warning text-warning" aria-hidden="true"></span> <?php echo Text::plural('COM_BREEZINGFORMSNG_TOOLS_STATISTICS_MISMATCH', (int) $columnMismatches[$tableName]); ?></button><?php
-                                             endif; ?></td><td data-bf-sort-value="<?php echo (int) ($table['size_bytes'] ?? 0); ?>"><?php echo HTMLHelper::_('number.bytes', (int) ($table['size_bytes'] ?? 0)); ?></td></tr>
+                                             endif; ?></td><td data-bf-sort-value="<?php echo Cast::int($table['size_bytes'] ?? 0); ?>"><?php echo Cast::string(HTMLHelper::_('number.bytes', Cast::int($table['size_bytes'] ?? 0))); ?></td></tr>
                             <?php endforeach; ?>
                             </tbody>
                         </table>

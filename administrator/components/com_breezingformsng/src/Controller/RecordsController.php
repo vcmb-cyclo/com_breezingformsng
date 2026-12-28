@@ -28,6 +28,7 @@ use Vcmb\Component\BreezingformsNG\Administrator\Service\AjaxStateService;
 use Vcmb\Component\BreezingformsNG\Administrator\Service\ActionLogger;
 use Vcmb\Component\BreezingformsNG\Administrator\Service\RecordExporter;
 use Vcmb\Component\BreezingformsNG\Administrator\Service\RecordState;
+use Vcmb\Component\BreezingformsNG\Administrator\Helper\Cast;
 
 /** @property CMSApplication $app */
 class RecordsController extends AdminController
@@ -413,7 +414,7 @@ class RecordsController extends AdminController
 
     private function listFormId(): int
     {
-        return (int) $this->getListModel()->getState('filter.form');
+        return Cast::int($this->getListModel()->getState('filter.form'));
     }
 
     private function getRecordModel(): RecordModel
@@ -455,9 +456,9 @@ class RecordsController extends AdminController
         return new RecordExporter(
             $records,
             $this->getRecordModel(),
-            new \DateTimeZone((string) $this->app->get('offset', 'UTC')),
+            new \DateTimeZone(Cast::string($this->app->get('offset', 'UTC'))),
             $this->listFormId(),
-            (string) $this->getListModel()->getState('filter.state')
+            Cast::string($this->getListModel()->getState('filter.state'))
         );
     }
 }

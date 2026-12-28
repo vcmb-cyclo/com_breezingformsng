@@ -16,6 +16,8 @@ namespace Vcmb\Component\BreezingformsNG\Site\Service\Upload;
 
 \defined('_JEXEC') or die;
 
+use Vcmb\Component\BreezingformsNG\Administrator\Helper\Cast;
+
 final class FlashUploadSizeValidator
 {
     /**
@@ -43,12 +45,12 @@ final class FlashUploadSizeValidator
             \is_array($metadata)
             && ($metadata['type'] ?? '') === 'element'
             && ($metadata['bfType'] ?? '') === 'bfFile'
-            && trim((string) ($metadata['bfName'] ?? '')) === trim($itemName)
+            && trim(Cast::string($metadata['bfName'] ?? '')) === trim($itemName)
         ) {
-            $configured = (int) ($metadata['flashUploaderBytes'] ?? 0);
+            $configured = Cast::int($metadata['flashUploaderBytes'] ?? 0);
 
             return [
-                'label' => trim((string) ($metadata['label'] ?? '')),
+                'label' => trim(Cast::string($metadata['label'] ?? '')),
                 'maxBytes' => $configured > 0 ? $configured : self::GLOBAL_MAX_BYTES,
             ];
         }
@@ -80,14 +82,14 @@ final class FlashUploadSizeValidator
             \is_array($metadata)
             && ($metadata['type'] ?? '') === 'element'
             && ($metadata['bfType'] ?? '') === 'bfFile'
-            && (int) ($metadata['flashUploaderBytes'] ?? 0) > 0
-            && trim((string) ($metadata['bfName'] ?? '')) === trim($itemName)
+            && Cast::int($metadata['flashUploaderBytes'] ?? 0) > 0
+            && trim(Cast::string($metadata['bfName'] ?? '')) === trim($itemName)
             && \is_file($targetFile)
-            && (int) \filesize($targetFile) > (int) $metadata['flashUploaderBytes']
+            && Cast::int(\filesize($targetFile)) > Cast::int($metadata['flashUploaderBytes'])
         ) {
             return [
-                'label' => trim((string) ($metadata['label'] ?? '')),
-                'maxBytes' => (int) $metadata['flashUploaderBytes'],
+                'label' => trim(Cast::string($metadata['label'] ?? '')),
+                'maxBytes' => Cast::int($metadata['flashUploaderBytes']),
             ];
         }
 

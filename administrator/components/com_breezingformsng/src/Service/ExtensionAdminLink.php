@@ -16,6 +16,8 @@ namespace Vcmb\Component\BreezingformsNG\Administrator\Service;
 
 \defined('_JEXEC') or die;
 
+use Vcmb\Component\BreezingformsNG\Administrator\Helper\Cast;
+
 /**
  * Where an administrator sees one extension registration: the manager of its own type when that manager
  * lists the registration by its extension id, else the Extensions Manager of Joomla.
@@ -27,10 +29,10 @@ final class ExtensionAdminLink
      */
     public static function forEntry(array $entry): string
     {
-        $type = (string) ($entry['type'] ?? '');
-        $client = (int) ($entry['client_id'] ?? 0);
-        $id = (int) ($entry['extension_id'] ?? 0);
-        $element = rawurlencode((string) ($entry['element'] ?? ''));
+        $type = Cast::string($entry['type'] ?? '');
+        $client = Cast::int($entry['client_id'] ?? 0);
+        $id = Cast::int($entry['extension_id'] ?? 0);
+        $element = rawurlencode(Cast::string($entry['element'] ?? ''));
 
         return match ($type) {
             'template' => 'index.php?option=com_templates&view=styles&client_id=' . $client . '&filter[search]=' . $element,

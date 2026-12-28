@@ -13,6 +13,7 @@ use Joomla\CMS\MVC\Factory\MVCFactoryInterface;
 use Joomla\CMS\MVC\Model\ListModel;
 use Joomla\Database\DatabaseInterface;
 use Joomla\Database\ParameterType;
+use Vcmb\Component\BreezingformsNG\Administrator\Helper\Cast;
 
 class FormsModel extends ListModel
 {
@@ -43,9 +44,9 @@ class FormsModel extends ListModel
 
     protected function getStoreId($id = '')
     {
-        $id .= ':' . $this->getState('filter.search');
-        $id .= ':' . $this->getState('filter.category_id');
-        $id .= ':' . $this->getState('filter.published');
+        $id .= ':' . Cast::string($this->getState('filter.search'));
+        $id .= ':' . Cast::string($this->getState('filter.category_id'));
+        $id .= ':' . Cast::string($this->getState('filter.published'));
 
         return parent::getStoreId($id);
     }
@@ -74,7 +75,7 @@ class FormsModel extends ListModel
                 . $db->quoteName('is_quickmode'))
             ->from($db->quoteName('#__facileforms_forms'));
 
-        $category = (int) $this->getState('filter.category_id');
+        $category = Cast::int($this->getState('filter.category_id'));
 
         if ($category > 0) {
             // The chosen category and everything under it.
@@ -90,7 +91,7 @@ class FormsModel extends ListModel
                 ->bind(':category', $category, ParameterType::INTEGER);
         }
 
-        $published = (string) $this->getState('filter.published');
+        $published = Cast::string($this->getState('filter.published'));
 
         if (is_numeric($published)) {
             $published = (int) $published;
@@ -101,7 +102,7 @@ class FormsModel extends ListModel
             $query->where($db->quoteName('published') . ' >= 0');
         }
 
-        $search = trim((string) $this->getState('filter.search'));
+        $search = trim(Cast::string($this->getState('filter.search')));
 
         if ($search !== '') {
             $like = '%' . $search . '%';
@@ -115,9 +116,9 @@ class FormsModel extends ListModel
                 ->bind(':searchDescription', $like);
         }
 
-        $ordering = (string) $this->getState('list.ordering', 'ordering');
+        $ordering = Cast::string($this->getState('list.ordering', 'ordering'));
         $ordering = in_array($ordering, self::SORTS, true) ? $ordering : 'ordering';
-        $direction = strtoupper((string) $this->getState('list.direction', 'ASC')) === 'DESC' ? 'DESC' : 'ASC';
+        $direction = strtoupper(Cast::string($this->getState('list.direction', 'ASC'))) === 'DESC' ? 'DESC' : 'ASC';
 
         return $query->order($db->quoteName($ordering) . ' ' . $direction . ', ' . $db->quoteName('id') . ' DESC');
     }

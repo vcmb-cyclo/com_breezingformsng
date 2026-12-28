@@ -15,6 +15,7 @@ namespace Vcmb\Component\BreezingformsNG\Site\Service\Security;
 \defined('_JEXEC') or die;
 
 use Joomla\Session\SessionInterface;
+use Vcmb\Component\BreezingformsNG\Administrator\Helper\Cast;
 
 /**
  * The code of the captcha image last shown to the visitor, kept in the Joomla
@@ -116,7 +117,7 @@ final class CaptchaCodeStore
 
         if ($code === '' || !hash_equals($code, self::normalise($entered))) {
             // The code cannot be guessed by trying: too many wrong entries drop it.
-            $attempts = (int) ($this->session->get(self::KEY)['attempts'] ?? 0) + 1;
+            $attempts = Cast::int($this->session->get(self::KEY)['attempts'] ?? 0) + 1;
             if ($attempts >= self::MAX_ATTEMPTS) {
                 $this->clear();
             } else {

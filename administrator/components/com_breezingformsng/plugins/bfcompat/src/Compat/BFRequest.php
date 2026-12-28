@@ -12,6 +12,7 @@ use Joomla\CMS\Factory;
 use Joomla\CMS\Filter\InputFilter;
 use Joomla\CMS\Uri\Uri;
 use Joomla\CMS\Session\Session;
+use Vcmb\Component\BreezingformsNG\Administrator\Helper\Cast;
 
 /**
  * Create the request global object
@@ -66,7 +67,7 @@ class BFRequest
      */
     public static function getMethod()
     {
-        return strtoupper($_SERVER['REQUEST_METHOD']);
+        return strtoupper(Cast::string($_SERVER['REQUEST_METHOD']));
     }
 
     /**
@@ -105,7 +106,7 @@ class BFRequest
         $hash = strtoupper($hash);
 
         if ($hash === 'METHOD') {
-            $hash = strtoupper($_SERVER['REQUEST_METHOD']);
+            $hash = strtoupper(Cast::string($_SERVER['REQUEST_METHOD']));
         }
 
         $type = strtoupper($type);
@@ -308,7 +309,7 @@ class BFRequest
     public static function getString($name, $default = '', $hash = 'default', $mask = 0)
     {
         // Cast to string, in case BFREQUEST_ALLOWRAW was specified for mask
-        return (string) self::getVar($name, $default, $hash, 'string', $mask);
+        return Cast::string(self::getVar($name, $default, $hash, 'string', $mask));
     }
 
     /**
@@ -338,7 +339,7 @@ class BFRequest
         $hash = strtoupper($hash);
 
         if ($hash === 'METHOD') {
-            $hash = strtoupper($_SERVER['REQUEST_METHOD']);
+            $hash = strtoupper(Cast::string($_SERVER['REQUEST_METHOD']));
         }
 
         $previous = array_key_exists($name, $_REQUEST) ? $_REQUEST[$name] : null;
@@ -406,7 +407,7 @@ class BFRequest
         $hash = strtoupper($hash);
 
         if ($hash === 'METHOD') {
-            $hash = strtoupper($_SERVER['REQUEST_METHOD']);
+            $hash = strtoupper(Cast::string($_SERVER['REQUEST_METHOD']));
         }
 
         switch ($hash) {

@@ -16,6 +16,7 @@ defined('_JEXEC') or die;
 
 use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
+use Vcmb\Component\BreezingformsNG\Administrator\Helper\Cast;
 
 /**
  * @var array{id: string, created: ?string, createdBy: string, modified: ?string, modifiedBy: string, timezone: \DateTimeZone, viewRight: string, editRight: string, hidden?: bool} $layoutData
@@ -24,11 +25,11 @@ use Joomla\CMS\Language\Text;
 $layoutData = $displayData;
 $id = preg_replace('/[^a-z0-9_-]/i', '', (string) $layoutData['id']);
 $timezone = $layoutData['timezone'];
-$text = static fn (mixed $value): string => htmlspecialchars((string) ($value ?? ''), ENT_QUOTES, 'UTF-8');
-$date = static fn (mixed $utc): string => $utc === null || $utc === '' || str_starts_with((string) $utc, '0000') ? '' : sprintf(
+$text = static fn (mixed $value): string => htmlspecialchars(Cast::string($value ?? ''), ENT_QUOTES, 'UTF-8');
+$date = static fn (mixed $utc): string => $utc === null || $utc === '' || str_starts_with(Cast::string($utc), '0000') ? '' : sprintf(
     '<span title="%s">%s</span>',
-    $text(Text::sprintf('COM_BREEZINGFORMSNG_TIMEZONE_WITH_OFFSET', $timezone->getName(), HTMLHelper::_('date', (string) $utc, 'P'))),
-    HTMLHelper::_('date', (string) $utc, Text::_('DATE_FORMAT_LC6')),
+    $text(Text::sprintf('COM_BREEZINGFORMSNG_TIMEZONE_WITH_OFFSET', $timezone->getName(), HTMLHelper::_('date', Cast::string($utc), 'P'))),
+    HTMLHelper::_('date', Cast::string($utc), Text::_('DATE_FORMAT_LC6')),
 );
 $line = static function (mixed $utc, mixed $author) use ($date, $text): string {
     $dateText = $date($utc);

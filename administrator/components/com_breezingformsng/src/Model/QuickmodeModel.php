@@ -26,6 +26,7 @@ use Vcmb\Component\BreezingformsNG\Administrator\Service\QuickmodePropertySchema
 use Vcmb\Component\BreezingformsNG\Administrator\Service\QuickmodeThemePath;
 use Vcmb\Component\BreezingformsNG\Site\Service\Submission\SofortOnlyFormDetector;
 use Vcmb\Component\BreezingformsNG\Site\Service\Widget\WidgetOptions;
+use Vcmb\Component\BreezingformsNG\Administrator\Helper\Cast;
 
 /**
  * @phpstan-type QuickModeTreeNode array{
@@ -86,8 +87,8 @@ class QuickmodeModel extends BaseDatabaseModel
                 $dataObject['properties'][$key] = mb_substr($message, 0, 100, 'UTF-8');
             }
         }
-        $formName = trim((string) ($mdata['name'] ?? ''));
-        $formTitle = trim((string) ($mdata['title'] ?? ''));
+        $formName = trim(Cast::string($mdata['name'] ?? ''));
+        $formTitle = trim(Cast::string($mdata['title'] ?? ''));
 
         if ($formName === '') {
             $formName = self::normaliseFormName($formTitle);
@@ -146,7 +147,7 @@ class QuickmodeModel extends BaseDatabaseModel
             $form,
             $formName,
             $formTitle,
-            (string) ($mdata['description'] ?? ''),
+            Cast::string($mdata['description'] ?? ''),
             base64_encode((string) json_encode($dataObject)),
             $areas->container,
             count($dataObject['children'] ?? []),
@@ -571,7 +572,7 @@ class QuickmodeModel extends BaseDatabaseModel
                         break;
                     case 'bfFile':
                         $element['bfType']                          = 'File Upload';
-                        $element['options']['allowedFileExtensions'] = strtolower($mdata['allowedFileExtensions']);
+                        $element['options']['allowedFileExtensions'] = strtolower(Cast::string($mdata['allowedFileExtensions']));
                         $element['options']['timestamp']             = $mdata['timestamp'];
                         $element['options']['useUrl']                = $mdata['useUrl'] ?? false;
                         $element['options']['html5']                 = $mdata['html5'] ?? false;
@@ -583,7 +584,7 @@ class QuickmodeModel extends BaseDatabaseModel
                         $element['flag1']                           = $mdata['timestamp'] ? 1 : 0;
                         $element['options']['uploadDirectory']       = $mdata['uploadDirectory'];
                         $element['data1']                           = $mdata['uploadDirectory'];
-                        $element['data2']                           = strtolower($mdata['allowedFileExtensions']);
+                        $element['data2']                           = strtolower(Cast::string($mdata['allowedFileExtensions']));
                         $element['options']['attachToAdminMail']     = $mdata['attachToAdminMail'];
                         $element['options']['attachToUserMail']      = $mdata['attachToUserMail'];
                         if (WidgetOptions::hasDropZone($mdata)) {
@@ -609,7 +610,7 @@ class QuickmodeModel extends BaseDatabaseModel
                         break;
                     case 'bfCaptcha':
                         $element['bfType'] = 'Captcha';
-                        $element['width']  = isset($mdata['width']) ? (int) $mdata['width'] : 230;
+                        $element['width']  = isset($mdata['width']) ? Cast::int($mdata['width']) : 230;
                         break;
                     case 'bfNumberInput':
                         $element['bfType'] = 'Number Input';
@@ -663,14 +664,14 @@ class QuickmodeModel extends BaseDatabaseModel
                         $element['options']['downloadTries']             = $mdata['downloadTries'];
                         $element['options']['secretKey']                 = $mdata['secretKey'];
                         $element['options']['publishableKey']            = $mdata['publishableKey'];
-                        $element['options']['webhookSecret']             = (string) ($mdata['webhookSecret'] ?? '');
+                        $element['options']['webhookSecret']             = Cast::string($mdata['webhookSecret'] ?? '');
                         $element['options']['itemname']                  = $mdata['itemname'];
                         $element['options']['amount']                    = $mdata['amount'];
                         $element['options']['amountSource']              = ($mdata['amountSource'] ?? 'fixed') === 'field' ? 'field' : 'fixed';
-                        $element['options']['amountField']               = (string) ($mdata['amountField'] ?? '');
+                        $element['options']['amountField']               = Cast::string($mdata['amountField'] ?? '');
                         $element['options']['thankYouPage']              = $mdata['thankYouPage'];
                         $element['options']['thankYouPageMode']          = ($mdata['thankYouPageMode'] ?? (empty($mdata['thankYouPage']) ? 'bf' : 'url')) === 'url' ? 'url' : 'bf';
-                        $element['options']['thankYouPageNumber']        = max(1, (int) ($mdata['thankYouPageNumber'] ?? 2));
+                        $element['options']['thankYouPageNumber']        = max(1, Cast::int($mdata['thankYouPageNumber'] ?? 2));
                         $element['options']['currencyCode']              = $mdata['currencyCode'];
                         $element['options']['sendNotificationAfterPayment'] = $mdata['sendNotificationAfterPayment'];
                         $element['options']['image']                     = $mdata['image'];
@@ -703,18 +704,18 @@ class QuickmodeModel extends BaseDatabaseModel
                 // Init
                 $element['script1id']            = $mdata['initId'];
                 $element['script1code']          = $mdata['initCode'];
-                $element['script1flag1']         = (int) ($mdata['initFormEntry'] ?? 0);
-                $element['script1flag2']         = (int) ($mdata['initPageEntry'] ?? 0);
+                $element['script1flag1']         = Cast::int($mdata['initFormEntry'] ?? 0);
+                $element['script1flag2']         = Cast::int($mdata['initPageEntry'] ?? 0);
                 $element['functionNameScript1']  = $mdata['initFunctionName'];
                 $element['script1cond']          = $mdata['initCondition'];
                 // Action
                 $element['script2id']            = $mdata['actionId'];
                 $element['script2code']          = $mdata['actionCode'] ?? '';
-                $element['script2flag1']         = (int) ($mdata['actionClick'] ?? 0);
-                $element['script2flag2']         = (int) ($mdata['actionBlur'] ?? 0);
-                $element['script2flag3']         = (int) ($mdata['actionChange'] ?? 0);
-                $element['script2flag4']         = (int) ($mdata['actionFocus'] ?? 0);
-                $element['script2flag5']         = (int) ($mdata['actionSelect'] ?? 0);
+                $element['script2flag1']         = Cast::int($mdata['actionClick'] ?? 0);
+                $element['script2flag2']         = Cast::int($mdata['actionBlur'] ?? 0);
+                $element['script2flag3']         = Cast::int($mdata['actionChange'] ?? 0);
+                $element['script2flag4']         = Cast::int($mdata['actionFocus'] ?? 0);
+                $element['script2flag5']         = Cast::int($mdata['actionSelect'] ?? 0);
                 $element['functionNameScript2']  = $mdata['actionFunctionName'];
                 $element['script2cond']          = $mdata['actionCondition'] ?? '';
                 $element['hideInMailback']       = $mdata['hideInMailback'] ?? false;
@@ -802,7 +803,7 @@ class QuickmodeModel extends BaseDatabaseModel
             $hasScriptCond = ($mdata['submittedScriptCondidtion'] ?? -1) != -1;
             $templateAreas = (string) json_encode($areas);
             $emailntf      = ($mdata['mailNotification'] ?? false) ? 2 : 0;
-            $mailRecipient = (string) ($mdata['mailRecipient'] ?? '');
+            $mailRecipient = Cast::string($mdata['mailRecipient'] ?? '');
 
             $columns = [
                 'package', 'template_code', 'template_areas', 'published', 'name', 'title', 'description',
@@ -861,13 +862,13 @@ class QuickmodeModel extends BaseDatabaseModel
 
             if ($hasScriptCond) {
                 $submittedScriptCond = $mdata['submittedScriptCondidtion'];
-                $submittedScriptCode = (string) $mdata['submittedScriptCode'];
+                $submittedScriptCode = Cast::string($mdata['submittedScriptCode']);
                 $query->bind(':script2cond', $submittedScriptCond, ParameterType::STRING)
                     ->bind(':script2code', $submittedScriptCode, ParameterType::STRING);
             }
 
             $this->db->setQuery($query)->execute();
-            $form = (int) $this->db->insertid();
+            $form = Cast::int($this->db->insertid());
         } else {
             // UPDATE — split template_code into 60 KB chunks to avoid MySQL gone-away errors
             $chunks        = $this->chunkString($templateCode, 60000);
@@ -878,13 +879,13 @@ class QuickmodeModel extends BaseDatabaseModel
             $templateAreas = (string) json_encode($areas);
 
             $emailntf  = 0;
-            $recipient = trim((string) ($mdata['mailRecipient'] ?? ''));
+            $recipient = trim(Cast::string($mdata['mailRecipient'] ?? ''));
             if (!empty($mdata['mailNotification']) && $recipient === '') {
                 $emailntf = 1;
             } elseif (!empty($mdata['mailNotification']) && $recipient !== '') {
                 $emailntf = 2;
             }
-            $mailRecipient = (string) ($mdata['mailRecipient'] ?? '');
+            $mailRecipient = Cast::string($mdata['mailRecipient'] ?? '');
 
             $query = $this->db->createQuery()
                 ->update($this->db->quoteName('#__facileforms_forms'))
@@ -918,7 +919,7 @@ class QuickmodeModel extends BaseDatabaseModel
 
             if (($mdata['submittedScriptCondidtion'] ?? -1) != -1) {
                 $submittedScriptCond = $mdata['submittedScriptCondidtion'];
-                $submittedScriptCode = (string) $mdata['submittedScriptCode'];
+                $submittedScriptCode = Cast::string($mdata['submittedScriptCode']);
                 $query->set($this->db->quoteName('script2cond') . ' = :script2cond')
                     ->set($this->db->quoteName('script2code') . ' = :script2code')
                     ->bind(':script2cond', $submittedScriptCond, ParameterType::STRING)
@@ -960,10 +961,10 @@ class QuickmodeModel extends BaseDatabaseModel
             $elementId = -1;
             $fields = $this->elementFields($element, $form, $elementCount);
 
-            if ($element['dbId'] != 0 && !in_array((int) $element['dbId'], $ownedIds, true)) {
+            if ($element['dbId'] != 0 && !in_array(Cast::int($element['dbId']), $ownedIds, true)) {
                 // An unknown id is looked up by name. An id of this form is trusted: the database
                 // compares names without their case, so a name cannot tell two elements apart.
-                $elementName = (string) $element['name'];
+                $elementName = Cast::string($element['name']);
                 $checkQuery = $this->db->createQuery()
                     ->select('id')
                     ->from($this->db->quoteName('#__facileforms_elements'))
@@ -986,7 +987,7 @@ class QuickmodeModel extends BaseDatabaseModel
                     }
                 }
 
-                if (!in_array((int) $element['dbId'], $ownedIds, true)) {
+                if (!in_array(Cast::int($element['dbId']), $ownedIds, true)) {
                     // Not an element of this form: treated as a new element, the other form's row is untouched.
                     $element['dbId'] = 0;
                     $areas[0]['elements'][$elementCount]['dbId'] = 0;
@@ -995,7 +996,7 @@ class QuickmodeModel extends BaseDatabaseModel
 
             if ($this->storedElementCode !== null) {
                 // Guard the canonical columns after id reconciliation, for INSERT and UPDATE alike.
-                $dbId = (int) $element['dbId'];
+                $dbId = Cast::int($element['dbId']);
                 $guarded = (new FormCodeGuard())->applyToElement($fields, $this->storedElementCode[$dbId] ?? null, false);
                 $fields = $guarded['data'];
                 $this->ignoredCodeColumns = array_values(array_unique([...$this->ignoredCodeColumns, ...$guarded['ignored']]));
@@ -1019,12 +1020,12 @@ class QuickmodeModel extends BaseDatabaseModel
                 }
 
                 if (!$bError) {
-                    $elementId = (int) $this->db->insertid();
+                    $elementId = Cast::int($this->db->insertid());
                     $areas[0]['elements'][$elementCount]['dbId'] = $elementId;
                     $this->updateDbId($dataObject, $areas[0]['elements'][$elementCount]['qId'], $elementId);
                 }
             } else {
-                $dbId = (int) $element['dbId'];
+                $dbId = Cast::int($element['dbId']);
 
                 $query = $this->db->createQuery()->update($this->db->quoteName('#__facileforms_elements'));
                 foreach (array_keys($fields) as $col) {
@@ -1042,12 +1043,12 @@ class QuickmodeModel extends BaseDatabaseModel
                     // ignore
                 }
 
-                $elementId = (int) $element['dbId'];
+                $elementId = Cast::int($element['dbId']);
             }
 
-            $savedElements[$elementId] = $fields + ['options' => (array) ($this->storedElementCode[(int) $element['dbId']]['options'] ?? [])];
-            $savedFilepaths[$elementId] = (string) ($element['options']['filepath'] ?? '');
-            $filepathsByName[(string) $element['name']] = $savedFilepaths[$elementId];
+            $savedElements[$elementId] = $fields + ['options' => (array) ($this->storedElementCode[Cast::int($element['dbId'])]['options'] ?? [])];
+            $savedFilepaths[$elementId] = Cast::string($element['options']['filepath'] ?? '');
+            $filepathsByName[Cast::string($element['name'])] = $savedFilepaths[$elementId];
             $keepIds[] = $elementId;
             $elementCount++;
         }
@@ -1066,7 +1067,7 @@ class QuickmodeModel extends BaseDatabaseModel
             // Metadata must agree with the canonical rows, including ids reconciled by name.
             $guard = new FormCodeGuard();
             $guarded = $guard->applyToTree($dataObject, $savedElements, [
-                'script2code' => (string) ($mdata['submittedScriptCode'] ?? ''),
+                'script2code' => Cast::string($mdata['submittedScriptCode'] ?? ''),
             ], $savedFilepaths, false);
             $dataObject = $guarded['tree'];
             $this->ignoredCodeColumns = array_values(array_unique([...$this->ignoredCodeColumns, ...$guarded['ignored']]));
@@ -1123,7 +1124,7 @@ class QuickmodeModel extends BaseDatabaseModel
             'type'         => $element['bfType'],
             'class1'       => '',
             'class2'       => '',
-            'logging'      => (int) ($element['logging'] ?? 1),
+            'logging'      => Cast::int($element['logging'] ?? 1),
             'posx'         => 0,
             'posxmode'     => 0,
             'posy'         => 40 * $elementCount,
@@ -1137,21 +1138,21 @@ class QuickmodeModel extends BaseDatabaseModel
             'data1'        => $element['data1'],
             'data2'        => $element['data2'],
             'data3'        => $element['data3'],
-            'script1cond'  => (int) ($element['script1cond'] ?? 0),
-            'script1id'    => (int) ($element['script1id'] ?? 0),
+            'script1cond'  => Cast::int($element['script1cond'] ?? 0),
+            'script1id'    => Cast::int($element['script1id'] ?? 0),
             'script1code'  => $element['script1code'],
             'script1flag1' => $element['script1flag1'],
             'script1flag2' => $element['script1flag2'],
-            'script2cond'  => (int) ($element['script2cond'] ?? 0),
-            'script2id'    => (int) ($element['script2id'] ?? 0),
+            'script2cond'  => Cast::int($element['script2cond'] ?? 0),
+            'script2id'    => Cast::int($element['script2id'] ?? 0),
             'script2code'  => $element['script2code'],
             'script2flag1' => $element['script2flag1'],
             'script2flag2' => $element['script2flag2'],
             'script2flag3' => $element['script2flag3'],
             'script2flag4' => $element['script2flag4'],
             'script2flag5' => $element['script2flag5'],
-            'script3cond'  => (int) ($element['script3cond'] ?? 0),
-            'script3id'    => (int) ($element['script3id'] ?? 0),
+            'script3cond'  => Cast::int($element['script3cond'] ?? 0),
+            'script3id'    => Cast::int($element['script3id'] ?? 0),
             'script3code'  => $element['script3code'],
             'script3msg'   => $element['script3msg'],
         ];
@@ -1174,7 +1175,7 @@ class QuickmodeModel extends BaseDatabaseModel
                 is_int($value), is_bool($value) => ParameterType::INTEGER,
                 default => ParameterType::STRING,
             };
-            $fields[$col] = is_bool($value) ? (int) $value : (string) $value;
+            $fields[$col] = is_bool($value) ? (int) $value : Cast::string($value);
             $query->bind(':' . $col, $fields[$col], $type);
         }
     }

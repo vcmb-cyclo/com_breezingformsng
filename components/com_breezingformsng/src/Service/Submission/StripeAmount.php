@@ -14,6 +14,8 @@ declare(strict_types=1);
 
 namespace Vcmb\Component\BreezingformsNG\Site\Service\Submission;
 
+use Vcmb\Component\BreezingformsNG\Administrator\Helper\Cast;
+
 /** The amount a Stripe element charges, in the smallest unit of its currency. */
 final class StripeAmount
 {
@@ -35,7 +37,7 @@ final class StripeAmount
     /** @param array<mixed> $options */
     public function currency(array $options): string
     {
-        return strtoupper(trim((string) ($options['currencyCode'] ?? ''))) ?: 'EUR';
+        return strtoupper(trim(Cast::string($options['currencyCode'] ?? ''))) ?: 'EUR';
     }
 
     /**

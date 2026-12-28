@@ -10,6 +10,7 @@ use Joomla\CMS\Access\Access;
 use Joomla\CMS\Language\Text;
 use Joomla\Database\DatabaseInterface;
 use Vcmb\Component\BreezingformsNG\Site\Service\Security\FormAccess;
+use Vcmb\Component\BreezingformsNG\Administrator\Helper\Cast;
 
 /** Portable access policy: group paths and audiences, never site-local numeric ids. */
 final class FormAccessPackage
@@ -28,13 +29,13 @@ final class FormAccessPackage
     /** @param array<string, mixed> $row */
     public function export(array $row): string
     {
-        $category = $this->category((int) $row['catid']);
-        $own = json_decode((string) ($row['acl_rules'] ?? '{}'), true, 512, JSON_THROW_ON_ERROR);
+        $category = $this->category(Cast::int($row['catid']));
+        $own = json_decode(Cast::string($row['acl_rules'] ?? '{}'), true, 512, JSON_THROW_ON_ERROR);
 
         return json_encode([
             'version' => 1,
             'mode' => \Vcmb\Component\BreezingformsNG\Site\Service\Security\FrontendMode::validate($row['bf_mode'] ?? 'inherit'),
-            'access' => (int) $row['access'] === 0 ? null : $this->level((int) $row['access']),
+            'access' => Cast::int($row['access']) === 0 ? null : $this->level(Cast::int($row['access'])),
             'actions' => $this->actions($own),
             'category' => $category,
         ], JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE);
@@ -149,13 +150,13 @@ final class FormAccessPackage
             $this->unresolved();
         }
         $leaf = $path[array_key_last($path)];
-        $rules = json_decode((string) Access::getAssetRules((int) $leaf['asset_id'], true), true, 512, JSON_THROW_ON_ERROR);
+        $rules = json_decode((string) Access::getAssetRules(Cast::int($leaf['asset_id']), true), true, 512, JSON_THROW_ON_ERROR);
 
         return [
             'path' => array_column($path, 'alias'),
             'mode' => \Vcmb\Component\BreezingformsNG\Site\Service\Security\FrontendMode::resolve('inherit', $path),
-            'published' => array_map(static fn(array $row): int => (int) $row['published'], $path),
-            'access' => array_map(fn(array $row): array => $this->level((int) $row['access'])['groups'], $path),
+            'published' => array_map(static fn(array $row): int => Cast::int($row['published']), $path),
+            'access' => array_map(fn(array $row): array => $this->level(Cast::int($row['access']))['groups'], $path),
             'actions' => $this->actions($rules),
         ];
     }
@@ -164,12 +165,12 @@ final class FormAccessPackage
     private function level(int $id): array
     {
         foreach ($this->levels() as $level) {
-            if ((int) $level['id'] === $id) {
-                $ids = json_decode((string) $level['rules'], true, 512, JSON_THROW_ON_ERROR);
-                $groups = array_map(fn($group): array => $this->groupPath((int) $group), $ids);
+            if (Cast::int($level['id']) === $id) {
+                $ids = json_decode(Cast::string($level['rules']), true, 512, JSON_THROW_ON_ERROR);
+                $groups = array_map(fn($group): array => $this->groupPath(Cast::int($group)), $ids);
                 usort($groups, static fn(array $a, array $b): int => strcmp(json_encode($a, JSON_THROW_ON_ERROR), json_encode($b, JSON_THROW_ON_ERROR)));
 
-                return ['title' => (string) $level['title'], 'groups' => $groups];
+                return ['title' => Cast::string($level['title']), 'groups' => $groups];
             }
         }
         $this->unresolved();
@@ -185,8 +186,8 @@ final class FormAccessPackage
             $this->resolveGroup($group);
         }
         foreach ($this->levels() as $level) {
-            if ($this->level((int) $level['id'])['groups'] === $descriptor['groups']) {
-                return (int) $level['id'];
+            if ($this->level(Cast::int($level['id']))['groups'] === $descriptor['groups']) {
+                return Cast::int($level['id']);
             }
         }
         $this->unresolved();
@@ -235,8 +236,8 @@ final class FormAccessPackage
                 $this->unresolved();
             }
             $seen[$id] = true;
-            array_unshift($path, (string) $groups[$id]['title']);
-            $id = (int) $groups[$id]['parent_id'];
+            array_unshift($path, Cast::string($groups[$id]['title']));
+            $id = Cast::int($groups[$id]['parent_id']);
         }
 
         return $path;

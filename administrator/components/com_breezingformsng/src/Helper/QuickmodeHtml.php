@@ -550,7 +550,7 @@ final class QuickmodeHtml
                                             ?>
                                             <input type="hidden" name="id" value="<?php echo (int) $formId; ?>">
                                             <input type="hidden" name="task" value="forms.saveOptions">
-                                            <?php echo HTMLHelper::_('form.token'); ?>
+                                            <?php echo Cast::string(HTMLHelper::_('form.token')); ?>
                                         </div>
                                     <?php endif; ?>
                                     <br />

@@ -14,6 +14,7 @@
 
 use Joomla\CMS\Language\Text;
 use Vcmb\Component\BreezingformsNG\Administrator\Service\PackageListRows;
+use Vcmb\Component\BreezingformsNG\Administrator\Helper\Cast;
 
 /**
  * The checkbox lists of the package screens, one per kind of item, driven by
@@ -82,13 +83,13 @@ $filterLabel = Text::_('COM_BREEZINGFORMSNG_PACKAGE_TRANSFER_UPDATE_FILTER');
                     <div class="list-group list-group-flush overflow-auto bf-package-list">
                         <?php foreach ($rows as $row) : ?>
                             <?php
-                            $shown = $row['title'] . ($row['rules'] > 0 ? ' (' . Text::sprintf('COM_BREEZINGFORMSNG_PACKAGE_TRANSFER_INTEGRATOR_RULES_COUNT', $row['rules']) . ')' : '');
+                            $shown = Cast::string($row['title']) . ($row['rules'] > 0 ? ' (' . Text::sprintf('COM_BREEZINGFORMSNG_PACKAGE_TRANSFER_INTEGRATOR_RULES_COUNT', $row['rules']) . ')' : '');
                             ?>
                             <label class="list-group-item d-flex align-items-center gap-2 py-2 bf-package-row<?= $row['checked'] ? ' row-selected' : ''; ?>" data-bf-row
-                                data-bf-search="<?= $escape($row['package'] . ' ' . $shown); ?>">
+                                data-bf-search="<?= $escape(Cast::string($row['package']) . ' ' . $shown); ?>">
                                 <input class="form-check-input m-0 flex-shrink-0" type="checkbox"
-                                    name="<?= $escape(sprintf($displayData['fieldName'], $section)); ?>" value="<?= $row['id']; ?>"
-                                    data-bf-package="<?= $escape($row['package']); ?>" data-bf-catid="<?= (int) $row['catid']; ?>"<?= $displayData['tracked'] ? ' data-bf-saved="' . ($row['saved'] ? '1' : '0') . '"' : ''; ?><?= $row['checked'] ? ' checked' : ''; ?>>
+                                    name="<?= Cast::string($escape(sprintf($displayData['fieldName'], $section))); ?>" value="<?= Cast::string($row['id']); ?>"
+                                    data-bf-package="<?= $escape($row['package']); ?>" data-bf-catid="<?= Cast::int($row['catid']); ?>"<?= $displayData['tracked'] ? ' data-bf-saved="' . ($row['saved'] ? '1' : '0') . '"' : ''; ?><?= $row['checked'] ? ' checked' : ''; ?>>
                                 <a class="bf-package-object-link flex-grow-1 text-break" data-bf-title href="<?= $escape($row['url']); ?>" target="_blank" rel="noopener"><?= $escape($shown); ?></a>
                                 <?php if ($displayData['tracked']) : ?>
                                     <span class="badge bg-success d-none" data-bf-flag="attach"><?= Text::_('COM_BREEZINGFORMSNG_PACKAGE_TRANSFER_UPDATE_TO_ATTACH'); ?></span>

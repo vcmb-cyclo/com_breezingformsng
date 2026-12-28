@@ -27,6 +27,7 @@ use Vcmb\Component\BreezingformsNG\Administrator\Service\LegacyXmlPackage;
 use Vcmb\Component\BreezingformsNG\Administrator\Service\PackageTemplateCode;
 use Vcmb\Component\BreezingformsNG\Administrator\Service\SqlDate;
 use Vcmb\Component\BreezingformsNG\Site\Service\Integration\IntegratorCriteriaPolicy;
+use Vcmb\Component\BreezingformsNG\Administrator\Helper\Cast;
 
 final class PackageTransferModel extends BaseDatabaseModel
 {
@@ -218,14 +219,14 @@ final class PackageTransferModel extends BaseDatabaseModel
         $users = [];
         foreach ($profiles as $profile) {
             foreach (['created_by', 'modified_by'] as $field) {
-                $users[] = (string) ($profile[$field] ?? '');
+                $users[] = Cast::string($profile[$field] ?? '');
             }
         }
 
         $names = AuditUserNames::resolve($this->getDatabase(), $users);
         foreach ($profiles as &$profile) {
             foreach (['created_by', 'modified_by'] as $field) {
-                $value = (string) ($profile[$field] ?? '');
+                $value = Cast::string($profile[$field] ?? '');
                 $profile[$field] = $names[$value] ?? $value;
             }
         }
@@ -286,7 +287,7 @@ final class PackageTransferModel extends BaseDatabaseModel
         foreach (['name', 'version', 'title', 'author', 'email', 'url', 'description', 'copyright'] as $field) {
             $value = $submitted[$field] ?? null;
 
-            if (is_string($value) && trim($value) !== (string) ($stored[$field] ?? '')) {
+            if (is_string($value) && trim($value) !== Cast::string($stored[$field] ?? '')) {
                 return true;
             }
         }
@@ -642,7 +643,7 @@ final class PackageTransferModel extends BaseDatabaseModel
             $previous = $form['previousPublished'] ?? 'none';
             Log::add(
                 'Package import: form ' . $form['id'] . ' ('
-                . preg_replace('/[\x00-\x1F\x7F]+/', ' ', $form['name'] . ', package ' . $package)
+                . preg_replace('/[\x00-\x1F\x7F]+/', ' ', $form['name'] . ', package ' . Cast::string($package))
                 . ') was saved as "Backend only" and is now unpublished'
                 . " (published in the package: {$form['packagePublished']}, before the import: {$previous}).",
                 Log::WARNING,
@@ -770,14 +771,14 @@ final class PackageTransferModel extends BaseDatabaseModel
      */
     private function payloadSummary(array $payload): array
     {
-        $summary = ['package' => (string) $payload['package']];
+        $summary = ['package' => Cast::string($payload['package'])];
         foreach (self::SELECTABLE_PARTS as $part) {
             $summary[$part] = [];
             foreach ((array) ($payload[$part] ?? []) as $row) {
                 $data = is_array($row) && is_array($row['data'] ?? null) ? $row['data'] : [];
                 $entry = [
                     'source_id' => is_array($row) ? ($row['source_id'] ?? null) : null,
-                    'data' => ['name' => (string) ($data['name'] ?? ''), 'title' => (string) ($data['title'] ?? '')],
+                    'data' => ['name' => Cast::string($data['name'] ?? ''), 'title' => Cast::string($data['title'] ?? '')],
                 ];
                 if ($part === 'forms') {
                     $entry['element_count'] = is_array($row) && is_array($row['elements'] ?? null) ? count($row['elements']) : 0;
@@ -801,7 +802,7 @@ final class PackageTransferModel extends BaseDatabaseModel
      */
     private function compareItems(array $payload): array
     {
-        $package = (string) $payload['package'];
+        $package = Cast::string($payload['package']);
         $statuses = [];
         $libraryIds = [];
         $this->comparedIds = [];
@@ -887,7 +888,7 @@ final class PackageTransferModel extends BaseDatabaseModel
                     unset($pending[$position]);
                     continue;
                 }
-                $sourceParent = (int) ($row['data']['parent'] ?? 0);
+                $sourceParent = Cast::int($row['data']['parent'] ?? 0);
                 if ($sourceParent > 0 && !isset($menuIds[$sourceParent])) {
                     continue;
                 }
@@ -896,8 +897,8 @@ final class PackageTransferModel extends BaseDatabaseModel
                 $data['parent'] = $sourceParent > 0 ? $menuIds[$sourceParent] : 0;
                 $id = $data['parent'] < 0 ? 0 : $this->findMenuId(
                     $package,
-                    trim((string) ($data['name'] ?? '')),
-                    trim((string) ($data['title'] ?? '')),
+                    trim(Cast::string($data['name'] ?? '')),
+                    trim(Cast::string($data['title'] ?? '')),
                     (int) $data['parent']
                 );
                 $menuIds[$row['source_id']] = $id > 0 ? $id : -1;
@@ -943,10 +944,10 @@ final class PackageTransferModel extends BaseDatabaseModel
             $elementByName = [];
             foreach (array_values($elements) as $position => $element) {
                 if (is_array($element) && is_int($element['source_id'] ?? null)) {
-                    $elementIds[$element['source_id']] = (int) $siteElements[$position]['id'];
+                    $elementIds[$element['source_id']] = Cast::int($siteElements[$position]['id']);
                 }
                 if (is_array($element) && is_string($element['name'] ?? null)) {
-                    $elementByName[$element['name']] ??= (int) $siteElements[$position]['id'];
+                    $elementByName[$element['name']] ??= Cast::int($siteElements[$position]['id']);
                 }
             }
             $data['template_code'] = PackageTemplateCode::remapIds($data['template_code'], $elementIds, $libraryIds['scripts'], $elementByName);
@@ -970,10 +971,10 @@ final class PackageTransferModel extends BaseDatabaseModel
             if (is_int($element['source_id'] ?? null)) {
                 $fileOrder[$element['source_id']] = $position;
             }
-            $siteOrder[(int) $siteElements[$position]['id']] = $position;
+            $siteOrder[Cast::int($siteElements[$position]['id'])] = $position;
         }
 
-        $name = (string) $data['name'];
+        $name = Cast::string($data['name']);
         foreach ($templates as $entry) {
             $content = is_string($entry['content'] ?? null) ? base64_decode($entry['content'], true) : false;
             $folder = $entry['folder'] ?? null;
@@ -1029,7 +1030,7 @@ final class PackageTransferModel extends BaseDatabaseModel
                     }
                     $row = ['data' => $this->plainValues($this->only($child['data'], $columns, array_values(array_filter(['id', 'rule_id', $elementColumn]))))];
                     if ($elementColumn !== null) {
-                        $row['element'] = $elementPositions[(int) ($child['element_source_id'] ?? 0)] ?? -1;
+                        $row['element'] = $elementPositions[Cast::int($child['element_source_id'] ?? 0)] ?? -1;
                     }
                     $entry[$key][] = $row;
                 }
@@ -1078,7 +1079,7 @@ final class PackageTransferModel extends BaseDatabaseModel
     private function valuesMatch(array $values, array $row): bool
     {
         foreach ($this->plainValues($values) as $column => $value) {
-            if (!array_key_exists($column, $row) || $value !== ($row[$column] === null ? null : (string) $row[$column])) {
+            if (!array_key_exists($column, $row) || $value !== ($row[$column] === null ? null : Cast::string($row[$column]))) {
                 return false;
             }
         }
@@ -1119,11 +1120,11 @@ final class PackageTransferModel extends BaseDatabaseModel
             }
             foreach (array_merge([$form['data'] ?? null], is_array($form['elements'] ?? null) ? array_values($form['elements']) : []) as $row) {
                 foreach (is_array($row) ? $row : [] as $column => $value) {
-                    if (preg_match('/^script[1-3]id$/', (string) $column) === 1 && (int) $value > 0) {
-                        $needed['scripts'][(int) $value] = true;
+                    if (preg_match('/^script[1-3]id$/', (string) $column) === 1 && Cast::int($value) > 0) {
+                        $needed['scripts'][Cast::int($value)] = true;
                     }
-                    if (preg_match('/^piece[1-4]id$/', (string) $column) === 1 && (int) $value > 0) {
-                        $needed['pieces'][(int) $value] = true;
+                    if (preg_match('/^piece[1-4]id$/', (string) $column) === 1 && Cast::int($value) > 0) {
+                        $needed['pieces'][Cast::int($value)] = true;
                     }
                 }
             }
@@ -1149,7 +1150,7 @@ final class PackageTransferModel extends BaseDatabaseModel
         $queue = array_keys($chosen['menus']);
         while ($queue !== []) {
             $row = $payload['menus'][array_pop($queue)] ?? null;
-            $parent = is_array($row) && is_array($row['data'] ?? null) ? (int) ($row['data']['parent'] ?? 0) : 0;
+            $parent = is_array($row) && is_array($row['data'] ?? null) ? Cast::int($row['data']['parent'] ?? 0) : 0;
             if ($parent > 0 && isset($menuPositions[$parent]) && !isset($chosen['menus'][$menuPositions[$parent]])) {
                 $chosen['menus'][$menuPositions[$parent]] = true;
                 $this->required['menus'][$parent] = true;
@@ -1292,7 +1293,7 @@ final class PackageTransferModel extends BaseDatabaseModel
             throw new \RuntimeException(Text::_('COM_BREEZINGFORMSNG_INSTALLER_SELECTAPKG'));
         }
 
-        $formIds = array_values(array_map(static fn(array $form): int => (int) $form['id'], $forms));
+        $formIds = array_values(array_map(static fn(array $form): int => Cast::int($form['id']), $forms));
         $elements = $formIds === [] ? [] : $this->loadElements($formIds);
 
         // The scripts and pieces the forms call travel with them: their ids mean nothing on another site.
@@ -1306,12 +1307,12 @@ final class PackageTransferModel extends BaseDatabaseModel
 
         foreach ($elements as $element) {
             // The source id lets the Integrator rules find their elements again.
-            $elementsByForm[(int) $element['form']][] = ['source_id' => (int) $element['id']] + $this->without($element, ['id', 'form']);
+            $elementsByForm[Cast::int($element['form'])][] = ['source_id' => Cast::int($element['id'])] + $this->without($element, ['id', 'form']);
         }
 
         $payloadForms = [];
         foreach ($forms as $form) {
-            $sourceId = (int) $form['id'];
+            $sourceId = Cast::int($form['id']);
             $data = $this->without($form, ['id', 'created', 'created_by', 'modified', 'modified_by']);
             $entry = ['source_id' => $sourceId];
             // In clear, to be read and compared; kept as stored only when clear text cannot hold it.
@@ -1357,8 +1358,8 @@ final class PackageTransferModel extends BaseDatabaseModel
         foreach (array_merge($forms, $elements) as $row) {
             foreach (['script' => 3, 'piece' => 4] as $kind => $last) {
                 for ($number = 1; $number <= $last; $number++) {
-                    $id = (int) ($row[$kind . $number . 'id'] ?? 0);
-                    if ($id > 0 && (int) ($row[$kind . $number . 'cond'] ?? 0) === 1) {
+                    $id = Cast::int($row[$kind . $number . 'id'] ?? 0);
+                    if ($id > 0 && Cast::int($row[$kind . $number . 'cond'] ?? 0) === 1) {
                         $needed[$kind][$id] = true;
                     }
                 }
@@ -1366,8 +1367,8 @@ final class PackageTransferModel extends BaseDatabaseModel
         }
 
         $present = [
-            'script' => array_flip(array_map(static fn(array $row): int => (int) $row['id'], $scripts)),
-            'piece' => array_flip(array_map(static fn(array $row): int => (int) $row['id'], $pieces)),
+            'script' => array_flip(array_map(static fn(array $row): int => Cast::int($row['id']), $scripts)),
+            'piece' => array_flip(array_map(static fn(array $row): int => Cast::int($row['id']), $pieces)),
         ];
         $missingScripts = array_keys(array_diff_key($needed['script'], $present['script']));
         $missingPieces = array_keys(array_diff_key($needed['piece'], $present['piece']));
@@ -1454,7 +1455,7 @@ final class PackageTransferModel extends BaseDatabaseModel
      */
     private function menuExportRow(array $row): array
     {
-        return ['source_id' => (int) $row['id'], 'data' => $this->without($row, ['id'])];
+        return ['source_id' => Cast::int($row['id']), 'data' => $this->without($row, ['id'])];
     }
 
     /**
@@ -1465,26 +1466,26 @@ final class PackageTransferModel extends BaseDatabaseModel
     {
         $byId = [];
         foreach ($rows as $row) {
-            $byId[(int) $row['id']] = $row;
+            $byId[Cast::int($row['id'])] = $row;
         }
 
         foreach ($rows as $row) {
             $seen = [];
-            $parent = (int) $row['parent'];
+            $parent = Cast::int($row['parent']);
             while ($parent > 0) {
                 // An export error: no file is involved yet.
                 if (isset($seen[$parent])) {
-                    throw new \RuntimeException(Text::sprintf('COM_BREEZINGFORMSNG_PACKAGE_TRANSFER_MENU_PARENT_INVALID', htmlspecialchars((string) $row['title'], ENT_QUOTES, 'UTF-8')));
+                    throw new \RuntimeException(Text::sprintf('COM_BREEZINGFORMSNG_PACKAGE_TRANSFER_MENU_PARENT_INVALID', htmlspecialchars(Cast::string($row['title']), ENT_QUOTES, 'UTF-8')));
                 }
                 $seen[$parent] = true;
                 if (!isset($byId[$parent])) {
                     $ancestor = $this->loadRowsByIds('#__facileforms_compmenus', [$parent]);
                     if ($ancestor === []) {
-                        throw new \RuntimeException(Text::sprintf('COM_BREEZINGFORMSNG_PACKAGE_TRANSFER_MENU_PARENT_INVALID', htmlspecialchars((string) $row['title'], ENT_QUOTES, 'UTF-8')));
+                        throw new \RuntimeException(Text::sprintf('COM_BREEZINGFORMSNG_PACKAGE_TRANSFER_MENU_PARENT_INVALID', htmlspecialchars(Cast::string($row['title']), ENT_QUOTES, 'UTF-8')));
                     }
                     $byId[$parent] = $ancestor[0];
                 }
-                $parent = (int) $byId[$parent]['parent'];
+                $parent = Cast::int($byId[$parent]['parent']);
             }
         }
 
@@ -1519,7 +1520,7 @@ final class PackageTransferModel extends BaseDatabaseModel
         while ($pending !== []) {
             $progress = false;
             foreach ($pending as $sourceId => $source) {
-                $sourceParent = (int) ($source['parent'] ?? 0);
+                $sourceParent = Cast::int($source['parent'] ?? 0);
                 if ($sourceParent > 0 && !isset($importedIds[$sourceParent])) {
                     continue;
                 }
@@ -1527,8 +1528,8 @@ final class PackageTransferModel extends BaseDatabaseModel
                 $data = $this->only($source, $columns, ['id']);
                 $data['package'] = $package;
                 $data['parent'] = $sourceParent > 0 ? $importedIds[$sourceParent] : 0;
-                $name = trim((string) ($data['name'] ?? ''));
-                $title = trim((string) ($data['title'] ?? ''));
+                $name = trim(Cast::string($data['name'] ?? ''));
+                $title = trim(Cast::string($data['title'] ?? ''));
                 if ($title === '') {
                     throw new InvalidPackageException();
                 }
@@ -1606,7 +1607,7 @@ final class PackageTransferModel extends BaseDatabaseModel
         }
 
         foreach ($forms as &$form) {
-            $form['rules'] = $counts[(int) $form['id']] ?? 0;
+            $form['rules'] = $counts[Cast::int($form['id'])] ?? 0;
         }
         unset($form);
 
@@ -1683,7 +1684,7 @@ final class PackageTransferModel extends BaseDatabaseModel
             $data = $this->only($row['data'], self::LIBRARY_COLUMNS);
             $target = $this->libraryTarget($table, $data, $package);
             $data['package'] = $target['package'];
-            $name = trim((string) ($data['name'] ?? ''));
+            $name = trim(Cast::string($data['name'] ?? ''));
             $id = $target['id'];
             $this->assertNotWrittenTwice($table, $written, $id, $name);
             // An item of the standard library which serves the file is never written.
@@ -1691,7 +1692,7 @@ final class PackageTransferModel extends BaseDatabaseModel
                 $sourceIds[$row['source_id']] = $id;
                 $written[$id] = true;
                 $this->importSummary['items'][$part][] = [
-                    'id' => $id, 'name' => $name, 'title' => (string) ($data['title'] ?? ''), 'action' => self::STATUS_IDENTICAL,
+                    'id' => $id, 'name' => $name, 'title' => Cast::string($data['title'] ?? ''), 'action' => self::STATUS_IDENTICAL,
                     'required' => isset($this->required[$part][$row['source_id']]),
                 ];
                 continue;
@@ -1707,11 +1708,11 @@ final class PackageTransferModel extends BaseDatabaseModel
             } else {
                 $object = (object) $data;
                 $db->insertObject($table, $object, 'id');
-                $id = (int) $db->insertid();
+                $id = Cast::int($db->insertid());
             }
             $items->recordVersion($id);
             $this->importSummary['items'][$part][] = [
-                'id' => $id, 'name' => $name, 'title' => (string) ($data['title'] ?? ''), 'action' => $action,
+                'id' => $id, 'name' => $name, 'title' => Cast::string($data['title'] ?? ''), 'action' => $action,
                 'required' => isset($this->required[$part][$row['source_id']]),
             ];
             $sourceIds[$row['source_id']] = $id;
@@ -1734,7 +1735,7 @@ final class PackageTransferModel extends BaseDatabaseModel
      */
     private function libraryTarget(string $table, array $source, string $package): array
     {
-        $name = trim((string) ($source['name'] ?? ''));
+        $name = trim(Cast::string($source['name'] ?? ''));
 
         if ($name !== '' && $package !== self::STANDARD_LIBRARY && ($source['package'] ?? null) === self::STANDARD_LIBRARY) {
             $items = $this->standardLibraryItems($table, $name);
@@ -1746,8 +1747,8 @@ final class PackageTransferModel extends BaseDatabaseModel
             $code = self::comparableCode($source['code'] ?? '');
 
             foreach ($items as $item) {
-                if ((int) ($item['published'] ?? 0) === 1 && self::comparableCode($item['code'] ?? '') === $code) {
-                    return ['package' => self::STANDARD_LIBRARY, 'id' => (int) $item['id'], 'reused' => true];
+                if (Cast::int($item['published'] ?? 0) === 1 && self::comparableCode($item['code'] ?? '') === $code) {
+                    return ['package' => self::STANDARD_LIBRARY, 'id' => Cast::int($item['id']), 'reused' => true];
                 }
             }
         }
@@ -1775,7 +1776,7 @@ final class PackageTransferModel extends BaseDatabaseModel
     /** The code of two items is the same whatever its line endings and surrounding blank lines. */
     private static function comparableCode(mixed $code): string
     {
-        return trim(str_replace("\r\n", "\n", (string) $code));
+        return trim(str_replace("\r\n", "\n", Cast::string($code)));
     }
 
     /**
@@ -1847,12 +1848,12 @@ final class PackageTransferModel extends BaseDatabaseModel
                 $elementIds = [];
                 foreach (array_values($form['elements']) as $index => $element) {
                     if (is_array($element) && is_int($element['source_id'] ?? null) && isset($siteElements[$index])) {
-                        $elementIds[$element['source_id']] = (int) $siteElements[$index];
+                        $elementIds[$element['source_id']] = Cast::int($siteElements[$index]);
                     }
                 }
                 $this->importedFormIds[] = $id;
                 $this->importSummary['items']['forms'][] = [
-                    'id' => $id, 'name' => $name, 'title' => (string) ($data['title'] ?? ''), 'action' => self::STATUS_IDENTICAL,
+                    'id' => $id, 'name' => $name, 'title' => Cast::string($data['title'] ?? ''), 'action' => self::STATUS_IDENTICAL,
                     'elements' => count($form['elements']),
                 ];
                 if (is_int($form['source_id'] ?? null)) {
@@ -1881,7 +1882,7 @@ final class PackageTransferModel extends BaseDatabaseModel
                 $data['catid'] ??= (new \Vcmb\Component\BreezingformsNG\Administrator\Service\Categories\FormCategory($db))->resolve(0);
                 $object = (object) $data;
                 $db->insertObject('#__facileforms_forms', $object, 'id');
-                $id = (int) $db->insertid();
+                $id = Cast::int($db->insertid());
             }
             $written[$id] = true;
 
@@ -1905,7 +1906,7 @@ final class PackageTransferModel extends BaseDatabaseModel
                 $this->remapReferences($elementData, $scriptIds, $pieceIds);
                 if (!$this->mayWriteCode) {
                     // An element without a stored twin of the same name starts without code.
-                    $twinName = (string) ($elementData['name'] ?? '');
+                    $twinName = Cast::string($elementData['name'] ?? '');
                     $twin = null;
                     if (isset($keptCode['elements'][$twinName])) {
                         $twin = array_shift($keptCode['elements'][$twinName]);
@@ -1916,7 +1917,7 @@ final class PackageTransferModel extends BaseDatabaseModel
                 $elementData = \Vcmb\Component\BreezingformsNG\Administrator\Service\HiddenInputValidation::element($elementData);
                 $elementObject = (object) $elementData;
                 $db->insertObject('#__facileforms_elements', $elementObject, 'id');
-                $elementId = (int) $db->insertid();
+                $elementId = Cast::int($db->insertid());
                 if (is_int($element['source_id'] ?? null)) {
                     $elementIds[$element['source_id']] = $elementId;
                 }
@@ -1926,9 +1927,9 @@ final class PackageTransferModel extends BaseDatabaseModel
             }
             // QuickMode writes the ids of its template code back into the elements at each save.
             $templateCode = \Vcmb\Component\BreezingformsNG\Administrator\Service\HiddenInputValidation::storedTemplate(
-                PackageTemplateCode::remapIds((string) ($data['template_code'] ?? ''), $elementIds, $scriptIds, $elementByName)
+                PackageTemplateCode::remapIds(Cast::string($data['template_code'] ?? ''), $elementIds, $scriptIds, $elementByName)
             );
-            if ($templateCode !== (string) ($data['template_code'] ?? '')) {
+            if ($templateCode !== Cast::string($data['template_code'] ?? '')) {
                 $object = (object) ['id' => $id, 'template_code' => $templateCode];
                 $db->updateObject('#__facileforms_forms', $object, 'id');
             }
@@ -1937,7 +1938,7 @@ final class PackageTransferModel extends BaseDatabaseModel
             }
             $this->importedFormIds[] = $id;
             $this->importSummary['items']['forms'][] = [
-                'id' => $id, 'name' => $name, 'title' => (string) ($data['title'] ?? ''), 'action' => $action,
+                'id' => $id, 'name' => $name, 'title' => Cast::string($data['title'] ?? ''), 'action' => $action,
                 'elements' => count($form['elements']),
             ];
             if (is_int($form['source_id'] ?? null)) {
@@ -1985,7 +1986,7 @@ final class PackageTransferModel extends BaseDatabaseModel
         $rows = (new FormCodeGuard())->withStoredTree($byId, $templateCode);
         $elements = [];
         foreach ($rows as $row) {
-            $elements[(string) $row['name']][] = $row;
+            $elements[Cast::string($row['name'])][] = $row;
         }
 
         $areas = json_decode((string) $db->setQuery(
@@ -2029,7 +2030,7 @@ final class PackageTransferModel extends BaseDatabaseModel
         foreach ($rows as $row) {
             $row['options'] = $optionsByName[(string) $row['name']] ?? [];
             $elements[(int) $row['id']] = $row;
-            $filepaths[(int) $row['id']] = $filepathsByName[(string) $row['name']] ?? '';
+            $filepaths[(int) $row['id']] = $filepathsByName[Cast::string($row['name'])] ?? '';
         }
         $form = $db->setQuery(
             $db->createQuery()
@@ -2118,15 +2119,15 @@ final class PackageTransferModel extends BaseDatabaseModel
         }
         // A package can hold a form saved as "Backend only": it stays off the
         // site, unpublished, as the update does for the forms of this site.
-        $backendOnly = (int) ($data['runmode'] ?? 0) === 1;
-        $packagePublished = (int) ($data['published'] ?? 0);
+        $backendOnly = Cast::int($data['runmode'] ?? 0) === 1;
+        $packagePublished = Cast::int($data['published'] ?? 0);
         if ($backendOnly) {
             $data['published'] = 0;
             $data['runmode'] = 0;
         }
         $this->remapReferences($data, $scriptIds, $pieceIds);
         // Stored as it is found: the template file names are built from the stored name.
-        $data['name'] = trim((string) ($data['name'] ?? ''));
+        $data['name'] = trim(Cast::string($data['name'] ?? ''));
 
         return [$data, $backendOnly, $packagePublished];
     }
@@ -2155,7 +2156,7 @@ final class PackageTransferModel extends BaseDatabaseModel
             $kept = PackageSecrets::apply($data, $stored);
             if ($report) {
                 foreach (PackageSecrets::lostFields($kept, $stored) as $field) {
-                    $this->lostCredentials[] = (string) ($data['name'] ?? '') . ' (' . $field . ')';
+                    $this->lostCredentials[] = Cast::string($data['name'] ?? '') . ' (' . $field . ')';
                 }
             }
 
@@ -2163,7 +2164,7 @@ final class PackageTransferModel extends BaseDatabaseModel
         } catch (\UnexpectedValueException $exception) {
             throw new \RuntimeException(Text::sprintf(
                 'COM_BREEZINGFORMSNG_PACKAGE_TRANSFER_CREDENTIALS_AMBIGUOUS',
-                htmlspecialchars((string) ($data['name'] ?? ''), ENT_QUOTES, 'UTF-8'),
+                htmlspecialchars(Cast::string($data['name'] ?? ''), ENT_QUOTES, 'UTF-8'),
                 htmlspecialchars($exception->getMessage(), ENT_QUOTES, 'UTF-8')
             ), 0, $exception);
         }
@@ -2183,11 +2184,11 @@ final class PackageTransferModel extends BaseDatabaseModel
     private function remapReferences(array &$data, array $scriptIds, array $pieceIds): void
     {
         foreach ($data as $column => $value) {
-            if (preg_match('/^script[1-3]id$/', $column) === 1 && isset($scriptIds[(int) $value])) {
-                $data[$column] = $scriptIds[(int) $value];
+            if (preg_match('/^script[1-3]id$/', $column) === 1 && isset($scriptIds[Cast::int($value)])) {
+                $data[$column] = $scriptIds[Cast::int($value)];
             }
-            if (preg_match('/^piece[1-4]id$/', $column) === 1 && isset($pieceIds[(int) $value])) {
-                $data[$column] = $pieceIds[(int) $value];
+            if (preg_match('/^piece[1-4]id$/', $column) === 1 && isset($pieceIds[Cast::int($value)])) {
+                $data[$column] = $pieceIds[Cast::int($value)];
             }
         }
     }
@@ -2220,8 +2221,8 @@ final class PackageTransferModel extends BaseDatabaseModel
                 foreach (['script' => [3, $scriptIds], 'piece' => [4, $pieceIds]] as $kind => [$last, $ids]) {
                     for ($number = 1; $number <= $last; $number++) {
                         $prefix = $kind . $number;
-                        $id = (int) ($row[$prefix . 'id'] ?? 0);
-                        if ((int) ($row[$prefix . 'cond'] ?? 0) === 1 && $id > 0 && !isset($ids[$id])) {
+                        $id = Cast::int($row[$prefix . 'id'] ?? 0);
+                        if (Cast::int($row[$prefix . 'cond'] ?? 0) === 1 && $id > 0 && !isset($ids[$id])) {
                             $reference = $name . ': ' . $prefix . 'id #' . $id;
                             $unresolved[$reference] = true;
                         }
@@ -2287,7 +2288,7 @@ final class PackageTransferModel extends BaseDatabaseModel
         if ($withTemplates) {
             $extras['templates'] = [];
             foreach ($forms as $form) {
-                $name = (string) $form['name'];
+                $name = Cast::string($form['name']);
                 // The import could not write them either: say so instead of leaving them out.
                 if (!$this->isFileSafeName($name)) {
                     throw new \RuntimeException(Text::sprintf('COM_BREEZINGFORMSNG_PACKAGE_TRANSFER_TEMPLATE_UNSAFE_NAME_EXPORT', htmlspecialchars($name, ENT_QUOTES, 'UTF-8')));
@@ -2306,7 +2307,7 @@ final class PackageTransferModel extends BaseDatabaseModel
                             ));
                         }
                         $extras['templates'][] = [
-                            'form_source_id' => (int) $form['id'],
+                            'form_source_id' => Cast::int($form['id']),
                             'folder' => $folder,
                             'suffix' => $suffix,
                             // Templates are PHP files of any encoding: base64 keeps them byte for byte.
@@ -2320,7 +2321,7 @@ final class PackageTransferModel extends BaseDatabaseModel
         if ($withIntegrator) {
             $extras['integrator'] = [];
             foreach ($forms as $form) {
-                $extras['integrator'][] = ['form_source_id' => (int) $form['id'], 'rules' => $this->integratorRules((int) $form['id'])];
+                $extras['integrator'][] = ['form_source_id' => Cast::int($form['id']), 'rules' => $this->integratorRules(Cast::int($form['id']))];
             }
         }
 
@@ -2427,8 +2428,8 @@ final class PackageTransferModel extends BaseDatabaseModel
                 $data['created_by'] = $data['modified_by'] = (string) $this->getCurrentUser()->username;
                 $object = (object) $this->only($data, $ruleColumns);
                 $db->insertObject('#__facileforms_integrator_rules', $object, 'id');
-                $ruleId = (int) $db->insertid();
-                $this->importSummary['items']['rules'][] = ['id' => $ruleId, 'name' => (string) ($data['name'] ?? ''), 'form' => $form['name']];
+                $ruleId = Cast::int($db->insertid());
+                $this->importSummary['items']['rules'][] = ['id' => $ruleId, 'name' => Cast::string($data['name'] ?? ''), 'form' => $form['name']];
 
                 foreach (self::INTEGRATOR_CHILDREN as $key => [$table, $elementColumn]) {
                     foreach ((array) ($rule[$key] ?? []) as $child) {
@@ -2452,7 +2453,7 @@ final class PackageTransferModel extends BaseDatabaseModel
                         }
                         $childData['rule_id'] = $ruleId;
                         if ($elementColumn !== null) {
-                            $elementId = $form['elements'][(int) ($child['element_source_id'] ?? 0)] ?? null;
+                            $elementId = $form['elements'][Cast::int($child['element_source_id'] ?? 0)] ?? null;
                             if ($elementId === null) {
                                 throw new \RuntimeException(Text::sprintf(
                                     'COM_BREEZINGFORMSNG_PACKAGE_TRANSFER_INTEGRATOR_ELEMENT_MISSING',
@@ -2749,8 +2750,8 @@ final class PackageTransferModel extends BaseDatabaseModel
         $byName = [];
 
         foreach ($rows as $row) {
-            $id = '#' . (int) ($row['id'] ?? 0);
-            $name = trim((string) ($row['name'] ?? ''));
+            $id = '#' . Cast::int($row['id'] ?? 0);
+            $name = trim(Cast::string($row['name'] ?? ''));
 
             if ($name === '') {
                 $unnamed[] = $id;
@@ -2769,8 +2770,8 @@ final class PackageTransferModel extends BaseDatabaseModel
             // collation. Carry that collation onto the exact PHP-trimmed values.
             $db = $this->getDatabase();
             $query = $db->createQuery();
-            $ids = array_map(static fn (array $row): int => (int) $row['id'], $rows);
-            $names = array_map(static fn (array $row): string => trim((string) $row['name']), $rows);
+            $ids = array_map(static fn (array $row): int => Cast::int($row['id']), $rows);
+            $names = array_map(static fn (array $row): string => trim(Cast::string($row['name'])), $rows);
             $idParams = $query->bindArray($ids, ParameterType::INTEGER);
             $nameParams = $query->bindArray($names, ParameterType::STRING);
             $cases = [];
@@ -2856,7 +2857,7 @@ final class PackageTransferModel extends BaseDatabaseModel
      */
     private function libraryExportRow(array $row): array
     {
-        return ['source_id' => (int) $row['id'], 'data' => $this->only($row, self::LIBRARY_COLUMNS)];
+        return ['source_id' => Cast::int($row['id']), 'data' => $this->only($row, self::LIBRARY_COLUMNS)];
     }
 
     /**

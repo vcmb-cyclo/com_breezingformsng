@@ -19,6 +19,7 @@ use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Layout\LayoutHelper;
 use Joomla\CMS\Router\Route;
+use Vcmb\Component\BreezingformsNG\Administrator\Helper\Cast;
 $user = Factory::getApplication()->getIdentity() ?? throw new \RuntimeException('The current user is not loaded.');
 $userId = (int) $user->id;
 $canManageCheckin = $user->authorise('core.manage', 'com_checkin');
@@ -37,7 +38,7 @@ $canManageCheckin = $user->authorise('core.manage', 'com_checkin');
         <caption class="visually-hidden"><?= Text::_('COM_BREEZINGFORMSNG_MANAGEMENUS'); ?></caption>
         <thead>
           <tr>
-            <td class="w-1 text-center"><?= HTMLHelper::_('grid.checkall'); ?></td>
+            <td class="w-1 text-center"><?= Cast::string(HTMLHelper::_('grid.checkall')); ?></td>
             <th scope="col" class="w-1 text-center"><?= Text::_('JSTATUS'); ?></th>
             <th scope="col"><?= Text::_('COM_BREEZINGFORMSNG_MENUS_TITLE'); ?></th>
             <th scope="col"><?= Text::_('COM_BREEZINGFORMSNG_MENUS_NAME'); ?></th>
@@ -48,23 +49,23 @@ $canManageCheckin = $user->authorise('core.manage', 'com_checkin');
         <tbody>
           <?php foreach ($this->items as $i => $row): ?>
             <tr class="row<?= $i % 2; ?>">
-              <td class="text-center"><?= HTMLHelper::_('grid.id', $i, (int) $row->id, false, 'cid', 'cb', (string) $row->title); ?></td>
-              <td class="text-center"><?= HTMLHelper::_('jgrid.published', (int) $row->published, $i, 'menus.', $this->canEditState); ?></td>
+              <td class="text-center"><?= Cast::string(HTMLHelper::_('grid.id', $i, (int) $row->id, false, 'cid', 'cb', (string) $row->title)); ?></td>
+              <td class="text-center"><?= Cast::string(HTMLHelper::_('jgrid.published', (int) $row->published, $i, 'menus.', $this->canEditState)); ?></td>
               <th scope="row">
                 <?= (int) $row->parent > 0 ? '&mdash; ' : ''; ?>
                 <?php if ((int) $row->checked_out > 0): ?>
-                  <?= HTMLHelper::_('jgrid.checkedout', $i, (string) $row->editor, $row->checked_out_time, 'menus.', $canManageCheckin || (int) $row->checked_out === $userId); ?>
+                  <?= Cast::string(HTMLHelper::_('jgrid.checkedout', $i, (string) $row->editor, $row->checked_out_time, 'menus.', $canManageCheckin || (int) $row->checked_out === $userId)); ?>
                 <?php endif; ?>
                 <?php if ($this->canOpen): ?>
                   <a href="<?= Route::_('index.php?option=com_breezingformsng&task=menu.edit&id=' . (int) $row->id); ?>" title="<?= Text::_('JACTION_EDIT'); ?>">
-                    <?= $this->escape((string) $row->title); ?>
+                    <?= Cast::string($this->escape((string) $row->title)); ?>
                   </a>
                 <?php else: ?>
-                  <?= $this->escape((string) $row->title); ?>
+                  <?= Cast::string($this->escape((string) $row->title)); ?>
                 <?php endif; ?>
               </th>
-              <td><?= $this->escape((string) $row->name); ?></td>
-              <td><?= (int) $row->parent > 0 ? $this->escape((string) $row->parent_title) : '—'; ?></td>
+              <td><?= Cast::string($this->escape((string) $row->name)); ?></td>
+              <td><?= Cast::string((int) $row->parent > 0 ? $this->escape((string) $row->parent_title) : '—'); ?></td>
               <td class="text-center">
                 <?php if ($this->canEditState): ?>
                   <button type="button" class="btn btn-sm btn-link p-0"
@@ -89,6 +90,6 @@ $canManageCheckin = $user->authorise('core.manage', 'com_checkin');
 
     <input type="hidden" name="task" value="">
     <input type="hidden" name="boxchecked" value="0">
-    <?= HTMLHelper::_('form.token'); ?>
+    <?= Cast::string(HTMLHelper::_('form.token')); ?>
   </div>
 </form>

@@ -14,6 +14,8 @@ declare(strict_types=1);
 
 namespace Vcmb\Component\BreezingformsNG\Site\Service\Rendering\QuickMode;
 
+use Vcmb\Component\BreezingformsNG\Administrator\Helper\Cast;
+
 /**
  * Builds normalized calendar options shared by the QuickMode renderers.
  */
@@ -41,7 +43,7 @@ final class QuickModeCalendarOptionsBuilder
 
     public function toPickadateFormat(mixed $format): string
     {
-        $format = trim((string) $format);
+        $format = trim(Cast::string($format));
         if ($format === '') {
             return 'yyyy-mm-dd';
         }
@@ -59,7 +61,7 @@ final class QuickModeCalendarOptionsBuilder
 
     public function toPickadateFirstDay(mixed $firstDay): int
     {
-        $firstDay = (int) $firstDay;
+        $firstDay = Cast::int($firstDay);
         if ($firstDay < 1 || $firstDay > 7) {
             $firstDay = 1;
         }

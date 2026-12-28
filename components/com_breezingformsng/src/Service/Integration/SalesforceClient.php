@@ -12,6 +12,7 @@ namespace Vcmb\Component\BreezingformsNG\Site\Service\Integration;
 use Joomla\Http\Http;
 use Joomla\Http\HttpFactory;
 use RuntimeException;
+use Vcmb\Component\BreezingformsNG\Administrator\Helper\Cast;
 
 final class SalesforceClient
 {
@@ -43,13 +44,13 @@ final class SalesforceClient
         $description = json_decode($describeBody, true, 512, JSON_THROW_ON_ERROR);
         $types = [];
         foreach ($description['fields'] ?? [] as $field) {
-            $types[(string) ($field['name'] ?? '')] = (string) ($field['type'] ?? '');
+            $types[Cast::string($field['name'] ?? '')] = Cast::string($field['type'] ?? '');
         }
 
         foreach ($fields as $name => &$value) {
             $value = match ($types[$name] ?? '') {
                 'boolean' => (bool) $value,
-                'int' => (int) $value,
+                'int' => Cast::int($value),
                 'double', 'currency', 'percent' => (float) $value,
                 default => $value,
             };
@@ -68,7 +69,7 @@ final class SalesforceClient
             throw new RuntimeException('Salesforce record creation failed: ' . $createdBody);
         }
 
-        return (string) ($result['id'] ?? '');
+        return Cast::string($result['id'] ?? '');
     }
 
     /**

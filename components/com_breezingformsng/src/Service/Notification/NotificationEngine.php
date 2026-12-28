@@ -39,6 +39,7 @@ use CB\Component\Contentbuilderng\Administrator\Helper\FormSourceFactory;
 use CB\Component\Contentbuilderng\Administrator\Service\ArticleService;
 use CB\Component\Contentbuilderng\Administrator\Service\ListSupportService;
 use CB\Component\Contentbuilderng\Administrator\Service\PermissionService;
+use Vcmb\Component\BreezingformsNG\Administrator\Helper\Cast;
 
 /**
  * Admin/mailback notifications and translations.
@@ -253,10 +254,10 @@ final class NotificationEngine
                 $MAILDATA = array();
                 if (count($this->processor->maildata ?? [])) {
                     foreach ($this->processor->maildata ?? [] as $DATA) {
-                        $subject = str_replace('{' . $DATA[_FF_DATA_NAME] . ':label}', strip_tags($DATA[_FF_DATA_TITLE]), $subject);
-                        $subject = str_replace('{' . $DATA[_FF_DATA_NAME] . ':title}', strip_tags($DATA[_FF_DATA_TITLE]), $subject);
-                        $subject = str_replace('{' . $DATA[_FF_DATA_NAME] . ':value}', $DATA[_FF_DATA_VALUE], $subject);
-                        $subject = str_replace('{' . $DATA[_FF_DATA_NAME] . '}', $DATA[_FF_DATA_VALUE], $subject);
+                        $subject = str_replace('{' . Cast::string($DATA[_FF_DATA_NAME]) . ':label}', strip_tags(Cast::string($DATA[_FF_DATA_TITLE])), $subject);
+                        $subject = str_replace('{' . Cast::string($DATA[_FF_DATA_NAME]) . ':title}', strip_tags(Cast::string($DATA[_FF_DATA_TITLE])), $subject);
+                        $subject = str_replace('{' . Cast::string($DATA[_FF_DATA_NAME]) . ':value}', Cast::string($DATA[_FF_DATA_VALUE]), $subject);
+                        $subject = str_replace('{' . Cast::string($DATA[_FF_DATA_NAME]) . '}', Cast::string($DATA[_FF_DATA_VALUE]), $subject);
                         $MAILDATA[] = $DATA;
                     }
                 }
@@ -272,24 +273,24 @@ final class NotificationEngine
 
                 if ($this->processor->record_id != '')
                     $body .= Text::_('COM_BREEZINGFORMSNG_PROCESS_RECORDSAVEDID') . " " . $this->processor->record_id . nl() . nl();
-                $body .= Text::_('COM_BREEZINGFORMSNG_PROCESS_FORMID') . ": " . $this->processor->form . nl() .
-                    Text::_('COM_BREEZINGFORMSNG_PROCESS_FORMTITLE') . ": " . $this->processor->formrow->title . nl() .
-                    Text::_('COM_BREEZINGFORMSNG_PROCESS_FORMNAME') . ": " . $this->processor->formrow->name . nl() . nl() .
-                    Text::_('COM_BREEZINGFORMSNG_PROCESS_SUBMITTEDAT') . ": " . $submitted . nl() .
-                    Text::_('COM_BREEZINGFORMSNG_PROCESS_SUBMITTERIP') . ": " . $this->processor->ip . nl() .
-                    Text::_('COM_BREEZINGFORMSNG_PROCESS_SUBMITTERID') . ": " . $user->get('id', 0) . nl() .
-                    Text::_('COM_BREEZINGFORMSNG_PROCESS_SUBMITTERUSERNAME') . ": " . $user->get('username', '') . nl() .
-                    Text::_('COM_BREEZINGFORMSNG_PROCESS_SUBMITTERFULLNAME') . ": " . $user->get('name', '') . nl() .
-                    Text::_('COM_BREEZINGFORMSNG_PROCESS_PROVIDER') . ": " . $this->processor->provider . nl() .
-                    Text::_('COM_BREEZINGFORMSNG_PROCESS_BROWSER') . ": " . $this->processor->browser . nl() .
-                    Text::_('COM_BREEZINGFORMSNG_PROCESS_OPSYS') . ": " . $this->processor->opsys . nl() . nl();
+                $body .= Text::_('COM_BREEZINGFORMSNG_PROCESS_FORMID') . ": " . Cast::string($this->processor->form) . nl() .
+                    Text::_('COM_BREEZINGFORMSNG_PROCESS_FORMTITLE') . ": " . Cast::string($this->processor->formrow->title) . nl() .
+                    Text::_('COM_BREEZINGFORMSNG_PROCESS_FORMNAME') . ": " . Cast::string($this->processor->formrow->name) . nl() . nl() .
+                    Text::_('COM_BREEZINGFORMSNG_PROCESS_SUBMITTEDAT') . ": " . Cast::string($submitted) . nl() .
+                    Text::_('COM_BREEZINGFORMSNG_PROCESS_SUBMITTERIP') . ": " . Cast::string($this->processor->ip) . nl() .
+                    Text::_('COM_BREEZINGFORMSNG_PROCESS_SUBMITTERID') . ": " . Cast::string($user->get('id', 0)) . nl() .
+                    Text::_('COM_BREEZINGFORMSNG_PROCESS_SUBMITTERUSERNAME') . ": " . Cast::string($user->get('username', '')) . nl() .
+                    Text::_('COM_BREEZINGFORMSNG_PROCESS_SUBMITTERFULLNAME') . ": " . Cast::string($user->get('name', '')) . nl() .
+                    Text::_('COM_BREEZINGFORMSNG_PROCESS_PROVIDER') . ": " . Cast::string($this->processor->provider) . nl() .
+                    Text::_('COM_BREEZINGFORMSNG_PROCESS_BROWSER') . ": " . Cast::string($this->processor->browser) . nl() .
+                    Text::_('COM_BREEZINGFORMSNG_PROCESS_OPSYS') . ": " . Cast::string($this->processor->opsys) . nl() . nl();
                 if (count($this->processor->maildata ?? [])) {
                     foreach ($this->processor->maildata ?? [] as $data) {
-                        $subject = str_replace('{' . $data[_FF_DATA_NAME] . ':label}', strip_tags($data[_FF_DATA_TITLE]), $subject);
-                        $subject = str_replace('{' . $data[_FF_DATA_NAME] . ':title}', strip_tags($data[_FF_DATA_TITLE]), $subject);
-                        $subject = str_replace('{' . $data[_FF_DATA_NAME] . ':value}', $data[_FF_DATA_VALUE], $subject);
-                        $subject = str_replace('{' . $data[_FF_DATA_NAME] . '}', $data[_FF_DATA_VALUE], $subject);
-                        $body .= strip_tags($data[_FF_DATA_TITLE]) . ": " . $data[_FF_DATA_VALUE] . nl();
+                        $subject = str_replace('{' . Cast::string($data[_FF_DATA_NAME]) . ':label}', strip_tags(Cast::string($data[_FF_DATA_TITLE])), $subject);
+                        $subject = str_replace('{' . Cast::string($data[_FF_DATA_NAME]) . ':title}', strip_tags(Cast::string($data[_FF_DATA_TITLE])), $subject);
+                        $subject = str_replace('{' . Cast::string($data[_FF_DATA_NAME]) . ':value}', Cast::string($data[_FF_DATA_VALUE]), $subject);
+                        $subject = str_replace('{' . Cast::string($data[_FF_DATA_NAME]) . '}', Cast::string($data[_FF_DATA_VALUE]), $subject);
+                        $body .= strip_tags(Cast::string($data[_FF_DATA_TITLE])) . ": " . Cast::string($data[_FF_DATA_VALUE]) . nl();
                     }
                 }
             }
@@ -362,7 +363,7 @@ final class NotificationEngine
             if (count($this->processor->savedata ?? [])) {
                 foreach ($this->processor->savedata ?? [] as $data) {
 
-                    $regex = "/([\{]hide " . $data[_FF_DATA_NAME] . "[\}])(.*)([\{][\/]hide[\}])/isU";
+                    $regex = "/([\{]hide " . Cast::string($data[_FF_DATA_NAME]) . "[\}])(.*)([\{][\/]hide[\}])/isU";
 
                     if ($data[_FF_DATA_VALUE] == '') {
                         $body = preg_replace($regex, "", $body) ?? '';
@@ -381,11 +382,11 @@ final class NotificationEngine
             if (count($this->processor->maildata ?? [])) {
                 foreach ($this->processor->maildata ?? [] as $data) {
 
-                    $subject = str_replace('{' . $data[_FF_DATA_NAME] . ':label}', strip_tags($data[_FF_DATA_TITLE]), $subject);
-                    $subject = str_replace('{' . $data[_FF_DATA_NAME] . ':title}', strip_tags($data[_FF_DATA_TITLE]), $subject);
-                    $subject = str_replace('{' . $data[_FF_DATA_NAME] . ':value}', $data[_FF_DATA_VALUE], $subject);
-                    $subject = str_replace('{' . $data[_FF_DATA_NAME] . '}', $data[_FF_DATA_VALUE], $subject);
-                    $body = str_replace('{' . $data[_FF_DATA_NAME] . ':label}', strip_tags($data[_FF_DATA_TITLE]), $body);
+                    $subject = str_replace('{' . Cast::string($data[_FF_DATA_NAME]) . ':label}', strip_tags(Cast::string($data[_FF_DATA_TITLE])), $subject);
+                    $subject = str_replace('{' . Cast::string($data[_FF_DATA_NAME]) . ':title}', strip_tags(Cast::string($data[_FF_DATA_TITLE])), $subject);
+                    $subject = str_replace('{' . Cast::string($data[_FF_DATA_NAME]) . ':value}', Cast::string($data[_FF_DATA_VALUE]), $subject);
+                    $subject = str_replace('{' . Cast::string($data[_FF_DATA_NAME]) . '}', Cast::string($data[_FF_DATA_VALUE]), $subject);
+                    $body = str_replace('{' . Cast::string($data[_FF_DATA_NAME]) . ':label}', strip_tags(Cast::string($data[_FF_DATA_TITLE])), $body);
                     $body = MailTemplateValue::replace(
                         $body,
                         (string) $data[_FF_DATA_NAME],
@@ -424,9 +425,9 @@ final class NotificationEngine
             if ($row->mailback == 1) {
                 $mbCnt = count($mb);
                 for ($x = 0; $x < $mbCnt; $x++) {
-                    if (isset($mb[$x]) && trim($mb[$x]) != '' && bf_is_email(trim($mb[$x]))) {
+                    if (isset($mb[$x]) && trim(Cast::string($mb[$x])) != '' && bf_is_email(trim(Cast::string($mb[$x])))) {
                         if (isset($sender[$row->name])) {
-                            $from = trim($mb[$x]);
+                            $from = trim(Cast::string($mb[$x]));
                             //$fromname = trim($mb[$x]);
                             break;
                         }
@@ -437,14 +438,14 @@ final class NotificationEngine
 
         // dynamic mailfroms
 
-        if (bf_startsWith(trim($from), '{') && bf_endsWith(trim($from), '}')) {
-            $from_ = trim($from);
-            $from_ = trim($from_, '{}');
+        if (bf_startsWith(trim(Cast::string($from)), '{') && bf_endsWith(trim(Cast::string($from)), '}')) {
+            $from_ = trim(Cast::string($from));
+            $from_ = trim(Cast::string($from_), '{}');
             $froms = explode(':', $from_);
             $field = $froms[0];
             if (count($this->processor->maildata ?? [])) {
                 foreach ($this->processor->maildata ?? [] as $DATA) {
-                    if (strtolower($DATA[_FF_DATA_NAME]) == strtolower($field)) {
+                    if (strtolower(Cast::string($DATA[_FF_DATA_NAME])) == strtolower(Cast::string($field))) {
                         if (isset($froms[1])) {
                             $valuepairs = explode(',', $froms[1]);
                             foreach ($valuepairs as $valuepair) {
@@ -455,14 +456,14 @@ final class NotificationEngine
 
                                     if ($DATA[_FF_DATA_TYPE] == 'Checkbox Group') {
 
-                                        $data_value = explode(', ', strtolower($DATA[_FF_DATA_VALUE]));
+                                        $data_value = explode(', ', strtolower(Cast::string($DATA[_FF_DATA_VALUE])));
 
                                         if (in_array(strtolower($key), $data_value)) {
                                             $from = $value;
                                         }
                                     } else {
 
-                                        if (strtolower($key) == strtolower($DATA[_FF_DATA_VALUE])) {
+                                        if (strtolower(Cast::string($key)) == strtolower($DATA[_FF_DATA_VALUE])) {
                                             $from = $value;
                                             break;
                                         }
@@ -478,14 +479,14 @@ final class NotificationEngine
             }
         }
 
-        if (bf_startsWith(trim($fromname), '{') && bf_endsWith(trim($fromname), '}')) {
-            $fromname_ = trim($fromname);
-            $fromname_ = trim($fromname_, '{}');
+        if (bf_startsWith(trim(Cast::string($fromname)), '{') && bf_endsWith(trim(Cast::string($fromname)), '}')) {
+            $fromname_ = trim(Cast::string($fromname));
+            $fromname_ = trim(Cast::string($fromname_), '{}');
             $froms = explode(':', $fromname_);
             $field = $froms[0];
             if (count($this->processor->maildata ?? [])) {
                 foreach ($this->processor->maildata ?? [] as $DATA) {
-                    if (strtolower($DATA[_FF_DATA_NAME]) == strtolower($field)) {
+                    if (strtolower(Cast::string($DATA[_FF_DATA_NAME])) == strtolower(Cast::string($field))) {
 
                         if (isset($froms[1])) {
                             $valuepairs = explode(',', $froms[1]);
@@ -497,13 +498,13 @@ final class NotificationEngine
 
                                     if ($DATA[_FF_DATA_TYPE] == 'Checkbox Group') {
 
-                                        $data_value = explode(', ', strtolower($DATA[_FF_DATA_VALUE]));
+                                        $data_value = explode(', ', strtolower(Cast::string($DATA[_FF_DATA_VALUE])));
 
-                                        if (strtolower($key) == strtolower($DATA[_FF_DATA_VALUE])) {
+                                        if (strtolower(Cast::string($key)) == strtolower($DATA[_FF_DATA_VALUE])) {
                                             $fromname = $value;
                                         }
                                     } else {
-                                        if (strtolower($key) == strtolower($DATA[_FF_DATA_VALUE])) {
+                                        if (strtolower(Cast::string($key)) == strtolower($DATA[_FF_DATA_VALUE])) {
                                             $fromname = $value;
                                             break;
                                         }
@@ -527,7 +528,7 @@ final class NotificationEngine
             foreach ($this->processor->maildata ?? [] as $data) {
                 if (isset($attachToAdminMail[$data[_FF_DATA_NAME]])) {
                     if (isset($data[_FF_DATA_FILE_SERVERPATH])) {
-                        $testEx = explode("\n", trim($data[_FF_DATA_FILE_SERVERPATH]));
+                        $testEx = explode("\n", trim(Cast::string($data[_FF_DATA_FILE_SERVERPATH])));
                         $cntTestEx = count($testEx);
                         if ($cntTestEx > 1) {
                             for ($ex = 0; $ex < $cntTestEx; $ex++) {
@@ -550,20 +551,20 @@ final class NotificationEngine
                             }
                         } else {
 
-                            if (strpos(strtolower(trim($data[_FF_DATA_FILE_SERVERPATH])), '{cbsite}') === 0) {
-                                $data[_FF_DATA_FILE_SERVERPATH] = str_replace(array('{cbsite}', '{CBSite}'), array(JPATH_SITE, JPATH_SITE), trim($data[_FF_DATA_FILE_SERVERPATH]));
+                            if (strpos(strtolower(trim(Cast::string($data[_FF_DATA_FILE_SERVERPATH]))), '{cbsite}') === 0) {
+                                $data[_FF_DATA_FILE_SERVERPATH] = str_replace(array('{cbsite}', '{CBSite}'), array(JPATH_SITE, JPATH_SITE), trim(Cast::string($data[_FF_DATA_FILE_SERVERPATH])));
                             }
 
-                            if (strpos(strtolower(trim($data[_FF_DATA_FILE_SERVERPATH])), '{site}') === 0) {
-                                $data[_FF_DATA_FILE_SERVERPATH] = str_replace(array('{site}', '{site}'), array(JPATH_SITE, JPATH_SITE), trim($data[_FF_DATA_FILE_SERVERPATH]));
+                            if (strpos(strtolower(trim(Cast::string($data[_FF_DATA_FILE_SERVERPATH]))), '{site}') === 0) {
+                                $data[_FF_DATA_FILE_SERVERPATH] = str_replace(array('{site}', '{site}'), array(JPATH_SITE, JPATH_SITE), trim(Cast::string($data[_FF_DATA_FILE_SERVERPATH])));
                             }
 
                             if (!is_array($attachment) && $attachment != '') {
-                                $attachment = array_merge(array(trim($data[_FF_DATA_FILE_SERVERPATH])), array($attachment));
+                                $attachment = array_merge(array(trim(Cast::string($data[_FF_DATA_FILE_SERVERPATH]))), array($attachment));
                             } else if (is_array($attachment)) {
-                                $attachment = array_merge(array(trim($data[_FF_DATA_FILE_SERVERPATH])), $attachment);
+                                $attachment = array_merge(array(trim(Cast::string($data[_FF_DATA_FILE_SERVERPATH]))), $attachment);
                             } else {
-                                $attachment = trim($data[_FF_DATA_FILE_SERVERPATH]);
+                                $attachment = trim(Cast::string($data[_FF_DATA_FILE_SERVERPATH]));
                             }
                         }
                     }
@@ -571,7 +572,7 @@ final class NotificationEngine
 
                 if ($data[_FF_DATA_TYPE] == 'Signature' && $this->processor->formrow->emailxml != 4) {
 
-                    $signatures[] = JPATH_SITE . '/media/breezingforms/signatures/' . $data[_FF_DATA_VALUE];
+                    $signatures[] = JPATH_SITE . '/media/breezingforms/signatures/' . Cast::string($data[_FF_DATA_VALUE]);
                 }
             }
         }
@@ -744,11 +745,11 @@ final class NotificationEngine
             if ($row->mailback == 1) {
                 $mbCnt = count($mb);
                 for ($x = 0; $x < $mbCnt; $x++) {
-                    if (isset($mb[$x]) && trim($mb[$x]) != '' && bf_is_email(trim($mb[$x]))) {
+                    if (isset($mb[$x]) && trim(Cast::string($mb[$x])) != '' && bf_is_email(trim(Cast::string($mb[$x])))) {
                         $yesno = array('false', '');
                         $checked = array('');
                         if (isset($accept[$row->name])) {
-                            $yesno = explode('_', $accept[$row->name]);
+                            $yesno = explode('_', Cast::string($accept[$row->name]));
                             $checked = $this->processor->app->getInput()->get('ff_nm_' . $yesno[1], '', 'string');
                         }
 
@@ -758,14 +759,14 @@ final class NotificationEngine
                         //    $customSender = true;
                         //}
                         if (!isset($accept[$row->name]) || (isset($accept[$row->name]) && $yesno[0] == 'true' && $checked[0] != '')) {
-                            $recipients[] = trim($mb[$x]);
-                            if (!isset($mailbackfiles[trim($mb[$x])]))
-                                $mailbackfiles[trim($mb[$x])] = array();
+                            $recipients[] = trim(Cast::string($mb[$x]));
+                            if (!isset($mailbackfiles[trim(Cast::string($mb[$x]))]))
+                                $mailbackfiles[trim(Cast::string($mb[$x]))] = array();
                             if (count($this->processor->maildata ?? [])) {
                                 foreach ($this->processor->maildata ?? [] as $data) {
                                     if (isset($data[_FF_DATA_FILE_SERVERPATH])) {
                                         if (isset($attachToUserMail[$data[_FF_DATA_NAME]])) {
-                                            $testEx = explode("\n", trim($data[_FF_DATA_FILE_SERVERPATH]));
+                                            $testEx = explode("\n", trim(Cast::string($data[_FF_DATA_FILE_SERVERPATH])));
                                             $cntTestEx = count($testEx);
                                             if ($cntTestEx > 1) {
                                                 for ($ex = 0; $ex < $cntTestEx; $ex++) {
@@ -778,19 +779,19 @@ final class NotificationEngine
                                                         $testEx[$ex] = str_replace(array('{site}', '{site}'), array(JPATH_SITE, JPATH_SITE), trim($testEx[$ex]));
                                                     }
 
-                                                    $mailbackfiles[trim($mb[$x])][] = trim($testEx[$ex]);
+                                                    $mailbackfiles[trim(Cast::string($mb[$x]))][] = trim(Cast::string($testEx[$ex]));
                                                 }
                                             } else {
 
-                                                if (strpos(strtolower(trim($data[_FF_DATA_FILE_SERVERPATH])), '{cbsite}') === 0) {
-                                                    $data[_FF_DATA_FILE_SERVERPATH] = str_replace(array('{cbsite}', '{CBSite}'), array(JPATH_SITE, JPATH_SITE), trim($data[_FF_DATA_FILE_SERVERPATH]));
+                                                if (strpos(strtolower(trim(Cast::string($data[_FF_DATA_FILE_SERVERPATH]))), '{cbsite}') === 0) {
+                                                    $data[_FF_DATA_FILE_SERVERPATH] = str_replace(array('{cbsite}', '{CBSite}'), array(JPATH_SITE, JPATH_SITE), trim(Cast::string($data[_FF_DATA_FILE_SERVERPATH])));
                                                 }
 
-                                                if (strpos(strtolower(trim($data[_FF_DATA_FILE_SERVERPATH])), '{site}') === 0) {
-                                                    $data[_FF_DATA_FILE_SERVERPATH] = str_replace(array('{site}', '{site}'), array(JPATH_SITE, JPATH_SITE), trim($data[_FF_DATA_FILE_SERVERPATH]));
+                                                if (strpos(strtolower(trim(Cast::string($data[_FF_DATA_FILE_SERVERPATH]))), '{site}') === 0) {
+                                                    $data[_FF_DATA_FILE_SERVERPATH] = str_replace(array('{site}', '{site}'), array(JPATH_SITE, JPATH_SITE), trim(Cast::string($data[_FF_DATA_FILE_SERVERPATH])));
                                                 }
 
-                                                $mailbackfiles[trim($mb[$x])][] = trim($data[_FF_DATA_FILE_SERVERPATH]);
+                                                $mailbackfiles[trim(Cast::string($mb[$x]))][] = trim($data[_FF_DATA_FILE_SERVERPATH]);
                                             }
                                         }
                                     }
@@ -798,7 +799,7 @@ final class NotificationEngine
                             }
                             $mailbackFile = (new MailbackAttachmentPolicy(JPATH_SITE . '/media'))->resolve((string) $row->mailbackfile);
                             if ($mailbackFile !== null) {
-                                $mailbackfiles[trim($mb[$x])][] = $mailbackFile;
+                                $mailbackfiles[trim(Cast::string($mb[$x]))][] = $mailbackFile;
                             }
                         }
                     }
@@ -833,15 +834,15 @@ final class NotificationEngine
 
         // dynamic mailfroms
 
-        if (bf_startsWith(trim($from), '{') && bf_endsWith(trim($from), '}')) {
-            $from_ = trim($from);
-            $from_ = trim($from_, '{}');
+        if (bf_startsWith(trim(Cast::string($from)), '{') && bf_endsWith(trim(Cast::string($from)), '}')) {
+            $from_ = trim(Cast::string($from));
+            $from_ = trim(Cast::string($from_), '{}');
             $froms = explode(':', $from_);
             $field = $froms[0];
             if (count($this->processor->maildata ?? [])) {
                 foreach ($this->processor->maildata ?? [] as $DATA) {
                     if (!in_array($DATA[_FF_DATA_NAME], $filter)) {
-                        if (strtolower($DATA[_FF_DATA_NAME]) == strtolower($field)) {
+                        if (strtolower(Cast::string($DATA[_FF_DATA_NAME])) == strtolower(Cast::string($field))) {
                             if (isset($froms[1])) {
                                 $valuepairs = explode(',', $froms[1]);
                                 foreach ($valuepairs as $valuepair) {
@@ -852,14 +853,14 @@ final class NotificationEngine
 
                                         if ($DATA[_FF_DATA_TYPE] == 'Checkbox Group') {
 
-                                            $data_value = explode(', ', strtolower($DATA[_FF_DATA_VALUE]));
+                                            $data_value = explode(', ', strtolower(Cast::string($DATA[_FF_DATA_VALUE])));
 
                                             if (in_array(strtolower($key), $data_value)) {
                                                 $from = $value;
                                             }
                                         } else {
 
-                                            if (strtolower($key) == strtolower($DATA[_FF_DATA_VALUE])) {
+                                            if (strtolower(Cast::string($key)) == strtolower($DATA[_FF_DATA_VALUE])) {
                                                 $from = $value;
                                                 break;
                                             }
@@ -876,15 +877,15 @@ final class NotificationEngine
             }
         }
 
-        if (bf_startsWith(trim($fromname), '{') && bf_endsWith(trim($fromname), '}')) {
-            $fromname_ = trim($fromname);
-            $fromname_ = trim($fromname_, '{}');
+        if (bf_startsWith(trim(Cast::string($fromname)), '{') && bf_endsWith(trim(Cast::string($fromname)), '}')) {
+            $fromname_ = trim(Cast::string($fromname));
+            $fromname_ = trim(Cast::string($fromname_), '{}');
             $froms = explode(':', $fromname_);
             $field = $froms[0];
             if (count($this->processor->maildata ?? [])) {
                 foreach ($this->processor->maildata ?? [] as $DATA) {
                     if (!in_array($DATA[_FF_DATA_NAME], $filter)) {
-                        if (strtolower($DATA[_FF_DATA_NAME]) == strtolower($field)) {
+                        if (strtolower(Cast::string($DATA[_FF_DATA_NAME])) == strtolower(Cast::string($field))) {
                             if (isset($froms[1])) {
                                 $valuepairs = explode(',', $froms[1]);
                                 foreach ($valuepairs as $valuepair) {
@@ -894,13 +895,13 @@ final class NotificationEngine
                                         $value = trim($keyval[1]);
                                         if ($DATA[_FF_DATA_TYPE] == 'Checkbox Group') {
 
-                                            $data_value = explode(', ', strtolower($DATA[_FF_DATA_VALUE]));
+                                            $data_value = explode(', ', strtolower(Cast::string($DATA[_FF_DATA_VALUE])));
 
                                             if (in_array(strtolower($key), $data_value)) {
                                                 $fromname = $value;
                                             }
                                         } else {
-                                            if (strtolower($key) == strtolower($DATA[_FF_DATA_VALUE])) {
+                                            if (strtolower(Cast::string($key)) == strtolower($DATA[_FF_DATA_VALUE])) {
                                                 $fromname = $value;
                                                 break;
                                             }
@@ -991,16 +992,16 @@ final class NotificationEngine
                         if (!in_array($DATA[_FF_DATA_NAME], $filter)) {
                             $trans_title = '';
                             $this->getFieldTranslated('label', $DATA[_FF_DATA_NAME], $trans_title);
-                            $subject = str_replace('{' . $DATA[_FF_DATA_NAME] . ':label}', $trans_title != '' ? $trans_title : strip_tags($DATA[_FF_DATA_TITLE]), $subject);
-                            $subject = str_replace('{' . $DATA[_FF_DATA_NAME] . ':title}', $trans_title != '' ? $trans_title : strip_tags($DATA[_FF_DATA_TITLE]), $subject);
-                            $subject = str_replace('{' . $DATA[_FF_DATA_NAME] . ':value}', $DATA[_FF_DATA_VALUE], $subject);
-                            $subject = str_replace('{' . $DATA[_FF_DATA_NAME] . '}', $DATA[_FF_DATA_VALUE], $subject);
-                            $DATA[_FF_DATA_TITLE] = $trans_title != '' ? $trans_title : strip_tags($DATA[_FF_DATA_TITLE]);
+                            $subject = str_replace('{' . Cast::string($DATA[_FF_DATA_NAME]) . ':label}', Cast::string($trans_title != '' ? $trans_title : strip_tags(Cast::string($DATA[_FF_DATA_TITLE]))), $subject);
+                            $subject = str_replace('{' . Cast::string($DATA[_FF_DATA_NAME]) . ':title}', Cast::string($trans_title != '' ? $trans_title : strip_tags(Cast::string($DATA[_FF_DATA_TITLE]))), $subject);
+                            $subject = str_replace('{' . Cast::string($DATA[_FF_DATA_NAME]) . ':value}', Cast::string($DATA[_FF_DATA_VALUE]), $subject);
+                            $subject = str_replace('{' . Cast::string($DATA[_FF_DATA_NAME]) . '}', Cast::string($DATA[_FF_DATA_VALUE]), $subject);
+                            $DATA[_FF_DATA_TITLE] = $trans_title != '' ? $trans_title : strip_tags(Cast::string($DATA[_FF_DATA_TITLE]));
                             $MAILDATA[] = $DATA;
 
                             if ($DATA[_FF_DATA_TYPE] == 'Signature' && $this->processor->formrow->mb_emailxml != 4) {
 
-                                $signatures[] = JPATH_SITE . '/media/breezingforms/signatures/' . $DATA[_FF_DATA_VALUE];
+                                $signatures[] = JPATH_SITE . '/media/breezingforms/signatures/' . Cast::string($DATA[_FF_DATA_VALUE]);
                             }
                         }
                     }
@@ -1020,32 +1021,32 @@ final class NotificationEngine
 
                 $submitted = $this->formattedNotificationTimestamp();
 
-                $body .= Text::_('COM_BREEZINGFORMSNG_PROCESS_FORMID') . ": " . $this->processor->form . nl() .
-                    Text::_('COM_BREEZINGFORMSNG_PROCESS_FORMTITLE') . ": " . ($form_title_translated != '' ? $form_title_translated : $this->processor->formrow->title) . nl() .
-                    Text::_('COM_BREEZINGFORMSNG_PROCESS_FORMNAME') . ": " . $this->processor->formrow->name . nl() . nl() .
-                    Text::_('COM_BREEZINGFORMSNG_PROCESS_SUBMITTEDAT') . ": " . $submitted . nl() .
-                    Text::_('COM_BREEZINGFORMSNG_PROCESS_SUBMITTERIP') . ": " . $this->processor->ip . nl() .
-                    Text::_('COM_BREEZINGFORMSNG_PROCESS_SUBMITTERID') . ": " . $user->get('id', 0) . nl() .
-                    Text::_('COM_BREEZINGFORMSNG_PROCESS_SUBMITTERUSERNAME') . ": " . $user->get('username', '') . nl() .
-                    Text::_('COM_BREEZINGFORMSNG_PROCESS_SUBMITTERFULLNAME') . ": " . $user->get('name', '') . nl() .
-                    Text::_('COM_BREEZINGFORMSNG_PROCESS_PROVIDER') . ": " . $this->processor->provider . nl() .
-                    Text::_('COM_BREEZINGFORMSNG_PROCESS_BROWSER') . ": " . $this->processor->browser . nl() .
-                    Text::_('COM_BREEZINGFORMSNG_PROCESS_OPSYS') . ": " . $this->processor->opsys . nl() . nl();
+                $body .= Text::_('COM_BREEZINGFORMSNG_PROCESS_FORMID') . ": " . Cast::string($this->processor->form) . nl() .
+                    Text::_('COM_BREEZINGFORMSNG_PROCESS_FORMTITLE') . ": " . (Cast::string($form_title_translated != '' ? $form_title_translated : $this->processor->formrow->title)) . nl() .
+                    Text::_('COM_BREEZINGFORMSNG_PROCESS_FORMNAME') . ": " . Cast::string($this->processor->formrow->name) . nl() . nl() .
+                    Text::_('COM_BREEZINGFORMSNG_PROCESS_SUBMITTEDAT') . ": " . Cast::string($submitted) . nl() .
+                    Text::_('COM_BREEZINGFORMSNG_PROCESS_SUBMITTERIP') . ": " . Cast::string($this->processor->ip) . nl() .
+                    Text::_('COM_BREEZINGFORMSNG_PROCESS_SUBMITTERID') . ": " . Cast::string($user->get('id', 0)) . nl() .
+                    Text::_('COM_BREEZINGFORMSNG_PROCESS_SUBMITTERUSERNAME') . ": " . Cast::string($user->get('username', '')) . nl() .
+                    Text::_('COM_BREEZINGFORMSNG_PROCESS_SUBMITTERFULLNAME') . ": " . Cast::string($user->get('name', '')) . nl() .
+                    Text::_('COM_BREEZINGFORMSNG_PROCESS_PROVIDER') . ": " . Cast::string($this->processor->provider) . nl() .
+                    Text::_('COM_BREEZINGFORMSNG_PROCESS_BROWSER') . ": " . Cast::string($this->processor->browser) . nl() .
+                    Text::_('COM_BREEZINGFORMSNG_PROCESS_OPSYS') . ": " . Cast::string($this->processor->opsys) . nl() . nl();
                 if (count($this->processor->maildata ?? [])) {
                     foreach ($this->processor->maildata ?? [] as $data) {
                         $trans_title = '';
                         $this->getFieldTranslated('label', $data[_FF_DATA_NAME], $trans_title);
-                        $subject = str_replace('{' . $data[_FF_DATA_NAME] . ':label}', $trans_title != '' ? $trans_title : strip_tags($data[_FF_DATA_TITLE]), $subject);
-                        $subject = str_replace('{' . $data[_FF_DATA_NAME] . ':title}', $trans_title != '' ? $trans_title : strip_tags($data[_FF_DATA_TITLE]), $subject);
-                        $subject = str_replace('{' . $data[_FF_DATA_NAME] . ':value}', $data[_FF_DATA_VALUE], $subject);
-                        $subject = str_replace('{' . $data[_FF_DATA_NAME] . '}', $data[_FF_DATA_VALUE], $subject);
+                        $subject = str_replace('{' . Cast::string($data[_FF_DATA_NAME]) . ':label}', Cast::string($trans_title != '' ? $trans_title : strip_tags(Cast::string($data[_FF_DATA_TITLE]))), $subject);
+                        $subject = str_replace('{' . Cast::string($data[_FF_DATA_NAME]) . ':title}', Cast::string($trans_title != '' ? $trans_title : strip_tags(Cast::string($data[_FF_DATA_TITLE]))), $subject);
+                        $subject = str_replace('{' . Cast::string($data[_FF_DATA_NAME]) . ':value}', Cast::string($data[_FF_DATA_VALUE]), $subject);
+                        $subject = str_replace('{' . Cast::string($data[_FF_DATA_NAME]) . '}', Cast::string($data[_FF_DATA_VALUE]), $subject);
                         if (!in_array($data[_FF_DATA_NAME], $filter)) {
-                            $body .= strip_tags($data[_FF_DATA_TITLE]) . ": " . $data[_FF_DATA_VALUE] . nl();
+                            $body .= strip_tags(Cast::string($data[_FF_DATA_TITLE])) . ": " . Cast::string($data[_FF_DATA_VALUE]) . nl();
                         }
 
                         if ($data[_FF_DATA_TYPE] == 'Signature' && $this->processor->formrow->mb_emailxml != 4) {
 
-                            $signatures[] = JPATH_SITE . '/media/breezingforms/signatures/' . $data[_FF_DATA_VALUE];
+                            $signatures[] = JPATH_SITE . '/media/breezingforms/signatures/' . Cast::string($data[_FF_DATA_VALUE]);
                         }
                     }
                 }
@@ -1122,7 +1123,7 @@ final class NotificationEngine
             if (count($this->processor->savedata ?? [])) {
                 foreach ($this->processor->savedata ?? [] as $data) {
 
-                    $regex = "/([\{]hide " . $data[_FF_DATA_NAME] . "[\}])(.*)([\{][\/]hide[\}])/isU";
+                    $regex = "/([\{]hide " . Cast::string($data[_FF_DATA_NAME]) . "[\}])(.*)([\{][\/]hide[\}])/isU";
 
                     if ($data[_FF_DATA_VALUE] == '') {
                         $body = preg_replace($regex, "", $body) ?? '';
@@ -1143,12 +1144,12 @@ final class NotificationEngine
 
                     $trans_title = '';
                     $this->getFieldTranslated('label', $data[_FF_DATA_NAME], $trans_title);
-                    $subject = str_replace('{' . $data[_FF_DATA_NAME] . ':label}', $trans_title != '' ? $trans_title : strip_tags($data[_FF_DATA_TITLE]), $subject);
-                    $subject = str_replace('{' . $data[_FF_DATA_NAME] . ':title}', $trans_title != '' ? $trans_title : strip_tags($data[_FF_DATA_TITLE]), $subject);
-                    $subject = str_replace('{' . $data[_FF_DATA_NAME] . ':value}', $data[_FF_DATA_VALUE], $subject);
-                    $subject = str_replace('{' . $data[_FF_DATA_NAME] . '}', $data[_FF_DATA_VALUE], $subject);
+                    $subject = str_replace('{' . Cast::string($data[_FF_DATA_NAME]) . ':label}', Cast::string($trans_title != '' ? $trans_title : strip_tags(Cast::string($data[_FF_DATA_TITLE]))), $subject);
+                    $subject = str_replace('{' . Cast::string($data[_FF_DATA_NAME]) . ':title}', Cast::string($trans_title != '' ? $trans_title : strip_tags(Cast::string($data[_FF_DATA_TITLE]))), $subject);
+                    $subject = str_replace('{' . Cast::string($data[_FF_DATA_NAME]) . ':value}', Cast::string($data[_FF_DATA_VALUE]), $subject);
+                    $subject = str_replace('{' . Cast::string($data[_FF_DATA_NAME]) . '}', Cast::string($data[_FF_DATA_VALUE]), $subject);
                     if (!in_array($data[_FF_DATA_NAME], $filter)) {
-                        $body = str_replace('{' . $data[_FF_DATA_NAME] . ':label}', $trans_title != '' ? $trans_title : strip_tags($data[_FF_DATA_TITLE]), $body);
+                        $body = str_replace('{' . Cast::string($data[_FF_DATA_NAME]) . ':label}', Cast::string($trans_title != '' ? $trans_title : strip_tags(Cast::string($data[_FF_DATA_TITLE]))), $body);
                         $body = MailTemplateValue::replace(
                             $body,
                             (string) $data[_FF_DATA_NAME],
@@ -1156,13 +1157,13 @@ final class NotificationEngine
                             (bool) $this->processor->formrow->mb_email_custom_html
                         );
                     } else {
-                        $body = str_replace('{' . $data[_FF_DATA_NAME] . ':label}', '', $body);
-                        $body = str_replace('{' . $data[_FF_DATA_NAME] . ':value}', '', $body);
+                        $body = str_replace('{' . Cast::string($data[_FF_DATA_NAME]) . ':label}', '', $body);
+                        $body = str_replace('{' . Cast::string($data[_FF_DATA_NAME]) . ':value}', '', $body);
                     }
 
                     if ($data[_FF_DATA_TYPE] == 'Signature' && $this->processor->formrow->mb_emailxml != 4) {
 
-                        $signatures[] = JPATH_SITE . '/media/breezingforms/signatures/' . $data[_FF_DATA_VALUE];
+                        $signatures[] = JPATH_SITE . '/media/breezingforms/signatures/' . Cast::string($data[_FF_DATA_VALUE]);
                     }
                 }
             }

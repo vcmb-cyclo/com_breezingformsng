@@ -28,6 +28,7 @@ use Joomla\Utilities\ArrayHelper;
 use Vcmb\Component\BreezingformsNG\Administrator\Service\FormContentSummary;
 use Vcmb\Component\BreezingformsNG\Administrator\Service\FormVersioning;
 use Vcmb\Component\BreezingformsNG\Site\Service\Submission\SofortOnlyFormDetector;
+use Vcmb\Component\BreezingformsNG\Administrator\Helper\Cast;
 
 /**
  * List actions on forms: publish, delete, copy and reorder. The form itself
@@ -90,7 +91,7 @@ class FormModel extends AdminModel implements VersionableModelInterface
     {
         $table = $this->getTable();
 
-        if ($table->load((int) $this->getState($this->getName() . '.id'))) {
+        if ($table->load(Cast::int($this->getState($this->getName() . '.id')))) {
             $content = FormContentSummary::fromTemplateCode((string) ($table->template_code ?? ''));
 
             if ($content !== []) {
@@ -373,7 +374,7 @@ class FormModel extends AdminModel implements VersionableModelInterface
                         array_values($data)
                     )))
             )->execute();
-            $newId = (int) $db->insertid();
+            $newId = Cast::int($db->insertid());
 
             $query = $db->createQuery()
                 ->select('*')
@@ -420,7 +421,7 @@ class FormModel extends AdminModel implements VersionableModelInterface
     {
         foreach (self::INTEGER_COLUMNS as $column) {
             if (array_key_exists($column, $data)) {
-                $data[$column] = (int) $data[$column];
+                $data[$column] = Cast::int($data[$column]);
             }
         }
 
@@ -428,7 +429,7 @@ class FormModel extends AdminModel implements VersionableModelInterface
             if (array_key_exists($column, $data)) {
                 $data[$column] = $data[$column] === '' || $data[$column] === null
                     ? null
-                    : (int) $data[$column];
+                    : Cast::int($data[$column]);
             }
         }
 

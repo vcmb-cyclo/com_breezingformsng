@@ -9,6 +9,7 @@ namespace Vcmb\Component\BreezingformsNG\Site\Service\Security;
 use Joomla\CMS\Access\Exception\NotAllowed;
 use Joomla\CMS\Application\CMSApplication;
 use Joomla\CMS\Language\Text;
+use Vcmb\Component\BreezingformsNG\Administrator\Helper\Cast;
 
 final class FrontendMode
 {
@@ -31,7 +32,7 @@ final class FrontendMode
             if ($mode !== 'inherit') {
                 break;
             }
-            $mode = json_decode((string) (($category['params'] ?? '') ?: '{}'), true, 512, JSON_THROW_ON_ERROR)['bf_mode'] ?? 'inherit';
+            $mode = json_decode(Cast::string(($category['params'] ?? '') ?: '{}'), true, 512, JSON_THROW_ON_ERROR)['bf_mode'] ?? 'inherit';
         }
 
         return $mode === 'inherit' ? 'direct' : self::validate($mode);

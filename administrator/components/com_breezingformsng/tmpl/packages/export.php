@@ -18,6 +18,7 @@ use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Layout\LayoutHelper;
 use Vcmb\Component\BreezingformsNG\Administrator\Model\PackageTransferModel;
+use Vcmb\Component\BreezingformsNG\Administrator\Helper\Cast;
 
 
 // Each field explains itself in the tooltip of its label.
@@ -69,7 +70,7 @@ $mayTransferTemplates = $this->mayTransferTemplates;
                     </div>
                     <input type="hidden" name="task" value="packages.export">
                     <input type="hidden" name="export_selection" value="1">
-                    <?= HTMLHelper::_("form.token"); ?>
+                    <?= Cast::string(HTMLHelper::_("form.token")); ?>
                 </form>
             </div>
         </div>

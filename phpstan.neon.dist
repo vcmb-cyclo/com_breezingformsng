@@ -45,8 +45,10 @@ parameters:
         - phpstan-stubs/contentbuilderng
         - phpstan-stubs/joomla
     stubFiles:
+        - phpstan-stubs/joomla/Application/ConfigurationAwareApplicationInterface.stub
         - phpstan-stubs/joomla/Database/QuoteName.stub
         - phpstan-stubs/joomla/DI/Container.stub
+        - phpstan-stubs/joomla/Registry/Registry.stub
     treatPhpDocTypesAsCertain: false
     ignoreErrors:
         - '#^Path in (require|include)(_once)?\(\) ".*" is not a file or it does not exist\.$#'

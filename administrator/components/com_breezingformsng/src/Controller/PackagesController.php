@@ -23,6 +23,7 @@ use Vcmb\Component\BreezingformsNG\Administrator\Service\AreaAccess;
 use Vcmb\Component\BreezingformsNG\Administrator\Service\ActionLogger;
 use Vcmb\Component\BreezingformsNG\Administrator\Service\SampleFormService;
 use Joomla\Database\DatabaseInterface;
+use Vcmb\Component\BreezingformsNG\Administrator\Helper\Cast;
 
 final class PackagesController extends BaseController
 {
@@ -237,10 +238,10 @@ final class PackagesController extends BaseController
         $this->assertAuthorised();
         $this->checkToken();
         $file = $app->getInput()->files->get('package_file', [], 'array');
-        $path = is_array($file) ? (string) ($file['tmp_name'] ?? '') : '';
+        $path = is_array($file) ? Cast::string($file['tmp_name'] ?? '') : '';
 
         try {
-            $uploadError = is_array($file) ? (int) ($file['error'] ?? UPLOAD_ERR_NO_FILE) : UPLOAD_ERR_NO_FILE;
+            $uploadError = is_array($file) ? Cast::int($file['error'] ?? UPLOAD_ERR_NO_FILE) : UPLOAD_ERR_NO_FILE;
             if ($uploadError === UPLOAD_ERR_NO_FILE) {
                 throw new \RuntimeException(Text::_('COM_BREEZINGFORMSNG_PACKAGE_TRANSFER_FILE_REQUIRED'));
             }
@@ -252,7 +253,7 @@ final class PackagesController extends BaseController
             }
             $model = $this->model();
             // The name the file had on the computer it was sent from, for the version notes.
-            $sourceName = (string) preg_replace('/[\x00-\x1F\x7F]+/', ' ', basename(str_replace('\\', '/', (string) ($file['name'] ?? ''))));
+            $sourceName = Cast::string(preg_replace('/[\x00-\x1F\x7F]+/', ' ', basename(str_replace('\\', '/', Cast::string($file['name'] ?? '')))));
             $user = $app->getIdentity() ?? throw new \RuntimeException('The current user is not loaded.');
             $retiredForms = $model->import(
                 $path,
@@ -335,7 +336,7 @@ final class PackagesController extends BaseController
                 );
             }
         } catch (InvalidPackageException $exception) {
-            $name = basename(str_replace('\\', '/', (string) ($file['name'] ?? '')));
+            $name = basename(str_replace('\\', '/', Cast::string($file['name'] ?? '')));
             $key = match ($exception->getReason()) {
                 InvalidPackageException::READ => 'COM_BREEZINGFORMSNG_PACKAGE_TRANSFER_FILE_NAMED_READ_ERROR',
                 InvalidPackageException::JSON => 'COM_BREEZINGFORMSNG_PACKAGE_TRANSFER_INVALID_JSON',
@@ -377,10 +378,10 @@ final class PackagesController extends BaseController
         }
 
         $file = $app->getInput()->files->get('package_file', [], 'array');
-        $path = is_array($file) ? (string) ($file['tmp_name'] ?? '') : '';
+        $path = is_array($file) ? Cast::string($file['tmp_name'] ?? '') : '';
 
         try {
-            if (!is_array($file) || (int) ($file['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_OK || $path === '' || !is_uploaded_file($path)) {
+            if (!is_array($file) || Cast::int($file['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_OK || $path === '' || !is_uploaded_file($path)) {
                 throw new \RuntimeException(Text::_('COM_BREEZINGFORMSNG_PACKAGE_TRANSFER_UPLOAD_FAILED'));
             }
             $user = $app->getIdentity() ?? throw new \RuntimeException('The current user is not loaded.');

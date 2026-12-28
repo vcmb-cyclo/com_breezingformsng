@@ -9,6 +9,7 @@
 use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Router\Route;
+use Vcmb\Component\BreezingformsNG\Administrator\Helper\Cast;
 
 $report = $this->conversionReport ?? throw new \RuntimeException('Conversion report unavailable');
 $escape = static fn (string $value): string => htmlspecialchars($value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
@@ -34,7 +35,7 @@ $reasonKey = static fn (string $reason): string => match ($reason) {
         <form action="<?= Route::_('index.php?option=com_breezingformsng&task=forms.convertLegacy'); ?>" method="post">
             <input type="hidden" name="cid[]" value="<?= (int) $report['id']; ?>">
             <input type="hidden" name="confirm_conversion" value="1">
-            <?= HTMLHelper::_('form.token'); ?>
+            <?= Cast::string(HTMLHelper::_('form.token')); ?>
             <button type="submit" class="btn btn-primary">
                 <?= $escape(Text::_('COM_BREEZINGFORMSNG_FORMS_CONVERT_REPORT_CONFIRM')); ?>
             </button>

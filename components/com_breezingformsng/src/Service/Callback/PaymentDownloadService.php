@@ -19,6 +19,7 @@ use Joomla\Database\DatabaseInterface;
 use Joomla\Database\ParameterType;
 use Vcmb\Component\BreezingformsNG\Site\Service\Support\DownloadHelper;
 use Vcmb\Component\BreezingformsNG\Site\Service\Support\RedirectHelper;
+use Vcmb\Component\BreezingformsNG\Administrator\Helper\Cast;
 
 /** Handles the shared paid-file download flow for payment callbacks. */
 final class PaymentDownloadService
@@ -119,7 +120,7 @@ final class PaymentDownloadService
                     break;
                 }
 
-                $maximumTries = (int) ($options['downloadTries'] ?? 0);
+                $maximumTries = Cast::int($options['downloadTries'] ?? 0);
                 if (
                     !$this->downloadPolicy->canDownload(
                         (int) $downloads[0]->paypal_download_tries,
@@ -170,7 +171,7 @@ final class PaymentDownloadService
                     break;
                 }
 
-                $file = (string) ($options['filepath'] ?? '');
+                $file = Cast::string($options['filepath'] ?? '');
                 $resolved = realpath($file);
                 if ($resolved === false || !$this->filePolicy->isServable($resolved)) {
                     $this->redirectHelper->to(

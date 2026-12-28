@@ -22,6 +22,7 @@ use Joomla\CMS\Router\Route;
 use Joomla\String\StringHelper;
 use Vcmb\Component\BreezingformsNG\Administrator\Model\PackageItemModel;
 use Vcmb\Component\BreezingformsNG\Administrator\Model\ScriptModel;
+use Vcmb\Component\BreezingformsNG\Administrator\Helper\Cast;
 
 // StringHelper works whether or not the mbstring extension is installed.
 $shorten = static fn (string $text): string => StringHelper::strlen($text) > 100
@@ -35,7 +36,7 @@ $canManageCheckin = $user->authorise('core.manage', 'com_checkin');
 $authorNames = $this->authorNames;
 $view = $this;
 $author = static function (mixed $value) use ($authorNames, $view): string {
-    $value = (string) ($value ?? '');
+    $value = Cast::string($value ?? '');
 
     return $value !== '' ? $view->escape($authorNames[$value] ?? $value) : '-';
 };
@@ -54,25 +55,25 @@ $author = static function (mixed $value) use ($authorNames, $view): string {
         <caption class="visually-hidden"><?= Text::_('COM_BREEZINGFORMSNG_MANAGESCRIPTS'); ?></caption>
         <thead>
           <tr>
-            <td class="w-1 text-center"><?= HTMLHelper::_('grid.checkall'); ?></td>
-            <th scope="col" class="w-1"><?= HTMLHelper::_('searchtools.sort', 'JGRID_HEADING_ID', 'id', $listDirn, $listOrder); ?></th>
-            <th scope="col" class="w-1 text-center"><?= HTMLHelper::_('searchtools.sort', 'JSTATUS', 'published', $listDirn, $listOrder); ?></th>
-            <th scope="col"><?= HTMLHelper::_('searchtools.sort', 'COM_BREEZINGFORMSNG_SCRIPTS_TITLE', 'title', $listDirn, $listOrder); ?></th>
-            <th scope="col"><?= HTMLHelper::_('searchtools.sort', 'COM_BREEZINGFORMSNG_SCRIPTS_NAME', 'name', $listDirn, $listOrder); ?></th>
-            <th scope="col"><?= HTMLHelper::_('searchtools.sort', 'JCATEGORY', 'category_title', $listDirn, $listOrder); ?></th>
-            <th scope="col"><?= HTMLHelper::_('searchtools.sort', 'COM_BREEZINGFORMSNG_SCRIPTS_TYPE', 'type', $listDirn, $listOrder); ?></th>
-            <th scope="col" class="d-none"><?= HTMLHelper::_('searchtools.sort', 'COM_BREEZINGFORMSNG_SCRIPTS_DESCRIPTION', 'description', $listDirn, $listOrder); ?></th>
-            <th scope="col" class="d-none text-nowrap"><?= HTMLHelper::_('searchtools.sort', 'COM_BREEZINGFORMSNG_FORMS_CREATED', 'created', $listDirn, $listOrder); ?></th>
-            <th scope="col" class="d-none"><?= HTMLHelper::_('searchtools.sort', 'COM_BREEZINGFORMSNG_FORMS_CREATED_BY', 'created_by', $listDirn, $listOrder); ?></th>
-            <th scope="col" class="text-nowrap"><?= HTMLHelper::_('searchtools.sort', 'JGLOBAL_MODIFIED', 'modified', $listDirn, $listOrder); ?></th>
-            <th scope="col" class="d-none"><?= HTMLHelper::_('searchtools.sort', 'COM_BREEZINGFORMSNG_FORMS_MODIFIED_BY', 'modified_by', $listDirn, $listOrder); ?></th>
+            <td class="w-1 text-center"><?= Cast::string(HTMLHelper::_('grid.checkall')); ?></td>
+            <th scope="col" class="w-1"><?= Cast::string(HTMLHelper::_('searchtools.sort', 'JGRID_HEADING_ID', 'id', $listDirn, $listOrder)); ?></th>
+            <th scope="col" class="w-1 text-center"><?= Cast::string(HTMLHelper::_('searchtools.sort', 'JSTATUS', 'published', $listDirn, $listOrder)); ?></th>
+            <th scope="col"><?= Cast::string(HTMLHelper::_('searchtools.sort', 'COM_BREEZINGFORMSNG_SCRIPTS_TITLE', 'title', $listDirn, $listOrder)); ?></th>
+            <th scope="col"><?= Cast::string(HTMLHelper::_('searchtools.sort', 'COM_BREEZINGFORMSNG_SCRIPTS_NAME', 'name', $listDirn, $listOrder)); ?></th>
+            <th scope="col"><?= Cast::string(HTMLHelper::_('searchtools.sort', 'JCATEGORY', 'category_title', $listDirn, $listOrder)); ?></th>
+            <th scope="col"><?= Cast::string(HTMLHelper::_('searchtools.sort', 'COM_BREEZINGFORMSNG_SCRIPTS_TYPE', 'type', $listDirn, $listOrder)); ?></th>
+            <th scope="col" class="d-none"><?= Cast::string(HTMLHelper::_('searchtools.sort', 'COM_BREEZINGFORMSNG_SCRIPTS_DESCRIPTION', 'description', $listDirn, $listOrder)); ?></th>
+            <th scope="col" class="d-none text-nowrap"><?= Cast::string(HTMLHelper::_('searchtools.sort', 'COM_BREEZINGFORMSNG_FORMS_CREATED', 'created', $listDirn, $listOrder)); ?></th>
+            <th scope="col" class="d-none"><?= Cast::string(HTMLHelper::_('searchtools.sort', 'COM_BREEZINGFORMSNG_FORMS_CREATED_BY', 'created_by', $listDirn, $listOrder)); ?></th>
+            <th scope="col" class="text-nowrap"><?= Cast::string(HTMLHelper::_('searchtools.sort', 'JGLOBAL_MODIFIED', 'modified', $listDirn, $listOrder)); ?></th>
+            <th scope="col" class="d-none"><?= Cast::string(HTMLHelper::_('searchtools.sort', 'COM_BREEZINGFORMSNG_FORMS_MODIFIED_BY', 'modified_by', $listDirn, $listOrder)); ?></th>
           </tr>
         </thead>
         <tbody>
           <?php foreach ($this->items as $i => $row): ?>
             <?php $editUrl = Route::_('index.php?option=com_breezingformsng&task=script.edit&id=' . (int) $row->id); ?>
             <tr class="row<?= $i % 2; ?>">
-              <td class="text-center"><?= HTMLHelper::_('grid.id', $i, (int) $row->id, false, 'cid', 'cb', (string) $row->title); ?></td>
+              <td class="text-center"><?= Cast::string(HTMLHelper::_('grid.id', $i, (int) $row->id, false, 'cid', 'cb', (string) $row->title)); ?></td>
               <td><?= (int) $row->id; ?></td>
               <td class="text-center">
                 <?php $isTrashed = (int) $row->published === PackageItemModel::TRASHED; ?>
@@ -100,27 +101,27 @@ $author = static function (mixed $value) use ($authorNames, $view): string {
               </td>
               <th scope="row">
                 <?php if ((int) $row->checked_out > 0): ?>
-                  <?= HTMLHelper::_('jgrid.checkedout', $i, (string) $row->editor, $row->checked_out_time, 'scripts.', $canManageCheckin || (int) $row->checked_out === $userId); ?>
+                  <?= Cast::string(HTMLHelper::_('jgrid.checkedout', $i, (string) $row->editor, $row->checked_out_time, 'scripts.', $canManageCheckin || (int) $row->checked_out === $userId)); ?>
                 <?php endif; ?>
                 <?php if ($this->canOpen): ?>
-                  <a href="<?= $editUrl; ?>" title="<?= Text::_('JACTION_EDIT'); ?>"><?= $this->escape((string) $row->title); ?></a>
+                  <a href="<?= Cast::string($editUrl); ?>" title="<?= Text::_('JACTION_EDIT'); ?>"><?= Cast::string($this->escape((string) $row->title)); ?></a>
                 <?php else: ?>
-                  <?= $this->escape((string) $row->title); ?>
+                  <?= Cast::string($this->escape((string) $row->title)); ?>
                 <?php endif; ?>
               </th>
               <?php if ($this->canOpen): ?>
-                <td><a href="<?= $editUrl; ?>"><?= $this->escape((string) $row->name); ?></a></td>
+                <td><a href="<?= Cast::string($editUrl); ?>"><?= Cast::string($this->escape((string) $row->name)); ?></a></td>
               <?php else: ?>
-                <td><?= $this->escape((string) $row->name); ?></td>
+                <td><?= Cast::string($this->escape((string) $row->name)); ?></td>
               <?php endif; ?>
-              <td><?= $this->escape((string) $row->category_title); ?></td>
+              <td><?= Cast::string($this->escape((string) $row->category_title)); ?></td>
               <td><?= isset(ScriptModel::TYPES[$row->type]) ? Text::_(ScriptModel::TYPES[$row->type]) : '???'; ?></td>
-              <td class="d-none"><?= $this->escape($shorten((string) $row->description)); ?></td>
-              <td class="d-none text-nowrap"><?= $row->created ? HTMLHelper::_('date', $row->created, 'Y-m-d H:i') : '-'; ?></td>
+              <td class="d-none"><?= Cast::string($this->escape($shorten((string) $row->description))); ?></td>
+              <td class="d-none text-nowrap"><?= Cast::string($row->created ? HTMLHelper::_('date', $row->created, 'Y-m-d H:i') : '-'); ?></td>
               <td class="d-none"><?= $author($row->created_by); ?></td>
               <td class="text-nowrap">
                 <?php $modified = $row->modified ?: $row->created; ?>
-                <?= $modified ? HTMLHelper::_('date', $modified, 'Y-m-d H:i') : '-'; ?>
+                <?= Cast::string($modified ? HTMLHelper::_('date', $modified, 'Y-m-d H:i') : '-'); ?>
               </td>
               <td class="d-none"><?= $author($row->modified_by); ?></td>
             </tr>
@@ -133,6 +134,6 @@ $author = static function (mixed $value) use ($authorNames, $view): string {
 
     <input type="hidden" name="task" value="">
     <input type="hidden" name="boxchecked" value="0">
-    <?= HTMLHelper::_('form.token'); ?>
+    <?= Cast::string(HTMLHelper::_('form.token')); ?>
   </div>
 </form>

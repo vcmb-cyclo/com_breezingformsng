@@ -10,6 +10,8 @@ declare(strict_types=1);
 
 namespace Vcmb\Component\BreezingformsNG\Site\Service\Rendering\QuickMode;
 
+use Vcmb\Component\BreezingformsNG\Administrator\Helper\Cast;
+
 /** Resolves the completion page without changing stored page numbers or order. */
 final class QuickModeThankYouPage
 {
@@ -23,11 +25,11 @@ final class QuickModeThankYouPage
 
         foreach ($pages as $page) {
             if (($page['properties']['thankYouPage'] ?? false) === true) {
-                return (int) $page['properties']['pageNumber'];
+                return Cast::int($page['properties']['pageNumber']);
             }
         }
 
-        return (int) $pages[count($pages) - 1]['properties']['pageNumber'];
+        return Cast::int($pages[count($pages) - 1]['properties']['pageNumber']);
     }
 
     /**
@@ -39,7 +41,7 @@ final class QuickModeThankYouPage
         $thankYou = self::number($tree);
         $numbers = [];
         foreach (self::pages($tree) as $page) {
-            $number = (int) $page['properties']['pageNumber'];
+            $number = Cast::int($page['properties']['pageNumber']);
             if ($number !== $thankYou) {
                 $numbers[] = $number;
             }
@@ -99,7 +101,7 @@ final class QuickModeThankYouPage
                 continue;
             }
             $page['properties'] = is_array($page['properties'] ?? null) ? $page['properties'] : [];
-            $page['properties']['pageNumber'] = (int) ($page['properties']['pageNumber'] ?? ((int) $index + 1));
+            $page['properties']['pageNumber'] = Cast::int($page['properties']['pageNumber'] ?? (Cast::int($index) + 1));
             $pages[] = $page;
         }
 

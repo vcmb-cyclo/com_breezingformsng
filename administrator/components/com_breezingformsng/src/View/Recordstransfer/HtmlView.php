@@ -24,6 +24,7 @@ use Vcmb\Component\BreezingformsNG\Administrator\Helper\HelpButton;
 use Vcmb\Component\BreezingformsNG\Administrator\Service\RecordTransfer;
 use Vcmb\Component\BreezingformsNG\Administrator\Model\RecordstransferModel;
 use Vcmb\Component\BreezingformsNG\Administrator\View\BreezingformsNG\HtmlView as BaseHtmlView;
+use Vcmb\Component\BreezingformsNG\Administrator\Helper\Cast;
 
 class HtmlView extends BaseHtmlView
 {
@@ -89,7 +90,7 @@ class HtmlView extends BaseHtmlView
 
         if (
             !isset($transfer['all'], $transfer['ids'], $transfer['source'])
-            || ($needsTarget && (int) ($transfer['target'] ?? 0) < 1)
+            || ($needsTarget && Cast::int($transfer['target'] ?? 0) < 1)
             || ($layout === 'report') !== is_array($transfer['report'] ?? null)
         ) {
             $app->enqueueMessage(Text::_('COM_BREEZINGFORMSNG_TRANSFER_ERROR_EXPIRED'), 'warning');
@@ -98,8 +99,8 @@ class HtmlView extends BaseHtmlView
             return;
         }
 
-        $this->sourceId = (int) $transfer['source'];
-        $this->targetId = (int) ($transfer['target'] ?? 0);
+        $this->sourceId = Cast::int($transfer['source']);
+        $this->targetId = Cast::int($transfer['target'] ?? 0);
         $this->keptIds = array_map('intval', (array) $transfer['ids']);
         $this->map = array_map('intval', (array) ($transfer['map'] ?? []));
         $this->defaults = array_map('strval', (array) ($transfer['defaults'] ?? []));
@@ -268,7 +269,7 @@ class HtmlView extends BaseHtmlView
     {
         $url = $this->elementIconUrl($element);
 
-        return $url === '' ? '' : '<img src="' . $this->escape($url) . '" width="20" height="20" alt="" class="me-1 align-text-bottom">';
+        return $url === '' ? '' : '<img src="' . Cast::string($this->escape($url)) . '" width="20" height="20" alt="" class="me-1 align-text-bottom">';
     }
 
     public function sourceFormLink(): string
@@ -289,8 +290,8 @@ class HtmlView extends BaseHtmlView
     {
         $url = Route::_('index.php?option=com_breezingformsng&task=quickmode.display&form=' . $formId, false);
 
-        return '<a id="' . $id . '" href="' . $this->escape($url) . '" target="_blank" rel="noopener noreferrer">'
-            . $this->escape($title)
+        return '<a id="' . Cast::string($id) . '" href="' . Cast::string($this->escape($url)) . '" target="_blank" rel="noopener noreferrer">'
+            . Cast::string($this->escape($title))
             . '<span class="visually-hidden">' . Text::_('JBROWSERTARGET_NEW') . '</span></a>';
     }
 }

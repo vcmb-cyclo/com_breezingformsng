@@ -30,6 +30,7 @@ use Vcmb\Component\BreezingformsNG\Administrator\Service\Categories\FormCategory
 use Vcmb\Component\BreezingformsNG\Administrator\Service\FormVersioning;
 use Vcmb\Component\BreezingformsNG\Administrator\Service\ItemName;
 use Vcmb\Component\BreezingformsNG\Administrator\Service\VersionOrigin;
+use Vcmb\Component\BreezingformsNG\Administrator\Helper\Cast;
 
 /**
  * A code item kept in a package: a script or a piece.
@@ -101,7 +102,7 @@ abstract class PackageItemModel extends AdminModel implements VersionableModelIn
     public function save($data)
     {
         $nameProblem = $this->namedByIdentifier()
-            ? ItemName::problemOnSave((string) ($data['name'] ?? ''), $this->storedName((int) ($data['id'] ?? $this->getState($this->getName() . '.id'))), 30)
+            ? ItemName::problemOnSave(Cast::string($data['name'] ?? ''), $this->storedName(Cast::int($data['id'] ?? $this->getState($this->getName() . '.id'))), 30)
             : null;
         if ($nameProblem !== null) {
             $this->setError(Text::_($nameProblem));
@@ -109,7 +110,7 @@ abstract class PackageItemModel extends AdminModel implements VersionableModelIn
             return false;
         }
 
-        $this->keepOrigin((int) ($data['id'] ?? $this->getState($this->getName() . '.id')));
+        $this->keepOrigin(Cast::int($data['id'] ?? $this->getState($this->getName() . '.id')));
 
         return parent::save($data);
     }

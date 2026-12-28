@@ -13,6 +13,7 @@ namespace Vcmb\Component\BreezingformsNG\Administrator\Mcp;
 use Joomla\Database\DatabaseInterface;
 use Joomla\Database\ParameterType;
 use Vcmb\Component\BreezingformsNG\Site\Service\Submission\RequiredAnswerValidator;
+use Vcmb\Component\BreezingformsNG\Administrator\Helper\Cast;
 
 /** Validates and normalizes MCP form and field input at the write boundary. */
 final class McpFormInputNormalizer
@@ -554,7 +555,7 @@ final class McpFormInputNormalizer
             ->bind(':name', $scriptName, ParameterType::STRING);
         $id = $this->intValue($this->db->setQuery($query, 0, 1)->loadResult());
         if ($id <= 0) {
-            throw new ToolException('The standard ' . $scriptName . ' validation is unavailable or unpublished.');
+            throw new ToolException('The standard ' . Cast::string($scriptName) . ' validation is unavailable or unpublished.');
         }
         $this->requiredValidationIds[$scriptName] = $id;
 

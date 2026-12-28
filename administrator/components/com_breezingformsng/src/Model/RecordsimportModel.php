@@ -18,6 +18,7 @@ use Joomla\CMS\Application\CMSApplication;
 use Joomla\CMS\Factory;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\MVC\Model\FormModel;
+use Vcmb\Component\BreezingformsNG\Administrator\Helper\Cast;
 
 /**
  * The form of the CSV import of records.
@@ -54,7 +55,7 @@ class RecordsimportModel extends FormModel
 
         if (empty($data)) {
             $filters = (array) $application->getUserState('com_breezingformsng.records.filter', []);
-            $data = ['form_id' => (int) ($filters['form'] ?? 0) ?: ''];
+            $data = ['form_id' => Cast::int($filters['form'] ?? 0) ?: ''];
         }
 
         $this->preprocessData('com_breezingformsng.recordsimport', $data);

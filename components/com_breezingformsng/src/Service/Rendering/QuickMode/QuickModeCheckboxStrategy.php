@@ -15,6 +15,7 @@ declare(strict_types=1);
 namespace Vcmb\Component\BreezingformsNG\Site\Service\Rendering\QuickMode;
 
 use Vcmb\Component\BreezingformsNG\Site\Service\Widget\WidgetOptions;
+use Vcmb\Component\BreezingformsNG\Administrator\Helper\Cast;
 
 /**
  * Builds the shared checkbox control while renderers retain their wrappers.
@@ -37,9 +38,9 @@ final class QuickModeCheckboxStrategy
         $consent = WidgetOptions::widget($field) === 'consent';
         $html = self::checkboxMarkup(
             $class,
-            (string) $field['bfName'],
-            (string) ($field['value'] ?? ''),
-            (int) $field['dbId'],
+            Cast::string($field['bfName']),
+            Cast::string($field['value'] ?? ''),
+            Cast::int($field['dbId']),
             // A consent is given by the visitor: its box is never checked beforehand.
             !$consent && ($field['checked'] ?? false),
             $attributes . ($readonly ? ' disabled="disabled" ' : '')
@@ -50,11 +51,11 @@ final class QuickModeCheckboxStrategy
         }
 
         $options = WidgetOptions::options('consent', $field);
-        $translated = trim((string) ($field['consentText_translation' . $languageTag] ?? ''));
+        $translated = trim(Cast::string($field['consentText_translation' . $languageTag] ?? ''));
         $text = $translated !== '' ? $translated : $options['text'];
 
         if ($text !== '') {
-            $html .= '<label class="bfng-consent-text" for="ff_elem' . (int) $field['dbId'] . '">'
+            $html .= '<label class="bfng-consent-text" for="ff_elem' . Cast::int($field['dbId']) . '">'
                 . self::escape($text) . '</label>' . "\n";
         }
 

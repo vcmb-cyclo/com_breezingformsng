@@ -30,6 +30,7 @@ use Vcmb\Component\BreezingformsNG\Administrator\Service\InstallLogReader;
 use Vcmb\Component\BreezingformsNG\Administrator\Service\RecordInventoryService;
 use Vcmb\Component\BreezingformsNG\Administrator\Service\TrashInventoryService;
 use Vcmb\Component\BreezingformsNG\Administrator\View\BreezingformsNG\HtmlView as BaseHtmlView;
+use Vcmb\Component\BreezingformsNG\Administrator\Helper\Cast;
 
 class HtmlView extends BaseHtmlView
 {
@@ -231,7 +232,7 @@ class HtmlView extends BaseHtmlView
             // Read-only: the table inventory of the audit, without its repair actions.
             $this->auditReport = (new DatabaseAuditService(
                 Factory::getContainer()->get(DatabaseInterface::class),
-                (string) $app->get('tmp_path', JPATH_ROOT . '/tmp')
+                Cast::string($app->get('tmp_path', JPATH_ROOT . '/tmp'))
             ))->run();
             $this->recordInventory = (new RecordInventoryService(
                 Factory::getContainer()->get(DatabaseInterface::class)
@@ -254,7 +255,7 @@ class HtmlView extends BaseHtmlView
             $auditReport = $app->getUserState('com_breezingformsng.dashboard.audit', []);
             $this->auditReport = is_array($auditReport) ? $auditReport : [];
             $app->setUserState('com_breezingformsng.dashboard.audit', []);
-            $this->auditError = (string) $app->getUserState('com_breezingformsng.dashboard.audit_error', '');
+            $this->auditError = Cast::string($app->getUserState('com_breezingformsng.dashboard.audit_error', ''));
             $app->setUserState('com_breezingformsng.dashboard.audit_error', '');
         } elseif ($layout === 'mcp') {
             $this->mcpEnabled = McpAvailability::isEnabled();
@@ -263,7 +264,7 @@ class HtmlView extends BaseHtmlView
             $wa->useStyle('com_breezingformsng.mcp-status');
         } elseif ($layout === 'log') {
             try {
-                $this->logReport = (new InstallLogReader((string) $app->get('offset', 'UTC')))->read();
+                $this->logReport = (new InstallLogReader(Cast::string($app->get('offset', 'UTC'))))->read();
             } catch (\Throwable $exception) {
                 $app->enqueueMessage(Text::sprintf('COM_BREEZINGFORMSNG_ABOUT_LOG_LOAD_FAILED', $exception->getMessage()), 'error');
             }
@@ -298,7 +299,7 @@ class HtmlView extends BaseHtmlView
             }
 
             $manifest = [];
-            $manifestCache = (string) ($row['manifest_cache'] ?? '');
+            $manifestCache = Cast::string($row['manifest_cache'] ?? '');
 
             if ($manifestCache !== '') {
                 $decodedManifest = json_decode($manifestCache, true);
@@ -308,9 +309,9 @@ class HtmlView extends BaseHtmlView
                 }
             }
 
-            $type = (string) ($row['type'] ?? 'plugin');
-            $group = (string) ($row['folder'] ?? '');
-            $element = (string) ($row['element'] ?? '');
+            $type = Cast::string($row['type'] ?? 'plugin');
+            $group = Cast::string($row['folder'] ?? '');
+            $element = Cast::string($row['element'] ?? '');
             $languageExtension = match ($type) {
                 'plugin' => 'plg_' . $group . '_' . $element,
                 'library' => 'lib_' . $element,
@@ -323,26 +324,26 @@ class HtmlView extends BaseHtmlView
                 $language->load($languageFile, JPATH_ADMINISTRATOR) || $language->load($languageFile, JPATH_SITE);
             }
 
-            $name = trim((string) ($manifest['name'] ?? $row['name'] ?? ''));
-            $description = trim((string) ($manifest['description'] ?? ''));
+            $name = trim(Cast::string($manifest['name'] ?? $row['name'] ?? ''));
+            $description = trim(Cast::string($manifest['description'] ?? ''));
             $description = trim(strip_tags(Text::_($description)));
             $description = preg_replace('/\s+/', ' ', $description) ?? $description;
 
             $plugins[] = [
-                'id' => (int) ($row['extension_id'] ?? 0),
+                'id' => Cast::int($row['extension_id'] ?? 0),
                 'type' => $type,
                 // The changelog XML the extension declares in its manifest, when it has one.
-                'changelogUrl' => $this->changelogUrl((string) ($manifest['changelogurl'] ?? '')),
+                'changelogUrl' => $this->changelogUrl(Cast::string($manifest['changelogurl'] ?? '')),
                 'name' => $name !== '' ? Text::_($name) : Text::_('COM_BREEZINGFORMSNG_NOT_AVAILABLE'),
                 'group' => $group,
                 'element' => $element,
-                'version' => (string) ($manifest['version'] ?? ''),
-                'enabled' => (int) ($row['enabled'] ?? 0) === 1,
+                'version' => Cast::string($manifest['version'] ?? ''),
+                'enabled' => Cast::int($row['enabled'] ?? 0) === 1,
                 'canToggle' => match ($type) {
                     'plugin' => $this->canEditPluginState,
                     // Only the module of the package, not one of a former BreezingForms.
                     'module' => $this->canEditModuleState
-                        && NgExtensions::owns($type, $element, '', (int) ($row['client_id'] ?? 0)),
+                        && NgExtensions::owns($type, $element, '', Cast::int($row['client_id'] ?? 0)),
                     default => false,
                 },
                 'description' => $description !== '' ? $description : Text::_('COM_BREEZINGFORMSNG_NOT_AVAILABLE'),

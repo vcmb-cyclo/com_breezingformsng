@@ -11,6 +11,7 @@ declare(strict_types=1);
 namespace Vcmb\Component\BreezingformsNG\Site\Service\Rendering;
 
 use Vcmb\Component\BreezingformsNG\Site\Service\Rendering\QuickMode\QuickModeThankYouPage;
+use Vcmb\Component\BreezingformsNG\Administrator\Helper\Cast;
 
 \defined('_JEXEC') or die;
 
@@ -35,7 +36,7 @@ final class ValidityPages
         $thankYouPage = QuickModeThankYouPage::number($tree);
 
         foreach (\is_array($tree['children'] ?? null) ? $tree['children'] : [] as $child) {
-            $old = (int) ($child['properties']['pageNumber'] ?? 0);
+            $old = Cast::int($child['properties']['pageNumber'] ?? 0);
 
             if (!\in_array($old, $pages, true)) {
                 continue;
@@ -105,7 +106,7 @@ final class ValidityPages
         $thankYouPage = QuickModeThankYouPage::number($tree);
 
         foreach (\is_array($tree['children'] ?? null) ? $tree['children'] : [] as $child) {
-            $number = (int) ($child['properties']['pageNumber'] ?? 0);
+            $number = Cast::int($child['properties']['pageNumber'] ?? 0);
             $conditions = $child['properties']['validityPages'] ?? [];
             $all[] = $number;
 
