@@ -14,6 +14,7 @@ use Joomla\Database\DatabaseInterface;
 use Joomla\Database\ParameterType;
 use Vcmb\Component\BreezingformsNG\Site\Service\Submission\RequiredAnswerValidator;
 use Vcmb\Component\BreezingformsNG\Administrator\Helper\Cast;
+use Vcmb\Component\BreezingformsNG\Site\Service\User\UserValueExpression;
 
 /** Validates and normalizes MCP form and field input at the write boundary. */
 final class McpFormInputNormalizer
@@ -151,6 +152,12 @@ final class McpFormInputNormalizer
                 throw new ToolException('Widget fields cannot set a size or maximum length through MCP.');
             }
             $this->assertPlainText($defaultValue);
+            if (array_key_exists('default_from_user', $field)) {
+                if (array_key_exists('default_value', $field) || !in_array($type, ['text', 'textarea'], true)) {
+                    throw new ToolException('A value from the user can only be set on a text or textarea field, and not together with a default value.');
+                }
+                $defaultValue = $this->normalizeDefaultFromUser($field['default_from_user']);
+            }
             if (mb_strlen($hint) > 1000) {
                 throw new ToolException('Field hints must be plain text limited to 1000 characters.');
             }
@@ -528,6 +535,39 @@ final class McpFormInputNormalizer
         }
 
         return $value;
+    }
+
+    /**
+     * The stored value for a key the editor proposes: the server writes the call itself, never free PHP.
+     *
+     * @throws ToolException
+     */
+    public function normalizeDefaultFromUser(mixed $key): string
+    {
+        if (!is_string($key) || !UserValueExpression::isKey($key)) {
+            throw new ToolException('Unknown user value key. Use user.id, user.name, user.username, user.email, profile.address1, profile.city, profile.postal_code, profile.phone, profile.dob, date.datetime or field.<name> of a published user custom field.');
+        }
+        $customField = UserValueExpression::customFieldName($key);
+        if ($customField !== null && !$this->userCustomFieldExists($customField)) {
+            throw new ToolException('That user custom field does not exist or is not published.');
+        }
+
+        return UserValueExpression::forKey($key);
+    }
+
+    private function userCustomFieldExists(string $name): bool
+    {
+        $context = 'com_users.user';
+        $query = $this->db->createQuery()
+            ->select('1')
+            ->from($this->db->quoteName('#__fields'))
+            ->where($this->db->quoteName('context') . ' = :context')
+            ->where($this->db->quoteName('state') . ' = 1')
+            ->where($this->db->quoteName('name') . ' = :name')
+            ->bind(':context', $context, ParameterType::STRING)
+            ->bind(':name', $name, ParameterType::STRING);
+
+        return $this->db->setQuery($query, 0, 1)->loadResult() !== null;
     }
 
     public function assertPlainText(string $text): void

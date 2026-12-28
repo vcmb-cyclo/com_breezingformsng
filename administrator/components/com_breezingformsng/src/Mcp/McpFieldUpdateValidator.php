@@ -199,6 +199,18 @@ final class McpFieldUpdateValidator
                 }
                 $this->input->assertPlainText($change['default_value']);
             }
+            if (array_key_exists('default_from_user', $change)) {
+                if (
+                    array_key_exists('default_value', $change)
+                    || !in_array($current[$key]['bfType'] ?? '', ['bfTextfield', 'bfTextarea'], true)
+                    || (isset($change['type']) && !in_array($change['type'], ['text', 'textarea'], true))
+                ) {
+                    throw new ToolException('A value from the user can only be set on a text or textarea field, and not together with a default value.');
+                }
+                // The server writes the call itself; it replaces the stored value like a default value does.
+                $change['default_value'] = $this->input->normalizeDefaultFromUser($change['default_from_user']);
+                unset($change['default_from_user']);
+            }
             if (array_key_exists('max_length', $change)) {
                 if (
                     !in_array($current[$key]['bfType'] ?? '', ['bfTextfield', 'bfTextarea'], true)
@@ -411,6 +423,10 @@ final class McpFieldUpdateValidator
         $widget = array_key_exists('widget', $change) ? $this->input->stringValue($change['widget']) : WidgetOptions::widget($current);
         $function = $this->input->stringValue($current['validationFunctionName'] ?? '');
         $isLibrary = in_array($function, McpFormInputNormalizer::LIBRARY_VALIDATIONS, true);
+        $isRequiredCheck = $isText
+            && $function === RequiredAnswerValidator::requiredCheck('bfTextfield')
+            && $this->input->intValue($current['validationCondition'] ?? 0) === 1
+            && $this->input->stringValue($current['validationCode'] ?? '') === '';
         if (array_key_exists('validation_message', $change) && !array_key_exists('validation', $change)) {
             throw new ToolException('A validation message is given together with the validation.');
         }
@@ -419,7 +435,7 @@ final class McpFieldUpdateValidator
             if (!$isText || $widget !== '') {
                 throw new ToolException('A library validation can only be set on a text field without widget.');
             }
-            $hasOther = !$isLibrary && (
+            $hasOther = !$isLibrary && !$isRequiredCheck && (
                 $this->input->intValue($current['validationId'] ?? 0) !== 0
                 || $this->input->stringValue($current['validationCode'] ?? '') !== ''
                 || $function !== ''
@@ -439,6 +455,10 @@ final class McpFieldUpdateValidator
                 $change['validation_message'] = $message;
                 if ($validation !== '') {
                     $this->input->requiredValidationScriptId($validation);
+                    if ($isRequiredCheck && !array_key_exists('required', $change)) {
+                        // Keep the obligation represented by the standard check, including older trees without the flag.
+                        $change['required'] = true;
+                    }
                 }
             }
         }

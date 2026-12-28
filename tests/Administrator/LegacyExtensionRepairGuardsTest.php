@@ -16,15 +16,6 @@ final class LegacyExtensionRepairGuardsTest extends TestCase
 {
     private const ADMIN = __DIR__ . '/../../administrator/components/com_breezingformsng';
 
-    public function testUninstallRequiresTheInstallerDeleteRight(): void
-    {
-        $source = (string) file_get_contents(self::ADMIN . '/src/Controller/DashboardController.php');
-        $method = substr($source, (int) strpos($source, 'function removeLegacyExtensions'));
-        $method = substr($method, 0, (int) strpos($method, 'function deleteDuplicateForm'));
-
-        self::assertStringContainsString("authorise('core.delete', 'com_installer')", $method);
-    }
-
     public function testRegistrationIsOnlyDroppedWhenItsFilesAreGone(): void
     {
         $source = (string) file_get_contents(self::ADMIN . '/src/Service/DatabaseRepairService.php');

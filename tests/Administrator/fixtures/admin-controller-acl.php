@@ -5,7 +5,7 @@
  * runtime and prints what happened as JSON: the token checks, the models
  * reached, the HTTP status and the answer.
  *
- * Usage: php admin-controller-acl.php <forms|records|packages|integrator|recordstransfer|recordsimport|menus|pieces|scripts|piece|script> <task> <valid|invalid> <rights or "guest"> <posted data as JSON>
+ * Usage: php admin-controller-acl.php <forms|records|packages|integrator|recordstransfer|recordsimport|menus|pieces|scripts|piece|script|dashboard|about|quickmode|record|display> <task> <valid|invalid> <rights or "guest"> <posted data as JSON>
  *
  * It runs in its own process: the stand-ins would clash with the ones other tests define.
  */
@@ -37,6 +37,7 @@ namespace Joomla\CMS\Language {
 
         public static function sprintf(string $key, mixed ...$arguments): string
         {
+            $GLOBALS['events'][] = ['translation' => $key, 'arguments' => $arguments];
             return $key;
         }
     }
@@ -147,10 +148,30 @@ namespace Joomla\CMS\MVC\Model {
     }
 }
 
+namespace Fixture {
+    /** The Joomla plugin model, which switches the state of a plugin. */
+    class PluginStateModel extends \Joomla\CMS\MVC\Model\BaseDatabaseModel
+    {
+        /** @param list<int> $pks */
+        public function publish(array &$pks, int $state): bool
+        {
+            $GLOBALS['events'][] = ['model' => 'Plugin::publish', 'ids' => $pks, 'state' => $state];
+
+            return true;
+        }
+
+        public function getError(): string
+        {
+            return '';
+        }
+    }
+}
+
 namespace Joomla\CMS\User {
     final class User
     {
         public int $id = 3;
+        public bool $guest = false;
 
         /** @param list<string> $rights */
         public function __construct(private array $rights)
@@ -161,7 +182,8 @@ namespace Joomla\CMS\User {
         {
             $GLOBALS['events'][] = ['authorise' => $action . ':' . ($asset ?? 'global')];
 
-            return in_array($action, $this->rights, true);
+            return in_array($action, $this->rights, true)
+                || in_array($action . ':' . ($asset ?? 'global'), $this->rights, true);
         }
     }
 }
@@ -229,6 +251,20 @@ namespace Vcmb\Component\BreezingformsNG\Administrator\Model {
         public function setDebugMode(int $id, int $state): void
         {
             $GLOBALS['events'][] = ['model' => 'FormOptions::setDebugMode', 'id' => $id, 'state' => $state];
+        }
+    }
+
+    /** What the Dashboard controller asks before it changes a plugin or a package module. */
+    class DashboardModel
+    {
+        public function isPackageModule(int $id): bool
+        {
+            return false;
+        }
+
+        public function isInstalledPlugin(int $id): bool
+        {
+            return true;
         }
     }
 
@@ -451,6 +487,13 @@ namespace Joomla\CMS\MVC\Controller {
             return $this->task;
         }
 
+        public function display($cachable = false, $urlparams = [])
+        {
+            $GLOBALS['events'][] = ['parent' => 'display'];
+
+            return $this;
+        }
+
         public function checkToken(string $method = 'post', bool $redirect = true): bool
         {
             $valid = $GLOBALS['token'] === 'valid';
@@ -554,6 +597,11 @@ namespace Fixture {
             return $this->data[$key] ?? $default;
         }
 
+        public function getCmd(string $key, string $default = ''): string
+        {
+            return $this->getString($key, $default);
+        }
+
         public function get(string $key, mixed $default = null, string $filter = 'cmd'): mixed
         {
             return $this->data[$key] ?? $default;
@@ -585,6 +633,11 @@ namespace Fixture {
         public function getBool(string $key, bool $default = false): bool
         {
             return $this->post->getBool($key, $default);
+        }
+
+        public function getCmd(string $key, string $default = ''): string
+        {
+            return $this->post->getString($key, $default);
         }
 
         public function set(string $key, mixed $value): void
@@ -652,15 +705,29 @@ namespace Fixture {
 
         public function bootComponent(string $name): object
         {
-            return new class implements \Joomla\CMS\MVC\Factory\MVCFactoryServiceInterface {
+            return new class ($name) implements \Joomla\CMS\MVC\Factory\MVCFactoryServiceInterface {
+                public function __construct(private string $component)
+                {
+                }
+
                 public function getMVCFactory(): object
                 {
-                    return new class {
-                        public function createModel(string $name): object
+                    return new class ($this->component) implements \Joomla\CMS\MVC\Factory\MVCFactoryInterface {
+                        public function __construct(private string $component)
                         {
+                        }
+
+                        /** @param array<string, mixed> $config */
+                        public function createModel(string $name, string $prefix = '', array $config = []): object
+                        {
+                            if ($this->component === 'com_plugins') {
+                                return new \Fixture\PluginStateModel();
+                            }
+
                             return match ($name) {
                                 'PackageTransfer' => new \Vcmb\Component\BreezingformsNG\Administrator\Model\PackageTransferModel(),
                                 'Integrator' => new \Vcmb\Component\BreezingformsNG\Administrator\Model\IntegratorModel(),
+                                'Dashboard' => new \Vcmb\Component\BreezingformsNG\Administrator\Model\DashboardModel(),
                                 default => new \Vcmb\Component\BreezingformsNG\Administrator\Model\RecordModel(),
                             };
                         }
@@ -699,6 +766,11 @@ namespace {
         'scripts' => \Vcmb\Component\BreezingformsNG\Administrator\Controller\ScriptsController::class,
         'piece' => \Vcmb\Component\BreezingformsNG\Administrator\Controller\PieceController::class,
         'script' => \Vcmb\Component\BreezingformsNG\Administrator\Controller\ScriptController::class,
+        'dashboard' => \Vcmb\Component\BreezingformsNG\Administrator\Controller\DashboardController::class,
+        'about' => \Vcmb\Component\BreezingformsNG\Administrator\Controller\AboutController::class,
+        'quickmode' => \Vcmb\Component\BreezingformsNG\Administrator\Controller\QuickmodeController::class,
+        'record' => \Vcmb\Component\BreezingformsNG\Administrator\Controller\RecordController::class,
+        'display' => \Vcmb\Component\BreezingformsNG\Administrator\Controller\DisplayController::class,
     };
     $instance = new $class([], $factory, $app, $input);
     $stopped = null;
@@ -711,6 +783,7 @@ namespace {
         $throughExecute ? $instance->execute($task) : $instance->$task();
     } catch (\Throwable $e) {
         $stopped = $e::class;
+        $GLOBALS['events'][] = ['exception' => $e::class, 'code' => $e->getCode(), 'message' => $e->getMessage()];
     }
     while (ob_get_level() > 0) {
         ob_end_clean();
