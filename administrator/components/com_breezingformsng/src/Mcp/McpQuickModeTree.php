@@ -27,6 +27,8 @@ use Vcmb\Component\BreezingformsNG\Administrator\Model\QuickmodeModel;
  * }
  * @phpstan-type QuickModePage array{
  *     attributes: array{class?: string, id: string, mdata?: string},
+ *     data?: array<string, mixed>,
+ *     state?: string,
  *     properties: array<string, mixed>,
  *     children: list<QuickModeElement>
  * }

@@ -562,7 +562,9 @@ final class McpFormWriter
                         $node['properties']['widget'] = $change['widget'];
                     }
                     if (isset($change['widgetOptions'])) {
-                        $node['properties'] = [...$node['properties'], ...$change['widgetOptions']];
+                        /** @var array<string, string|int> $widgetOptions */
+                        $widgetOptions = $change['widgetOptions'];
+                        $node['properties'] = [...$node['properties'], ...$widgetOptions];
                     }
                     if (array_key_exists('mailback', $change)) {
                         $node['properties']['mailback'] = $change['mailback'];

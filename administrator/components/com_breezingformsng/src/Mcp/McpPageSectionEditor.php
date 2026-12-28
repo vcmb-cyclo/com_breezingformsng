@@ -72,7 +72,7 @@ final class McpPageSectionEditor
     {
         $pagesUpdated = [];
         foreach ($pageIntroByNumber as $introPage => $intro) {
-            $pageNumber = (int) $introPage;
+            $pageNumber = $introPage;
             if (!isset($resultPages[$pageNumber - 1])) {
                 throw new ToolException(sprintf('Page %d does not exist.', $pageNumber));
             }
@@ -140,7 +140,7 @@ final class McpPageSectionEditor
     {
         $pagesRemoved = [];
         foreach ($resultPages as $pageKey => $page) {
-            $pageIndex = (int) $pageKey;
+            $pageIndex = $pageKey;
             $pageNumber = $pageIndex + 1;
             if (!isset($removePageSet[$pageNumber])) {
                 continue;
@@ -154,7 +154,7 @@ final class McpPageSectionEditor
         if ($pagesRemoved !== []) {
             $resultPages = array_values($resultPages);
             foreach ($resultPages as $pageKey => &$page) {
-                $pageIndex = (int) $pageKey;
+                $pageIndex = $pageKey;
                 $page['attributes']['id'] = 'bfQuickModePage' . ($pageIndex + 1);
                 $page['properties']['pageNumber'] = $pageIndex + 1;
             }
