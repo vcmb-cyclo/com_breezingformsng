@@ -26,9 +26,6 @@ parameters:
         - components/com_breezingformsng/src/Service/Integration/SalesforceClient.php
         - components/com_breezingformsng/src/Service/Notification/NotificationEngine.php
         - components/com_breezingformsng/src/Service/Rendering/ClassicFormRenderer.php
-        - components/com_breezingformsng/src/Service/Rendering/QuickMode/BootstrapRenderer.php
-        - components/com_breezingformsng/src/Service/Rendering/QuickMode/OnePageRenderer.php
-        - components/com_breezingformsng/src/Service/Rendering/QuickMode/QuickModeSubmittedValueHydrator.php
         - components/com_breezingformsng/src/Service/Rendering/ValidityPages.php
         - components/com_breezingformsng/src/Service/Scripting/ScriptingEngine.php
         - components/com_breezingformsng/src/Service/Security/FrontendMode.php
@@ -36,9 +33,6 @@ parameters:
         - components/com_breezingformsng/src/Service/Upload/ImageResizer.php
         - components/com_breezingformsng/src/Service/Widget/WidgetValueValidator.php
         - script.php
-        - components/com_breezingformsng/src/Service/Rendering/QuickMode/CalendarOptionsTrait.php
-        - components/com_breezingformsng/src/Service/Rendering/QuickMode/HiddenFieldTrait.php
-        - components/com_breezingformsng/src/Service/Rendering/QuickMode/BootstrapStyleFieldTrait.php
     scanDirectories:
         - administrator/components/com_breezingformsng/plugins/bfcompat/src
         - administrator/components/com_breezingformsng/plugins/breezingformsng/src

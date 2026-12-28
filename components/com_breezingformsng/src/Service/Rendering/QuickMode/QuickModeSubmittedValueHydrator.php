@@ -66,10 +66,10 @@ final class QuickModeSubmittedValueHydrator
                 $valueTranslationKey = 'value_translation' . $languageTag;
                 if (isset($metadata[$valueTranslationKey]) && $metadata[$valueTranslationKey] != '') {
                     $metadata[$valueTranslationKey] = $processor->replaceCode(
-                        $metadata[$valueTranslationKey],
+                        Cast::string($metadata[$valueTranslationKey]),
                         'data1 of ' . Cast::string($metadata['bfName']),
                         'e',
-                        $metadata['dbId'],
+                        Cast::int($metadata['dbId']),
                         0
                     );
                 }
@@ -77,10 +77,10 @@ final class QuickModeSubmittedValueHydrator
                 $groupTranslationKey = 'group_translation' . $languageTag;
                 if (isset($metadata[$groupTranslationKey]) && $metadata[$groupTranslationKey] != '') {
                     $metadata[$groupTranslationKey] = $processor->replaceCode(
-                        $metadata[$groupTranslationKey],
+                        Cast::string($metadata[$groupTranslationKey]),
                         'data2 of ' . Cast::string($metadata['bfName']),
                         'e',
-                        $metadata['dbId'],
+                        Cast::int($metadata['dbId']),
                         0
                     );
                 }
@@ -88,10 +88,10 @@ final class QuickModeSubmittedValueHydrator
                 $listTranslationKey = 'list_translation' . $languageTag;
                 if (isset($metadata[$listTranslationKey]) && $metadata[$listTranslationKey] != '') {
                     $metadata[$listTranslationKey] = $processor->replaceCode(
-                        $metadata[$listTranslationKey],
+                        Cast::string($metadata[$listTranslationKey]),
                         'data2 of ' . Cast::string($metadata['bfName']),
                         'e',
-                        $metadata['dbId'],
+                        Cast::int($metadata['dbId']),
                         0
                     );
                 }
@@ -101,7 +101,7 @@ final class QuickModeSubmittedValueHydrator
                         $row->data2,
                         'data2 of ' . Cast::string($metadata['bfName']),
                         'e',
-                        $metadata['dbId'],
+                        Cast::int($metadata['dbId']),
                         0
                     );
                 } elseif ($metadata['bfType'] == 'bfCheckboxGroup' || $metadata['bfType'] == 'bfRadioGroup') {
@@ -109,7 +109,7 @@ final class QuickModeSubmittedValueHydrator
                         $row->data2,
                         'data2 of ' . Cast::string($metadata['bfName']),
                         'e',
-                        $metadata['dbId'],
+                        Cast::int($metadata['dbId']),
                         0
                     );
                 } else {
@@ -117,7 +117,7 @@ final class QuickModeSubmittedValueHydrator
                         $row->data1,
                         'data1 of ' . Cast::string($metadata['bfName']),
                         'e',
-                        $metadata['dbId'],
+                        Cast::int($metadata['dbId']),
                         0
                     );
                 }
@@ -135,10 +135,10 @@ final class QuickModeSubmittedValueHydrator
                 && empty($processor->record_id)
             ) {
                 $default = $processor->replaceCode(
-                    $metadata['choiceDefaultValue'],
+                    Cast::string($metadata['choiceDefaultValue']),
                     'choice default of ' . Cast::string($metadata['bfName']),
                     'e',
-                    $metadata['dbId'],
+                    Cast::int($metadata['dbId']),
                     0
                 );
                 $key = $metadata['bfType'] === 'bfSelect' ? 'list' : 'group';

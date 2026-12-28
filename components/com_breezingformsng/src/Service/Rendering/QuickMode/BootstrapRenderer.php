@@ -279,7 +279,7 @@ class BootstrapRenderer
             /* translatables */
             if (isset($this->rootMdata['title_translation' . $this->language_tag]) && $this->rootMdata['title_translation' . $this->language_tag] != '') {
                 $this->rootMdata['title'] = $this->rootMdata['title_translation' . $this->language_tag];
-                $document->setTitle($this->rootMdata['title']);
+                $document->setTitle(Cast::string($this->rootMdata['title']));
             }
             /* translatables end */
         }
@@ -396,7 +396,7 @@ class BootstrapRenderer
         }
 
         if ($this->hasFlashUpload) {
-            $tickets = $this->p->app->getSession()->get('bfFlashUploadTickets', array());
+            $tickets = (array) $this->p->app->getSession()->get('bfFlashUploadTickets', array());
             $tickets[$this->flashUploadTicket] = array(); // stores file info for later processing
             $this->p->app->getSession()->set('bfFlashUploadTickets', $tickets);
             echo '<input type="hidden" name="bfFlashUploadTicket" value="' . $this->flashUploadTicket . '"/>' . "\n";
@@ -422,6 +422,7 @@ class BootstrapRenderer
     public function process(&$dataObject, $parent = null, $parentPage = null, $index = 0, $childrenLength = 0, $parentFull = null)
     {
         $mdata = null;
+        $properties = is_array($dataObject['properties'] ?? null) ? $dataObject['properties'] : null;
 
         if (isset($dataObject['attributes']) && isset($dataObject['properties'])) {
             $this->assertQuickModeProcessNode($dataObject);
@@ -452,9 +453,18 @@ class BootstrapRenderer
 
             if ($parentFull != null && isset($parentFull['children'])) {
                 $this->assertQuickModeTreeNode($parentFull);
-                $parentFullChildrenLength = count($parentFull['children']);
-                foreach ($parentFull['children'] as $child) {
-                    if (!isset($child['properties']) || (isset($child['properties']) && isset($child['properties']['bfType']) && $child['properties']['bfType'] == 'bfHidden') || (isset($child['properties']) && $child['properties']['type'] != 'element' && $child['properties']['type'] != 'section')) {
+                $siblings = is_array($parentFull['children']) ? $parentFull['children'] : [];
+                $parentFullChildrenLength = count($siblings);
+                foreach ($siblings as $child) {
+                    $childProperties = is_array($child) && is_array($child['properties'] ?? null)
+                        ? $child['properties']
+                        : null;
+                    $childType = $childProperties['type'] ?? null;
+                    if (
+                        $childProperties === null
+                        || (isset($childProperties['bfType']) && $childProperties['bfType'] == 'bfHidden')
+                        || ($childType != 'element' && $childType != 'section')
+                    ) {
                         $reduce++;
                     }
                     //if(isset($child['properties']) && isset($child['properties']['off']) && $child['properties']['off'] && $child['properties']['type'] == 'section'){
@@ -517,7 +527,7 @@ class BootstrapRenderer
                     echo '<div class="' . (isset($this->rootMdata['themebootstrapUseHeroUnit']) && $this->rootMdata['themebootstrapUseHeroUnit'] ? $this->bsClass('hero-unit') : '') . $this->fadingClass . '">' . "\n";
 
                     $regex = '/{loadposition\s+(.*?)}/i';
-                    $introtext = $mdata['pageIntro'];
+                    $introtext = Cast::string($mdata['pageIntro']);
 
                     preg_match_all($regex, Cast::string($introtext), $matches, PREG_SET_ORDER);
 
@@ -529,7 +539,9 @@ class BootstrapRenderer
                         $matcheslist = explode(',', $match[1]);
                         $position = trim($matcheslist[0]);
                         $output = $renderer->render($position, $options, null);
-                        $introtext = preg_replace("|$match[0]|", addcslashes($output, '\\'), $introtext, 1);
+                        $introtext = Cast::string(
+                            preg_replace("|$match[0]|", addcslashes($output, '\\'), $introtext, 1)
+                        );
                     }
 
                     echo Cast::string($introtext) . "\n";
@@ -547,8 +559,8 @@ class BootstrapRenderer
                     );
                 }
             } elseif ($mdata['type'] == 'section') {
-                if (isset($dataObject['properties']['name']) && isset($mdata['off']) && $mdata['off']) {
-                    echo $this->quickModeDeactivationScriptBuilder()->section($dataObject['properties']['name']);
+                if (isset($properties['name']) && isset($mdata['off']) && $mdata['off']) {
+                    echo $this->quickModeDeactivationScriptBuilder()->section(Cast::string($properties['name']));
                 }
                 /* translatables */
                 if (isset($mdata['title_translation' . $this->language_tag]) && $mdata['title_translation' . $this->language_tag] != '') {
@@ -559,7 +571,7 @@ class BootstrapRenderer
                 $normal = false;
 
                 if ($mdata['bfType'] == 'section') {
-                    echo '<fieldset' . (Cast::string(isset($mdata['off']) && $mdata['off'] ? ' style="display:none" ' : '')) . '' . (Cast::string(isset($mdata['off']) && $mdata['off'] ? '' : ' class="' . Cast::string($span) . ' ' . Cast::string($this->fadingClass) . '"')) . (Cast::string(isset($dataObject['properties']['name']) && $dataObject['properties']['name'] != "" ? ' id="' . Cast::string($dataObject['properties']['name']) . '"' : '')) . '>' . "\n";
+                    echo '<fieldset' . (Cast::string(isset($mdata['off']) && $mdata['off'] ? ' style="display:none" ' : '')) . '' . (Cast::string(isset($mdata['off']) && $mdata['off'] ? '' : ' class="' . Cast::string($span) . ' ' . Cast::string($this->fadingClass) . '"')) . (Cast::string(isset($properties['name']) && $properties['name'] != "" ? ' id="' . Cast::string($properties['name']) . '"' : '')) . '>' . "\n";
 
                     if (trim(Cast::string($mdata['title'])) != '') {
                         echo '<legend>' . htmlentities(trim(Cast::string($mdata['title'])), ENT_QUOTES, 'UTF-8') . '</legend>' . "\n";
@@ -569,8 +581,8 @@ class BootstrapRenderer
                 } elseif ($mdata['bfType'] == 'normal') {
                     $normal = true;
 
-                    if (isset($dataObject['properties']['name']) && $dataObject['properties']['name'] != '') {
-                        echo '<section ' . (Cast::string(isset($mdata['off']) && $mdata['off'] ? 'style="display:none" ' : ' class="' . Cast::string($span) . ' ' . Cast::string($this->fadingClass) . '"')) . (Cast::string(isset($dataObject['properties']['name']) && $dataObject['properties']['name'] != "" ? ' id="' . Cast::string($dataObject['properties']['name']) . '"' : '')) . '>' . "\n";
+                    if (isset($properties['name']) && $properties['name'] != '') {
+                        echo '<section ' . (Cast::string(isset($mdata['off']) && $mdata['off'] ? 'style="display:none" ' : ' class="' . Cast::string($span) . ' ' . Cast::string($this->fadingClass) . '"')) . (Cast::string(isset($properties['name']) && $properties['name'] != "" ? ' id="' . Cast::string($properties['name']) . '"' : '')) . '>' . "\n";
                         echo '<div>';
                     }
                 }
@@ -585,7 +597,7 @@ class BootstrapRenderer
                     echo '<div class="bfSectionDescription mb-2' . (isset($this->rootMdata['themebootstrapUseWell']) && $this->rootMdata['themebootstrapUseWell'] ? ' ' . $this->bsClass('well') . ' ' . $this->bsClass('well-small') : '') . '">' . "\n";
 
                     $regex = '/{loadposition\s+(.*?)}/i';
-                    $introtext = $mdata['description'];
+                    $introtext = Cast::string($mdata['description']);
 
                     preg_match_all($regex, Cast::string($introtext), $matches, PREG_SET_ORDER);
 
@@ -598,7 +610,9 @@ class BootstrapRenderer
                             $matcheslist = explode(',', $match[1]);
                             $position = trim($matcheslist[0]);
                             $output = $renderer->render($position, $options, null);
-                            $introtext = preg_replace("|$match[0]|", addcslashes($output, '\\'), $introtext, 1);
+                            $introtext = Cast::string(
+                                preg_replace("|$match[0]|", addcslashes($output, '\\'), $introtext, 1)
+                            );
                         }
                     }
 
@@ -842,8 +856,8 @@ class BootstrapRenderer
 "
                             . Cast::string((new QuickModeUploadScriptBuilder())->build(
                                 (int) $this->p->form,
-                                $mdata['bfName'],
-                                $mdata['dbId'],
+                                Cast::string($mdata['bfName']),
+                                Cast::int($mdata['dbId']),
                                 $this->flashUploadTicket,
                                 Route::link('site', 'index.php?option=com_breezingformsng&view=form', false),
                                 $this->cancelImagePath,
@@ -977,7 +991,7 @@ class BootstrapRenderer
                 }
 
                 if (isset($mdata['bfName']) && isset($mdata['off']) && $mdata['off']) {
-                    echo $this->quickModeDeactivationScriptBuilder()->field($mdata['bfName']);
+                    echo $this->quickModeDeactivationScriptBuilder()->field(Cast::string($mdata['bfName']));
                 }
 
                 if ($mdata['bfType'] == 'bfFile') {
@@ -993,32 +1007,38 @@ class BootstrapRenderer
         /**
          * Paging and wrapping of inline element containers
          */
-        if (isset($dataObject['properties']) && $dataObject['properties']['type'] == 'section' && $dataObject['properties']['displayType'] == 'inline') {
+        if ($properties !== null && $properties['type'] == 'section' && $properties['displayType'] == 'inline') {
             echo '<div class="bfClearfix ' . $this->bsClass('row') . '">' . "\n";
         }
 
-        if (isset($dataObject['children']) && count($dataObject['children']) != 0) {
-            $childrenAmount = count($dataObject['children']);
+        $children = is_array($dataObject['children'] ?? null) ? $dataObject['children'] : [];
+        if (count($children) != 0) {
+            $childrenAmount = count($children);
             for ($i = 0; $i < $childrenAmount; $i++) {
-                $this->process($dataObject['children'][$i], $mdata, $parentPage, $i, $childrenAmount, $dataObject);
+                $child = $children[$i] ?? null;
+                if (!is_array($child)) {
+                    continue;
+                }
+                /** @var array<string, mixed> $child */
+                $this->process($child, $mdata, $parentPage, $i, $childrenAmount, $dataObject);
             }
         }
 
-        if (isset($dataObject['properties']) && $dataObject['properties']['type'] == 'section' && $dataObject['properties']['displayType'] == 'inline') {
+        if ($properties !== null && $properties['type'] == 'section' && $properties['displayType'] == 'inline') {
             echo '</div><!-- inline -->' . "\n";
         }
 
-        if (isset($dataObject['properties']) && $dataObject['properties']['type'] == 'section' && $dataObject['properties']['bfType'] == 'section') {
+        if ($properties !== null && $properties['type'] == 'section' && $properties['bfType'] == 'section') {
             echo '</div><!-- section section -->'; // row-fluid
             echo '</fieldset>' . "\n";
-        } elseif (isset($dataObject['properties']) && $dataObject['properties']['type'] == 'section' && $dataObject['properties']['bfType'] == 'normal') {
-            if (isset($dataObject['properties']['name']) && $dataObject['properties']['name'] != '') {
+        } elseif ($properties !== null && $properties['type'] == 'section' && $properties['bfType'] == 'normal') {
+            if (isset($properties['name']) && $properties['name'] != '') {
                 echo '</div><!-- section normal -->'; // row-fluid
                 echo '</section>' . "\n";
             }
-        } elseif (isset($dataObject['properties']) && $dataObject['properties']['type'] == 'page') {
+        } elseif ($properties !== null && $properties['type'] == 'page') {
             $pageTree = $this->pageRoutingTree();
-            $pageNumber = Cast::int($dataObject['properties']['pageNumber']);
+            $pageNumber = Cast::int($properties['pageNumber']);
             $isThankYouPage = $pageNumber === QuickModeThankYouPage::number($pageTree);
             $previousPage = QuickModeThankYouPage::previous($pageTree, $pageNumber);
             $nextPage = QuickModeThankYouPage::next($pageTree, $pageNumber);

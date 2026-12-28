@@ -40,9 +40,6 @@ parameters:
             - components/com_breezingformsng/libraries
             # Legacy files not yet typed for level 9: they stay at level 8 in
             # phpstan-legacy.neon. Remove a file from both lists once it passes.
-            - components/com_breezingformsng/src/Service/Rendering/QuickMode/BootstrapStyleFieldTrait.php
-            - components/com_breezingformsng/src/Service/Rendering/QuickMode/HiddenFieldTrait.php
-            - components/com_breezingformsng/src/Service/Rendering/QuickMode/CalendarOptionsTrait.php
             - administrator/components/com_breezingformsng/pdftpl/export_pdf.php
             - administrator/components/com_breezingformsng/pdftpl/pdf_attachment.php
             - administrator/components/com_breezingformsng/plugins/bfcompat/src/Compat/BFRequest.php
@@ -63,9 +60,6 @@ parameters:
             - components/com_breezingformsng/src/Service/Integration/SalesforceClient.php
             - components/com_breezingformsng/src/Service/Notification/NotificationEngine.php
             - components/com_breezingformsng/src/Service/Rendering/ClassicFormRenderer.php
-            - components/com_breezingformsng/src/Service/Rendering/QuickMode/BootstrapRenderer.php
-            - components/com_breezingformsng/src/Service/Rendering/QuickMode/OnePageRenderer.php
-            - components/com_breezingformsng/src/Service/Rendering/QuickMode/QuickModeSubmittedValueHydrator.php
             - components/com_breezingformsng/src/Service/Rendering/ValidityPages.php
             - components/com_breezingformsng/src/Service/Scripting/ScriptingEngine.php
             - components/com_breezingformsng/src/Service/Security/FrontendMode.php
