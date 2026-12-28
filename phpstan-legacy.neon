@@ -24,7 +24,6 @@ parameters:
         - administrator/components/com_breezingformsng/tmpl/dashboard/statistics.php
         - administrator/components/com_breezingformsng/tmpl/piece/test.php
         - components/com_breezingformsng/src/Service/Callback/PayPalCallback.php
-        - components/com_breezingformsng/src/Service/Export/ExportEngine.php
         - components/com_breezingformsng/src/Service/Integration/SalesforceClient.php
         - components/com_breezingformsng/src/Service/Notification/NotificationEngine.php
         - components/com_breezingformsng/src/Service/Rendering/ClassicFormRenderer.php

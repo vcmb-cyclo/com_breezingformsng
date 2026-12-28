@@ -97,6 +97,8 @@ final class ExportEngine
         }
 
         $cbResult ??= [];
+        $cbFrontend = !empty($cbResult['frontend']);
+        $cbSettings = is_array($cbResult['data'] ?? null) ? $cbResult['data'] : [];
         /** @var \CB\Component\Contentbuilderng\Administrator\types\contentbuilderng_com_breezingformsng|\CB\Component\Contentbuilderng\Administrator\types\contentbuilderng_com_contentbuilderng|null $cbForm */
         $cbForm = $cbResult['form'] ?? null;
         $user = $this->processor->app->getIdentity()
@@ -159,22 +161,24 @@ final class ExportEngine
                 $_record = $cbForm->getRecord(
                     $this->processor->app->getInput()->getInt('record_id', 0),
                     $_settings->published_only,
-                    $cbResult['frontend']
-                        ? ($_settings->own_only_fe ? $user->get('id', 0) : -1)
-                        : ($_settings->own_only ? $user->get('id', 0) : -1),
+                    $cbFrontend
+                        ? ($_settings->own_only_fe ? Cast::int($user->get('id', 0)) : -1)
+                        : ($_settings->own_only ? Cast::int($user->get('id', 0)) : -1),
                     true
                 );
-                foreach ($_record as $_rec) {
+                foreach (is_array($_record) ? $_record : [] as $_rec) {
+                    /** @var \stdClass $_rec */
                     $_files_deleted = array();
+                    $recElementId = Cast::string($_rec->recElementId);
                     if ($_rec->recType == 'File Upload') {
-                        $_array = $this->processor->app->getInput()->get(
-                            'cb_delete_' . $_rec->recElementId,
+                        $_array = (array) $this->processor->app->getInput()->get(
+                            'cb_delete_' . $recElementId,
                             [],
                             'array'
                         );
                         foreach ($_array as $_key => $_arr) {
                             if ($_arr == 1) {
-                                $_values = explode("\n", $_rec->recValue);
+                                $_values = explode("\n", Cast::string($_rec->recValue));
                                 if (isset($_values[$_key])) {
                                     if (str_starts_with(strtolower($_values[$_key]), '{cbsite}')) {
                                         $_values[$_key] = str_replace(
@@ -186,26 +190,27 @@ final class ExportEngine
                                     if (file_exists($_values[$_key])) {
                                         File::delete($_values[$_key]);
                                     }
-                                    if (!isset($_files_deleted[$_rec->recElementId])) {
-                                        $_files_deleted[$_rec->recElementId] = array();
+                                    if (!isset($_files_deleted[$recElementId])) {
+                                        $_files_deleted[$recElementId] = array();
                                     }
-                                    $_files_deleted[$_rec->recElementId][] = $_key;
+                                    $_files_deleted[$recElementId][] = $_key;
                                 }
                             }
                         }
 
                         if (
-                            isset($_files_deleted[$_rec->recElementId])
-                            && is_array($_files_deleted[$_rec->recElementId])
-                            && count($_files_deleted[$_rec->recElementId])
+                            isset($_files_deleted[$recElementId])
+                            && is_array($_files_deleted[$recElementId])
+                            && count($_files_deleted[$recElementId])
                         ) {
                             foreach ($this->savedRows() as $_i => $data) {
-                                if ($data[_FF_DATA_ID] == $_rec->recElementId) {
-                                    $_is_values = explode("\n", $_rec->recValue);
+                                if ($data[_FF_DATA_ID] == $recElementId) {
+                                    $_is_values = explode("\n", Cast::string($_rec->recValue));
                                     $_j = 0;
                                     foreach ($_is_values as $_is_value) {
-                                        if (!in_array($_j, $_files_deleted[$_rec->recElementId])) {
-                                            $data[_FF_DATA_VALUE] .= $_is_value . "\n";
+                                        if (!in_array($_j, $_files_deleted[$recElementId])) {
+                                            $data[_FF_DATA_VALUE] = Cast::string($data[_FF_DATA_VALUE])
+                                                . $_is_value . "\n";
                                         }
                                         $_j++;
                                     }
@@ -218,10 +223,12 @@ final class ExportEngine
                             $this->processor->savedata[$next] = array();
                             $this->processor->savedata[$next][_FF_DATA_ID] = $_rec->recElementId;
                             $this->processor->savedata[$next][_FF_DATA_NAME] = $_rec->recName;
-                            $this->processor->savedata[$next][_FF_DATA_TITLE] = strip_tags($_rec->recTitle);
+                            $this->processor->savedata[$next][_FF_DATA_TITLE] = strip_tags(
+                                Cast::string($_rec->recTitle)
+                            );
                             $this->processor->savedata[$next][_FF_DATA_TYPE] = $_rec->recType;
                             $this->processor->savedata[$next][_FF_DATA_VALUE] = '';
-                            $_is_values = explode("\n", $_rec->recValue);
+                            $_is_values = explode("\n", Cast::string($_rec->recValue));
                             foreach ($_is_values as $_is_value) {
                                 $this->processor->savedata[$next][_FF_DATA_VALUE] .= $_is_value . "\n";
                             }
@@ -235,29 +242,31 @@ final class ExportEngine
             // CONTENTBUILDER WILL TAKE OVER SAVING/UPDATE IF EXISTS
             foreach (is_object($cbForm) ? ($this->processor->savedata ?? []) : [] as $data) {
                 $cbNonEditableFields = ListSupportService::createFromRuntimeContext()
-                    ->getListNonEditableElements($cbResult['data']['id']);
+                    ->getListNonEditableElements(Cast::int($cbSettings['id'] ?? 0));
 
                 if (!in_array($data[_FF_DATA_ID], $cbNonEditableFields)) {
+                    $fieldId = Cast::string($data[_FF_DATA_ID]);
                     switch ($data[_FF_DATA_TYPE]) {
                         case 'Checkbox':
                         case 'Checkbox Group':
                         case 'Radio Button':
                         case 'Radio Group':
                         case 'Select List':
-                            if (!isset($cbData[$data[_FF_DATA_ID]])) {
-                                $cbData[$data[_FF_DATA_ID]] = array();
-                            }
-                            $cbData[$data[_FF_DATA_ID]][] = $data[_FF_DATA_VALUE];
+                            $choices = $cbData[$fieldId] ?? [];
+                            $choices = is_array($choices) ? $choices : [];
+                            $choices[] = $data[_FF_DATA_VALUE];
+                            $cbData[$fieldId] = $choices;
                             break;
                         case 'File Upload':
-                            if (!isset($cbData[$data[_FF_DATA_ID]])) {
-                                $cbData[$data[_FF_DATA_ID]] = '';
+                            if (!isset($cbData[$fieldId])) {
+                                $cbData[$fieldId] = '';
                                 $cbFileFields[] = $data[_FF_DATA_ID];
                             }
-                            $cbData[$data[_FF_DATA_ID]] .= Cast::string($data[_FF_DATA_VALUE]) . "\n";
+                            $cbData[$fieldId] = Cast::string($cbData[$fieldId])
+                                . Cast::string($data[_FF_DATA_VALUE]) . "\n";
                             break;
                         default:
-                            $cbData[$data[_FF_DATA_ID]] = $data[_FF_DATA_VALUE];
+                            $cbData[$fieldId] = $data[_FF_DATA_VALUE];
                     }
                 }
             } // foreach
@@ -268,7 +277,9 @@ final class ExportEngine
                 $is15 = false;
 
                 $values = array();
-                $names = $cbForm->getAllElements();
+                $allElements = $cbForm->getAllElements();
+                /** @var array<int|string, mixed> $names */
+                $names = is_array($allElements) ? $allElements : [];
 
                 foreach ($names as $id => $name) {
                     if (isset($cbData[$id])) {
@@ -293,6 +304,7 @@ final class ExportEngine
                     $this->processor->app->getInput()->getInt('cb_record_id', 0),
                     $values
                 );
+                $recordId = is_int($record_return) ? $record_return : Cast::string($record_return);
 
                 $db = $this->processor->database;
                 $cbFormIdInput = $this->processor->app->getInput()->getInt('cb_form_id', 0);
@@ -307,11 +319,11 @@ final class ExportEngine
                 $cbData = $db->loadObject();
 
                 if ($record_return) {
-                    $this->processor->record_id = $record_return;
+                    $this->processor->record_id = $recordId;
 
                     $sef = '';
                     $ignore_lang_code = '*';
-                    if ($cbResult['data']['default_lang_code_ignore']) {
+                    if (!empty($cbSettings['default_lang_code_ignore'])) {
                         $langSef = trim($this->processor->app->getInput()->getCmd('lang', ''));
                         $langQuery = $db->createQuery()
                             ->select($db->quoteName('lang_code'))
@@ -333,7 +345,7 @@ final class ExportEngine
                             $sef = '';
                         }
                     } else {
-                        $defaultLangCode = Cast::string($cbResult['data']['default_lang_code']);
+                        $defaultLangCode = Cast::string($cbSettings['default_lang_code'] ?? '');
                         $sefQuery = $db->createQuery()
                             ->select($db->quoteName('sef'))
                             ->from($db->quoteName('#__languages'))
@@ -344,9 +356,9 @@ final class ExportEngine
                         $sef = $db->loadResult();
                     }
 
-                    $language = $cbResult['data']['default_lang_code_ignore']
+                    $language = !empty($cbSettings['default_lang_code_ignore'])
                         ? $ignore_lang_code
-                        : $cbResult['data']['default_lang_code'];
+                        : ($cbSettings['default_lang_code'] ?? null);
                     $res = $db->loadResult();
                     $last_update = new \Joomla\CMS\Date\Date();
                     $last_update = $last_update->toSql();
@@ -450,7 +462,7 @@ final class ExportEngine
                     $cbData->page_title = $cbData->use_view_name_as_title ? $cbData->name : $cbForm->getPageTitle();
                     $cbData->labels = $cbForm->getElementLabels();
                     $ids = array();
-                    foreach ($cbData->labels as $reference_id => $label) {
+                    foreach (is_array($cbData->labels) ? $cbData->labels : [] as $reference_id => $label) {
                         $ids[] = $reference_id;
                     }
                     $cbData->labels = array();
@@ -472,14 +484,14 @@ final class ExportEngine
                         }
                     }
                     $cbData->items = $cbForm->getRecord(
-                        $record_return,
+                        $recordId,
                         $cbData->published_only,
-                        $cbResult['frontend']
-                            ? ($cbData->own_only_fe ? $user->get('id', 0) : -1)
-                            : ($cbData->own_only ? $user->get('id', 0) : -1),
+                        $cbFrontend
+                            ? ($cbData->own_only_fe ? Cast::int($user->get('id', 0)) : -1)
+                            : ($cbData->own_only ? Cast::int($user->get('id', 0)) : -1),
                         true
                     );
-                    if (!count($cbData->items)) {
+                    if (!is_countable($cbData->items) || !count($cbData->items)) {
                         throw new Exception(Text::_('COM_CONTENTBUILDERNG_RECORD_NOT_FOUND'), 404);
                     }
                     $config = array();
@@ -494,15 +506,18 @@ final class ExportEngine
                     if (!$contentBuilder instanceof ContentbuilderngComponent) {
                         throw new \RuntimeException(Text::_('JERROR_AN_ERROR_HAS_OCCURRED'));
                     }
-                    $article_id = $contentBuilder->getContainer()
-                        ->get(ArticleService::class)
+                    $articleService = $contentBuilder->getContainer()->get(ArticleService::class);
+                    if (!$articleService instanceof ArticleService) {
+                        throw new \RuntimeException(Text::_('JERROR_AN_ERROR_HAS_OCCURRED'));
+                    }
+                    $article_id = $articleService
                         ->createArticle(
                             $this->processor->app->getInput()->getInt('cb_form_id', 0),
-                            $record_return,
-                            $cbData->items,
+                            Cast::int($recordId),
+                            is_array($cbData->items) ? $cbData->items : [],
                             $ids,
                             $cbData->title_field,
-                            $cbForm->getRecordMetadata($record_return),
+                            $cbForm->getRecordMetadata($recordId),
                             $config,
                             $full,
                             true,
@@ -626,25 +641,26 @@ final class ExportEngine
             $uploads = [];
             foreach ($this->processor->savedata ?? [] as $data) {
                 if ($data[_FF_DATA_TYPE] == 'File Upload') {
-                    $uploads[$data[_FF_DATA_ID]] ??= '';
-                    $uploads[$data[_FF_DATA_ID]] .= Cast::string($data[_FF_DATA_VALUE]) . "\n";
+                    $uploadId = Cast::string($data[_FF_DATA_ID]);
+                    $uploads[$uploadId] = ($uploads[$uploadId] ?? '') . Cast::string($data[_FF_DATA_VALUE]) . "\n";
                 }
             }
 
             $storedUploads = [];
             foreach ($this->processor->savedata ?? [] as $data) {
-                if (isset($storedUploads[$data[_FF_DATA_ID]])) {
+                $elementId = Cast::string($data[_FF_DATA_ID]);
+                if (isset($storedUploads[$elementId])) {
                     continue;
                 }
 
                 $subrecord->id = null;
-                $subrecord->element = $data[_FF_DATA_ID];
-                $subrecord->name = $data[_FF_DATA_NAME];
+                $subrecord->element = $elementId;
+                $subrecord->name = Cast::string($data[_FF_DATA_NAME]);
                 $subrecord->title = strip_tags(Cast::string($data[_FF_DATA_TITLE]));
-                $subrecord->type = $data[_FF_DATA_TYPE];
-                $subrecord->value = isset($uploads[$data[_FF_DATA_ID]])
-                    ? trim($uploads[$data[_FF_DATA_ID]])
-                    : $data[_FF_DATA_VALUE];
+                $subrecord->type = Cast::string($data[_FF_DATA_TYPE]);
+                $subrecord->value = isset($uploads[$elementId])
+                    ? trim($uploads[$elementId])
+                    : Cast::string($data[_FF_DATA_VALUE]);
 
                 if (!$subrecord->store()) {
                     $this->processor->status = _FF_STATUS_SAVESUBRECORD_FAILED;
@@ -654,7 +670,7 @@ final class ExportEngine
                 }
 
                 if ($data[_FF_DATA_TYPE] == 'File Upload') {
-                    $storedUploads[$data[_FF_DATA_ID]] = true;
+                    $storedUploads[$elementId] = true;
                 }
             }
 
@@ -905,7 +921,7 @@ final class ExportEngine
         global $ff_compath;
 
         $tz = 'UTC';
-        $tz = new DateTimeZone($this->processor->app->get('offset'));
+        $tz = new DateTimeZone(Cast::string($this->processor->app->get('offset')));
 
         $pdfTemplateDirectory = JPATH_SITE . '/media/breezingforms/pdftpl';
         $pdfFormName = (string) ($this->processor->formrow->name ?? '');
@@ -1130,7 +1146,7 @@ final class ExportEngine
                 if (!in_array($data[_FF_DATA_NAME], $filter) && !in_array($data[_FF_DATA_NAME], $processed)) {
                     $fields[strip_tags(Cast::string($data[_FF_DATA_TITLE]))] = true;
                     $lines[$lineNum][strip_tags(Cast::string($data[_FF_DATA_TITLE]))][] = is_array($data[_FF_DATA_VALUE])
-                        ? implode('|', $data[_FF_DATA_VALUE])
+                        ? implode('|', array_map(Cast::string(...), $data[_FF_DATA_VALUE]))
                         : $data[_FF_DATA_VALUE];
                     //$processed[] = $data[_FF_DATA_NAME];
                 }
@@ -1175,7 +1191,11 @@ final class ExportEngine
                         str_replace(
                             "\n",
                             $cellnewline,
-                            str_replace("\r", "", CsvCellSanitizer::neutralizeFormula(implode('|', $line)))
+                            str_replace(
+                                "\r",
+                                "",
+                                CsvCellSanitizer::neutralizeFormula(implode('|', array_map(Cast::string(...), $line)))
+                            )
                         )
                     )
                     . $csvquote . $csvdelimiter;
@@ -1285,7 +1305,9 @@ final class ExportEngine
                     ) . '</title>' . nl() .
                     Cast::string(indent(3)) . '<type>' . Cast::string($data[_FF_DATA_TYPE]) . '</type>' . nl() .
                     Cast::string(indent(3)) . '<value>' . htmlspecialchars(
-                        Cast::string(is_array($data[_FF_DATA_VALUE]) ? implode('|', $data[_FF_DATA_VALUE]) : $data[_FF_DATA_VALUE]),
+                        Cast::string(is_array($data[_FF_DATA_VALUE])
+                            ? implode('|', array_map(Cast::string(...), $data[_FF_DATA_VALUE]))
+                            : $data[_FF_DATA_VALUE]),
                         ENT_QUOTES,
                         'UTF-8'
                     ) . '</value>' . nl() .
