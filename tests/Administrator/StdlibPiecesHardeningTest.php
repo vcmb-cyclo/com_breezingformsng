@@ -525,11 +525,11 @@ final class StdlibPiecesHardeningTest extends TestCase
         self::assertSame("12,'O\\'Brien','2) OR 1=1 --'", \ff_getSubmit('town', FF_LIST));
         self::assertSame("'12','O\\'Brien','2) OR 1=1 --'", \ff_getSubmit('town', FF_SLIST));
         self::assertSame('"12","O\\\'Brien","2) OR 1=1 --"', \ff_getSubmit('town', FF_DLIST));
+        self::assertSame(['12', "O'Brien", '2) OR 1=1 --'], \ff_getSubmit('town', FF_ARRAY));
+        self::assertSame('x', \ff_getSubmit('other'));
         // A value that only starts like a number is quoted.
         $GLOBALS['ff_processor']->submitdata = [[1 => 'n', 4 => '1e9'], [1 => 'n', 4 => '0x1A']];
         self::assertSame("'1e9','0x1A'", \ff_getSubmit('n', FF_LIST));
-        self::assertSame(['12', "O'Brien", '2) OR 1=1 --'], \ff_getSubmit('town', FF_ARRAY));
-        self::assertSame('x', \ff_getSubmit('other'));
     }
 
     #[RunInSeparateProcess]
