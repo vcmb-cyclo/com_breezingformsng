@@ -4,6 +4,10 @@ Historical GitHub prerelease notes: [6.1.0 RCs](docs/release-archive/6.1.0-RC.md
 
 ## 6.1.6-RC4
 
+### Added
+
+- Let an assistant fill a text or text area field with a value from the logged-in user, such as the e-mail or a profile field, through MCP.
+
 ### Fixed
 
 - Keep signature fields when an assistant edits a form through MCP, and let it change their label and hint.
