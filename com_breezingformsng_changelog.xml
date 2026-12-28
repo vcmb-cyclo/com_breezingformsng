@@ -4,6 +4,9 @@
         <element>com_breezingformsng</element>
         <type>component</type>
         <version>6.1.6-RC4</version>
+        <addition>
+            <item>Let an assistant fill a text or text area field with a value from the logged-in user, such as the e-mail or a profile field, through MCP.</item>
+        </addition>
         <fix>
             <item>Keep signature fields when an assistant edits a form through MCP, and let it change their label and hint.</item>
         </fix>

@@ -39,7 +39,9 @@ final class FormCatalogHiddenCodeTest extends TestCase
         self::assertNull($form['description']);
         self::assertNull($form['elements'][0]['data1']);
         self::assertSame('plain', $form['elements'][0]['data2']);
-        self::assertNull($form['elements'][0]['quickmode_settings']['initial_value']);
+        // The call the server writes for a value from the user shows its key only, and is not hidden code.
+        self::assertSame('', $form['elements'][0]['quickmode_settings']['initial_value']);
+        self::assertSame('field.civilite', $form['elements'][0]['quickmode_settings']['default_from_user']);
         self::assertNull($form['elements'][0]['quickmode_settings']['help_hint']);
         self::assertSame('Your title', $form['elements'][0]['quickmode_settings']['placeholder']);
         self::assertSame(
@@ -47,7 +49,6 @@ final class FormCatalogHiddenCodeTest extends TestCase
                 'description',
                 'elements.0.data1',
                 'elements.0.quickmode_settings.help_hint',
-                'elements.0.quickmode_settings.initial_value',
             ],
             $form['hidden_code']
         );
@@ -61,16 +62,28 @@ final class FormCatalogHiddenCodeTest extends TestCase
 
         self::assertSame(self::PHP, $form['elements'][0]['data1']);
         self::assertSame(self::PHP, $form['elements'][0]['quickmode_settings']['initial_value']);
+        self::assertSame('field.civilite', $form['elements'][0]['quickmode_settings']['default_from_user']);
         self::assertArrayNotHasKey('hidden_code', $form);
+    }
+
+    #[RunInSeparateProcess]
+    #[PreserveGlobalState(false)]
+    public function testAnyOtherPhpValueStaysHiddenWithoutCode(): void
+    {
+        $form = $this->read(false, '<?php echo 1; ?>');
+
+        self::assertNull($form['elements'][0]['quickmode_settings']['initial_value']);
+        self::assertNull($form['elements'][0]['quickmode_settings']['default_from_user']);
+        self::assertContains('elements.0.quickmode_settings.initial_value', $form['hidden_code']);
     }
 
     /**
      * @return array<string, mixed>
      */
-    private function read(bool $withCode): array
+    private function read(bool $withCode, string $value = self::PHP): array
     {
         $field = ['properties' => [
-            'type' => 'element', 'dbId' => 5, 'bfType' => 'bfTextfield', 'value' => self::PHP,
+            'type' => 'element', 'dbId' => 5, 'bfType' => 'bfTextfield', 'value' => $value,
             'placeholder' => 'Your title', 'hint' => 'Help <?= $user ?>',
         ]];
         $page = ['properties' => ['type' => 'page'], 'children' => [$field]];

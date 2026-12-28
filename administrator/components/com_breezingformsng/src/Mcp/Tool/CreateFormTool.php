@@ -91,6 +91,7 @@ final class CreateFormTool implements McpTool
                             'width' => ['type' => 'string', 'maxLength' => 20, 'description' => 'Optional textarea width, for example 480px, 100% or 30rem.'],
                             'height' => ['type' => 'string', 'maxLength' => 20, 'description' => 'Optional textarea height, for example 120px or 8rem.'],
                             'default_value' => ['type' => 'string', 'maxLength' => 4000, 'description' => 'Optional initial value of a text, textarea or number field; plain text, or a decimal number.'],
+                            'default_from_user' => ['type' => 'string', 'maxLength' => 120, 'description' => 'Optional key of a value taken from the logged-in user when the form is shown, instead of default_value: user.id, user.name, user.username, user.email, profile.address1, profile.city, profile.postal_code, profile.phone, profile.dob, date.datetime or field.<name> of a published user custom field. Text and textarea fields only; empty for a visitor, except date.datetime.'],
                             'min' => ['type' => 'string', 'maxLength' => 32, 'description' => 'Optional decimal minimum of a number field, such as "0" or "-1.5".'],
                             'max' => ['type' => 'string', 'maxLength' => 32, 'description' => 'Optional decimal maximum of a number field.'],
                             'step' => ['type' => 'string', 'minLength' => 1, 'maxLength' => 32, 'description' => 'Positive decimal step of a number field; defaults to "1".'],

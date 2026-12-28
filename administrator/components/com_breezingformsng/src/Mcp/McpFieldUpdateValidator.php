@@ -199,6 +199,18 @@ final class McpFieldUpdateValidator
                 }
                 $this->input->assertPlainText($change['default_value']);
             }
+            if (array_key_exists('default_from_user', $change)) {
+                if (
+                    array_key_exists('default_value', $change)
+                    || !in_array($current[$key]['bfType'] ?? '', ['bfTextfield', 'bfTextarea'], true)
+                    || (isset($change['type']) && !in_array($change['type'], ['text', 'textarea'], true))
+                ) {
+                    throw new ToolException('A value from the user can only be set on a text or textarea field, and not together with a default value.');
+                }
+                // The server writes the call itself; it replaces the stored value like a default value does.
+                $change['default_value'] = $this->input->normalizeDefaultFromUser($change['default_from_user']);
+                unset($change['default_from_user']);
+            }
             if (array_key_exists('max_length', $change)) {
                 if (
                     !in_array($current[$key]['bfType'] ?? '', ['bfTextfield', 'bfTextarea'], true)
