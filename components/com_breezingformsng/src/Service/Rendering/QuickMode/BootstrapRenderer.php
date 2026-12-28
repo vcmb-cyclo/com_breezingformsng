@@ -801,7 +801,7 @@ class BootstrapRenderer
                         echo $label;
                         echo $icon;
                         if (isset($mdata['is_html']) && $mdata['is_html']) {
-                            echo '<div style="display: inline-block; vertical-align: top; width: ' . strip_tags(Cast::string($mdata['width'])) . ';">';
+                            echo '<div style="display: inline-block; vertical-align: top; width: ' . htmlspecialchars(strip_tags(Cast::string($mdata['width'])), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . ';">';
                             $editor = Editor::getInstance('tinymce');
                             $this->htmltextareas[] = 'ff_nm_' . Cast::string($mdata['bfName']) . '[]';
                             $this->htmltextareasDbIds[] = 'ff_elem' . Cast::string($mdata['dbId']);
@@ -844,7 +844,7 @@ class BootstrapRenderer
                         echo $label;
                         echo '<span class="' . $this->bsClass('nonform-control') . '">';
                         if ((isset($mdata['flashUploader']) && $mdata['flashUploader']) || (isset($mdata['html5']) && $mdata['html5'])) {
-                            echo '<input type="hidden" id="flashUpload' . Cast::string($mdata['bfName']) . '" name="flashUpload' . Cast::string($mdata['bfName']) . '" value="bfFlashFileQueue' . Cast::string($mdata['dbId']) . '"/>' . "\n";
+                            echo '<input type="hidden" id="flashUpload' . htmlspecialchars(Cast::string($mdata['bfName']), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . '" name="flashUpload' . htmlspecialchars(Cast::string($mdata['bfName']), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . '" value="bfFlashFileQueue' . Cast::int($mdata['dbId']) . '"/>' . "\n";
                             $this->hasFlashUpload = true;
                             $uploadOptions = $this->quickModeUploadOptionsBuilder()->build($mdata);
                             echo "
@@ -882,10 +882,10 @@ class BootstrapRenderer
                             );
                         }
                         if ($mdata['attachToAdminMail']) {
-                            echo '<input type="hidden" name="attachToAdminMail[' . Cast::string($mdata['bfName']) . ']" value="true"/>' . "\n";
+                            echo '<input type="hidden" name="attachToAdminMail[' . htmlspecialchars(Cast::string($mdata['bfName']), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . ']" value="true"/>' . "\n";
                         }
                         if ($mdata['attachToUserMail']) {
-                            echo '<input type="hidden" name="attachToUserMail[' . Cast::string($mdata['bfName']) . ']" value="true"/>' . "\n";
+                            echo '<input type="hidden" name="attachToUserMail[' . htmlspecialchars(Cast::string($mdata['bfName']), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . ']" value="true"/>' . "\n";
                         }
                         echo '</span>';
                         echo '</div>';
@@ -995,7 +995,7 @@ class BootstrapRenderer
                 }
 
                 if ($mdata['bfType'] == 'bfFile') {
-                    echo '<span id="ff_elem' . Cast::string($mdata['dbId']) . '_files"></span>';
+                    echo '<span id="ff_elem' . Cast::int($mdata['dbId']) . '_files"></span>';
                 }
 
                 if ($mdata['bfType'] != 'bfHidden') {

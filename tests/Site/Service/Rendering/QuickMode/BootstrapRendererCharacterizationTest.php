@@ -378,6 +378,23 @@ final class BootstrapRendererCharacterizationTest extends TestCase
         $this->assertMatchesSnapshot('bootstrap_bfFile_flashUploader.html', $html);
     }
 
+    public function testFileMailFlagsCannotCreateAttributesFromAFieldName(): void
+    {
+        $name = 'photo" data-injected="yes';
+        $html = $this->render($this->makeRenderer(), $this->elementNode('bfFile', [
+            'dbId' => 62, 'bfName' => $name, 'hideLabel' => true,
+            'flashUploader' => false, 'html5' => false,
+            'attachToAdminMail' => true, 'attachToUserMail' => true,
+        ]));
+        $flags = $this->xpath($html)->query('//input[@type="hidden" and starts-with(@name, "attachTo")]');
+        self::assertSame(2, $flags->length);
+        self::assertSame('attachToAdminMail[' . $name . ']', $flags->item(0)->getAttribute('name'));
+        self::assertSame('attachToUserMail[' . $name . ']', $flags->item(1)->getAttribute('name'));
+        foreach ($flags as $flag) {
+            self::assertFalse($flag->hasAttribute('data-injected'));
+        }
+    }
+
     public function testCaptchaElement(): void
     {
         $renderer = $this->makeRenderer();

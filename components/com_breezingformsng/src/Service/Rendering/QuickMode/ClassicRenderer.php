@@ -866,7 +866,7 @@ float:left;
                 }
 
                 if ($mdata['bfType'] == 'bfFile') {
-                    echo '<span id="ff_elem' . Cast::string($mdata['dbId']) . '_files"></span>';
+                    echo '<span id="ff_elem' . Cast::int($mdata['dbId']) . '_files"></span>';
                 }
 
                 echo $flashUploader;

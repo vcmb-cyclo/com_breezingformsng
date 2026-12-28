@@ -665,7 +665,7 @@ trait BootstrapStyleFieldTrait
         echo '</div>';
         echo '</div>';
         if ($mdata['mailbackAsSender']) {
-            echo '<input type="hidden" name="mailbackSender[' . Cast::string($mdata['bfName'])
+            echo '<input type="hidden" name="mailbackSender[' . htmlspecialchars(Cast::string($mdata['bfName']), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8')
                 . ']" value="true"/>' . "\n";
         }
     }

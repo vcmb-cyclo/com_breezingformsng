@@ -272,6 +272,24 @@ final class OnePageRendererCharacterizationTest extends TestCase
         self::assertStringNotContainsString('type="file"', $html);
     }
 
+    public function testFileMailFlagsCannotCreateAttributesFromAFieldName(): void
+    {
+        $name = 'photo" data-injected="yes';
+        $html = $this->renderElement('bfFile', [
+            'dbId' => 62, 'bfName' => $name, 'hideLabel' => true,
+            'flashUploader' => false, 'html5' => false, 'flashUploaderMulti' => false,
+            'flashUploaderBytes' => 2097152, 'allowedFileExtensions' => 'jpg,png',
+            'attachToAdminMail' => true, 'attachToUserMail' => true,
+        ]);
+        $flags = $this->xpath($html)->query('//input[@type="hidden" and starts-with(@name, "attachTo")]');
+        self::assertSame(2, $flags->length);
+        self::assertSame('attachToAdminMail[' . $name . ']', $flags->item(0)->getAttribute('name'));
+        self::assertSame('attachToUserMail[' . $name . ']', $flags->item(1)->getAttribute('name'));
+        foreach ($flags as $flag) {
+            self::assertFalse($flag->hasAttribute('data-injected'));
+        }
+    }
+
     public function testCaptchaElement(): void
     {
         $html = $this->renderElement('bfCaptcha', [
