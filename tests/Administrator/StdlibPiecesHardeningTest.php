@@ -144,6 +144,11 @@ final class StdlibPiecesHardeningTest extends TestCase
                 return $name;
             }
 
+            public function escape(string $text, bool $extra = false): string
+            {
+                return addslashes($text);
+            }
+
             public function setQuery(mixed $query, int $offset = 0, int $limit = 0): self
             {
                 return $this;
@@ -501,5 +506,161 @@ final class StdlibPiecesHardeningTest extends TestCase
         self::assertSame('12/02/1993', \gn_get_vcmb_date_naissance('12-2-93'));
         self::assertSame('25/03/2026', \gn_get_vcmb_date_naissance('2026-03-25'));
         self::assertSame('', \gn_get_vcmb_date_naissance('31/02/2003'));
+    }
+
+    #[RunInSeparateProcess]
+    #[PreserveGlobalState(false)]
+    public function testSubmittedListsAreEscapedForSql(): void
+    {
+        define('_FF_DATA_NAME', 1);
+        define('_FF_DATA_VALUE', 4);
+        self::load([['piece', 'ff_Constants'], ['piece', 'ff_getSubmit']], self::database());
+        $GLOBALS['ff_processor'] = (object) ['submitdata' => [
+            [1 => 'town', 4 => '12'],
+            [1 => 'town', 4 => "O'Brien"],
+            [1 => 'town', 4 => "2) OR 1=1 --"],
+            [1 => 'other', 4 => 'x'],
+        ]];
+
+        self::assertSame("12,'O\\'Brien','2) OR 1=1 --'", \ff_getSubmit('town', FF_LIST));
+        self::assertSame("'12','O\\'Brien','2) OR 1=1 --'", \ff_getSubmit('town', FF_SLIST));
+        self::assertSame('"12","O\\\'Brien","2) OR 1=1 --"', \ff_getSubmit('town', FF_DLIST));
+        // A value that only starts like a number is quoted.
+        $GLOBALS['ff_processor']->submitdata = [[1 => 'n', 4 => '1e9'], [1 => 'n', 4 => '0x1A']];
+        self::assertSame("'1e9','0x1A'", \ff_getSubmit('n', FF_LIST));
+        self::assertSame(['12', "O'Brien", '2) OR 1=1 --'], \ff_getSubmit('town', FF_ARRAY));
+        self::assertSame('x', \ff_getSubmit('other'));
+    }
+
+    #[RunInSeparateProcess]
+    #[PreserveGlobalState(false)]
+    public function testSetSelectedTakesTheValueLiterally(): void
+    {
+        self::load([['piece', 'ff_setSelectedX']], self::database());
+        $GLOBALS['ff_processor'] = (object) ['rowcount' => 1, 'rows' => [
+            (object) ['name' => 'city', 'data2' => "0;Paris (75);Paris (75)\n0;Lyon;Lyon\n0;A.B;A.B"],
+        ]];
+
+        \ff_setSelected('city', 'Paris (75)');
+        \ff_setSelected('city', 'A/B');
+        \ff_setSelected('city', 'A.');
+
+        self::assertSame("1;Paris (75);Paris (75)\n0;Lyon;Lyon\n0;A.B;A.B", $GLOBALS['ff_processor']->rows[0]->data2);
+    }
+
+    #[RunInSeparateProcess]
+    #[PreserveGlobalState(false)]
+    public function testLegacySecurityCodeUsesTheCaptchaOfTheComponent(): void
+    {
+        define('_FF_DATA_NAME', 1);
+        define('_FF_DATA_VALUE', 4);
+        self::load([['piece', 'ff_Constants'], ['piece', 'ff_getSubmit'], ['piece', 'ff_securityImage']], self::database());
+        if (!interface_exists(\Joomla\Session\SessionInterface::class)) {
+            eval('namespace Joomla\\Session; interface SessionInterface {'
+                . ' public function get($name, $default = null);'
+                . ' public function set($name, $value = null);'
+                . ' public function remove($name); }');
+        }
+        $data = [];
+        $session = new class ($data) implements \Joomla\Session\SessionInterface {
+            public function __construct(private array &$data)
+            {
+            }
+
+            public function get($name, $default = null)
+            {
+                return $this->data[$name] ?? $default;
+            }
+
+            public function set($name, $value = null)
+            {
+                $previous = $this->data[$name] ?? null;
+                $this->data[$name] = $value;
+
+                return $previous;
+            }
+
+            public function remove($name)
+            {
+                $previous = $this->data[$name] ?? null;
+                unset($this->data[$name]);
+
+                return $previous;
+            }
+        };
+        \Joomla\CMS\Factory::$application = new class ($session) {
+            public function __construct(private readonly object $session)
+            {
+            }
+
+            public function getSession(): object
+            {
+                return $this->session;
+            }
+
+            public function isClient(string $client): bool
+            {
+                return false;
+            }
+        };
+
+        // The image is the one the component draws and keeps the code of.
+        $image = \ff_securityImage();
+        self::assertStringContainsString('option=com_breezingformsng&amp;bfCaptcha=1&amp;bfMathRandom=', $image);
+        self::assertStringNotContainsString('ff_secimage.php', $image);
+
+        // The code is checked on the server, and only once.
+        (new \Vcmb\Component\BreezingformsNG\Site\Service\Security\CaptchaCodeStore($session))->store('ab3cd');
+        $GLOBALS['ff_processor'] = (object) ['submitdata' => [[1 => 'seccode', 4 => 'AB3CD ']]];
+        self::assertFalse(\ff_securitycode_valid('other'));
+        self::assertTrue(\ff_securitycode_valid('seccode'));
+        self::assertFalse(\ff_securitycode_valid('seccode'));
+
+        (new \Vcmb\Component\BreezingformsNG\Site\Service\Security\CaptchaCodeStore($session))->store('ab3cd');
+        $GLOBALS['ff_processor']->submitdata = [[1 => 'seccode', 4 => 'xxxxx']];
+        self::assertFalse(\ff_securitycode_valid('seccode'));
+    }
+
+    #[RunInSeparateProcess]
+    #[PreserveGlobalState(false)]
+    public function testLegacySecurityCodeScriptsAskTheSite(): void
+    {
+        self::load([], self::database());
+        \Joomla\CMS\Factory::$application = new class {
+            public function isClient(string $client): bool
+            {
+                return false;
+            }
+        };
+        $ok = self::code('script', 'ff_securitycode_ok');
+
+        // The old block did not run on PHP 8 and checked the code in the browser only.
+        self::assertStringNotContainsString('$seccode{', $ok);
+        self::assertStringNotContainsString('(double)', $ok);
+        self::assertStringNotContainsString('var enc', $ok);
+        self::assertStringContainsString("capResult=>true", $ok);
+        self::assertMatchesRegularExpression('/^\s*var url = "[^"]*checkCaptcha=true[^"]*value=";\n$/', eval(self::phpBlock($ok)));
+        // The codes of the image are letters and digits, not five digits.
+        self::assertStringContainsString('/^[a-z0-9]{5}$/i', self::code('script', 'ff_securitycode_entered'));
+    }
+
+    public function testAjaxSubmitShowsItsErrorsAndAFailedSending(): void
+    {
+        $code = self::code('script', 'ff_validate_submit_ajax');
+
+        self::assertStringContainsString('var error = ff_validation(0);', $code);
+        self::assertStringContainsString('error: function()', $code);
+        self::assertStringContainsString("alert('The form could not be sent. Please try again.');", $code);
+        self::assertStringNotContainsString('.size()', $code);
+    }
+
+    private static function phpBlock(string $code): string
+    {
+        $start = strpos($code, '<?php');
+        $end = strpos($code, '?>', (int) $start);
+        self::assertNotFalse($start);
+        self::assertNotFalse($end);
+
+        return substr($code, $start + 5, $end - $start - 5);
     }
 }
