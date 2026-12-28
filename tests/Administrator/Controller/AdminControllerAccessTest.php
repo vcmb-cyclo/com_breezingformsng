@@ -854,8 +854,10 @@ final class AdminControllerAccessTest extends TestCase
         foreach (['core.manage:com_breezingformsng', 'breezingformsng.configuration:com_breezingformsng', 'guest'] as $rights) {
             $result = $this->runTask('dashboard', $task, 'valid', $rights, ['id' => 5, 'state' => 1]);
             self::assertSame([], self::models($result['events']), $task . ' reached a model with ' . $rights);
+            // A refusal is an error message, a JSON error, or, for the collation repairs, an error kept next to the audit report.
             $errors = array_filter($result['events'], static fn (array $event): bool => ($event['type'] ?? '') === 'error'
-                || ($event['answer']['error'] ?? false) === true);
+                || ($event['answer']['error'] ?? false) === true
+                || ($event['state'] ?? '') === 'com_breezingformsng.dashboard.audit_error');
             self::assertNotSame([], $errors, $task . ' did not report refusal for ' . $rights);
         }
     }
