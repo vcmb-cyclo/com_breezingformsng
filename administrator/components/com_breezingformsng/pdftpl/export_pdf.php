@@ -24,7 +24,7 @@ use Joomla\CMS\Language\Text;
 <?php
 $recsSize = count($recs);
 for($r = 0; $r < $recsSize; $r++) {
-	/** @var \stdClass $rec */
+    /** @var \stdClass $rec */
 	$rec = $recs[$r];
 ?>
 <tr>
