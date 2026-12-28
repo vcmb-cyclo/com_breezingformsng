@@ -34,7 +34,7 @@ final class FlashUploadSizeValidator
     /**
      * Effective byte limit of the field: its own limit when positive, otherwise the global ceiling.
      *
-     * @param array<string, mixed> $dataObject
+     * @param array<mixed> $dataObject
      * @return array{label: string, maxBytes: int}
      */
     public function limitFor(array $dataObject, string $itemName): array
@@ -71,7 +71,7 @@ final class FlashUploadSizeValidator
     }
 
     /**
-     * @param array<string, mixed> $dataObject
+     * @param array<mixed> $dataObject
      * @return array{label: string, maxBytes: int}|null
      */
     public function findOversized(array $dataObject, string $targetFile, string $itemName): ?array

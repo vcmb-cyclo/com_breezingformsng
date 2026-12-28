@@ -141,8 +141,8 @@ class ImportModel extends BaseDatabaseModel
 
     /**
      * @param int[] $touched
-     * @param array<mixed> $created
-     * @param array<mixed> $updated
+     * @param array<string> $created
+     * @param array<string> $updated
      */
     private function importLibraryItem(
         \SimpleXMLElement $node,

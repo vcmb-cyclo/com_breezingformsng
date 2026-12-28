@@ -53,7 +53,7 @@ final class FlashUploadCallback
         $this->application->setHeader('Content-Type', 'text/plain; charset=utf-8', true);
         $this->application->sendHeaders();
         $input = $this->application->getInput();
-        $uploadedFile = $input->files->get('Filedata', [], 'array');
+        $uploadedFile = (array) $input->files->get('Filedata', [], 'array');
         $removal = $input->getInt('remove', 0) === 1;
         if (is_numeric($input->getString('form', '')) && ($uploadedFile !== [] || $removal) && $this->isUploadTarget($input)) {
             $formId = $input->getInt('form', -1);

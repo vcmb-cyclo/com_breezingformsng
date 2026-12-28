@@ -117,12 +117,16 @@ final class CaptchaCodeStore
 
         if ($code === '' || !hash_equals($code, self::normalise($entered))) {
             // The code cannot be guessed by trying: too many wrong entries drop it.
-            $stored = $this->session->get(self::KEY);
-            $attempts = Cast::int(is_array($stored) ? ($stored['attempts'] ?? 0) : 0) + 1;
+            $current = $this->session->get(self::KEY);
+            $attempts = Cast::int(is_array($current) ? ($current['attempts'] ?? 0) : 0) + 1;
             if ($attempts >= self::MAX_ATTEMPTS) {
                 $this->clear();
             } else {
-                $this->session->set(self::KEY, ['code' => $stored['code'], 'time' => $stored['time'], 'attempts' => $attempts]);
+                $this->session->set(self::KEY, [
+                    'code' => $stored['code'],
+                    'time' => $stored['time'],
+                    'attempts' => $attempts,
+                ]);
             }
 
             return false;

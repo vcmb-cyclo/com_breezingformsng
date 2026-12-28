@@ -246,7 +246,7 @@ class IntegratorController extends BaseController
         $this->getIntegratorModel()->saveCode(
             $input->getInt('itemId', 0),
             $ruleId,
-            $input->post->getRaw('code') ?? ''
+            Cast::string($input->post->getRaw('code'))
         );
         $this->setRedirect($this->editUrl($ruleId));
     }
@@ -258,7 +258,7 @@ class IntegratorController extends BaseController
         $ruleId = $input->getInt('id', 0);
         $this->getIntegratorModel()->saveFinalizeCode(
             $ruleId,
-            $input->post->getRaw('finalizeCode') ?? ''
+            Cast::string($input->post->getRaw('finalizeCode'))
         );
         $this->setRedirect($this->editUrl($ruleId));
     }

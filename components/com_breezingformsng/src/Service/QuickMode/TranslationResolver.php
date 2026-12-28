@@ -16,18 +16,18 @@ use Vcmb\Component\BreezingformsNG\Administrator\Helper\Cast;
 final class TranslationResolver
 {
     /**
-     * @param array<string, mixed> $data
+     * @param array<mixed> $data
      */
     public function formTitle(array $data, string $currentLanguage, string $defaultLanguage): string
     {
-        $properties = $data['properties'] ?? [];
+        $properties = is_array($data['properties'] ?? null) ? $data['properties'] : [];
         $key = 'title_translation' . $this->translationTag($currentLanguage, $defaultLanguage);
 
         return isset($properties[$key]) ? Cast::string($properties[$key]) : '';
     }
 
     /**
-     * @param array<string, mixed> $data
+     * @param array<mixed> $data
      */
     public function field(
         array $data,
@@ -49,7 +49,7 @@ final class TranslationResolver
     }
 
     /**
-     * @param array<string, mixed> $data
+     * @param array<mixed> $data
      */
     private function findFieldTranslation(
         array $data,

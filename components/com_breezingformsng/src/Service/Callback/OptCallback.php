@@ -156,7 +156,7 @@ final class OptCallback
                 $token,
                 Text::_($textKey),
                 Text::_($buttonKey),
-                HTMLHelper::_('form.token')
+                Cast::string(HTMLHelper::_('form.token'))
             );
 
             return false;

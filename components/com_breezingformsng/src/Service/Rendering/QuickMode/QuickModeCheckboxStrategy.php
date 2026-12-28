@@ -56,11 +56,11 @@ final class QuickModeCheckboxStrategy
 
         if ($text !== '') {
             $html .= '<label class="bfng-consent-text" for="ff_elem' . Cast::int($field['dbId']) . '">'
-                . self::escape($text) . '</label>' . "\n";
+                . self::escape(Cast::string($text)) . '</label>' . "\n";
         }
 
         if ($options['url'] !== '' && $policyLabel !== '') {
-            $href = self::escape($options['url']);
+            $href = self::escape(Cast::string($options['url']));
             $html .= '<a class="bfng-consent-link" href="' . $href . '" target="_blank" rel="noopener">'
                 . self::escape($policyLabel) . '</a>' . "\n";
         }

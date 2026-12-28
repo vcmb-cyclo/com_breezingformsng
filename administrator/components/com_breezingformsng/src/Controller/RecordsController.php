@@ -82,7 +82,7 @@ class RecordsController extends AdminController
     {
         $this->checkToken();
         $this->releaseRecordEdits();
-        $ids = array_filter((array) $this->input->get('cid', [], 'int'));
+        $ids = array_filter(array_map(Cast::int(...), (array) $this->input->get('cid', [], 'int')));
 
         if ($ids === []) {
             $this->getLogger()->warning(Text::_($this->text_prefix . '_NO_ITEM_SELECTED'), ['category' => 'jerror']);
@@ -376,8 +376,7 @@ class RecordsController extends AdminController
 
         $app = $this->app;
         $input = $app->getInput();
-        $ids = $input->post->get('cid', [], 'array');
-        ArrayHelper::toInteger($ids);
+        $ids = array_values(array_map(Cast::int(...), (array) $input->post->get('cid', [], 'array')));
         $this->getRecordModel()->setFlagsBatch($ids, $column, $value);
 
         $keyBases = [

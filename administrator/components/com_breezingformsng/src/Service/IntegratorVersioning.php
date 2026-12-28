@@ -221,7 +221,7 @@ final class IntegratorVersioning
     }
 
     /**
-     * @param array<string, mixed> $data
+     * @param array<mixed> $data
      */
     private function restoreRule(int $ruleId, array $data): void
     {
@@ -237,7 +237,7 @@ final class IntegratorVersioning
                 continue;
             }
 
-            $query->set($db->quoteName($column) . ' = ' . ($value === null ? 'NULL' : $db->quote(Cast::string($value))));
+            $query->set($db->quoteName($column) . ' = ' . ($value === null ? 'NULL' : Cast::string($db->quote(Cast::string($value)))));
         }
 
         $query->where($db->quoteName('id') . ' = :id')->bind(':id', $ruleId, ParameterType::INTEGER);

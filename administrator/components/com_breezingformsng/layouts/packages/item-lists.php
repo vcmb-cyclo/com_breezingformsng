@@ -39,7 +39,7 @@ $labels = [
     'pieces' => 'COM_BREEZINGFORMSNG_PACKAGE_TRANSFER_CONTENT_PIECES',
     'menus' => 'COM_BREEZINGFORMSNG_PACKAGE_TRANSFER_CONTENT_MENUS',
 ];
-$escape = static fn (string $text): string => htmlspecialchars($text, ENT_QUOTES, 'UTF-8');
+$escape = static fn (mixed $text): string => htmlspecialchars(Cast::string($text), ENT_QUOTES, 'UTF-8');
 $filterLabel = Text::_('COM_BREEZINGFORMSNG_PACKAGE_TRANSFER_UPDATE_FILTER');
 ?>
 <div class="row g-4" id="<?= $escape($displayData['id']); ?>" data-bf-lists>

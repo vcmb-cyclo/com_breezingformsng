@@ -196,7 +196,7 @@ use Vcmb\Component\BreezingformsNG\Administrator\Helper\Cast;
 
                                                 <?php
                                                 $dbObject = \Vcmb\Component\BreezingformsNG\Administrator\Helper\QuickmodeHtml::decodeJsonArray((string) $dataObjectString);
-                                                if (isset($dbObject['properties']['themebootstrap'])) {
+                                                if (is_array($dbObject['properties'] ?? null) && isset($dbObject['properties']['themebootstrap'])) {
                                                     $themeboostrapfolder = $dbObject['properties']['themebootstrap'];
                                                     $folder = 'themes-bootstrap5';
                                                     $themesbootstrap_path = JPATH_SITE . '/media/com_breezingformsng/' . Cast::string($folder) . '/' . Cast::string($themeboostrapfolder) . '/';

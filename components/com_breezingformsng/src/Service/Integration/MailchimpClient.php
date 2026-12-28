@@ -54,6 +54,7 @@ final class MailchimpClient
 
         $body = (string) $result->getBody();
         $decoded = $body === '' ? [] : json_decode($body, true, 512, JSON_THROW_ON_ERROR);
+        $decoded = is_array($decoded) ? $decoded : [];
 
         if ($result->getStatusCode() < 200 || $result->getStatusCode() >= 300) {
             throw new RuntimeException(Cast::string($decoded['detail'] ?? $body));

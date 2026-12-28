@@ -382,7 +382,7 @@ $typeLabelOf = static fn(string $type): string => isset($elementIcons[$type])
           </tr>
           <?php foreach ($this->criteria as $crit): ?>
             <tr>
-              <td><?= htmlspecialchars(Cast::string($crit->reference_column)); ?> (<?= htmlspecialchars($this->tableColumns[$crit->reference_column] ?? ''); ?>)</td>
+              <td><?= htmlspecialchars(Cast::string($crit->reference_column)); ?> (<?= htmlspecialchars(Cast::string($this->tableColumns[$crit->reference_column] ?? '')); ?>)</td>
               <td><?= htmlspecialchars($crit->operator); ?></td>
               <td>
                 <span<?= $typeLabelOf($crit->element_type); ?>>
@@ -448,7 +448,7 @@ $typeLabelOf = static fn(string $type): string => isset($elementIcons[$type])
           </tr>
           <?php foreach ($this->criteriaJoomla as $crit): ?>
             <tr>
-              <td><?= htmlspecialchars(Cast::string($crit->reference_column)); ?> (<?= htmlspecialchars($this->tableColumns[$crit->reference_column] ?? ''); ?>)</td>
+              <td><?= htmlspecialchars(Cast::string($crit->reference_column)); ?> (<?= htmlspecialchars(Cast::string($this->tableColumns[$crit->reference_column] ?? '')); ?>)</td>
               <td><?= htmlspecialchars($crit->operator); ?></td>
               <td><?= htmlspecialchars($crit->joomla_object); ?></td>
               <td><?= htmlspecialchars($crit->andor); ?></td>
@@ -503,7 +503,7 @@ $typeLabelOf = static fn(string $type): string => isset($elementIcons[$type])
           </tr>
           <?php foreach ($this->criteriaFixed as $crit): ?>
             <tr>
-              <td><?= htmlspecialchars(Cast::string($crit->reference_column)); ?> (<?= htmlspecialchars($this->tableColumns[$crit->reference_column] ?? ''); ?>)</td>
+              <td><?= htmlspecialchars(Cast::string($crit->reference_column)); ?> (<?= htmlspecialchars(Cast::string($this->tableColumns[$crit->reference_column] ?? '')); ?>)</td>
               <td><?= htmlspecialchars($crit->operator); ?></td>
               <td><?= htmlspecialchars($crit->fixed_value); ?></td>
               <td><?= htmlspecialchars($crit->andor); ?></td>

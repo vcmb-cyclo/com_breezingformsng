@@ -56,6 +56,9 @@ final class Dropbox extends CMSPlugin implements SubscriberInterface
         );
         $uploader = new DropboxUploader();
         foreach ($artifacts as $artifact) {
+            if (!is_array($artifact)) {
+                continue;
+            }
             $path = Cast::string($artifact['path'] ?? '');
             $name = basename(Cast::string($artifact['name'] ?? ''));
             if ($name === '' || !is_file($path) || !is_readable($path)) {

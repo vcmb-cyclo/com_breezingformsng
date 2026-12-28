@@ -202,15 +202,15 @@ class FormsController extends AdminController
         // Only when the screen sends them: an empty list is not an absent one.
         if ($input->post->exists('salesforce_fields')) {
             $data['salesforce_fields'] = implode(',', array_filter(
-                $input->post->get('salesforce_fields', [], 'array'),
+                (array) $input->post->get('salesforce_fields', [], 'array'),
                 static fn($value): bool => is_string($value) && $value !== ''
             ));
         }
         if ($input->post->exists('dropbox_submission_types')) {
-            $data['dropbox_submission_types'] = implode(',', array_intersect(
-                $input->post->get('dropbox_submission_types', [], 'array'),
+            $data['dropbox_submission_types'] = implode(',', array_map(Cast::string(...), array_intersect(
+                (array) $input->post->get('dropbox_submission_types', [], 'array'),
                 ['pdf', 'csv', 'xml']
-            ));
+            )));
         }
 
         $id = Cast::int($data['id'] ?? 0);
@@ -467,7 +467,7 @@ class FormsController extends AdminController
     {
         $this->checkToken();
 
-        $ids = array_filter((array) $this->input->get('cid', [], 'int'));
+        $ids = array_values(array_filter(array_map(Cast::int(...), (array) $this->input->get('cid', [], 'int'))));
 
         if ($ids !== [] && $this->notTrashed($ids) !== []) {
             $this->setMessage(Text::_('JLIB_APPLICATION_ERROR_DELETE_NOT_PERMITTED'), 'error');

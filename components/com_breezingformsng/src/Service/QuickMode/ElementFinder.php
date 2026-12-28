@@ -14,13 +14,13 @@ namespace Vcmb\Component\BreezingformsNG\Site\Service\QuickMode;
 final class ElementFinder
 {
     /**
-     * @param array<string, mixed> $node
+     * @param array<mixed> $node
      *
-     * @return array<string, mixed>|null
+     * @return array<mixed>|null
      */
     public function find(array $node, string $name): ?array
     {
-        $properties = $node['properties'] ?? [];
+        $properties = \is_array($node['properties'] ?? null) ? $node['properties'] : [];
 
         if (
             ($properties['type'] ?? null) === 'element'
@@ -29,7 +29,7 @@ final class ElementFinder
             return $node;
         }
 
-        foreach ($node['children'] ?? [] as $child) {
+        foreach (\is_array($node['children'] ?? null) ? $node['children'] : [] as $child) {
             if (!\is_array($child)) {
                 continue;
             }

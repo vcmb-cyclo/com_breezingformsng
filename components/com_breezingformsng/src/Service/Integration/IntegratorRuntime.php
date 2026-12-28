@@ -268,6 +268,7 @@ class IntegratorRuntime
         $ok = true;
 
         foreach ($items as $item) {
+            /** @var array{data: array<int, mixed>, item: \stdClass} $item */
             $value = $item['data'][_FF_DATA_VALUE];
             try {
                 $value = $this->handleCode($value, $item['item']->code);

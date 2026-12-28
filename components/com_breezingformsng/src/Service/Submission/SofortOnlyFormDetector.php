@@ -14,6 +14,8 @@ declare(strict_types=1);
 
 namespace Vcmb\Component\BreezingformsNG\Site\Service\Submission;
 
+use Vcmb\Component\BreezingformsNG\Administrator\Helper\Cast;
+
 /**
  * Detects a QuickMode form whose only payment element is the removed Sofort
  * element: without it, such a form would be accepted without any payment.
@@ -42,10 +44,10 @@ final class SofortOnlyFormDetector
         $areas = json_decode($templateAreas, true);
 
         return $this->isSofortOnly($templateAreas)
-            || (is_array($areas) && !empty($areas[0]['sofortPaymentRequired']) && !$this->hasPayment($templateAreas));
+            || (is_array($areas) && is_array($areas[0] ?? null) && !empty($areas[0]['sofortPaymentRequired']) && !$this->hasPayment($templateAreas));
     }
 
-    /** @return list<mixed> the internal type of every element */
+    /** @return list<string> the internal type of every element */
     private function elementTypes(string $templateAreas): array
     {
         $areas = json_decode($templateAreas, true);
@@ -57,7 +59,7 @@ final class SofortOnlyFormDetector
             }
 
             foreach ($area['elements'] as $element) {
-                $types[] = is_array($element) ? ($element['internalType'] ?? null) : null;
+                $types[] = is_array($element) ? Cast::string($element['internalType'] ?? '') : '';
             }
         }
 
