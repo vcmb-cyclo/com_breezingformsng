@@ -580,6 +580,13 @@ final class McpFormWriter
                             $node['properties']['validationFunctionName'] = '';
                             $node['properties']['validationCondition'] = 0;
                             $node['properties']['validationMessage'] = '';
+                            if (($node['properties']['required'] ?? false) === true) {
+                                // The field stays required: the standard check takes the validation's place.
+                                $requiredCheck = RequiredAnswerValidator::requiredCheck($this->stringValue($node['properties']['bfType'] ?? ''));
+                                $node['properties']['validationId'] = $this->requiredValidationScriptId($requiredCheck);
+                                $node['properties']['validationFunctionName'] = $requiredCheck;
+                                $node['properties']['validationCondition'] = 1;
+                            }
                         } else {
                             $node['properties']['validationId'] = $this->requiredValidationScriptId($change['validation']);
                             $node['properties']['validationCode'] = '';
@@ -1029,7 +1036,7 @@ final class McpFormWriter
     }
 
     /** @param array<string, mixed> $properties
-     *  @param array{required: bool, message: string, requested: bool} $configuration
+     *  @param array{required: bool, message: string, requested: bool, library?: bool} $configuration
      */
     private function applyRequiredConfiguration(array &$properties, array $configuration): void
     {
@@ -1040,6 +1047,13 @@ final class McpFormWriter
             } elseif (!$configuration['required']) {
                 unset($properties[RequiredAnswerValidator::MARKER]);
             }
+        }
+
+        if ($configuration['library'] ?? false) {
+            // The library validation stays: the flag alone keeps the asterisk.
+            $properties['required'] = $configuration['required'];
+
+            return;
         }
 
         $requiredCheck = RequiredAnswerValidator::requiredCheck($this->stringValue($properties['bfType'] ?? ''));

@@ -334,7 +334,7 @@ final class McpFieldUpdateValidator
 
     /** @param array<string, mixed> $change
      *  @param array<string, mixed> $current
-     *  @return array{required: bool, message: string, requested: bool}
+     *  @return array{required: bool, message: string, requested: bool, library: bool}
      */
     private function normalizeRequiredChange(array $change, array $current): array
     {
@@ -347,9 +347,15 @@ final class McpFieldUpdateValidator
         }
 
         $validationFunction = $this->input->stringValue($current['validationFunctionName'] ?? '');
-        $isRequired = $validationFunction === $requiredCheck
-            && $this->input->intValue($current['validationCondition'] ?? 0) === 1
-            && $this->input->stringValue($current['validationCode'] ?? '') === '';
+        // As on creation, a library validation takes the place of the required check and the flag keeps the asterisk.
+        $libraryAfter = array_key_exists('validation', $change)
+            ? $change['validation'] !== ''
+            : in_array($validationFunction, McpFormInputNormalizer::LIBRARY_VALIDATIONS, true);
+        $isRequired = $libraryAfter
+            ? ($current['required'] ?? false) === true
+            : $validationFunction === $requiredCheck
+                && $this->input->intValue($current['validationCondition'] ?? 0) === 1
+                && $this->input->stringValue($current['validationCode'] ?? '') === '';
         $hasValidation = $this->input->intValue($current['validationId'] ?? 0) !== 0
             || $this->input->stringValue($current['validationCode'] ?? '') !== ''
             || $validationFunction !== ''
@@ -373,14 +379,22 @@ final class McpFieldUpdateValidator
         if (array_key_exists('required_message', $change) && !$required) {
             throw new ToolException('A required message can only be set when the field is required.');
         }
-        if ($required && $hasValidation && !$isRequired) {
+        if ($libraryAfter && array_key_exists('required_message', $change) && $message !== '') {
+            throw new ToolException('With a library validation, the message shown when it fails is validation_message.');
+        }
+        if ($required && $hasValidation && !$isRequired && !$libraryAfter) {
             throw new ToolException('A field with another validation cannot be made required through MCP.');
         }
         if ($required) {
             $this->input->requiredValidationScriptId($requiredCheck);
         }
 
-        return ['required' => $required, 'message' => $message, 'requested' => ($change['required'] ?? null) === true];
+        return [
+            'required' => $required,
+            'message' => $message,
+            'requested' => ($change['required'] ?? null) === true,
+            'library' => $libraryAfter,
+        ];
     }
 
     /**

@@ -837,6 +837,76 @@ final class McpFormWriterTest extends TestCase
         );
     }
 
+    private static function templateWithEmailValidation(bool $required): string
+    {
+        $tree = json_decode(self::quickmodeTemplate(), true, 512, JSON_THROW_ON_ERROR);
+        $properties = &$tree['children'][0]['children'][0]['properties'];
+        $properties['validationId'] = 3;
+        $properties['validationFunctionName'] = 'ff_validemail';
+        $properties['validationCondition'] = 1;
+        $properties['validationMessage'] = 'Bad address';
+        $properties['required'] = $required;
+
+        return json_encode($tree, JSON_THROW_ON_ERROR);
+    }
+
+    /** @param array<string, mixed> $change @return array<string, mixed> The properties saved for the email field. */
+    private function savedEmailProperties(string $template, array $change): array
+    {
+        $saved = [];
+        $this->db->result = '3';
+        $this->options->method('getForm')->willReturn(self::storedForm());
+        $this->quickmode->method('getTemplateCode')->willReturn($template);
+        $this->forms->method('checkout')->willReturn(true);
+        $this->quickmode->method('save')->willReturnCallback(
+            function (int $id, array $tree) use (&$saved): int {
+                $saved = $tree;
+
+                throw new \RuntimeException('Tree captured.');
+            }
+        );
+
+        try {
+            $this->writer->manageFields(['id' => 7, 'update' => [['name' => 'email'] + $change]], McpTestDoubles::user(['core.edit']));
+            self::fail('The form was not saved.');
+        } catch (\RuntimeException $e) {
+            self::assertSame('Tree captured.', $e->getMessage());
+        }
+
+        return $saved['children'][0]['children'][0]['properties'];
+    }
+
+    public function testManageFieldsMakesAFieldWithALibraryValidationRequiredAndKeepsTheValidation(): void
+    {
+        $properties = $this->savedEmailProperties(self::templateWithEmailValidation(false), ['required' => true]);
+
+        self::assertTrue($properties['required']);
+        self::assertSame('ff_validemail', $properties['validationFunctionName']);
+        self::assertSame('Bad address', $properties['validationMessage']);
+    }
+
+    public function testManageFieldsRemovingTheValidationOfARequiredFieldRestoresTheRequiredCheck(): void
+    {
+        $properties = $this->savedEmailProperties(self::templateWithEmailValidation(true), ['validation' => '']);
+
+        self::assertSame(\Vcmb\Component\BreezingformsNG\Site\Service\Submission\RequiredAnswerValidator::requiredCheck('bfTextfield'), $properties['validationFunctionName']);
+        self::assertSame(1, $properties['validationCondition']);
+    }
+
+    public function testManageFieldsRefusesARequiredMessageOnAFieldWithALibraryValidation(): void
+    {
+        $this->db->result = '3';
+        $this->options->method('getForm')->willReturn(self::storedForm());
+        $this->quickmode->method('getTemplateCode')->willReturn(self::templateWithEmailValidation(true));
+        $this->quickmode->expects(self::never())->method('save');
+
+        $this->expectRefusal('validation_message');
+        $this->writer->manageFields(
+            ['id' => 7, 'update' => [['name' => 'email', 'required_message' => 'Needed']]],
+            McpTestDoubles::user(['core.edit'])
+        );
+    }
+
     public function testManageFieldsRefusesToChangeTheValueOfAHiddenField(): void
     {
         $this->options->method('getForm')->willReturn(self::storedForm());
