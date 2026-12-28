@@ -21,6 +21,11 @@ final class McpFormInputNormalizer
     /** Field types created from a label and a hint only (an upload also takes its extensions). */
     public const SIMPLE_TYPES = ['calendar', 'file', 'separator', 'signature'];
 
+    /** Library validations a text field can use, by script name. */
+    public const LIBRARY_VALIDATIONS = ['ff_validemail', 'ff_url_validation', 'ff_validate_date', 'ff_validate_date_DDMMYYYY', 'ff_integer', 'ff_integer_or_empty', 'ff_realamount'];
+
+    public const DATETIME_MODES = ['datetime', 'date', 'time'];
+
     public const DEFAULT_EXTENSIONS = 'pdf,jpg,jpeg,png,doc,docx,odt';
 
     /** @var list<string> */
@@ -66,7 +71,7 @@ final class McpFormInputNormalizer
     }
 
     /**
-     * @return list<array{type: string, name: string, label: string, placeholder: string, hint: string, size: string, width: string, height: string, default_value: string, max_length: int, min: string, max: string, step: string, readonly: bool, widget: string, options: list<array{label: string, value: string, selected: bool}>, multiple: bool, checked: bool, value: string, required: bool, required_message: string, page: int, section: string, section_description: string, extensions: string}>
+     * @return list<array{type: string, name: string, label: string, placeholder: string, hint: string, size: string, width: string, height: string, default_value: string, max_length: int, min: string, max: string, step: string, readonly: bool, widget: string, options: list<array{label: string, value: string, selected: bool}>, multiple: bool, checked: bool, value: string, required: bool, required_message: string, page: int, section: string, section_description: string, extensions: string, validation: string, validation_message: string, mailback: bool, widget_options: array<string, string|int>}>
      * @throws ToolException
      */
     public function normalizeFields(mixed $fields): array
@@ -109,6 +114,19 @@ final class McpFormInputNormalizer
             if ($type === 'file') {
                 $extensions = $this->normalizeExtensions($field['allowed_extensions'] ?? self::DEFAULT_EXTENSIONS);
             }
+            $validation = $this->normalizeValidation($field['validation'] ?? '');
+            if ($validation !== '' && ($type !== 'text' || $widget !== '')) {
+                throw new ToolException('A library validation can only be set on a text field without widget.');
+            }
+            $validationMessage = $this->normalizeValidationMessage($field['validation_message'] ?? '');
+            if ($validationMessage !== '' && $validation === '') {
+                throw new ToolException('A validation message needs a validation.');
+            }
+            $mailback = $field['mailback'] ?? false;
+            if (!is_bool($mailback) || ($mailback && ($type !== 'text' || $validation !== 'ff_validemail'))) {
+                throw new ToolException('The mailback setting (a copy of the answers sent to the visitor) is only supported on a text field with the ff_validemail validation.');
+            }
+            $widgetOptions = $this->normalizeDatetimeOptions($field, $widget);
             if (
                 mb_strlen($defaultValue) > 4000
                 || (array_key_exists('default_value', $field) && !in_array($type, ['text', 'textarea', 'number'], true))
@@ -260,10 +278,80 @@ final class McpFormInputNormalizer
                 'section' => $section,
                 'section_description' => $sectionDescription,
                 'extensions' => $extensions,
+                'validation' => $validation,
+                'validation_message' => $validationMessage,
+                'mailback' => $mailback,
+                'widget_options' => $widgetOptions,
             ];
         }
 
         return $normalized;
+    }
+
+    /** @throws ToolException */
+    public function normalizeValidation(mixed $validation): string
+    {
+        if (!is_string($validation) || ($validation !== '' && !in_array($validation, self::LIBRARY_VALIDATIONS, true))) {
+            throw new ToolException('Supported validations are ' . implode(', ', self::LIBRARY_VALIDATIONS) . '; an empty string means none.');
+        }
+
+        return $validation;
+    }
+
+    /** @throws ToolException */
+    public function normalizeValidationMessage(mixed $message): string
+    {
+        if (!is_string($message) || mb_strlen($message) > 255) {
+            throw new ToolException('A validation message must be plain text of at most 255 characters.');
+        }
+        $message = trim($message);
+        $this->assertPlainText($message);
+
+        return $message;
+    }
+
+    /**
+     * The options of a date/time widget: mode (date, datetime, time), earliest and latest value ("now" or a value of
+     * the shape of the mode) and the minute step. Only the keys given are returned. $currentMode is the mode the
+     * field has now, for a change that gives bounds without a mode.
+     *
+     * @param array<string, mixed> $field
+     * @return array<string, string|int>
+     * @throws ToolException
+     */
+    public function normalizeDatetimeOptions(array $field, string $widget, string $currentMode = 'datetime'): array
+    {
+        $keys = array_intersect_key($field, ['widget_mode' => 1, 'widget_min' => 1, 'widget_max' => 1, 'widget_step' => 1]);
+        if ($keys === []) {
+            return [];
+        }
+        if ($widget !== 'datetime') {
+            throw new ToolException('The widget_mode, widget_min, widget_max and widget_step settings need the datetime widget.');
+        }
+        // Without a new mode, the bounds are of the mode the field already has.
+        $mode = $keys['widget_mode'] ?? (in_array($currentMode, self::DATETIME_MODES, true) ? $currentMode : 'datetime');
+        if (!is_string($mode) || !in_array($mode, self::DATETIME_MODES, true)) {
+            throw new ToolException('The widget mode must be date, datetime or time.');
+        }
+        $options = array_key_exists('widget_mode', $keys) ? ['widgetMode' => $mode] : [];
+        foreach (['widget_min' => 'widgetMin', 'widget_max' => 'widgetMax'] as $input => $property) {
+            if (!array_key_exists($input, $keys)) {
+                continue;
+            }
+            $value = $keys[$input];
+            if (!is_string($value) || ($value !== '' && $value !== 'now' && !\Vcmb\Component\BreezingformsNG\Site\Service\Widget\WidgetValueValidator::isShape($mode, $value))) {
+                throw new ToolException(sprintf('The %s setting must be empty, "now" or a value of the %s mode.', $input, $mode));
+            }
+            $options[$property] = $value;
+        }
+        if (array_key_exists('widget_step', $keys)) {
+            if (!is_int($keys['widget_step']) || $keys['widget_step'] < 0 || $keys['widget_step'] > 1440) {
+                throw new ToolException('The widget step is a number of minutes from 0 to 1440.');
+            }
+            $options['widgetStep'] = $keys['widget_step'];
+        }
+
+        return $options;
     }
 
     /**

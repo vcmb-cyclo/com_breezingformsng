@@ -3,6 +3,7 @@
     "description": "Dev tooling (PHPUnit) for com_breezingformsng - not part of the installable Joomla package",
     "license": "GPL-2.0-or-later",
     "require-dev": {
+        "ext-mbstring": "*",
         "phpstan/phpstan": "^2.2.11",
         "phpunit/phpunit": "^13.4",
         "squizlabs/php_codesniffer": "^4.0.4",

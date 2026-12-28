@@ -21,7 +21,6 @@ use Vcmb\Component\BreezingformsNG\Administrator\Service\ContentBuilderFormSync;
 use Vcmb\Component\BreezingformsNG\Administrator\Service\FormVersioning;
 use Vcmb\Component\BreezingformsNG\Administrator\Service\ItemName;
 use Vcmb\Component\BreezingformsNG\Site\Service\Submission\RequiredAnswerValidator;
-use Vcmb\Component\BreezingformsNG\Site\Service\Widget\WidgetOptions;
 
 /**
  * Creates forms and applies bounded, permission-checked updates through MCP.
@@ -49,6 +48,8 @@ final class McpFormWriter
 {
     private readonly McpFormInputNormalizer $input;
     private readonly McpQuickModeTree $tree;
+    private readonly McpFieldUpdateValidator $fieldUpdates;
+    private readonly McpPageSectionEditor $pageEditor;
 
     public function __construct(
         private readonly DatabaseInterface $db,
@@ -58,6 +59,8 @@ final class McpFormWriter
     ) {
         $this->input = new McpFormInputNormalizer($db);
         $this->tree = new McpQuickModeTree($options, $quickmode, $this->input);
+        $this->fieldUpdates = new McpFieldUpdateValidator($this->input);
+        $this->pageEditor = new McpPageSectionEditor($this->input);
     }
 
     private function stringValue(mixed $value): string
@@ -444,260 +447,8 @@ final class McpFormWriter
             throw new ToolException('Give at least one field or page change to make.');
         }
 
-        $updateByName = [];
-        $renameTargets = [];
         $addedNameKeys = array_fill_keys(array_map(static fn (array $field): string => strtolower($field['name']), $add), true);
-        foreach ($updates as $change) {
-            if (!is_array($change)) {
-                throw new ToolException('Each field update must be an object.');
-            }
-            $name = trim($this->stringValue($change['name'] ?? ''));
-            $key = strtolower($name);
-            if (!preg_match('/^[A-Za-z][A-Za-z0-9_]{0,99}$/D', $name) || !isset($current[$key])) {
-                throw new ToolException('Every updated field must identify an existing field by name.');
-            }
-            if (isset($updateByName[$key])) {
-                throw new ToolException('A field can be updated only once per call.');
-            }
-            unset($change['name']);
-            if (!in_array($current[$key]['bfType'] ?? '', McpQuickModeTree::EDITABLE_TYPES, true)) {
-                // Only the label, and for a calendar, an upload, a separator or a signature the hint (and the extensions of an upload):
-                // the value of a hidden field may be PHP code, and a button carries its actions.
-                $type = $this->stringValue($current[$key]['bfType'] ?? '');
-                $allowedKeys = ['label'];
-                if (in_array($type, ['bfCalendar', 'bfFile', 'bfSeparator', 'bfSignature'], true)) {
-                    $allowedKeys[] = 'hint';
-                }
-                if ($type === 'bfFile') {
-                    $allowedKeys[] = 'allowed_extensions';
-                }
-                if ($change === [] || array_diff(array_keys($change), $allowedKeys) !== []) {
-                    throw new ToolException('Only the label of a hidden field, a button, a calendar, a file upload, a separator or a signature can be changed through MCP (and the hint or allowed extensions of the last four); edit anything else in the QuickMode editor.');
-                }
-                $simple = [];
-                if (array_key_exists('label', $change)) {
-                    if (!is_string($change['label'])) {
-                        throw new ToolException('Field labels are required and field text is limited to 255 characters.');
-                    }
-                    $label = trim($change['label']);
-                    if ($label === '' || mb_strlen($label) > 255) {
-                        throw new ToolException('Field labels are required and field text is limited to 255 characters.');
-                    }
-                    $this->assertPlainText($label);
-                    $simple['label'] = $label;
-                }
-                if (array_key_exists('hint', $change)) {
-                    if (!is_string($change['hint']) || mb_strlen($change['hint']) > 1000) {
-                        throw new ToolException('Field hints must be plain text limited to 1000 characters.');
-                    }
-                    $simple['hint'] = trim($change['hint']);
-                    $this->assertPlainText($simple['hint']);
-                }
-                if (array_key_exists('allowed_extensions', $change)) {
-                    $simple['allowed_extensions'] = $this->input->normalizeExtensions($change['allowed_extensions']);
-                }
-                $updateByName[$key] = $simple;
-                continue;
-            }
-            if (array_key_exists('new_name', $change)) {
-                if (!is_string($change['new_name'])) {
-                    throw new ToolException('A new field name must be text.');
-                }
-                $newName = trim($change['new_name']);
-                if (
-                    !preg_match('/^[A-Za-z][A-Za-z0-9_]{0,99}$/D', $newName)
-                    || preg_match('/^bfFakeName(?:[2-4])?$/iD', $newName)
-                ) {
-                    throw new ToolException('New field names must be valid and cannot use reserved submit-control names.');
-                }
-                $newKey = strtolower($newName);
-                if (($newKey !== $key && isset($current[$newKey])) || isset($addedNameKeys[$newKey])) {
-                    throw new ToolException('A field with that new name already exists.');
-                }
-                if ($newName !== $this->stringValue($current[$key]['bfName'] ?? null)) {
-                    if (isset($renameTargets[$newKey]) && $renameTargets[$newKey] !== $key) {
-                        throw new ToolException('Each field must have a different new name.');
-                    }
-                    if (!preg_match('/^(bfQuickModeElement[1-9][0-9]*)_/D', $currentNodeIds[$key])) {
-                        throw new ToolException('This field has an unsupported QuickMode identity and cannot be renamed.');
-                    }
-                    $renameTargets[$newKey] = $key;
-                    $change['new_name'] = $newName;
-                } else {
-                    unset($change['new_name']);
-                }
-            }
-            if ($change === []) {
-                throw new ToolException('Give a new name, type, label, placeholder or field setting for each field update.');
-            }
-            $isNumber = ($current[$key]['bfType'] ?? '') === 'bfNumberInput';
-            if (!$isNumber && array_intersect_key($change, ['min' => 1, 'max' => 1, 'step' => 1]) !== []) {
-                throw new ToolException('Minimum, maximum and step settings are only supported on number fields.');
-            }
-            if ($isNumber && array_intersect_key($change, ['min' => 1, 'max' => 1, 'step' => 1, 'default_value' => 1]) !== []) {
-                $change = $this->normalizeNumberChange($change, $current[$key]);
-            }
-            if (isset($change['type'])) {
-                if (
-                    !in_array($change['type'], ['text', 'textarea'], true)
-                    || !in_array($current[$key]['bfType'] ?? '', ['bfTextfield', 'bfTextarea'], true)
-                ) {
-                    throw new ToolException('Existing fields can only change between text and textarea types.');
-                }
-            }
-            if (array_key_exists('widget', $change)) {
-                if (($current[$key]['bfType'] ?? '') !== 'bfTextfield') {
-                    throw new ToolException('Widgets can only be used on text fields.');
-                }
-                $change['widget'] = $this->input->normalizeEditableWidget($change['widget']);
-                // A consent box, an anti-robot or a rating would be lost with its settings.
-                $storedWidget = \Vcmb\Component\BreezingformsNG\Site\Service\Widget\WidgetOptions::widget($current[$key]);
-                if (!$this->input->mayReplaceWidget($storedWidget)) {
-                    throw new ToolException('The consent, anti-robot and rating widgets cannot be changed or removed through MCP; edit the field in the QuickMode editor.');
-                }
-            }
-            $targetWidget = array_key_exists('widget', $change)
-                ? $change['widget']
-                : \Vcmb\Component\BreezingformsNG\Site\Service\Widget\WidgetOptions::widget($current[$key]);
-            if (
-                $targetWidget !== ''
-                && array_intersect_key($change, ['type' => 1, 'size' => 1, 'max_length' => 1]) !== []
-            ) {
-                throw new ToolException('A field that uses a widget (phone, date and time, country or address) cannot change type, size or maximum length through MCP; edit it in the QuickMode editor.');
-            }
-            if (array_key_exists('section', $change)) {
-                $change['section'] = $this->input->normalizeSectionTitle($change['section']);
-            }
-            if (
-                array_key_exists('page', $change)
-                && (!is_int($change['page']) || $change['page'] < 1 || $change['page'] > $targetPageCount)
-            ) {
-                throw new ToolException('A field can only be assigned to a page that already exists on the form.');
-            }
-            if (array_key_exists('options', $change)) {
-                if (!in_array($current[$key]['bfType'] ?? '', ['bfSelect', 'bfRadioGroup', 'bfCheckboxGroup'], true)) {
-                    throw new ToolException('Choice options can only be changed on select, radio or checkbox-group fields.');
-                }
-                $choiceType = $current[$key]['bfType'];
-                $allowMultipleSelections = $choiceType === 'bfCheckboxGroup'
-                    || ($choiceType === 'bfSelect' && (bool) ($change['multiple'] ?? $current[$key]['multiple']));
-                $change['options'] = $this->normalizeChoices(
-                    $change['options'],
-                    $allowMultipleSelections,
-                    $choiceType === 'bfSelect' && !$allowMultipleSelections
-                );
-                if ($change['options'] === []) {
-                    throw new ToolException('Choice fields must keep at least one option.');
-                }
-            }
-            if (array_key_exists('multiple', $change)) {
-                if (($current[$key]['bfType'] ?? '') !== 'bfSelect' || !is_bool($change['multiple'])) {
-                    throw new ToolException('Only select fields support the multiple setting.');
-                }
-                if (
-                    !$change['multiple'] && !array_key_exists('options', $change)
-                    && (bool) ($current[$key]['multiple'] ?? false)
-                ) {
-                    throw new ToolException('When disabling multiple selection, include the options so the single default can be validated.');
-                }
-            }
-            if (array_key_exists('default_value', $change)) {
-                if (
-                    !in_array($current[$key]['bfType'] ?? '', ['bfTextfield', 'bfTextarea', 'bfNumberInput'], true)
-                    || !is_string($change['default_value']) || mb_strlen($change['default_value']) > 4000
-                ) {
-                    throw new ToolException('A default value can only be set on text, textarea or number fields and is limited to 4000 characters.');
-                }
-                $this->assertPlainText($change['default_value']);
-            }
-            if (array_key_exists('max_length', $change)) {
-                if (
-                    !in_array($current[$key]['bfType'] ?? '', ['bfTextfield', 'bfTextarea'], true)
-                    || !is_int($change['max_length']) || $change['max_length'] < 0 || $change['max_length'] > 10000
-                ) {
-                    throw new ToolException('Maximum length must be from 0 to 10000 and can only be set on text or textarea fields.');
-                }
-            }
-            if (
-                array_key_exists('readonly', $change)
-                && (!in_array($current[$key]['bfType'] ?? '', ['bfTextfield', 'bfTextarea', 'bfNumberInput'], true)
-                    || !is_bool($change['readonly']))
-            ) {
-                throw new ToolException('Only text, textarea and number fields support the read-only setting.');
-            }
-            $currentFieldType = $current[$key]['bfType'] ?? '';
-            $targetFieldType = $change['type'] ?? match ($currentFieldType) {
-                'bfTextfield' => 'text',
-                'bfTextarea' => 'textarea',
-                default => '',
-            };
-            foreach (['size' => 'text', 'width' => 'textarea', 'height' => 'textarea'] as $property => $supportedType) {
-                if (!array_key_exists($property, $change)) {
-                    continue;
-                }
-                if ($targetFieldType !== $supportedType) {
-                    throw new ToolException(sprintf('The %s setting is only supported on %s fields.', $property, $supportedType));
-                }
-                $change[$property] = $this->normalizeCssDimension($change[$property], $property);
-            }
-            if (array_key_exists('checked', $change) || array_key_exists('value', $change)) {
-                if (($current[$key]['bfType'] ?? '') !== 'bfCheckbox') {
-                    throw new ToolException('Only checkbox fields support checked and value settings.');
-                }
-                if (array_key_exists('checked', $change) && !is_bool($change['checked'])) {
-                    throw new ToolException('A checkbox checked setting must be boolean.');
-                }
-                if (array_key_exists('value', $change)) {
-                    $change['value'] = $this->normalizeCheckboxValue($change['value']);
-                }
-            }
-            if (array_key_exists('required', $change) || array_key_exists('required_message', $change)) {
-                $change['requiredConfig'] = $this->normalizeRequiredChange($change, $current[$key]);
-                unset($change['required'], $change['required_message']);
-            }
-            if (
-                isset($change['type'])
-                && $change['type'] !== ($current[$key]['bfType'] === 'bfTextfield' ? 'text' : 'textarea')
-                    && ($this->intValue($current[$key]['validationId'] ?? 0) !== 0
-                    || $this->intValue($current[$key]['initId'] ?? 0) !== 0
-                    || $this->intValue($current[$key]['actionId'] ?? 0) !== 0
-                    || $this->stringValue($current[$key]['validationCode'] ?? '') !== ''
-                    || $this->stringValue($current[$key]['initCode'] ?? '') !== ''
-                    || $this->stringValue($current[$key]['actionCode'] ?? '') !== ''
-                    || !empty($current[$key]['password']) || !empty($current[$key]['mailback'])
-                    || !empty($current[$key]['mailbackAsSender']) || !empty($current[$key]['mailbackfile']))
-            ) {
-                throw new ToolException('A field with scripts, validation, password or mailback settings cannot change type through MCP.');
-            }
-            if (($current[$key]['bfType'] ?? '') === 'bfRadioGroup') {
-                $isRequired = $change['requiredConfig']['required']
-                    ?? ($current[$key][RequiredAnswerValidator::MARKER] ?? false) === true;
-                if ($isRequired && (isset($change['options']) || isset($change['requiredConfig']))) {
-                    $this->input->assertRequirableRadio(
-                        isset($change['options'])
-                            ? count($change['options'])
-                            : $this->storedChoiceCount($current[$key])
-                    );
-                }
-            }
-            foreach (['label', 'placeholder'] as $property) {
-                if (array_key_exists($property, $change)) {
-                    $change[$property] = trim($this->stringValue($change[$property]));
-                    if (($property === 'label' && $change[$property] === '') || mb_strlen($change[$property]) > 255) {
-                        throw new ToolException('Field labels are required and field text is limited to 255 characters.');
-                    }
-                    $this->assertPlainText($change[$property]);
-                }
-            }
-            if (array_key_exists('hint', $change)) {
-                if (!is_string($change['hint']) || mb_strlen($change['hint']) > 1000) {
-                    throw new ToolException('Field hints must be plain text limited to 1000 characters.');
-                }
-                $change['hint'] = trim($change['hint']);
-                $this->assertPlainText($change['hint']);
-            }
-            $updateByName[$key] = $change;
-        }
+        [$updateByName, $renameTargets] = $this->fieldUpdates->validate($updates, $current, $currentNodeIds, $addedNameKeys, $targetPageCount);
 
         if ($renameTargets !== []) {
             $this->assertFieldsCanBeRenamed($form, $tree);
@@ -810,6 +561,40 @@ final class McpFormWriter
                     if (array_key_exists('widget', $change)) {
                         $node['properties']['widget'] = $change['widget'];
                     }
+                    if (isset($change['widgetOptions'])) {
+                        /** @var array<string, string|int> $widgetOptions */
+                        $widgetOptions = $change['widgetOptions'];
+                        $node['properties'] = [...$node['properties'], ...$widgetOptions];
+                    }
+                    if (array_key_exists('mailback', $change)) {
+                        $node['properties']['mailback'] = $change['mailback'];
+                    }
+                    if (isset($change['requiredConfig'])) {
+                        $this->applyRequiredConfiguration($node['properties'], $change['requiredConfig']);
+                    }
+                    // As on creation, an explicit library validation takes precedence over the required check.
+                    if (array_key_exists('validation', $change)) {
+                        if ($change['validation'] === '') {
+                            $node['properties']['validationId'] = 0;
+                            $node['properties']['validationCode'] = '';
+                            $node['properties']['validationFunctionName'] = '';
+                            $node['properties']['validationCondition'] = 0;
+                            $node['properties']['validationMessage'] = '';
+                            if (($node['properties']['required'] ?? false) === true) {
+                                // The field stays required: the standard check takes the validation's place.
+                                $requiredCheck = RequiredAnswerValidator::requiredCheck($this->stringValue($node['properties']['bfType'] ?? ''));
+                                $node['properties']['validationId'] = $this->requiredValidationScriptId($requiredCheck);
+                                $node['properties']['validationFunctionName'] = $requiredCheck;
+                                $node['properties']['validationCondition'] = 1;
+                            }
+                        } else {
+                            $node['properties']['validationId'] = $this->requiredValidationScriptId($change['validation']);
+                            $node['properties']['validationCode'] = '';
+                            $node['properties']['validationFunctionName'] = $change['validation'];
+                            $node['properties']['validationCondition'] = 1;
+                            $node['properties']['validationMessage'] = $change['validation_message'];
+                        }
+                    }
                     foreach (['size', 'width', 'height', 'min', 'max', 'step'] as $property) {
                         if (array_key_exists($property, $change)) {
                             $node['properties'][$property] = $change[$property];
@@ -849,9 +634,6 @@ final class McpFormWriter
                             $node['attributes']['id'] = $matches[1] . '_' . strtolower($change['new_name']);
                         }
                     }
-                    if (isset($change['requiredConfig'])) {
-                        $this->applyRequiredConfiguration($node['properties'], $change['requiredConfig']);
-                    }
                     $targetPage = $change['page'] ?? $currentPages[$key];
                     $sectionChange = array_key_exists('section', $change);
                     if ($targetPage !== $pageIndex + 1 || $sectionChange) {
@@ -872,36 +654,8 @@ final class McpFormWriter
             $resultPages[] = $page;
         }
 
-        $highestPageId = 0;
-        foreach ($resultPages as $page) {
-            preg_match('/^bfQuickModePage([1-9][0-9]*)$/D', $this->stringValue($page['attributes']['id'] ?? null), $matches);
-            $highestPageId = max($highestPageId, (int) ($matches[1] ?? 0));
-        }
-        for ($pageIndex = 0; $pageIndex < $pagesToAdd; $pageIndex++) {
-            $resultPages[] = [
-                'attributes' => [
-                    'class' => 'bfQuickModePageClass',
-                    'id' => 'bfQuickModePage' . ($highestPageId + $pageIndex + 1),
-                    'mdata' => '{"deletable":true,"type":"page"}',
-                ],
-                'state' => 'open',
-                'data' => ['title' => Text::_('COM_BREEZINGFORMSNG_PAGE') . ' ' . ($highestPageId + $pageIndex + 1)],
-                'properties' => [
-                    'type' => 'page',
-                    'pageNumber' => $highestPageId + $pageIndex + 1,
-                    'pageIntro' => '',
-                ],
-                'children' => [],
-            ];
-        }
-
-        $pagesUpdated = [];
-        foreach ($pageIntroByNumber as $introPage => $intro) {
-            $pageNumber = (int) $introPage;
-            $resultPages[$pageNumber - 1]['properties']['pageIntro'] = $intro;
-            $resultPages[$pageNumber - 1]['properties']['pageNumber'] = $pageNumber;
-            $pagesUpdated[] = $pageNumber;
-        }
+        $resultPages = $this->pageEditor->appendBlankPages($resultPages, $pagesToAdd);
+        [$resultPages, $pagesUpdated] = $this->pageEditor->updateIntros($resultPages, $pageIntroByNumber);
 
         foreach ($resultPages as $pageKey => &$page) {
             $pageIndex = (int) $pageKey;
@@ -934,58 +688,8 @@ final class McpFormWriter
         }
         unset($page);
 
-        $sectionsUpdated = [];
-        foreach ($sectionUpdates as $sectionUpdate) {
-            $sectionId = null;
-            foreach ($resultPages[$sectionUpdate['page'] - 1]['children'] as $node) {
-                $nodeSection = $node['section'] ?? null;
-                if (
-                    is_string($nodeSection) && isset($sectionNodes[$nodeSection])
-                    && mb_strtolower((string) $sectionNodes[$nodeSection]['properties']['title']) === mb_strtolower(trim($sectionUpdate['title']))
-                ) {
-                    $sectionId = $nodeSection;
-                    break;
-                }
-            }
-            if ($sectionId === null) {
-                throw new ToolException(sprintf('Page %d has no section titled "%s".', $sectionUpdate['page'], $sectionUpdate['title']));
-            }
-            if (array_key_exists('new_title', $sectionUpdate)) {
-                $newTitle = $this->input->normalizeSectionTitle($sectionUpdate['new_title']);
-                if ($newTitle === '') {
-                    throw new ToolException('A section needs a title.');
-                }
-                $sectionNodes[$sectionId]['properties']['title'] = $newTitle;
-                $sectionNodes[$sectionId]['data']['title'] = $newTitle;
-            }
-            if (array_key_exists('description', $sectionUpdate)) {
-                $sectionNodes[$sectionId]['properties']['description'] = $this->input->normalizeSectionDescription($sectionUpdate['description']);
-            }
-            $sectionsUpdated[] = (string) $sectionNodes[$sectionId]['properties']['title'];
-        }
-
-        $pagesRemoved = [];
-        foreach ($resultPages as $pageKey => $page) {
-            $pageIndex = (int) $pageKey;
-            $pageNumber = $pageIndex + 1;
-            if (!isset($removePageSet[$pageNumber])) {
-                continue;
-            }
-            if (($page['children'] ?? []) !== []) {
-                throw new ToolException(sprintf('Page %d still has fields; move or remove them before deleting the page.', $pageNumber));
-            }
-            $pagesRemoved[] = $pageNumber;
-            unset($resultPages[$pageIndex]);
-        }
-        if ($pagesRemoved !== []) {
-            $resultPages = array_values($resultPages);
-            foreach ($resultPages as $pageKey => &$page) {
-                $pageIndex = (int) $pageKey;
-                $page['attributes']['id'] = 'bfQuickModePage' . ($pageIndex + 1);
-                $page['properties']['pageNumber'] = $pageIndex + 1;
-            }
-            unset($page);
-        }
+        $sectionsUpdated = $this->pageEditor->updateSections($sectionUpdates, $resultPages, $sectionNodes);
+        [$resultPages, $pagesRemoved] = $this->pageEditor->removePages($resultPages, $removePageSet);
         if ($visibilityRulesProvided) {
             $tree['properties']['toggleFields'] = McpVisibilityRules::serialize($visibilityRules, $allFields);
         } elseif ($renameTargets !== [] || $removeByName !== []) {
@@ -1182,13 +886,13 @@ final class McpFormWriter
         }
     }
 
-    /** @return list<array{type: string, name: string, label: string, placeholder: string, hint: string, size: string, width: string, height: string, default_value: string, max_length: int, min: string, max: string, step: string, readonly: bool, widget: string, options: list<array{label: string, value: string, selected: bool}>, multiple: bool, checked: bool, value: string, required: bool, required_message: string, page: int, section: string, section_description: string, extensions: string}> */
+    /** @return list<array{type: string, name: string, label: string, placeholder: string, hint: string, size: string, width: string, height: string, default_value: string, max_length: int, min: string, max: string, step: string, readonly: bool, widget: string, options: list<array{label: string, value: string, selected: bool}>, multiple: bool, checked: bool, value: string, required: bool, required_message: string, page: int, section: string, section_description: string, extensions: string, validation: string, validation_message: string, mailback: bool, widget_options: array<string, string|int>}> */
     private function normalizeFields(mixed $fields): array
     {
         return $this->input->normalizeFields($fields);
     }
 
-    /** @param list<array{type: string, name: string, label: string, placeholder: string, hint: string, size: string, width: string, height: string, default_value: string, max_length: int, min: string, max: string, step: string, readonly: bool, widget: string, options: list<array{label: string, value: string, selected: bool}>, multiple: bool, checked: bool, value: string, required: bool, required_message: string, page: int, section: string, section_description: string, extensions: string}> $fields
+    /** @param list<array{type: string, name: string, label: string, placeholder: string, hint: string, size: string, width: string, height: string, default_value: string, max_length: int, min: string, max: string, step: string, readonly: bool, widget: string, options: list<array{label: string, value: string, selected: bool}>, multiple: bool, checked: bool, value: string, required: bool, required_message: string, page: int, section: string, section_description: string, extensions: string, validation: string, validation_message: string, mailback: bool, widget_options: array<string, string|int>}> $fields
      *  @param array<int, string> $pageIntros
      *  @return array<string, mixed>
      */
@@ -1197,7 +901,7 @@ final class McpFormWriter
         return $this->tree->create($name, $title, $description, $fields, $pageIntro, $pageIntros, $pageCount);
     }
 
-    /** @param array{type: string, name: string, label: string, placeholder: string, hint: string, size: string, width: string, height: string, default_value: string, max_length: int, min: string, max: string, step: string, readonly: bool, widget: string, options: list<array{label: string, value: string, selected: bool}>, multiple: bool, checked: bool, value: string, required: bool, required_message: string, page: int, section: string, section_description: string, extensions: string} $field
+    /** @param array{type: string, name: string, label: string, placeholder: string, hint: string, size: string, width: string, height: string, default_value: string, max_length: int, min: string, max: string, step: string, readonly: bool, widget: string, options: list<array{label: string, value: string, selected: bool}>, multiple: bool, checked: bool, value: string, required: bool, required_message: string, page: int, section: string, section_description: string, extensions: string, validation: string, validation_message: string, mailback: bool, widget_options: array<string, string|int>} $field
      *  @return array<string, mixed>
      */
     private function elementNode(array $field, int $order): array
@@ -1214,65 +918,9 @@ final class McpFormWriter
         return $this->tree->managed($formId);
     }
 
-    private function assertPlainText(string $text): void
-    {
-        $this->input->assertPlainText($text);
-    }
-
-    private function normalizeCssDimension(mixed $value, string $property): string
-    {
-        return $this->input->normalizeCssDimension($value, $property);
-    }
-
     private function normalizePageIntro(mixed $intro): string
     {
         return $this->input->normalizePageIntro($intro);
-    }
-
-    /** @return list<array{label: string, value: string, selected: bool}> */
-    private function normalizeChoices(mixed $choices, bool $allowMultipleSelections = true, bool $allowEmptyFirst = false): array
-    {
-        return $this->input->normalizeChoices($choices, $allowMultipleSelections, $allowEmptyFirst);
-    }
-
-    /**
-     * Checks the number settings a change leaves behind. A field badly configured in
-     * the editor stays editable as long as its number settings are not touched.
-     *
-     * @param array<mixed> $change
-     * @param array<string, mixed> $current
-     * @return array<mixed>
-     * @throws ToolException
-     */
-    private function normalizeNumberChange(array $change, array $current): array
-    {
-        if (WidgetOptions::widget($current) !== '') {
-            throw new ToolException('The bounds and value of a number field that uses a widget are set in the QuickMode editor.');
-        }
-        foreach (['min' => 'minimum', 'max' => 'maximum', 'step' => 'step'] as $property => $setting) {
-            if (array_key_exists($property, $change)) {
-                $change[$property] = McpNumberSettings::number($change[$property], $setting, $property !== 'step');
-            }
-        }
-        if (array_key_exists('default_value', $change)) {
-            $change['default_value'] = McpNumberSettings::number($change['default_value'], 'initial value');
-        }
-        McpNumberSettings::assertConsistent(
-            $this->stringValue($change['min'] ?? $current['min'] ?? ''),
-            $this->stringValue($change['max'] ?? $current['max'] ?? ''),
-            $this->stringValue($change['step'] ?? $current['step'] ?? '1'),
-            $this->stringValue($change['default_value'] ?? $current['value'] ?? '')
-        );
-
-        return $change;
-    }
-
-    /** @param array<string, mixed> $properties */
-    private function storedChoiceCount(array $properties): int
-    {
-        $lines = explode("\n", str_replace("\r", '', $this->stringValue($properties['group'] ?? '')));
-
-        return count(array_filter($lines, static fn (string $line): bool => count(explode(';', $line)) === 3));
     }
 
     /**
@@ -1314,11 +962,6 @@ final class McpFormWriter
     private function serializeChoices(array $choices): string
     {
         return $this->input->serializeChoices($choices);
-    }
-
-    private function normalizeCheckboxValue(mixed $value): string
-    {
-        return $this->input->normalizeCheckboxValue($value);
     }
 
     /**
@@ -1392,69 +1035,25 @@ final class McpFormWriter
         )->loadResult());
     }
 
-    /** @param array<string, mixed> $change
-     *  @param array<string, mixed> $current
-     *  @return array{required: bool, message: string, requested: bool}
-     */
-    private function normalizeRequiredChange(array $change, array $current): array
-    {
-        if (!in_array($current['bfType'] ?? '', ['bfTextfield', 'bfTextarea', 'bfNumberInput', 'bfSelect', 'bfRadioGroup', 'bfCheckbox'], true)) {
-            throw new ToolException('Only text, textarea, number, select, radio and checkbox fields can use the required setting.');
-        }
-        $requiredCheck = RequiredAnswerValidator::requiredCheck($this->stringValue($current['bfType'] ?? ''));
-        if (($current['bfType'] ?? '') === 'bfNumberInput' && WidgetOptions::widget($current) !== '') {
-            throw new ToolException('The required setting of a number field that uses a widget is set in the QuickMode editor.');
-        }
-
-        $validationFunction = $this->stringValue($current['validationFunctionName'] ?? '');
-        $isRequired = $validationFunction === $requiredCheck
-            && $this->intValue($current['validationCondition'] ?? 0) === 1
-            && $this->stringValue($current['validationCode'] ?? '') === '';
-        $hasValidation = $this->intValue($current['validationId'] ?? 0) !== 0
-            || $this->stringValue($current['validationCode'] ?? '') !== ''
-            || $validationFunction !== ''
-            || $this->intValue($current['validationCondition'] ?? 0) !== 0;
-
-        if (array_key_exists('required', $change) && !is_bool($change['required'])) {
-            throw new ToolException('A required setting must be boolean.');
-        }
-        $required = $change['required'] ?? $isRequired;
-        if (array_key_exists('required_message', $change) && !is_string($change['required_message'])) {
-            throw new ToolException('A required message must be plain text.');
-        }
-        $message = array_key_exists('required_message', $change)
-            ? trim($change['required_message'])
-            : ($isRequired ? $this->stringValue($current['validationMessage'] ?? '') : '');
-        if (mb_strlen($message) > 255) {
-            throw new ToolException('A required message must be plain text of at most 255 characters.');
-        }
-        $this->assertPlainText($message);
-
-        if (array_key_exists('required_message', $change) && !$required) {
-            throw new ToolException('A required message can only be set when the field is required.');
-        }
-        if ($required && $hasValidation && !$isRequired) {
-            throw new ToolException('A field with another validation cannot be made required through MCP.');
-        }
-        if ($required) {
-            $this->requiredValidationScriptId($requiredCheck);
-        }
-
-        return ['required' => $required, 'message' => $message, 'requested' => ($change['required'] ?? null) === true];
-    }
-
     /** @param array<string, mixed> $properties
-     *  @param array{required: bool, message: string, requested: bool} $configuration
+     *  @param array{required: bool, message: string, requested: bool, library?: bool} $configuration
      */
     private function applyRequiredConfiguration(array &$properties, array $configuration): void
     {
+        $properties['required'] = $configuration['required'];
         if (in_array($properties['bfType'] ?? '', RequiredAnswerValidator::TYPES, true)) {
             if ($configuration['requested']) {
                 $properties[RequiredAnswerValidator::MARKER] = true;
             } elseif (!$configuration['required']) {
                 unset($properties[RequiredAnswerValidator::MARKER]);
             }
+        }
+
+        if ($configuration['library'] ?? false) {
+            // The library validation stays: the flag alone keeps the asterisk.
             $properties['required'] = $configuration['required'];
+
+            return;
         }
 
         $requiredCheck = RequiredAnswerValidator::requiredCheck($this->stringValue($properties['bfType'] ?? ''));
