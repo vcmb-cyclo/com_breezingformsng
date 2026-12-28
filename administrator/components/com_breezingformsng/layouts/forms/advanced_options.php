@@ -139,7 +139,7 @@ $countBadge = static fn (int $count): string => $count > 0
     : '';
 $labelTip = static fn (string $key): string => ' title="' . htmlspecialchars(Text::_($key), ENT_QUOTES, 'UTF-8') . '"';
 
-$mailEditor = Editor::getInstance(Factory::getApplication()->get('editor'));
+$mailEditor = Editor::getInstance((string) Factory::getApplication()->get('editor'));
 // Joomla enables TinyMCE's sticky toolbar against the document scroll.
 // QuickMode's full-page button scrolls <main> instead, so keep these
 // email toolbars in the editor rather than docking them outside it.

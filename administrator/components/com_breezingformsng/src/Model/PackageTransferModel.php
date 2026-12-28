@@ -2474,7 +2474,7 @@ final class PackageTransferModel extends BaseDatabaseModel
     }
 
     /**
-     * @return array<int, string> Name of each element of the form, by id.
+     * @return array<int|string, string> Name of each element of the form, by id.
      */
     private function elementNames(int $formId): array
     {
@@ -2490,7 +2490,7 @@ final class PackageTransferModel extends BaseDatabaseModel
      * The import recreates the elements of a form it replaces: the Integrator
      * rules the form keeps follow each element to the new one of the same name.
      *
-     * @param array<int, string> $replaced Name of each element before the import, by id.
+     * @param array<int|string, string> $replaced Name of each element before the import, by id.
      */
     private function relinkIntegratorRules(int $formId, array $replaced): void
     {

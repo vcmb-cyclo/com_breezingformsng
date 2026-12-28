@@ -241,7 +241,15 @@ final class Breezingformsng extends PrivacyPlugin implements SubscriberInterface
             ->whereIn($db->quoteName('value.record'), $recordIds)
             ->whereIn($db->quoteName('value.type'), $types, ParameterType::STRING)
             ->where($db->quoteName('value.value') . ' <> ' . $db->quote(''));
-        $references = $db->setQuery($query)->loadAssocList();
+        $references = [];
+        foreach ($db->setQuery($query)->loadAssocList() as $row) {
+            $references[] = [
+                'record' => is_int($row['record']) ? $row['record'] : (string) $row['record'],
+                'type' => (string) $row['type'],
+                'value' => $row['value'] === null ? null : (string) $row['value'],
+                'data1' => $row['data1'] === null ? null : (string) $row['data1'],
+            ];
+        }
 
         if ($references === []) {
             return;
@@ -301,7 +309,12 @@ final class Breezingformsng extends PrivacyPlugin implements SubscriberInterface
             ->whereIn($db->quoteName('type'), $types, ParameterType::STRING)
             ->where($db->quoteName('value') . ' <> ' . $db->quote(''));
 
-        yield from $db->setQuery($query)->loadAssocList();
+        foreach ($db->setQuery($query)->loadAssocList() as $row) {
+            yield [
+                'type' => (string) $row['type'],
+                'value' => $row['value'] === null ? null : (string) $row['value'],
+            ];
+        }
     }
 
     /**
@@ -343,7 +356,7 @@ final class Breezingformsng extends PrivacyPlugin implements SubscriberInterface
         $links = [];
 
         foreach ($db->setQuery($query)->loadAssocList() as $article) {
-            if ((int) $deletesArticles[$article['form_id']] === 1) {
+            if ((int) $deletesArticles[(int) $article['form_id']] === 1) {
                 $deleted[] = (int) $article['article_id'];
                 $links[] = (int) $article['id'];
 

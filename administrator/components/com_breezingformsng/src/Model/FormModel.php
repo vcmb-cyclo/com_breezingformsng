@@ -166,11 +166,14 @@ class FormModel extends AdminModel implements VersionableModelInterface
     /**
      * Forms are ordered among the forms of their package.
      */
+    /**
+     * @param object $table Table or row of the form being reordered.
+     */
     protected function getReorderConditions($table)
     {
         $db = $this->getDatabase();
 
-        return [$db->quoteName('package') . ' = ' . $db->quote((string) $table->package)];
+        return [$db->quoteName('package') . ' = ' . $db->quote((string) ($table->package ?? ''))];
     }
 
     /**
@@ -370,7 +373,7 @@ class FormModel extends AdminModel implements VersionableModelInterface
                     ->insert($db->quoteName('#__facileforms_forms'))
                     ->columns($db->quoteName(array_keys($data)))
                     ->values(implode(',', array_map(
-                        static fn($value) => $value === null ? 'NULL' : $db->quote($value),
+                        static fn($value) => $value === null ? 'NULL' : $db->quote((string) $value),
                         array_values($data)
                     )))
             )->execute();
@@ -392,7 +395,7 @@ class FormModel extends AdminModel implements VersionableModelInterface
                         ->columns($db->quoteName(array_map('strval', array_keys($element))))
                         // As for the form above: a NULL stays NULL, which an integer column accepts.
                         ->values(implode(',', array_map(
-                            static fn($value) => $value === null ? 'NULL' : $db->quote($value),
+                            static fn($value) => $value === null ? 'NULL' : $db->quote((string) $value),
                             array_values($element)
                         )))
                 )->execute();

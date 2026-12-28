@@ -173,7 +173,17 @@ class RecordstransferModel extends BaseDatabaseModel
             ->group($db->quoteName('element'))
             ->order($db->quoteName('element'));
 
-        return array_values($db->setQuery($query)->loadAssocList() ?: []);
+        $elements = [];
+        foreach ($db->setQuery($query)->loadAssocList() as $row) {
+            $elements[] = [
+                'id' => (int) $row['id'],
+                'name' => (string) $row['name'],
+                'title' => (string) $row['title'],
+                'type' => (string) $row['type'],
+            ];
+        }
+
+        return $elements;
     }
 
     public function getConnection(): DatabaseInterface

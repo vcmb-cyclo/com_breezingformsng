@@ -30,7 +30,7 @@ interface DatabaseInterface
     /**
      * @param string|null $key
      * @param string|null $column
-     * @return ($column is null ? array<int|string, array<string, string|int|float|null>> : array<int|string, string|int|float|null>)
+     * @return ($key is null ? ($column is null ? list<array<string, string|int|float|null>> : list<string|int|float|null>) : ($column is null ? array<int|string, array<string, string|int|float|null>> : array<int|string, string|int|float|null>))
      */
     public function loadAssocList($key = null, $column = null);
 
@@ -45,7 +45,7 @@ interface DatabaseInterface
      * @template T of object
      * @param string $key
      * @param class-string<T> $class
-     * @return array<int|string, T>
+     * @return ($key is '' ? list<T> : array<int|string, T>)
      */
     public function loadObjectList($key = '', $class = \stdClass::class);
 
@@ -103,7 +103,7 @@ abstract class DatabaseDriver
     /**
      * @param string|null $key
      * @param string|null $column
-     * @return ($column is null ? array<int|string, array<string, string|int|float|null>> : array<int|string, string|int|float|null>)
+     * @return ($key is null ? ($column is null ? list<array<string, string|int|float|null>> : list<string|int|float|null>) : ($column is null ? array<int|string, array<string, string|int|float|null>> : array<int|string, string|int|float|null>))
      */
     public function loadAssocList($key = null, $column = null)
     {
@@ -122,7 +122,7 @@ abstract class DatabaseDriver
      * @template T of object
      * @param string $key
      * @param class-string<T> $class
-     * @return array<int|string, T>
+     * @return ($key is '' ? list<T> : array<int|string, T>)
      */
     public function loadObjectList($key = '', $class = \stdClass::class)
     {

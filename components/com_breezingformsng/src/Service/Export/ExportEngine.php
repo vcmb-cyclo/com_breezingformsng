@@ -154,7 +154,7 @@ final class ExportEngine
                     ->where($db->quoteName('published') . ' = 1')
                     ->bind(':cbFormIdInput', $cbFormIdInput, ParameterType::INTEGER);
                 $db->setQuery($cbFormQuery);
-                $_settings = $db->loadObject();
+                $_settings = $db->loadObject() ?? new \stdClass();
 
                 $_record = $cbForm->getRecord(
                     $this->processor->app->getInput()->getInt('record_id', 0),
@@ -374,7 +374,7 @@ final class ExportEngine
                         $langType = 'com_breezingformsng';
                         $langPublished = $cbData?->auto_publish && !$is_future ? 1 : 0;
                         $langReferenceId = $cbForm->getReferenceId();
-                        $langSefTrimmed = trim($sef);
+                        $langSefTrimmed = trim((string) $sef);
                         $insertRecordQuery = $db->createQuery()
                             ->insert($db->quoteName('#__contentbuilderng_records'))
                             ->columns($db->quoteName([
@@ -401,7 +401,7 @@ final class ExportEngine
                     } else {
                         $langType = 'com_breezingformsng';
                         $langReferenceId = $cbForm->getReferenceId();
-                        $langSefTrimmed = trim($sef);
+                        $langSefTrimmed = trim((string) $sef);
                         $updateRecordQuery = $db->createQuery()
                             ->update($db->quoteName('#__contentbuilderng_records'))
                             ->set($db->quoteName('last_update') . ' = :lastUpdate2')

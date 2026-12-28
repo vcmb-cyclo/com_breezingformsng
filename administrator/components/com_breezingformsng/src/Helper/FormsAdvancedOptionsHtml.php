@@ -257,7 +257,7 @@ final class FormsAdvancedOptionsHtml
             ->order($db->quoteName('ordering'))
             ->bind(':formId', $formId, ParameterType::INTEGER);
 
-        return $db->setQuery($query)->loadColumn();
+        return array_map('strval', $db->setQuery($query)->loadColumn());
     }
 
     /**

@@ -285,7 +285,7 @@ class FormOptionsModel extends BaseDatabaseModel
                 $db->createQuery()
                     ->update($db->quoteName('#__facileforms_forms'))
                     ->set($db->quoteName('ordering') . ' = ' . ($pos + 1))
-                    ->where($db->quoteName('id') . ' = ' . $db->quote($rowId))
+                    ->where($db->quoteName('id') . ' = ' . $db->quote((string) $rowId))
             )->execute();
         }
     }

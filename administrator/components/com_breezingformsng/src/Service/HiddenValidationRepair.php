@@ -35,10 +35,10 @@ final class HiddenValidationRepair
             $names = [];
             foreach ($elements as $element) {
                 if (HiddenInputValidation::element($element) != $element) {
-                    $names[] = $element['name'];
+                    $names[] = Cast::string($element['name']);
                 }
             }
-            $tree = json_decode(base64_decode($form['template_code'] ?? ''), true);
+            $tree = json_decode(base64_decode(Cast::string($form['template_code'] ?? '')), true);
             if (is_array($tree)) {
                 $collect = static function (array $node) use (&$collect, &$names): void {
                     if (
@@ -55,7 +55,7 @@ final class HiddenValidationRepair
                 };
                 $collect($tree);
             }
-            foreach (json_decode($form['template_areas'] ?? '', true) ?? [] as $area) {
+            foreach (json_decode(Cast::string($form['template_areas'] ?? ''), true) ?? [] as $area) {
                 foreach ($area['elements'] ?? [] as $element) {
                     if (is_array($element) && HiddenInputValidation::element($element) != $element) {
                         $names[] = Cast::string($element['name'] ?? '');
@@ -65,8 +65,8 @@ final class HiddenValidationRepair
             $names = array_values(array_unique(array_filter($names)));
             if (
                 $names !== []
-                || HiddenInputValidation::storedTemplate($form['template_code']) !== $form['template_code']
-                || HiddenInputValidation::areas($form['template_areas']) !== $form['template_areas']
+                || HiddenInputValidation::storedTemplate(isset($form['template_code']) ? (string) $form['template_code'] : null) !== $form['template_code']
+                || HiddenInputValidation::areas(isset($form['template_areas']) ? (string) $form['template_areas'] : null) !== $form['template_areas']
             ) {
                 $result[] = ['form' => $form, 'elements' => $elements, 'names' => $names];
             }
@@ -141,7 +141,7 @@ final class HiddenValidationRepair
                 $cleaned = $original;
                 $cleaned['template_code'] = HiddenInputValidation::storedTemplate($original['template_code']);
                 $cleaned['template_areas'] = HiddenInputValidation::areas($original['template_areas']);
-                if ($current != $cleaned || (int) $current['checked_out'] !== 0) {
+                if ($current != $cleaned || (int) ($current['checked_out'] ?? 0) !== 0) {
                     throw new \RuntimeException(Text::_('COM_BREEZINGFORMSNG_HIDDEN_VALIDATION_RESTORE_CHANGED'));
                 }
                 $elements = $this->db->setQuery(
