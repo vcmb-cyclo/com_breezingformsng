@@ -176,6 +176,8 @@ final class FormVersioning
             throw new \RuntimeException(Text::_('COM_BREEZINGFORMSNG_FORM_VERSION_NOT_FOUND'));
         }
 
+        /** @var array<string, mixed> $columns */
+        /** @var array<string, mixed> $structure */
         return [
             'versionId' => $versionId,
             'formId' => $formId,
@@ -272,6 +274,7 @@ final class FormVersioning
         if (\is_array($node['children'] ?? null)) {
             foreach ($node['children'] as $key => $child) {
                 if (\is_array($child)) {
+                    /** @var array<string, mixed> $child */
                     $node['children'][$key] = self::resetMissingElementIds($child, $existingIds);
                 }
             }

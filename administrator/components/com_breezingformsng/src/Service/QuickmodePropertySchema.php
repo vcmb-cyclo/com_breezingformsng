@@ -27,7 +27,9 @@ final class QuickmodePropertySchema
             throw new \UnexpectedValueException('QuickMode tree node has an invalid shape.');
         }
 
-        self::assertProperties($node['properties']);
+        /** @var array<string, mixed> $properties */
+        $properties = $node['properties'];
+        self::assertProperties($properties);
 
         if (!array_key_exists('children', $node)) {
             return;

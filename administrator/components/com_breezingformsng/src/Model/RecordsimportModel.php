@@ -26,8 +26,8 @@ use Vcmb\Component\BreezingformsNG\Administrator\Helper\Cast;
 class RecordsimportModel extends FormModel
 {
     /**
-     * @param  array<string, mixed>  $data
-     * @param  bool                  $loadData
+     * @param  array<int|string, mixed>  $data
+     * @param  bool                      $loadData
      */
     public function getForm($data = [], $loadData = true)
     {
@@ -60,6 +60,7 @@ class RecordsimportModel extends FormModel
 
         $this->preprocessData('com_breezingformsng.recordsimport', $data);
 
+        /** @var array<string, mixed> $data */
         return $data;
     }
 }

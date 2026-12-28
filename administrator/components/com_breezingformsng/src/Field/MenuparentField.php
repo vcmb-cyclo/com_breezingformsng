@@ -50,6 +50,7 @@ final class MenuparentField extends ListField
             $options[] = HTMLHelper::_('select.option', (int) $parent->id, (string) $parent->title);
         }
 
+        /** @var array<object> $options */
         return $options;
     }
 }

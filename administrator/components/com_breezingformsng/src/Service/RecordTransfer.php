@@ -252,7 +252,7 @@ final class RecordTransfer
         }
 
         $sourceExists = $this->formExists($sourceFormId);
-        $targetElements = $this->model->getEditableElements($targetFormId);
+        $targetElements = $this->model->getEditableElements(Cast::int($targetFormId));
         $created = [];
 
         // The claims of past transfers are only kept as long as a session can replay one.

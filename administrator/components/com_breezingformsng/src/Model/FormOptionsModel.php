@@ -165,7 +165,7 @@ class FormOptionsModel extends BaseDatabaseModel
             (new FormAccessSettings($db))->validateLevel(Cast::int($data['access']));
         }
         if (isset($data['rules'])) {
-            $data['acl_rules'] = FormAccessSettings::encodeRules($data['rules']);
+            $data['acl_rules'] = FormAccessSettings::encodeRules((array) $data['rules']);
         }
 
         $cols = [

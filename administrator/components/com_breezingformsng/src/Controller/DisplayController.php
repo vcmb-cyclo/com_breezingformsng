@@ -47,7 +47,7 @@ class DisplayController extends BaseController
 
         // The item counts of the category manager link to the component with no view. The Joomla
         // sidebar highlights an entry from the URL, so go to the forms URL to keep Components > BFNG open.
-        if ($task === '' && $act === '' && $view === '' && isset($input->get('filter', [], 'array')['category_id'])) {
+        if ($task === '' && $act === '' && $view === '' && isset(((array) $input->get('filter', [], 'array'))['category_id'])) {
             $query = Uri::getInstance()->getQuery(true);
             $query = \is_array($query) ? $query : [];
             unset($query['option'], $query['view']);

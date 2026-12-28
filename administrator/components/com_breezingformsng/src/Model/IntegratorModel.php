@@ -294,7 +294,7 @@ class IntegratorModel extends BaseDatabaseModel
      */
     public function deleteRules(array $ids): array
     {
-        $ids = array_values(array_unique(array_filter(array_map('intval', $ids))));
+        $ids = array_values(array_unique(array_filter(array_map(Cast::int(...), $ids))));
         if (empty($ids)) {
             return ['deleted' => [], 'refused' => []];
         }
@@ -366,7 +366,7 @@ class IntegratorModel extends BaseDatabaseModel
      */
     public function trashRules(array $ids): int
     {
-        $ids = array_values(array_unique(array_filter(array_map('intval', $ids))));
+        $ids = array_values(array_unique(array_filter(array_map(Cast::int(...), $ids))));
         $count = 0;
 
         foreach ($ids as $id) {

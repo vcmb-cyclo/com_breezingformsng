@@ -39,5 +39,6 @@ if (!isset(
 <?php echo $PROCESS_OPSYS ?>: <?php echo $OPSYS ?><?php echo $NL ?>
 
 <?php foreach ($MAILDATA as $DATA): ?>
-<?php echo Cast::string($DATA[_FF_DATA_TITLE])?>: <?php echo Cast::string($DATA[_FF_DATA_VALUE])?><?php echo Cast::string($NL) ?>
+<?php echo Cast::string($DATA[_FF_DATA_TITLE]) . ': '
+    . Cast::string($DATA[_FF_DATA_VALUE]) . Cast::string($NL) ?>
 <?php endforeach; ?>

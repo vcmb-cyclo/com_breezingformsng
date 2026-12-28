@@ -175,6 +175,7 @@ final class QuickmodeHtml
         array $advancedOptions = []
     ) {
         $optionsForm = $advancedOptions['form'] ?? null;
+        $optionsForm = $optionsForm instanceof \stdClass ? $optionsForm : null;
         $optionsEditor = $advancedOptions['editor'] ?? null;
         $optionsTabEntryCounts = $advancedOptions['tabEntryCounts'] ?? [];
         $optionsInitScripts = $advancedOptions['initScripts'] ?? [];

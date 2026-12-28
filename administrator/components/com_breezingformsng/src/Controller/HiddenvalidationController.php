@@ -36,7 +36,7 @@ final class HiddenvalidationController extends BaseController
         if ($expected === '' || !hash_equals(Cast::string($expected), hash('sha256', serialize($repair->preview())))) {
             throw new \RuntimeException(Text::_('JLIB_APPLICATION_ERROR_RECORD_LOAD'), 409);
         }
-        $backup = $repair->clean((string) $this->app->get('log_path'), $expected);
+        $backup = $repair->clean((string) $this->app->get('log_path'), Cast::string($expected));
         $session->set('bfng.hidden.validation.backup', $backup);
         $this->app->enqueueMessage(Text::_('COM_BREEZINGFORMSNG_HIDDEN_VALIDATION_DONE'));
         if ($backup !== '') {

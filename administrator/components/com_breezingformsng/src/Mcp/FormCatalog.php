@@ -253,7 +253,7 @@ final class FormCatalog
             $sections = [];
             $nodes = [];
             foreach ($page['children'] as $node) {
-                if (is_array($node) && ($node['properties']['type'] ?? '') === 'section') {
+                if (is_array($node) && is_array($node['properties'] ?? null) && ($node['properties']['type'] ?? '') === 'section') {
                     $sectionProperties = is_array($node['properties']) ? $node['properties'] : [];
                     $title = self::text(is_string($sectionProperties['title'] ?? null) ? $sectionProperties['title'] : '');
                     $sections[] = [

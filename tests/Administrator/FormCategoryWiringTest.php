@@ -137,7 +137,7 @@ final class FormCategoryWiringTest extends TestCase
     {
         $controller = (string) file_get_contents(self::COMPONENT . '/src/Controller/DisplayController.php');
 
-        self::assertStringContainsString("isset(\$input->get('filter', [], 'array')['category_id'])", $controller);
+        self::assertStringContainsString("isset(((array) \$input->get('filter', [], 'array'))['category_id'])", $controller);
     }
 
     public function testTheExportOffersAShortcutToTickAWholeCategory(): void

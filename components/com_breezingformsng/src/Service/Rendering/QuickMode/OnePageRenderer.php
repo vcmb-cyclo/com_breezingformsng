@@ -1003,7 +1003,7 @@ var toggleFieldsArray = ' . $this->toggleFields . ';
                         echo '<div style="height: 10px;"></div>';
                         echo '<div class="' . $this->bsClass('input-append') . '">';
                         echo $this->quickModeCaptchaMarkupBuilder()->buildResponseInput(
-                            isset($mdata['width']) && intval(Cast::int($mdata['width'])) > 0 ? ' style="width:' . (intval(Cast::int($mdata['width'])) - 45) . 'px !important;min-width:' . (intval(Cast::int($mdata['width'])) - 45) . 'px !important;max-width:' . (intval($mdata['width']) - 45) . 'px !important;"' : '',
+                            isset($mdata['width']) && intval(Cast::int($mdata['width'])) > 0 ? ' style="width:' . (intval(Cast::int($mdata['width'])) - 45) . 'px !important;min-width:' . (intval(Cast::int($mdata['width'])) - 45) . 'px !important;max-width:' . (intval(Cast::int($mdata['width'])) - 45) . 'px !important;"' : '',
                             $this->bsClass('form-control') . ' ' . $this->bsClass('custom-form-control') . ' ff_elem bfCaptchaField',
                             '',
                             true

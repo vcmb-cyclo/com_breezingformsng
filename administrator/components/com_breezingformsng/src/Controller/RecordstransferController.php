@@ -401,12 +401,12 @@ class RecordstransferController extends BaseController
         }
 
         return [
-            'all' => array_map('intval', (array) $transfer['all']),
-            'ids' => array_map('intval', (array) $transfer['ids']),
+            'all' => array_map(Cast::int(...), (array) $transfer['all']),
+            'ids' => array_map(Cast::int(...), (array) $transfer['ids']),
             'source' => Cast::int($transfer['source']),
             'target' => Cast::int($transfer['target'] ?? 0),
-            'map' => array_map('intval', (array) ($transfer['map'] ?? [])),
-            'defaults' => array_map('strval', (array) ($transfer['defaults'] ?? [])),
+            'map' => array_map(Cast::int(...), (array) ($transfer['map'] ?? [])),
+            'defaults' => array_map(Cast::string(...), (array) ($transfer['defaults'] ?? [])),
             'trash' => (bool) ($transfer['trash'] ?? false),
             'report' => null,
             'operation' => $transfer['operation'],

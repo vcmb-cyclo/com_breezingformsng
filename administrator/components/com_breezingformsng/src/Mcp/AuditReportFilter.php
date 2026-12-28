@@ -66,7 +66,7 @@ final class AuditReportFilter
     }
 
     /**
-     * @param array<array-key, mixed>|string|int|float|bool|null $item
+     * @param mixed $item
      */
     private static function clean(string $list, mixed $item, string $root): mixed
     {

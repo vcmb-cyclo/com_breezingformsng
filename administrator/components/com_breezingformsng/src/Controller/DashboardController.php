@@ -419,7 +419,7 @@ class DashboardController extends BaseController
             $single = $this->input->post->getInt('legacy_extension', 0);
             $selectedIds = $single > 0
                 ? [$single]
-                : array_map('intval', (array) $this->input->post->get('legacy_extensions', [], 'array'));
+                : array_map(Cast::int(...), (array) $this->input->post->get('legacy_extensions', [], 'array'));
 
             if (array_filter($selectedIds) === []) {
                 throw new \RuntimeException(Text::_('COM_BREEZINGFORMSNG_ABOUT_AUDIT_EXTENSION_LEGACY_NO_SELECTION'));
@@ -526,7 +526,7 @@ class DashboardController extends BaseController
         $single = $this->input->getInt('menu_item_id', 0);
         $menuIds = $single > 0
             ? [$single]
-            : array_values(array_unique(array_filter(array_map('intval', (array) $this->input->post->get('menu_items', [], 'array')))));
+            : array_values(array_unique(array_filter(array_map(Cast::int(...), (array) $this->input->post->get('menu_items', [], 'array')))));
 
         try {
             $application = $this->getAuthorizedApplication();
@@ -878,7 +878,7 @@ class DashboardController extends BaseController
         // The values checked in the preview; absent (no preview, e.g. no script): all of them.
         $rawSelection = $this->input->post->get('orphan_values', null, 'array');
         $selection = is_array($rawSelection)
-            ? array_values(array_filter(array_map('intval', $rawSelection), static fn (int $id): bool => $id > 0))
+            ? array_values(array_filter(array_map(Cast::int(...), $rawSelection), static fn (int $id): bool => $id > 0))
             : null;
 
         // Filled by the repair, read by the message: a shared object, not references.

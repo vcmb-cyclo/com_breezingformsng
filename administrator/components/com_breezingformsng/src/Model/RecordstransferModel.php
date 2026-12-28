@@ -35,7 +35,10 @@ class RecordstransferModel extends BaseDatabaseModel
      */
     public function getTransfer(): array
     {
-        return (array) $this->getApplication()->getUserState(self::STATE_KEY, []);
+        /** @var array<string, mixed> $transfer */
+        $transfer = (array) $this->getApplication()->getUserState(self::STATE_KEY, []);
+
+        return $transfer;
     }
 
     /**

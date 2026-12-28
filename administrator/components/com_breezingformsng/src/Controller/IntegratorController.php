@@ -192,7 +192,7 @@ class IntegratorController extends BaseController
     private function changeState(int $state): void
     {
         $input = $this->app->getInput();
-        $ids   = array_map('intval', (array) $input->get('cid', [], 'ARRAY'));
+        $ids   = array_map(Cast::int(...), (array) $input->get('cid', [], 'ARRAY'));
         $ids[] = $input->getInt('publish_id', 0);
         $ids   = array_unique(array_filter($ids));
         $model = $this->getIntegratorModel();

@@ -22,6 +22,7 @@ use Joomla\CMS\Log\Log;
 use Joomla\Database\DatabaseInterface;
 use Joomla\Database\ParameterType;
 use Vcmb\Component\BreezingformsNG\Site\Service\Integration\ContentBuilderInstallation;
+use Vcmb\Component\BreezingformsNG\Administrator\Helper\Cast;
 
 /**
  * Brings the ContentBuilder NG views built on a BreezingForms NG form in line
@@ -87,7 +88,7 @@ final class ContentBuilderFormSync
             return;
         }
 
-        $form = FormSourceFactory::getForm('com_breezingformsng', $formId);
+        $form = FormSourceFactory::getForm('com_breezingformsng', Cast::int($formId));
         $formSupport = $component->getContainer()->get(FormSupportService::class);
 
         if (!\is_object($form) || !$formSupport instanceof FormSupportService) {

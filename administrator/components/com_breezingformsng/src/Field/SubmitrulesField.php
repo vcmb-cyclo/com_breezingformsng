@@ -40,7 +40,7 @@ final class SubmitrulesField extends RulesField
             if ((int) $category->asset_id > 0) {
                 $rules = Access::getAssetRules((int) $category->asset_id, true);
                 $inherited[$category->id] = array_intersect_key(
-                    json_decode((string) $rules, true, 512, JSON_THROW_ON_ERROR),
+                    (array) json_decode((string) $rules, true, 512, JSON_THROW_ON_ERROR),
                     array_flip(\Vcmb\Component\BreezingformsNG\Site\Service\Security\FormAccess::ACTIONS)
                 );
             }

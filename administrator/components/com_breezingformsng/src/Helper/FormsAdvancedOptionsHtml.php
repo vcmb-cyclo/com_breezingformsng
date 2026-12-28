@@ -403,7 +403,7 @@ final class FormsAdvancedOptionsHtml
         $vars['canConfigureAccess'] = $application->getIdentity()?->authorise('core.admin', 'com_breezingformsng') === true;
         if ($vars['canConfigureAccess']) {
             $vars['accessForm'] = (new FormAccessSettings(Factory::getContainer()->get(DatabaseInterface::class)))
-                ->form($vars['f'], Factory::getContainer()->get(FormFactoryInterface::class));
+                ->form(is_object($vars['f']) ? $vars['f'] : new \stdClass(), Factory::getContainer()->get(FormFactoryInterface::class));
         }
         extract($vars, EXTR_SKIP);
 

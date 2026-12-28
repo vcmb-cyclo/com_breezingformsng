@@ -886,7 +886,7 @@ final class ExportEngine
             return [];
         }
 
-        return array_map('strval', is_array($values) ? array_values($values) : [$values]);
+        return array_map(Cast::string(...), is_array($values) ? array_values($values) : [$values]);
     }
 
     public function endsWith(string $haystack, string $needle): bool

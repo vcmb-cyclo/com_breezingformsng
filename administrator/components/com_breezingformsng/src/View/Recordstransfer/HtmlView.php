@@ -101,9 +101,9 @@ class HtmlView extends BaseHtmlView
 
         $this->sourceId = Cast::int($transfer['source']);
         $this->targetId = Cast::int($transfer['target'] ?? 0);
-        $this->keptIds = array_map('intval', (array) $transfer['ids']);
-        $this->map = array_map('intval', (array) ($transfer['map'] ?? []));
-        $this->defaults = array_map('strval', (array) ($transfer['defaults'] ?? []));
+        $this->keptIds = array_map(Cast::int(...), (array) $transfer['ids']);
+        $this->map = array_map(Cast::int(...), (array) ($transfer['map'] ?? []));
+        $this->defaults = array_map(Cast::string(...), (array) ($transfer['defaults'] ?? []));
         $this->trash = (bool) ($transfer['trash'] ?? false);
         $this->canTrash = $user->authorise('core.edit.state', 'com_breezingformsng');
         $this->report = (array) ($transfer['report'] ?? []);

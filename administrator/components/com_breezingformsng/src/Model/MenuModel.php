@@ -59,6 +59,7 @@ class MenuModel extends AdminModel
 
         $this->preprocessData('com_breezingformsng.menu', $data);
 
+        /** @var array<string, mixed>|object|false $data */
         return $data;
     }
 

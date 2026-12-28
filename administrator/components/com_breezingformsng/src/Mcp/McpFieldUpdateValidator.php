@@ -272,12 +272,13 @@ final class McpFieldUpdateValidator
                 throw new ToolException('A field with scripts, validation, password or mailback settings cannot change type through MCP.');
             }
             if (($current[$key]['bfType'] ?? '') === 'bfRadioGroup') {
-                $isRequired = $change['requiredConfig']['required']
+                $requiredConfig = $change['requiredConfig'] ?? null;
+                $isRequired = (is_array($requiredConfig) ? ($requiredConfig['required'] ?? null) : null)
                     ?? ($current[$key][RequiredAnswerValidator::MARKER] ?? false) === true;
                 if ($isRequired && (isset($change['options']) || isset($change['requiredConfig']))) {
                     $this->input->assertRequirableRadio(
                         isset($change['options'])
-                            ? count($change['options'])
+                            ? count((array) $change['options'])
                             : $this->storedChoiceCount($current[$key])
                     );
                 }

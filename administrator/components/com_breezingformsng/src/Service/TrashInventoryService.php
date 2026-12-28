@@ -152,7 +152,7 @@ final class TrashInventoryService
             ], $this->db->setQuery($query)->loadAssocList() ?: []));
 
             if ($items !== []) {
-                $lists[] = ['extension' => $extension, 'label' => $label, 'items' => $items];
+                $lists[] = ['extension' => (string) $extension, 'label' => $label, 'items' => $items];
             }
         }
 

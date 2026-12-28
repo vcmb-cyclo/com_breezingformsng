@@ -500,7 +500,7 @@ final class PackagesController extends BaseController
         foreach (PackageTransferModel::SELECTABLE_PARTS as $part) {
             $positions = is_array($submitted[$part] ?? null) ? $submitted[$part] : [];
             $selection[$part] = array_values(array_unique(array_filter(
-                array_map('intval', $positions),
+                array_map(Cast::int(...), $positions),
                 static fn (int $position): bool => $position >= 0
             )));
         }

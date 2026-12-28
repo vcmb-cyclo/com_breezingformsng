@@ -96,7 +96,7 @@ final class FormChecker
         $scripts = $db->setQuery($query)->loadAssocList('id') ?: [];
 
         return self::analyse(
-            ['id' => $formId, 'name' => Cast::string($form['name']), 'title' => Cast::string($form['title']), 'pages' => Cast::int($form['pages'])],
+            ['id' => Cast::int($formId), 'name' => Cast::string($form['name']), 'title' => Cast::string($form['title']), 'pages' => Cast::int($form['pages'])],
             $elements,
             $scripts
         );

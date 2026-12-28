@@ -15,6 +15,7 @@ use Joomla\CMS\Language\Text;
 use Joomla\CMS\MVC\Model\BaseDatabaseModel;
 use Joomla\Database\DatabaseInterface;
 use Joomla\Database\ParameterType;
+use Vcmb\Component\BreezingformsNG\Administrator\Service\LegacyXmlReader;
 use Vcmb\Component\BreezingformsNG\Administrator\Service\SqlDate;
 use Vcmb\Component\BreezingformsNG\Administrator\Helper\Cast;
 
@@ -81,16 +82,15 @@ class ImportModel extends BaseDatabaseModel
             throw new \RuntimeException(Text::sprintf('COM_BREEZINGFORMSNG_IMPORT_FILE_NOT_FOUND', $filename));
         }
 
-        $useInternalErrors = libxml_use_internal_errors(true);
-        $xml = simplexml_load_file($filename, \SimpleXMLElement::class, LIBXML_NONET | LIBXML_NOCDATA);
-        $xmlErrors = libxml_get_errors();
-        libxml_clear_errors();
-        libxml_use_internal_errors($useInternalErrors);
+        $contents = file_get_contents($filename);
+        if ($contents === false) {
+            throw new \RuntimeException(Text::sprintf('COM_BREEZINGFORMSNG_IMPORT_FILE_NOT_FOUND', $filename));
+        }
 
-        if ($xml === false) {
-            $detail = $xmlErrors !== [] ? trim($xmlErrors[0]->message) . ' (line ' . $xmlErrors[0]->line . ')' : '';
-
-            throw new \RuntimeException(Text::sprintf('COM_BREEZINGFORMSNG_IMPORT_INVALID_XML', $detail));
+        try {
+            $xml = LegacyXmlReader::parse($contents);
+        } catch (\UnexpectedValueException $e) {
+            throw new \RuntimeException(Text::sprintf('COM_BREEZINGFORMSNG_IMPORT_INVALID_XML', $e->getMessage()));
         }
 
         if ($xml->getName() !== 'FacileFormsPackage') {
@@ -311,11 +311,7 @@ class ImportModel extends BaseDatabaseModel
      */
     private function textValue(?\SimpleXMLElement $node, string $default = ''): string
     {
-        if ($node === null || !isset($node[0])) {
-            return $default;
-        }
-
-        return stripcslashes(trim((string) $node));
+        return LegacyXmlReader::text($node, $default);
     }
 
     private function intValue(?\SimpleXMLElement $node, int $default = 0): int

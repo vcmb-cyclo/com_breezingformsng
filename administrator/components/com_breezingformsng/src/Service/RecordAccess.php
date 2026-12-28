@@ -12,6 +12,7 @@ use Joomla\CMS\User\User;
 use Joomla\Database\DatabaseInterface;
 use Joomla\Database\QueryInterface;
 use Vcmb\Component\BreezingformsNG\Site\Service\Security\FormAccess;
+use Vcmb\Component\BreezingformsNG\Administrator\Helper\Cast;
 
 final class RecordAccess
 {
@@ -63,7 +64,7 @@ final class RecordAccess
         if ($this->user->authorise('core.admin') || !$ids) {
             return;
         }
-        $ids = array_unique(array_map('intval', $ids));
+        $ids = array_unique(array_map(Cast::int(...), $ids));
         $query = $this->db->createQuery()->select('COUNT(*)')
             ->from($this->db->quoteName('#__facileforms_records'))
             ->where('id IN (' . implode(',', $ids) . ')');

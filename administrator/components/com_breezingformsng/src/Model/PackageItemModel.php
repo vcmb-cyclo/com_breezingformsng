@@ -273,6 +273,7 @@ abstract class PackageItemModel extends AdminModel implements VersionableModelIn
 
         $this->preprocessData('com_breezingformsng.' . $this->getName(), $data);
 
+        /** @var array<string, mixed>|object|false $data */
         return $data;
     }
 

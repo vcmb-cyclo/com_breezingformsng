@@ -597,7 +597,7 @@ final class McpFormInputNormalizer
         if ($id <= 0) {
             throw new ToolException('The standard ' . Cast::string($scriptName) . ' validation is unavailable or unpublished.');
         }
-        $this->requiredValidationIds[$scriptName] = $id;
+        $this->requiredValidationIds[Cast::string($scriptName)] = $id;
 
         return $id;
     }
