@@ -50,6 +50,27 @@ final class CastTest extends TestCase
     }
 
     /**
+     * @return array<string, array{mixed, float}>
+     */
+    public static function floats(): array
+    {
+        return [
+            'float' => [1.5, 1.5],
+            'int' => [3, 3.0],
+            'numeric string' => ['2.25', 2.25],
+            'text' => ['abc', 0.0],
+            'null' => [null, 0.0],
+            'array' => [[1], 0.0],
+        ];
+    }
+
+    #[DataProvider('floats')]
+    public function testFloatReadsLikeACastAndNeverWarns(mixed $value, float $expected): void
+    {
+        self::assertSame($expected, Cast::float($value));
+    }
+
+    /**
      * @return array<string, array{mixed, int}>
      */
     public static function ints(): array

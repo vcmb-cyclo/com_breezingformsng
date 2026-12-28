@@ -16,6 +16,7 @@ declare(strict_types=1);
 defined('_JEXEC') or die('Direct Access to this location is not allowed.');
 
 use Vcmb\Component\BreezingformsNG\Administrator\Service\PdfDocument;
+use Vcmb\Component\BreezingformsNG\Administrator\Helper\Cast;
 
 /**
  * Not a Joomla-version compatibility shim: kept as the BreezingForms legacy
@@ -166,6 +167,6 @@ class BFPDF extends PdfDocument
         $this->addHTMLCell($html, posx: $posx, posy: $posy, width: $width, height: $height);
 
         $box = $this->getLastBBox();
-        $this->cursorY = $box['y'] + $box['h'];
+        $this->cursorY = Cast::float($box['y']) + Cast::float($box['h']);
     }
 }

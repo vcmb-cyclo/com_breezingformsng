@@ -76,7 +76,7 @@ final class WidgetFieldBuilder
         }
 
         $type = $widget === 'datetime'
-            ? self::DATETIME_TYPES[$options['mode']]
+            ? self::DATETIME_TYPES[Cast::string($options['mode'])]
             : self::INPUT_TYPES[$widget];
         if ($widget === 'email' || $widget === 'url') {
             $attributes .= 'inputmode="' . $widget . '" autocomplete="' . $widget . '" autocapitalize="off" spellcheck="false" ';

@@ -43,7 +43,8 @@ final class ValidityPeriod
     {
         $tree = json_decode((string) base64_decode($templateCode), true);
 
-        return $dblog === 0 && \is_array($tree) && Cast::int($tree['properties']['validityMaxRecords'] ?? 0) > 0;
+        return $dblog === 0 && \is_array($tree) && \is_array($tree['properties'] ?? null)
+            && Cast::int($tree['properties']['validityMaxRecords'] ?? 0) > 0;
     }
 
     /**

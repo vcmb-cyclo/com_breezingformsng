@@ -97,7 +97,7 @@ if (!function_exists('bf_about_library_url')) {
      */
     function bf_about_library_url($name, $package)
     {
-        $source = $package['source']['url'] ?? '';
+        $source = is_array($package) && is_array($package['source'] ?? null) ? ($package['source']['url'] ?? '') : '';
 
         /** @psalm-suppress MissingExtensionRequirement ext-filter is required by Joomla itself. */
         foreach (array($package['homepage'] ?? '', preg_replace('/\.git$/', '', is_string($source) ? $source : '')) as $url) {

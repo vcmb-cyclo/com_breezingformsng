@@ -31,6 +31,19 @@ final class Cast
         return '';
     }
 
+    public static function float(mixed $value): float
+    {
+        if (\is_float($value)) {
+            return $value;
+        }
+
+        if (\is_scalar($value)) {
+            return (float) $value;
+        }
+
+        return 0.0;
+    }
+
     public static function int(mixed $value): int
     {
         if (\is_int($value)) {

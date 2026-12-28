@@ -15,6 +15,7 @@ defined('_JEXEC') or die('Direct Access to this location is not allowed.');
 use Joomla\CMS\Editor\Editor;
 use Joomla\CMS\Factory;
 use Joomla\CMS\Language\Text;
+use Vcmb\Component\BreezingformsNG\Administrator\Helper\Cast;
 
 /** @var \Joomla\CMS\Application\CMSApplication $app */
 $app = Factory::getApplication();
@@ -38,7 +39,7 @@ $document->addScriptOptions('com_breezingformsng.quickmode-editor', [
     'langSuffix' => $active_language_code,
 ]);
 
-$editor = Editor::getInstance((string) $app->get('editor'));
+$editor = Editor::getInstance(Cast::string($app->get('editor')));
 ?>
 <form action="index.php" method="post" name="adminForm" id="adminForm" class="bfng-html-editor">
     <div id="bfModalContainer" class="bfng-html-editor__content">

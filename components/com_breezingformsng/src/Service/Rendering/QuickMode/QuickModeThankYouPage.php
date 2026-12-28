@@ -19,7 +19,8 @@ final class QuickModeThankYouPage
     public static function number(array $tree): ?int
     {
         $pages = self::pages($tree);
-        if (empty($tree['properties']['lastPageThankYou']) || count($pages) < 2) {
+        $properties = is_array($tree['properties'] ?? null) ? $tree['properties'] : [];
+        if (empty($properties['lastPageThankYou']) || count($pages) < 2) {
             return null;
         }
 

@@ -373,7 +373,7 @@ class FormModel extends AdminModel implements VersionableModelInterface
                     ->insert($db->quoteName('#__facileforms_forms'))
                     ->columns($db->quoteName(array_keys($data)))
                     ->values(implode(',', array_map(
-                        static fn($value) => $value === null ? 'NULL' : $db->quote((string) $value),
+                        static fn($value) => $value === null ? 'NULL' : $db->quote(Cast::string($value)),
                         array_values($data)
                     )))
             )->execute();
@@ -395,7 +395,7 @@ class FormModel extends AdminModel implements VersionableModelInterface
                         ->columns($db->quoteName(array_map('strval', array_keys($element))))
                         // As for the form above: a NULL stays NULL, which an integer column accepts.
                         ->values(implode(',', array_map(
-                            static fn($value) => $value === null ? 'NULL' : $db->quote((string) $value),
+                            static fn($value) => $value === null ? 'NULL' : $db->quote(Cast::string($value)),
                             array_values($element)
                         )))
                 )->execute();

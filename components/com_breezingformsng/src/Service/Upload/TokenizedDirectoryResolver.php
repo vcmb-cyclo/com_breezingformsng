@@ -62,7 +62,7 @@ final class TokenizedDirectoryResolver
         foreach ($rows as $row) {
             $rawValue = $this->input->post->get('ff_nm_' . $row->name, [], 'raw');
             $values = \is_array($rawValue)
-                ? array_map(static fn ($value) => $filter->clean(Cast::string($value), 'html'), $rawValue)
+                ? array_map(static fn ($value) => Cast::string($filter->clean(Cast::string($value), 'html')), $rawValue)
                 : [];
             $value = implode('/', $values);
             $path = str_replace(

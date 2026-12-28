@@ -69,7 +69,7 @@ final class StripeAmount
     /** The smallest units of a fixed amount, whatever Stripe will say of it. */
     public function fixedToMinorUnits(mixed $amount, string $currency): int
     {
-        return (int) round(floatval($amount) * $this->factor($currency));
+        return (int) round(floatval(Cast::string($amount)) * $this->factor($currency));
     }
 
     /**

@@ -15,6 +15,7 @@ namespace Vcmb\Component\BreezingformsNG\Administrator\Service;
 \defined('_JEXEC') or die;
 
 use Joomla\Database\DatabaseInterface;
+use Vcmb\Component\BreezingformsNG\Administrator\Helper\Cast;
 
 /**
  * What the trash holds besides the submitted records: forms, scripts, pieces and
@@ -152,7 +153,7 @@ final class TrashInventoryService
             ], $this->db->setQuery($query)->loadAssocList() ?: []));
 
             if ($items !== []) {
-                $lists[] = ['extension' => (string) $extension, 'label' => $label, 'items' => $items];
+                $lists[] = ['extension' => Cast::string($extension), 'label' => $label, 'items' => $items];
             }
         }
 

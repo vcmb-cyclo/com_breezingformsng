@@ -862,7 +862,7 @@ float:left;
                 }
 
                 if (isset($mdata['bfName']) && isset($mdata['off']) && $mdata['off']) {
-                    echo $this->quickModeDeactivationScriptBuilder()->field($mdata['bfName']);
+                    echo $this->quickModeDeactivationScriptBuilder()->field(Cast::string($mdata['bfName']));
                 }
 
                 if ($mdata['bfType'] == 'bfFile') {

@@ -77,6 +77,18 @@ interface DatabaseInterface
 interface QueryInterface
 {
     /**
+     * @template T
+     * @param array<string>|string|int $key
+     * @param T $value
+     * @param-out T $value
+     * @param array<string>|string|int $dataType
+     * @param int $length
+     * @param array<mixed> $driverOptions
+     * @return $this
+     */
+    public function bind($key, &$value, $dataType = \Joomla\Database\ParameterType::STRING, $length = 0, $driverOptions = []);
+
+    /**
      * @param string|array<string> $name
      * @param string|array<string>|null $as
      * @return ($name is string ? string : list<string>)
@@ -163,6 +175,20 @@ abstract class DatabaseDriver
 
 abstract class DatabaseQuery
 {
+    /**
+     * @template T
+     * @param array<string>|string|int $key
+     * @param T $value
+     * @param-out T $value
+     * @param array<string>|string|int $dataType
+     * @param int $length
+     * @param array<mixed> $driverOptions
+     * @return $this
+     */
+    public function bind($key, &$value, $dataType = \Joomla\Database\ParameterType::STRING, $length = 0, $driverOptions = [])
+    {
+    }
+
     /**
      * @param string|array<string> $name
      * @param string|array<string>|null $as
