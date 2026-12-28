@@ -237,7 +237,8 @@ final class IntegratorVersioning
                 continue;
             }
 
-            $query->set($db->quoteName($column) . ' = ' . ($value === null ? 'NULL' : Cast::string($db->quote(Cast::string($value)))));
+            $quoted = $value === null ? 'NULL' : Cast::string($db->quote(Cast::string($value)));
+            $query->set(Cast::string($db->quoteName(Cast::string($column))) . ' = ' . $quoted);
         }
 
         $query->where($db->quoteName('id') . ' = :id')->bind(':id', $ruleId, ParameterType::INTEGER);
