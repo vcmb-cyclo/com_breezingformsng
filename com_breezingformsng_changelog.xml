@@ -4,6 +4,9 @@
         <element>com_breezingformsng</element>
         <type>component</type>
         <version>6.1.6-RC4</version>
+        <fix>
+            <item>Keep signature fields when an assistant edits a form through MCP, and let it change their label and hint.</item>
+        </fix>
         <security>
             <item>Protect the upload folders of existing forms when updating, so files sent before 6.1.5 with the HTML5 uploader can no longer be downloaded by guests (CVE-2026-156695).</item>
             <item>Display visitor-entered HTML as text in custom HTML notification and confirmation emails, preserving the administrator's template formatting and submitted line breaks.</item>

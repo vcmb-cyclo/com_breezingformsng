@@ -4,6 +4,10 @@ Historical GitHub prerelease notes: [6.1.0 RCs](docs/release-archive/6.1.0-RC.md
 
 ## 6.1.6-RC4
 
+### Fixed
+
+- Keep signature fields when an assistant edits a form through MCP, and let it change their label and hint.
+
 ### Security
 
 - Protect the upload folders of existing forms when updating, so files sent before 6.1.5 with the HTML5 uploader can no longer be downloaded by guests (CVE-2026-156695).
