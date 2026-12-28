@@ -37,6 +37,7 @@ namespace Joomla\CMS\Language {
 
         public static function sprintf(string $key, mixed ...$arguments): string
         {
+            $GLOBALS['events'][] = ['translation' => $key, 'arguments' => $arguments];
             return $key;
         }
     }
@@ -170,6 +171,7 @@ namespace Joomla\CMS\User {
     final class User
     {
         public int $id = 3;
+        public bool $guest = false;
 
         /** @param list<string> $rights */
         public function __construct(private array $rights)
@@ -180,7 +182,8 @@ namespace Joomla\CMS\User {
         {
             $GLOBALS['events'][] = ['authorise' => $action . ':' . ($asset ?? 'global')];
 
-            return in_array($action, $this->rights, true);
+            return in_array($action, $this->rights, true)
+                || in_array($action . ':' . ($asset ?? 'global'), $this->rights, true);
         }
     }
 }
@@ -594,6 +597,11 @@ namespace Fixture {
             return $this->data[$key] ?? $default;
         }
 
+        public function getCmd(string $key, string $default = ''): string
+        {
+            return $this->getString($key, $default);
+        }
+
         public function get(string $key, mixed $default = null, string $filter = 'cmd'): mixed
         {
             return $this->data[$key] ?? $default;
@@ -775,6 +783,7 @@ namespace {
         $throughExecute ? $instance->execute($task) : $instance->$task();
     } catch (\Throwable $e) {
         $stopped = $e::class;
+        $GLOBALS['events'][] = ['exception' => $e::class, 'code' => $e->getCode(), 'message' => $e->getMessage()];
     }
     while (ob_get_level() > 0) {
         ob_end_clean();

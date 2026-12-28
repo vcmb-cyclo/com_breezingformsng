@@ -798,6 +798,117 @@ final class AdminControllerAccessTest extends TestCase
         self::assertFalse(self::answer($allowed['events'])['error'], 'The first answer is the success one.');
     }
 
+    #[DataProvider('dashboardEntrances')]
+    public function testPluginStatePermissionIsScopedToPlugins(string $controller): void
+    {
+        $base = 'core.manage:com_breezingformsng,breezingformsng.configuration:com_breezingformsng';
+        $post = ['id' => 5, 'state' => 1];
+        $denied = $this->runTask($controller, 'setPluginState', 'valid', $base . ',core.edit.state:com_breezingformsng', $post);
+        self::assertSame('403', self::statuses($denied['events'])[0] ?? null);
+        self::assertSame([], self::models($denied['events']));
+
+        $allowed = $this->runTask($controller, 'setPluginState', 'valid', $base . ',core.edit.state:com_plugins', $post);
+        self::assertSame(['Plugin::publish'], self::models($allowed['events']));
+        self::assertFalse(self::answer($allowed['events'])['error']);
+    }
+
+    /** @return iterable<string, array{string, string, string}> */
+    public static function dashboardResourcePermissions(): iterable
+    {
+        yield 'uninstall' => ['removeLegacyExtensions', 'core.delete:com_installer', 'COM_BREEZINGFORMSNG_ABOUT_AUDIT_EXTENSION_LEGACY_NO_SELECTION'];
+        yield 'menu trash' => ['deleteMenuItem', 'core.edit.state:com_menus', 'COM_BREEZINGFORMSNG_ABOUT_AUDIT_MENU_NO_SELECTION'];
+    }
+
+    #[DataProvider('dashboardResourcePermissions')]
+    public function testDashboardMutationsRequireTheRightOnTheTargetResource(string $task, string $right, string $selectionError): void
+    {
+        $base = 'core.manage:com_breezingformsng,breezingformsng.configuration:com_breezingformsng,core.admin:com_breezingformsng';
+        $wrongResource = explode(':', $right)[0] . ':com_breezingformsng';
+        $denied = $this->runTask('dashboard', $task, 'valid', $base . ',' . $wrongResource);
+        $deniedArguments = array_column($denied['events'], 'arguments');
+        self::assertNotSame([], $deniedArguments);
+        self::assertNotContains([$selectionError], $deniedArguments);
+        self::assertSame([], self::models($denied['events']));
+        self::assertContains(['authorise' => $right], $denied['events']);
+        $expectedDenial = $task === 'removeLegacyExtensions' ? 'JERROR_CORE_DELETE_NOT_PERMITTED' : 'JLIB_APPLICATION_ERROR_EDITSTATE_NOT_PERMITTED';
+        self::assertContains([$expectedDenial], $deniedArguments);
+
+        // With the exact right, execution reaches input validation, before any destructive operation.
+        $allowed = $this->runTask('dashboard', $task, 'valid', $base . ',' . $right);
+        $arguments = array_column($allowed['events'], 'arguments');
+        self::assertContains([$selectionError], $arguments);
+        self::assertSame([], self::models($allowed['events']));
+    }
+
+    /** @return iterable<string, array{string}> */
+    public static function dashboardTasks(): iterable
+    {
+        foreach (array_merge(self::DASHBOARD_REDIRECT_TASKS, self::DASHBOARD_JSON_TASKS) as $task) {
+            yield $task => [$task];
+        }
+    }
+
+    #[DataProvider('dashboardTasks')]
+    public function testDashboardTasksRefuseMissingComponentOrConfigurationAccess(string $task): void
+    {
+        foreach (['core.manage:com_breezingformsng', 'breezingformsng.configuration:com_breezingformsng', 'guest'] as $rights) {
+            $result = $this->runTask('dashboard', $task, 'valid', $rights, ['id' => 5, 'state' => 1]);
+            self::assertSame([], self::models($result['events']), $task . ' reached a model with ' . $rights);
+            $errors = array_filter($result['events'], static fn (array $event): bool => ($event['type'] ?? '') === 'error'
+                || ($event['answer']['error'] ?? false) === true);
+            self::assertNotSame([], $errors, $task . ' did not report refusal for ' . $rights);
+        }
+    }
+
+    /** @return iterable<string, array{string, string, string}> */
+    public static function previewRefusals(): iterable
+    {
+        yield 'missing permission' => ['valid', '', 'JERROR_ALERTNOAUTHOR'];
+        yield 'create is not edit' => ['valid', 'core.create:com_breezingformsng', 'JERROR_ALERTNOAUTHOR'];
+        yield 'guest' => ['valid', 'guest', 'JERROR_ALERTNOAUTHOR'];
+        yield 'invalid token' => ['invalid', 'core.edit:com_breezingformsng', 'JINVALID_TOKEN'];
+    }
+
+    #[DataProvider('previewRefusals')]
+    public function testQuickmodePreviewRefusesBeforeLoadingAForm(string $token, string $rights, string $message): void
+    {
+        $result = $this->runTask('quickmode', 'preview', $token, $rights, ['form' => 3]);
+        self::assertSame('RuntimeException', $result['stopped']);
+        self::assertContains(['exception' => 'RuntimeException', 'code' => 403, 'message' => $message], $result['events']);
+        self::assertSame([], self::models($result['events']));
+    }
+
+    public function testTheComponentDashboardOpensWithManagePermission(): void
+    {
+        $result = $this->runTask('display', 'display', 'valid', 'core.manage:com_breezingformsng', ['view' => 'dashboard']);
+        self::assertNull($result['stopped']);
+        self::assertContains(['parent' => 'display'], $result['events']);
+    }
+
+    /** @return iterable<string, array{string, string}> */
+    public static function repairSelections(): iterable
+    {
+        yield 'indexes' => ['repairDuplicateIndexes', 'COM_BREEZINGFORMSNG_ABOUT_AUDIT_DUPLICATE_INDEX_NO_SELECTION'];
+        yield 'columns' => ['repairColumnCollations', 'COM_BREEZINGFORMSNG_ABOUT_AUDIT_COLUMN_COLLATION_NO_SELECTION'];
+        yield 'tables' => ['repairTableCollations', 'COM_BREEZINGFORMSNG_ABOUT_AUDIT_TABLE_COLLATION_NO_SELECTION'];
+        yield 'installer temporary files' => ['deleteStaleInstallerTemp', 'COM_BREEZINGFORMSNG_ABOUT_AUDIT_STALE_INSTALLER_TEMP_NO_SELECTION'];
+    }
+
+    #[DataProvider('repairSelections')]
+    public function testRepairPermissionIsNotImpliedByComponentManage(string $task, string $selectionError): void
+    {
+        $base = 'core.manage:com_breezingformsng,breezingformsng.configuration:com_breezingformsng';
+        $denied = $this->runTask('dashboard', $task, 'valid', $base);
+        self::assertContains(['JERROR_ALERTNOAUTHOR'], array_column($denied['events'], 'arguments'));
+        self::assertSame([], self::models($denied['events']));
+
+        foreach (['core.manage:global', 'core.admin:com_breezingformsng'] as $repairRight) {
+            $allowed = $this->runTask('dashboard', $task, 'valid', $base . ',' . $repairRight);
+            self::assertContains([$selectionError], array_column($allowed['events'], 'arguments'));
+            self::assertSame([], self::models($allowed['events']));
+        }
+    }
+
     public function testTheFormerAboutUrlOnlyRedirectsToTheDashboard(): void
     {
         $result = $this->runTask('about', 'display', 'invalid', '', ['layout' => 'audit']);
