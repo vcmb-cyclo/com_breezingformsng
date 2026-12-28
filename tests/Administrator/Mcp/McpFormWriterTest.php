@@ -907,6 +907,61 @@ final class McpFormWriterTest extends TestCase
         );
     }
 
+    private static function templateWithSignature(): string
+    {
+        $tree = json_decode(self::quickmodeTemplate(), true, 512, JSON_THROW_ON_ERROR);
+        $node = $tree['children'][0]['children'][0];
+        $node['attributes']['id'] = 'bfQuickModeElement2_signature';
+        // A signature has no value property.
+        unset($node['properties']['value']);
+        $node['properties'] = [
+            'bfType' => 'bfSignature', 'bfName' => 'signature', 'label' => 'Sign', 'hint' => 'Old hint',
+            'dbId' => 12, 'orderNumber' => 2, 'penColor' => '#000000',
+        ] + $node['properties'];
+        $tree['children'][0]['children'][] = $node;
+
+        return json_encode($tree, JSON_THROW_ON_ERROR);
+    }
+
+    public function testManageFieldsEditsAFormWithASignatureAndOnlyChangesItsLabelAndHint(): void
+    {
+        $saved = [];
+        $this->options->method('getForm')->willReturn(self::storedForm());
+        $this->quickmode->method('getTemplateCode')->willReturn(self::templateWithSignature());
+        $this->forms->method('checkout')->willReturn(true);
+        $this->quickmode->method('save')->willReturnCallback(
+            function (int $id, array $tree) use (&$saved): int {
+                $saved = $tree;
+
+                throw new \RuntimeException('Tree captured.');
+            }
+        );
+
+        try {
+            $this->writer->manageFields(
+                ['id' => 7, 'update' => [
+                    ['name' => 'email', 'label' => 'Courriel'],
+                    ['name' => 'signature', 'label' => 'Signature', 'hint' => 'Sign with your finger'],
+                ]],
+                McpTestDoubles::user(['core.edit'])
+            );
+            self::fail('The form was not saved.');
+        } catch (\RuntimeException $e) {
+            self::assertSame('Tree captured.', $e->getMessage());
+        }
+
+        $original = json_decode(self::templateWithSignature(), true, 512, JSON_THROW_ON_ERROR)['children'][0]['children'][1]['properties'];
+        $nodes = array_column(array_column($saved['children'][0]['children'], 'properties'), null, 'bfName');
+        $properties = $nodes;
+        self::assertSame('Courriel', $properties['email']['label']);
+        self::assertSame('Signature', $properties['signature']['label']);
+        self::assertSame('Sign with your finger', $properties['signature']['hint']);
+        self::assertSame(
+            array_diff_key($original, ['label' => 1, 'hint' => 1]),
+            array_diff_key($properties['signature'], ['label' => 1, 'hint' => 1])
+        );
+    }
+
     public function testManageFieldsRefusesToChangeTheValueOfAHiddenField(): void
     {
         $this->options->method('getForm')->willReturn(self::storedForm());
