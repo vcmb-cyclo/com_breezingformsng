@@ -66,7 +66,7 @@ final class PieceTable extends Table
 		parent::__construct('#__facileforms_pieces', 'id', $db);
 	} // constructor
 
-	#[\Override]
+    #[\Override]
 	public function load($id = null, $reset = true)
 	{
 		return parent::load($id, $reset ?? true);

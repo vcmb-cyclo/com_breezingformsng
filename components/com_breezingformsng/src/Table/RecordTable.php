@@ -78,7 +78,7 @@ final class RecordTable extends Table
 	/**
 	 * Deletes the record together with its submitted values.
 	 */
-	#[\Override]
+    #[\Override]
 	public function delete($pk = null)
 	{
 		$recordId = Cast::int($pk ?? $this->id);
@@ -97,7 +97,7 @@ final class RecordTable extends Table
 		return true;
 	}
 
-	#[\Override]
+    #[\Override]
 	public function load($id = null, $reset = true)
 	{
 		return parent::load($id, $reset ?? true);
