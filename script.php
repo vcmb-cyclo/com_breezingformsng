@@ -2265,7 +2265,7 @@ class com_breezingformsngInstallerScript implements InstallerScriptInterface
             try {
                 $query = $db->createQuery()
                     ->update($db->quoteName('#__menu'))
-                    ->set($db->quoteName('component_id') . ' = ' . (int) $targetId)
+                    ->set($db->quoteName('component_id') . ' = ' . $targetId)
                     ->set(
                         $db->quoteName('link') . ' = REPLACE(' . $db->quoteName('link')
                         . ', ' . $db->quote('option=' . $legacyElement)
@@ -2316,8 +2316,8 @@ class com_breezingformsngInstallerScript implements InstallerScriptInterface
                     $db->setQuery(
                         $db->createQuery()
                             ->update($db->quoteName('#__menu'))
-                            ->set($db->quoteName('component_id') . ' = ' . (int) $targetId)
-                            ->where($db->quoteName('component_id') . ' = ' . (int) $legacyId)
+                            ->set($db->quoteName('component_id') . ' = ' . $targetId)
+                            ->where($db->quoteName('component_id') . ' = ' . $legacyId)
                     );
                     $db->execute();
                 } catch (\Throwable $e) {
@@ -2443,7 +2443,7 @@ class com_breezingformsngInstallerScript implements InstallerScriptInterface
                 $db->setQuery(
                     $db->createQuery()
                         ->update($db->quoteName('#__menu'))
-                        ->set($db->quoteName('component_id') . ' = ' . (int) $targetId)
+                        ->set($db->quoteName('component_id') . ' = ' . $targetId)
                         ->set($db->quoteName('title') . ' = ' . $db->quote($title))
                         ->set($db->quoteName('alias') . ' = ' . $db->quote($alias))
                         ->set($db->quoteName('path') . ' = ' . $db->quote($path))
@@ -2587,7 +2587,7 @@ class com_breezingformsngInstallerScript implements InstallerScriptInterface
                     ->select('COUNT(*)')
                     ->from($db->quoteName('#__menu'))
                     ->where($db->quoteName('client_id') . ' = 1')
-                    ->where($db->quoteName('parent_id') . ' = ' . (int) $parentId)
+                    ->where($db->quoteName('parent_id') . ' = ' . $parentId)
                     ->where($db->quoteName('alias') . ' = ' . $db->quote($alias))
             );
 
@@ -2663,7 +2663,7 @@ class com_breezingformsngInstallerScript implements InstallerScriptInterface
                     ->where($db->quoteName('type') . ' = ' . $db->quote('component'))
                     ->where(
                         '('
-                        . $db->quoteName('component_id') . ' = ' . (int) $componentId
+                        . $db->quoteName('component_id') . ' = ' . $componentId
                         . ' OR ' . $db->quoteName('link')
                         . ' LIKE ' . $db->quote('index.php?option=' . self::TARGET_COMPONENT . '%')
                         . ')'
@@ -2694,9 +2694,9 @@ class com_breezingformsngInstallerScript implements InstallerScriptInterface
                         ->set($db->quoteName('link') . ' = ' . $db->quote('index.php?option=' . self::TARGET_COMPONENT))
                         ->set($db->quoteName('type') . ' = ' . $db->quote('component'))
                         ->set($db->quoteName('published') . ' = 1')
-                        ->set($db->quoteName('component_id') . ' = ' . (int) $componentId)
+                        ->set($db->quoteName('component_id') . ' = ' . $componentId)
                         ->set($db->quoteName('client_id') . ' = 1')
-                        ->where($db->quoteName('id') . ' = ' . (int) $mainId)
+                        ->where($db->quoteName('id') . ' = ' . $mainId)
                 );
                 $db->execute();
                 $this->log('BFNG administration component menu entry checked and updated.');
@@ -2724,7 +2724,7 @@ class com_breezingformsngInstallerScript implements InstallerScriptInterface
                 $db->createQuery()
                     ->update($db->quoteName('#__menu'))
                     ->set($db->quoteName('rgt') . ' = ' . $db->quoteName('rgt') . ' + 2')
-                    ->where($db->quoteName('rgt') . ' >= ' . (int) $rootRgt)
+                    ->where($db->quoteName('rgt') . ' >= ' . $rootRgt)
             );
             $db->execute();
 
@@ -2732,7 +2732,7 @@ class com_breezingformsngInstallerScript implements InstallerScriptInterface
                 $db->createQuery()
                     ->update($db->quoteName('#__menu'))
                     ->set($db->quoteName('lft') . ' = ' . $db->quoteName('lft') . ' + 2')
-                    ->where($db->quoteName('lft') . ' > ' . (int) $rootRgt)
+                    ->where($db->quoteName('lft') . ' > ' . $rootRgt)
             );
             $db->execute();
 
@@ -3035,7 +3035,7 @@ class com_breezingformsngInstallerScript implements InstallerScriptInterface
                         ->update($db->quoteName('#__extensions'))
                         ->set($db->quoteName('element') . ' = ' . $db->quote(self::TARGET_COMPONENT))
                         ->set($db->quoteName('name') . ' = ' . $db->quote(self::TARGET_COMPONENT))
-                        ->where($db->quoteName('extension_id') . ' = ' . (int) $legacyId)
+                        ->where($db->quoteName('extension_id') . ' = ' . $legacyId)
                 );
                 $db->execute();
                 $this->log(
@@ -3250,13 +3250,13 @@ class com_breezingformsngInstallerScript implements InstallerScriptInterface
                 $db->setQuery(
                     $db->createQuery()
                         ->update($db->quoteName('#__menu'))
-                        ->set($db->quoteName('component_id') . ' = ' . (int) $targetId)
+                        ->set($db->quoteName('component_id') . ' = ' . $targetId)
                         ->set(
                             $db->quoteName('link') . ' = REPLACE(' . $db->quoteName('link')
                             . ', ' . $db->quote('option=' . $legacyElement)
                             . ', ' . $db->quote('option=' . self::TARGET_COMPONENT) . ')'
                         )
-                        ->where($db->quoteName('component_id') . ' = ' . (int) $legacyId)
+                        ->where($db->quoteName('component_id') . ' = ' . $legacyId)
                 );
                 $db->execute();
             } catch (\Throwable $e) {
@@ -3272,7 +3272,7 @@ class com_breezingformsngInstallerScript implements InstallerScriptInterface
                 $db->setQuery(
                     $db->createQuery()
                         ->delete($db->quoteName('#__extensions'))
-                        ->where($db->quoteName('extension_id') . ' = ' . (int) $legacyId)
+                        ->where($db->quoteName('extension_id') . ' = ' . $legacyId)
                 );
                 $db->execute();
                 $this->log("Legacy BreezingForms component row removed safely: {$legacyElement} (id {$legacyId}).");
@@ -4997,7 +4997,7 @@ class com_breezingformsngInstallerScript implements InstallerScriptInterface
     {
         $this->resetCriticalFailures();
 
-        $type = strtolower((string) $type);
+        $type = strtolower($type);
         $this->incomingPackageVersion = $this->getIncomingVersion($adapter);
 
         if (!$this->checkRequirements()) {
@@ -5054,7 +5054,7 @@ class com_breezingformsngInstallerScript implements InstallerScriptInterface
     #[\Override]
     public function postflight(string $type, InstallerAdapter $adapter): bool
     {
-        $type = strtolower((string) $type);
+        $type = strtolower($type);
 
         // First: a later step may fail, and the folder of the site must be back before that.
         if (in_array($type, ['install', 'update', 'discover_install'], true)) {
@@ -5116,7 +5116,7 @@ class com_breezingformsngInstallerScript implements InstallerScriptInterface
         }
 
         $durationSeconds = max(0.0, microtime(true) - $this->installStartedAt);
-        $actionLabel = strtoupper((string) $type);
+        $actionLabel = strtoupper($type);
         $packageVersion = $this->incomingPackageVersion !== ''
             ? $this->incomingPackageVersion
             : $this->getIncomingVersion($adapter);
@@ -5180,7 +5180,7 @@ class com_breezingformsngInstallerScript implements InstallerScriptInterface
                     ->set($db->quoteName('link') . ' = ' . $db->quote($newLink))
                     ->where($db->quoteName('client_id') . ' = 1')
                     ->where($db->quoteName('type') . ' = ' . $db->quote('component'))
-                    ->where($db->quoteName('component_id') . ' = ' . (int) $componentId)
+                    ->where($db->quoteName('component_id') . ' = ' . $componentId)
                     ->where($db->quoteName('link') . ' = ' . $db->quote($oldLink))
             );
             $db->execute();

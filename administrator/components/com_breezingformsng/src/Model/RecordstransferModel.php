@@ -28,7 +28,7 @@ use Vcmb\Component\BreezingformsNG\Administrator\Service\RecordTransfer;
  */
 class RecordstransferModel extends BaseDatabaseModel
 {
-    public const STATE_KEY = 'com_breezingformsng.recordstransfer';
+    public const string STATE_KEY = 'com_breezingformsng.recordstransfer';
 
     /**
      * @return array<string, mixed> Empty when no transfer is in progress.

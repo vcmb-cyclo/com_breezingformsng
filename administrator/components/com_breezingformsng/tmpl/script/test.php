@@ -128,7 +128,7 @@ $modifiedAudit = $modifiedBy !== ''
   <div class="card mb-3 bg-light">
     <div class="card-body">
       <label for="bf-script-function"><strong><?php echo Text::_('COM_BREEZINGFORMSNG_TEST_FUNCTION'); ?></strong></label>
-      <input type="text" id="bf-script-function" class="form-control" value="<?php echo htmlspecialchars((string) $this->functionName, ENT_QUOTES); ?>" />
+      <input type="text" id="bf-script-function" class="form-control" value="<?php echo htmlspecialchars($this->functionName, ENT_QUOTES); ?>" />
       <small class="text-muted"><?php echo Text::_('COM_BREEZINGFORMSNG_TEST_VALUES_HELP'); ?></small>
     </div>
   </div>

@@ -25,7 +25,7 @@ class PieceModel extends PackageItemModel
     /**
      * Piece types with the language key of their name.
      */
-    public const TYPES = [
+    public const array TYPES = [
         'Untyped' => 'COM_BREEZINGFORMSNG_PIECES_UNTYPED',
         'Before Form' => 'COM_BREEZINGFORMSNG_PIECES_BEFOREFORM',
         'After Form' => 'COM_BREEZINGFORMSNG_PIECES_AFTERFORM',

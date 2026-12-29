@@ -25,7 +25,7 @@ class ScriptModel extends PackageItemModel
     /**
      * Script types with the language key of their name.
      */
-    public const TYPES = [
+    public const array TYPES = [
         'Untyped' => 'COM_BREEZINGFORMSNG_SCRIPTS_UNTYPED',
         'Element Init' => 'COM_BREEZINGFORMSNG_SCRIPTS_ELEMENTINIT',
         'Element Action' => 'COM_BREEZINGFORMSNG_SCRIPTS_ELEMENTACTION',

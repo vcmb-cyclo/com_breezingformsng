@@ -173,7 +173,7 @@ final class RecordExporter
 
         [$formName, $headers, $rows, $updIds] = $this->buildTabularExport($ids);
 
-        $q = fn($val) => $quote
+        $q = fn($val): string => $quote
             . str_replace(
                 $quote,
                 $quote . $quote,
@@ -262,7 +262,7 @@ final class RecordExporter
 
         $datestamp = $this->localTime('now');
 
-        $ind = fn(int $n) => str_repeat('  ', $n);
+        $ind = fn(int $n): string => str_repeat('  ', $n);
 
         $xml = '<?xml version="1.0" encoding="utf-8" ?>' . "\n"
             . '<FacileFormsExport type="records">' . "\n"

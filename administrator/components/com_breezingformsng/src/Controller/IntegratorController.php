@@ -27,10 +27,10 @@ use Vcmb\Component\BreezingformsNG\Administrator\Helper\Cast;
 class IntegratorController extends BaseController
 {
     /** Value of the table choice asking for a new table: no table can be named so. */
-    public const NEW_TABLE = '*new*';
+    public const string NEW_TABLE = '*new*';
 
     /** User state holding what was typed for a rule whose new table was refused. */
-    public const DRAFT_STATE = 'com_breezingformsng.integrator.draft';
+    public const string DRAFT_STATE = 'com_breezingformsng.integrator.draft';
 
     #[\Override]
     public function execute($task)

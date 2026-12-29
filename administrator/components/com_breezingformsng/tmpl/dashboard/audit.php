@@ -259,7 +259,7 @@ if (($auditReport['generated_at'] ?? '') !== '') {
 
                 <?php if ($auditMissingTables !== array()) : ?>
                     <details class="bf-audit-section-block mb-3" open>
-                        <summary><h4 class="h6 d-inline"><?php echo Text::_('COM_BREEZINGFORMSNG_ABOUT_AUDIT_MISSING_TABLES'); ?><?php echo $auditHelp('COM_BREEZINGFORMSNG_ABOUT_AUDIT_MISSING_TABLES_HELP'); ?></h4> <span class="badge bg-secondary ms-1"><?php echo (int) count($auditMissingTables); ?></span></summary>
+                        <summary><h4 class="h6 d-inline"><?php echo Text::_('COM_BREEZINGFORMSNG_ABOUT_AUDIT_MISSING_TABLES'); ?><?php echo $auditHelp('COM_BREEZINGFORMSNG_ABOUT_AUDIT_MISSING_TABLES_HELP'); ?></h4> <span class="badge bg-secondary ms-1"><?php echo count($auditMissingTables); ?></span></summary>
                         <ul class="mb-0">
                             <?php foreach ($auditMissingTables as $table) : ?>
                                 <li>
@@ -272,7 +272,7 @@ if (($auditReport['generated_at'] ?? '') !== '') {
 
                 <?php if ($auditMissingColumns !== array()) : ?>
                     <details class="bf-audit-section-block mb-3" open>
-                        <summary><h4 class="h6 d-inline"><?php echo Text::_('COM_BREEZINGFORMSNG_ABOUT_AUDIT_MISSING_COLUMNS'); ?><?php echo $auditHelp('COM_BREEZINGFORMSNG_ABOUT_AUDIT_MISSING_COLUMNS_HELP'); ?></h4> <span class="badge bg-secondary ms-1"><?php echo (int) count($auditMissingColumns); ?></span></summary>
+                        <summary><h4 class="h6 d-inline"><?php echo Text::_('COM_BREEZINGFORMSNG_ABOUT_AUDIT_MISSING_COLUMNS'); ?><?php echo $auditHelp('COM_BREEZINGFORMSNG_ABOUT_AUDIT_MISSING_COLUMNS_HELP'); ?></h4> <span class="badge bg-secondary ms-1"><?php echo count($auditMissingColumns); ?></span></summary>
                         <p class="text-muted small mb-2"><?php echo Text::_('COM_BREEZINGFORMSNG_ABOUT_AUDIT_MISSING_COLUMNS_DESC'); ?></p>
                         <ul class="mb-0">
                             <?php foreach ($auditMissingColumns as $entry) : ?>
@@ -290,7 +290,7 @@ if (($auditReport['generated_at'] ?? '') !== '') {
 
                 <?php if ($auditDebugForms !== array()) : ?>
                     <details class="bf-audit-section-block mb-3" open>
-                        <summary><h4 class="h6 d-inline"><?php echo Text::_('COM_BREEZINGFORMSNG_ABOUT_AUDIT_DEBUG_FORMS'); ?><?php echo $auditHelp('COM_BREEZINGFORMSNG_ABOUT_AUDIT_DEBUG_FORMS_HELP'); ?></h4> <span class="badge bg-secondary ms-1"><?php echo (int) count($auditDebugForms); ?></span></summary>
+                        <summary><h4 class="h6 d-inline"><?php echo Text::_('COM_BREEZINGFORMSNG_ABOUT_AUDIT_DEBUG_FORMS'); ?><?php echo $auditHelp('COM_BREEZINGFORMSNG_ABOUT_AUDIT_DEBUG_FORMS_HELP'); ?></h4> <span class="badge bg-secondary ms-1"><?php echo count($auditDebugForms); ?></span></summary>
                         <p class="text-muted small mb-2"><?php echo Text::_('COM_BREEZINGFORMSNG_ABOUT_AUDIT_DEBUG_FORMS_DESC'); ?></p>
                         <ul class="mb-0">
                             <?php foreach ($auditDebugForms as $form) : ?>
@@ -310,7 +310,7 @@ if (($auditReport['generated_at'] ?? '') !== '') {
 
                 <?php if ($auditUnexpectedTables !== array()) : ?>
                     <details class="bf-audit-section-block mb-3" open>
-                        <summary><h4 class="h6 d-inline"><?php echo Text::_('COM_BREEZINGFORMSNG_ABOUT_AUDIT_UNEXPECTED_TABLES'); ?><?php echo $auditHelp('COM_BREEZINGFORMSNG_ABOUT_AUDIT_UNEXPECTED_TABLES_HELP'); ?></h4> <span class="badge bg-secondary ms-1"><?php echo (int) count($auditUnexpectedTables); ?></span></summary>
+                        <summary><h4 class="h6 d-inline"><?php echo Text::_('COM_BREEZINGFORMSNG_ABOUT_AUDIT_UNEXPECTED_TABLES'); ?><?php echo $auditHelp('COM_BREEZINGFORMSNG_ABOUT_AUDIT_UNEXPECTED_TABLES_HELP'); ?></h4> <span class="badge bg-secondary ms-1"><?php echo count($auditUnexpectedTables); ?></span></summary>
                         <ul class="mb-0">
                             <?php foreach ($auditUnexpectedTables as $entry) : ?>
                                 <?php
@@ -335,7 +335,7 @@ if (($auditReport['generated_at'] ?? '') !== '') {
 
                 <?php if ($auditStaleLanguageFiles !== array()) : ?>
                     <details class="bf-audit-section-block mb-3" open>
-                        <summary><h4 class="h6 d-inline"><?php echo Text::_('COM_BREEZINGFORMSNG_ABOUT_AUDIT_STALE_LANGUAGE_FILES'); ?><?php echo $auditHelp('COM_BREEZINGFORMSNG_ABOUT_AUDIT_STALE_LANGUAGE_FILES_HELP'); ?></h4> <span class="badge bg-secondary ms-1"><?php echo (int) count($auditStaleLanguageFiles); ?></span></summary>
+                        <summary><h4 class="h6 d-inline"><?php echo Text::_('COM_BREEZINGFORMSNG_ABOUT_AUDIT_STALE_LANGUAGE_FILES'); ?><?php echo $auditHelp('COM_BREEZINGFORMSNG_ABOUT_AUDIT_STALE_LANGUAGE_FILES_HELP'); ?></h4> <span class="badge bg-secondary ms-1"><?php echo count($auditStaleLanguageFiles); ?></span></summary>
                         <ul class="mb-0">
                             <?php foreach ($auditStaleLanguageFiles as $file) : ?>
                                 <li><code><?php echo htmlspecialchars((string) $file, ENT_QUOTES, 'UTF-8'); ?></code></li>
@@ -346,7 +346,7 @@ if (($auditReport['generated_at'] ?? '') !== '') {
 
                 <?php if ($auditStaleInstallerTempDirs !== array()) : ?>
                     <details class="bf-audit-section-block mb-3" open>
-                        <summary><h4 class="h6 d-inline"><?php echo Text::_('COM_BREEZINGFORMSNG_ABOUT_AUDIT_STALE_INSTALLER_TEMP'); ?><?php echo $auditHelp('COM_BREEZINGFORMSNG_ABOUT_AUDIT_STALE_INSTALLER_TEMP_HELP'); ?></h4> <span class="badge bg-secondary ms-1"><?php echo (int) count($auditStaleInstallerTempDirs); ?></span></summary>
+                        <summary><h4 class="h6 d-inline"><?php echo Text::_('COM_BREEZINGFORMSNG_ABOUT_AUDIT_STALE_INSTALLER_TEMP'); ?><?php echo $auditHelp('COM_BREEZINGFORMSNG_ABOUT_AUDIT_STALE_INSTALLER_TEMP_HELP'); ?></h4> <span class="badge bg-secondary ms-1"><?php echo count($auditStaleInstallerTempDirs); ?></span></summary>
                         <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
                             <label class="form-check mb-0">
                                 <input
@@ -395,7 +395,7 @@ if (($auditReport['generated_at'] ?? '') !== '') {
 
                 <?php if ($auditMenuIssues !== array()) : ?>
                     <details class="bf-audit-section-block mb-3" open>
-                        <summary><h4 class="h6 d-inline"><?php echo Text::_('COM_BREEZINGFORMSNG_ABOUT_AUDIT_MENU_ISSUES'); ?><?php echo $auditHelp('COM_BREEZINGFORMSNG_ABOUT_AUDIT_MENU_ISSUES_HELP'); ?></h4> <span class="badge bg-secondary ms-1"><?php echo (int) count($auditMenuIssues); ?></span></summary>
+                        <summary><h4 class="h6 d-inline"><?php echo Text::_('COM_BREEZINGFORMSNG_ABOUT_AUDIT_MENU_ISSUES'); ?><?php echo $auditHelp('COM_BREEZINGFORMSNG_ABOUT_AUDIT_MENU_ISSUES_HELP'); ?></h4> <span class="badge bg-secondary ms-1"><?php echo count($auditMenuIssues); ?></span></summary>
                         <div class="d-flex flex-wrap justify-content-end mb-2">
                             <button type="button" class="btn btn-sm btn-outline-danger"
                                 title="<?php echo htmlspecialchars(Text::_('COM_BREEZINGFORMSNG_ABOUT_AUDIT_MENU_DELETE_SELECTED_TIP'), ENT_QUOTES, 'UTF-8'); ?>"
@@ -451,7 +451,7 @@ if (($auditReport['generated_at'] ?? '') !== '') {
 
                 <?php if ($auditDuplicateForms !== array()) : ?>
                     <details class="bf-audit-section-block mb-3" open>
-                        <summary><h4 class="h6 d-inline"><?php echo Text::_('COM_BREEZINGFORMSNG_ABOUT_AUDIT_DUPLICATE_FORMS'); ?><?php echo $auditHelp('COM_BREEZINGFORMSNG_ABOUT_AUDIT_DUPLICATE_FORMS_HELP'); ?></h4> <span class="badge bg-secondary ms-1"><?php echo (int) count($auditDuplicateForms); ?></span></summary>
+                        <summary><h4 class="h6 d-inline"><?php echo Text::_('COM_BREEZINGFORMSNG_ABOUT_AUDIT_DUPLICATE_FORMS'); ?><?php echo $auditHelp('COM_BREEZINGFORMSNG_ABOUT_AUDIT_DUPLICATE_FORMS_HELP'); ?></h4> <span class="badge bg-secondary ms-1"><?php echo count($auditDuplicateForms); ?></span></summary>
                         <p class="text-muted small mb-2"><?php echo Text::_('COM_BREEZINGFORMSNG_ABOUT_AUDIT_DUPLICATE_FORMS_DESC'); ?></p>
                         <ul class="mb-0">
                             <?php foreach ($auditDuplicateForms as $group) : ?>
@@ -492,7 +492,7 @@ if (($auditReport['generated_at'] ?? '') !== '') {
 
                 <?php if ($auditDuplicateLibraryItems !== array()) : ?>
                     <details class="bf-audit-section-block mb-3" open>
-                        <summary><h4 class="h6 d-inline"><?php echo Text::_('COM_BREEZINGFORMSNG_ABOUT_AUDIT_DUPLICATE_LIBRARY_ITEMS'); ?><?php echo $auditHelp('COM_BREEZINGFORMSNG_ABOUT_AUDIT_DUPLICATE_LIBRARY_ITEMS_HELP'); ?></h4> <span class="badge bg-secondary ms-1"><?php echo (int) count($auditDuplicateLibraryItems); ?></span></summary>
+                        <summary><h4 class="h6 d-inline"><?php echo Text::_('COM_BREEZINGFORMSNG_ABOUT_AUDIT_DUPLICATE_LIBRARY_ITEMS'); ?><?php echo $auditHelp('COM_BREEZINGFORMSNG_ABOUT_AUDIT_DUPLICATE_LIBRARY_ITEMS_HELP'); ?></h4> <span class="badge bg-secondary ms-1"><?php echo count($auditDuplicateLibraryItems); ?></span></summary>
                         <p class="text-muted small mb-2"><?php echo Text::_('COM_BREEZINGFORMSNG_ABOUT_AUDIT_DUPLICATE_LIBRARY_ITEMS_DESC'); ?></p>
                         <ul class="mb-0">
                             <?php foreach ($auditDuplicateLibraryItems as $group) : ?>
@@ -527,7 +527,7 @@ if (($auditReport['generated_at'] ?? '') !== '') {
 
                 <?php if ($auditExtensionDuplicates !== array()) : ?>
                     <details class="bf-audit-section-block mb-3" open>
-                        <summary><h4 class="h6 d-inline"><?php echo Text::_('COM_BREEZINGFORMSNG_ABOUT_AUDIT_EXTENSION_DUPLICATES'); ?><?php echo $auditHelp('COM_BREEZINGFORMSNG_ABOUT_AUDIT_EXTENSION_DUPLICATES_HELP'); ?></h4> <span class="badge bg-secondary ms-1"><?php echo (int) count($auditExtensionDuplicates); ?></span></summary>
+                        <summary><h4 class="h6 d-inline"><?php echo Text::_('COM_BREEZINGFORMSNG_ABOUT_AUDIT_EXTENSION_DUPLICATES'); ?><?php echo $auditHelp('COM_BREEZINGFORMSNG_ABOUT_AUDIT_EXTENSION_DUPLICATES_HELP'); ?></h4> <span class="badge bg-secondary ms-1"><?php echo count($auditExtensionDuplicates); ?></span></summary>
                         <ul class="mb-0">
                             <?php foreach ($auditExtensionDuplicates as $group) : ?>
                                 <?php
@@ -554,7 +554,7 @@ if (($auditReport['generated_at'] ?? '') !== '') {
 
                 <?php if ($auditExtensionLegacy !== array()) : ?>
                     <details class="bf-audit-section-block mb-3" open>
-                        <summary><h4 class="h6 d-inline"><?php echo Text::_('COM_BREEZINGFORMSNG_ABOUT_AUDIT_EXTENSION_LEGACY'); ?><?php echo $auditHelp('COM_BREEZINGFORMSNG_ABOUT_AUDIT_EXTENSION_LEGACY_HELP'); ?></h4> <span class="badge bg-secondary ms-1"><?php echo (int) count($auditExtensionLegacy); ?></span></summary>
+                        <summary><h4 class="h6 d-inline"><?php echo Text::_('COM_BREEZINGFORMSNG_ABOUT_AUDIT_EXTENSION_LEGACY'); ?><?php echo $auditHelp('COM_BREEZINGFORMSNG_ABOUT_AUDIT_EXTENSION_LEGACY_HELP'); ?></h4> <span class="badge bg-secondary ms-1"><?php echo count($auditExtensionLegacy); ?></span></summary>
                         <p class="small text-muted mb-2"><?php echo Text::sprintf('COM_BREEZINGFORMSNG_ABOUT_AUDIT_EXTENSION_LEGACY_EXPLAIN', '<a href="' . htmlspecialchars(Route::_('index.php?option=com_installer&view=manage&filter[search]=breezingforms', false), ENT_QUOTES, 'UTF-8') . '">' . htmlspecialchars(Text::_('COM_BREEZINGFORMSNG_ABOUT_AUDIT_EXTENSION_LEGACY_LINK_LABEL'), ENT_QUOTES, 'UTF-8') . '</a>'); ?></p>
                         <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
                             <label class="form-check mb-0">
@@ -580,7 +580,7 @@ if (($auditReport['generated_at'] ?? '') !== '') {
 
                 <?php if ($auditCollationIssues !== array()) : ?>
                     <details class="bf-audit-section-block mb-3" open>
-                        <summary><h4 class="h6 d-inline"><?php echo Text::_('COM_BREEZINGFORMSNG_ABOUT_AUDIT_COLLATIONS'); ?><?php echo $auditHelp('COM_BREEZINGFORMSNG_ABOUT_AUDIT_COLLATIONS_HELP'); ?></h4> <span class="badge bg-secondary ms-1"><?php echo (int) count($auditCollationIssues); ?></span></summary>
+                        <summary><h4 class="h6 d-inline"><?php echo Text::_('COM_BREEZINGFORMSNG_ABOUT_AUDIT_COLLATIONS'); ?><?php echo $auditHelp('COM_BREEZINGFORMSNG_ABOUT_AUDIT_COLLATIONS_HELP'); ?></h4> <span class="badge bg-secondary ms-1"><?php echo count($auditCollationIssues); ?></span></summary>
                         <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
                             <label class="form-check mb-0">
                                 <input type="checkbox" class="form-check-input" data-bf-select-all="table-collations" aria-label="<?php echo htmlspecialchars(Text::_('COM_BREEZINGFORMSNG_ABOUT_AUDIT_DUPLICATE_INDEX_SELECT_ALL'), ENT_QUOTES, 'UTF-8'); ?>">
@@ -609,7 +609,7 @@ if (($auditReport['generated_at'] ?? '') !== '') {
 
                 <?php if ($auditColumnCollationIssues !== array()) : ?>
                     <details class="bf-audit-section-block mb-3" open>
-                        <summary><h4 class="h6 d-inline"><?php echo Text::_('COM_BREEZINGFORMSNG_ABOUT_AUDIT_COLUMN_COLLATIONS'); ?><?php echo $auditHelp('COM_BREEZINGFORMSNG_ABOUT_AUDIT_COLUMN_COLLATIONS_HELP'); ?></h4> <span class="badge bg-secondary ms-1"><?php echo (int) count($auditColumnCollationIssues); ?></span></summary>
+                        <summary><h4 class="h6 d-inline"><?php echo Text::_('COM_BREEZINGFORMSNG_ABOUT_AUDIT_COLUMN_COLLATIONS'); ?><?php echo $auditHelp('COM_BREEZINGFORMSNG_ABOUT_AUDIT_COLUMN_COLLATIONS_HELP'); ?></h4> <span class="badge bg-secondary ms-1"><?php echo count($auditColumnCollationIssues); ?></span></summary>
                         <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
                             <label class="form-check mb-0">
                                 <input
@@ -709,7 +709,7 @@ if (($auditReport['generated_at'] ?? '') !== '') {
 
                 <?php if ($auditDuplicateIndexes !== array()) : ?>
                     <details class="bf-audit-section-block mb-3" open>
-                        <summary><h4 class="h6 d-inline"><?php echo Text::_('COM_BREEZINGFORMSNG_ABOUT_AUDIT_DUPLICATE_INDEXES'); ?><?php echo $auditHelp('COM_BREEZINGFORMSNG_ABOUT_AUDIT_DUPLICATE_INDEXES_HELP'); ?></h4> <span class="badge bg-secondary ms-1"><?php echo (int) count($auditDuplicateIndexes); ?></span></summary>
+                        <summary><h4 class="h6 d-inline"><?php echo Text::_('COM_BREEZINGFORMSNG_ABOUT_AUDIT_DUPLICATE_INDEXES'); ?><?php echo $auditHelp('COM_BREEZINGFORMSNG_ABOUT_AUDIT_DUPLICATE_INDEXES_HELP'); ?></h4> <span class="badge bg-secondary ms-1"><?php echo count($auditDuplicateIndexes); ?></span></summary>
                         <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
                             <label class="form-check mb-0">
                                 <input

@@ -113,7 +113,7 @@ final class QuickmodeHtml
             'formTitle' => $formTitle,
             'formDesc' => str_replace(["\n", "\r"], '', $formDesc),
             'formEmailadr' => $formEmailadr,
-            'formEmailntf' => \in_array((int) $formEmailntf, [1, 2], true),
+            'formEmailntf' => \in_array($formEmailntf, [1, 2], true),
             'elementScripts' => $elementScripts,
             'labels' => $labels,
             'csrfToken' => Session::getFormToken(),
@@ -201,7 +201,7 @@ final class QuickmodeHtml
         $wa->useScript('keepalive');
         $iconBase = Uri::root() . 'media/com_breezingformsng/images/quickmode/';
         $decodedThemeObject = null;
-        $decodedThemeObject = self::decodeJsonArray((string) $dataObjectString);
+        $decodedThemeObject = self::decodeJsonArray($dataObjectString);
         $isAzureBootstrapTheme = isset($decodedThemeObject['properties'])
             && is_array($decodedThemeObject['properties'])
             && (($decodedThemeObject['properties']['themebootstrapThemeEngine'] ?? '') === 'bootstrap')
@@ -230,7 +230,7 @@ final class QuickmodeHtml
         $wa->addInlineScript(self::buildConfigScript(
             $iconBase,
             $active_language_code,
-            (int) $formId,
+            $formId,
             $formName,
             $formTitle,
             $formDesc,
@@ -385,12 +385,12 @@ final class QuickmodeHtml
                     <nav class="d-flex flex-wrap align-items-center gap-1 bfng-seg"
                         aria-label="<?php echo htmlspecialchars(Text::_('COM_BREEZINGFORMSNG_LANGUAGE'), ENT_QUOTES, 'UTF-8'); ?>">
                     <?php
-                    $languageUrl = 'index.php?option=com_breezingformsng&amp;format=html&amp;task=quickmode.display&amp;formName=translationtest&amp;form=' . (int) $formId . '&amp;active_language_code=';
+                    $languageUrl = 'index.php?option=com_breezingformsng&amp;format=html&amp;task=quickmode.display&amp;formName=translationtest&amp;form=' . $formId . '&amp;active_language_code=';
                     $defaultActive = $active_language_code == $default || $active_language_code == '';
                     ?>
                     <a href="<?php echo $languageUrl; ?>"
                         class="bfLanguageButton bfng-seg__opt<?php echo $defaultActive ? ' bfLanguageButtonActive' : '' ?>"<?php echo $defaultActive ? ' aria-current="true"' : ''; ?>>
-                        <?php echo htmlspecialchars((string) $default, ENT_QUOTES, 'UTF-8'); ?>
+                        <?php echo htmlspecialchars($default, ENT_QUOTES, 'UTF-8'); ?>
                     </a>
                     <?php
                     foreach ($languages as $languageCode) {
@@ -549,7 +549,7 @@ final class QuickmodeHtml
                                                 'pieceEndSubmit' => $optionsPieceEndSubmit,
                                             ]);
                                             ?>
-                                            <input type="hidden" name="id" value="<?php echo (int) $formId; ?>">
+                                            <input type="hidden" name="id" value="<?php echo $formId; ?>">
                                             <input type="hidden" name="task" value="forms.saveOptions">
                                             <?php echo Cast::string(HTMLHelper::_('form.token')); ?>
                                         </div>
