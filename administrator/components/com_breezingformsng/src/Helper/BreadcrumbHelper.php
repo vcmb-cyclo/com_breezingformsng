@@ -12,7 +12,7 @@ namespace Vcmb\Component\BreezingformsNG\Administrator\Helper;
 use Joomla\CMS\Router\Route;
 
 /**
- * Renders the "BreezingForms NG / Section / Item" page title as a breadcrumb:
+ * Renders the "BreezingForms NG › Section › Item" page title as a breadcrumb:
  * intermediate ancestors link back to their level; the component root and
  * the current (last) segment stay plain text.
  */
@@ -36,6 +36,6 @@ final class BreadcrumbHelper
                 : $label;
         }
 
-        return implode(' / ', $parts);
+        return implode(' › ', $parts);
     }
 }
