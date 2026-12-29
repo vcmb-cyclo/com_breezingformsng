@@ -7,7 +7,7 @@
         "php": ">=8.4",
         "ext-bcmath": "*",
         "gregwar/captcha": "^2.1",
-        "phpoffice/phpspreadsheet": "^5.8",
+        "phpoffice/phpspreadsheet": "^5.14",
         "stripe/stripe-php": "^24.0",
         "tecnickcom/tc-lib-pdf": "^8"
     },
