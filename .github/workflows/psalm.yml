@@ -80,12 +80,10 @@ jobs:
 
       # Exit code 2 means findings: they are reported, not a failure, while
       # the trial lasts. Any other failure (crash, configuration) still fails.
-      # Only errors go to code scanning: Psalm's info-level notes are type and
-      # style remarks that PHPStan (level 9) already covers.
       - name: Run Psalm
         run: |
           set +e
-          vendor/bin/psalm --taint-analysis --no-progress --no-cache --output-format=github --report=psalm.sarif --report-show-info=false
+          vendor/bin/psalm --taint-analysis --no-progress --no-cache --output-format=github --report=psalm.sarif
           status=$?
           set -e
           if [ "${status}" -ne 0 ] && [ "${status}" -ne 2 ]; then
