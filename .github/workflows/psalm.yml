@@ -80,10 +80,13 @@ jobs:
 
       # Exit code 2 means findings: they are reported, not a failure, while
       # the trial lasts. Any other failure (crash, configuration) still fails.
+      # Keep informational quality diagnostics out of GitHub Security.
+      # This only filters the SARIF report: errors and taint findings remain,
+      # and PHPStan continues to enforce the separate type-quality gate.
       - name: Run Psalm
         run: |
           set +e
-          vendor/bin/psalm --taint-analysis --no-progress --no-cache --output-format=github --report=psalm.sarif
+          vendor/bin/psalm --taint-analysis --no-progress --no-cache --output-format=github --report-show-info=false --report=psalm.sarif
           status=$?
           set -e
           if [ "${status}" -ne 0 ] && [ "${status}" -ne 2 ]; then
