@@ -1064,9 +1064,9 @@ final class ExportEngine
                 ?? throw new \RuntimeException('The current user is not loaded.');
             // An account name may hold "/" or "..": like the field values, it must not leave the upload folder.
             $fm = str_replace('{filemask:_separator}', '_', $fm);
-            $fm = str_replace('{filemask:_username}', File::makeSafe(trim(Cast::string($user->get('username')))), $fm);
-            $fm = str_replace('{filemask:_userid}', trim(Cast::string($user->get('id'))), $fm);
-            $fm = str_replace('{filemask:_name}', File::makeSafe(trim(Cast::string($user->get('name')))), $fm);
+            $fm = str_replace('{filemask:_username}', File::makeSafe(trim(Cast::string($user->username))), $fm);
+            $fm = str_replace('{filemask:_userid}', trim(Cast::string($user->id)), $fm);
+            $fm = str_replace('{filemask:_name}', File::makeSafe(trim(Cast::string($user->name))), $fm);
             $fm = str_replace('{filemask:_datetime}', trim($date_stamp), $fm);
             $fm = str_replace('{filemask:_date}', trim($date_stamp2), $fm);
             $fm = str_replace('{filemask:_timestamp}', (string) time(), $fm);

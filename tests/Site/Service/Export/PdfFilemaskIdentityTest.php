@@ -26,7 +26,7 @@ final class PdfFilemaskIdentityTest extends TestCase
 
         foreach (['username', 'name'] as $property) {
             self::assertStringContainsString(
-                "str_replace('{filemask:_" . $property . "}', File::makeSafe(trim(Cast::string(\$user->get('" . $property . "')))), \$fm)",
+                "str_replace('{filemask:_" . $property . "}', File::makeSafe(trim(Cast::string(\$user->" . $property . "))), \$fm)",
                 $source
             );
             self::assertStringNotContainsString(
