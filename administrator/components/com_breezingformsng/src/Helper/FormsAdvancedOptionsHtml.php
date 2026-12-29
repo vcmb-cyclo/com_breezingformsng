@@ -138,7 +138,7 @@ final class FormsAdvancedOptionsHtml
         $out = '<select class="form-select" data-bf-library name="' . htmlspecialchars($name) . '" ' . $extra . '>';
         $out .= '<option value="0">' . htmlspecialchars(Text::_('COM_BREEZINGFORMSNG_FORMS_NONE')) . '</option>';
         foreach ($list as $item) {
-            $sel  = (int) $item->id === (int) $current ? ' selected' : '';
+            $sel  = (int) $item->id === $current ? ' selected' : '';
             $out .= '<option value="' . (int) $item->id . '"' . $sel
                 . ' data-bf-description="' . htmlspecialchars((string) ($item->description ?? '')) . '"'
                 . self::libraryKeyAttributes($item) . '>'

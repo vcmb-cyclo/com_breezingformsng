@@ -228,7 +228,7 @@ class FormOptionsModel extends BaseDatabaseModel
             }
             $q->set($db->quoteName('modified') . ' = ' . $db->quote($now));
             $q->set($db->quoteName('modified_by') . ' = ' . $db->quote($uid));
-            $q->where($db->quoteName('id') . ' = ' . (int) $id);
+            $q->where($db->quoteName('id') . ' = ' . $id);
             $db->setQuery($q)->execute();
         } else {
             $sets['created']    = $now;
@@ -263,8 +263,8 @@ class FormOptionsModel extends BaseDatabaseModel
         $db->setQuery(
             $db->createQuery()
                 ->update($db->quoteName('#__facileforms_forms'))
-                ->set($db->quoteName('debug_mode') . ' = ' . (int) $state)
-                ->where($db->quoteName('id') . ' = ' . (int) $id)
+                ->set($db->quoteName('debug_mode') . ' = ' . $state)
+                ->where($db->quoteName('id') . ' = ' . $id)
         )->execute();
     }
 
