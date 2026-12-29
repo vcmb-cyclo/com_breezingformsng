@@ -27,6 +27,11 @@ $columnMismatches = array_count_values(array_map(
     static fn (array $issue): string => (string) ($issue['table'] ?? ''),
     $columnIssues
 ));
+$tableTotals = ['rows' => 0, 'size_bytes' => 0];
+foreach ($auditTables as $table) {
+    $tableTotals['rows'] += Cast::int($table['rows'] ?? 0);
+    $tableTotals['size_bytes'] += Cast::int($table['size_bytes'] ?? 0);
+}
 $auditHelp = static function (string $key): string {
     $text = htmlspecialchars(Text::_($key), ENT_QUOTES, 'UTF-8');
 
@@ -133,6 +138,14 @@ $auditHelp = static function (string $key): string {
                                              endif; ?></td><td data-bf-sort-value="<?php echo Cast::int($table['size_bytes'] ?? 0); ?>"><?php echo Cast::string(HTMLHelper::_('number.bytes', Cast::int($table['size_bytes'] ?? 0))); ?></td></tr>
                             <?php endforeach; ?>
                             </tbody>
+                            <tfoot>
+                                <tr class="fw-bold">
+                                    <th scope="row"><?php echo Text::_('COM_BREEZINGFORMSNG_TOOLS_RECORDS_TOTAL'); ?></th>
+                                    <td data-bf-sort-value="<?php echo $tableTotals['rows']; ?>"><?php echo number_format($tableTotals['rows'], 0, '.', ' '); ?></td>
+                                    <td colspan="2"></td>
+                                    <td data-bf-sort-value="<?php echo $tableTotals['size_bytes']; ?>"><?php echo Cast::string(HTMLHelper::_('number.bytes', $tableTotals['size_bytes'])); ?></td>
+                                </tr>
+                            </tfoot>
                         </table>
                     </div>
                 </div>

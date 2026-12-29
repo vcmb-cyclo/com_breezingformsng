@@ -14,6 +14,7 @@ namespace Vcmb\Component\BreezingformsNG\Administrator\View\BreezingformsNG;
 
 use Joomla\CMS\Application\CMSApplication;
 use Joomla\CMS\Factory;
+use Joomla\CMS\Document\HtmlDocument;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Layout\LayoutHelper;
 use Joomla\CMS\MVC\Factory\MVCFactoryServiceInterface;
@@ -23,6 +24,7 @@ use Joomla\CMS\Session\Session;
 use Joomla\CMS\Toolbar\ToolbarHelper;
 use Joomla\CMS\Uri\Uri;
 use Vcmb\Component\BreezingformsNG\Administrator\Helper\BreadcrumbHelper;
+use Vcmb\Component\BreezingformsNG\Administrator\Helper\ToolbarHints;
 use Vcmb\Component\BreezingformsNG\Administrator\Model\ListPositionInterface;
 
 class HtmlView extends BaseHtmlView
@@ -32,9 +34,11 @@ class HtmlView extends BaseHtmlView
     #[\Override]
     public function display($tpl = null)
     {
+        /** @var HtmlDocument $doc */
         $doc = $this->getDocument();
         $doc->setTitle($this->getPageTitle());
         $doc->getWebAssetManager()->getRegistry()->addExtensionRegistryFile('com_breezingformsng');
+        ToolbarHints::register($doc);
         $doc->getWebAssetManager()->addInlineStyle(
             '.icon-logo_left{
                 background-image:url(' . Uri::root(true) . '/media/com_breezingformsng/images/logo_left.png);
