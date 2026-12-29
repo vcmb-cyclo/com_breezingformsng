@@ -145,9 +145,9 @@ Query List Settings: border / cellspacing / cellpadding / <tr(h)>class / <tr(1)>
 	} // constructor
 
     #[\Override]
-	public function load($id = null, $reset = null)
+	public function load($keys = null, $reset = true)
 	{
-		return parent::load($id, $reset ?? true);
+		return parent::load($keys, $reset ?? true);
 	}
 
 } // class ElementTable

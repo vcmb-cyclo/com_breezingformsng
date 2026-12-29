@@ -67,9 +67,9 @@ final class PieceTable extends Table
 	} // constructor
 
     #[\Override]
-	public function load($id = null, $reset = true)
+	public function load($keys = null, $reset = true)
 	{
-		return parent::load($id, $reset ?? true);
+		return parent::load($keys, $reset ?? true);
 	}
 
 } // class PieceTable
