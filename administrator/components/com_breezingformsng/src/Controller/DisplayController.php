@@ -32,6 +32,7 @@ class DisplayController extends BaseController
      * @param  bool                  $cachable
      * @param  array<string, string>  $urlparams
      */
+    #[\Override]
     public function display($cachable = false, $urlparams = [])
     {
         $user = $this->app->getIdentity() ?? throw new \RuntimeException('The current user is not loaded.');

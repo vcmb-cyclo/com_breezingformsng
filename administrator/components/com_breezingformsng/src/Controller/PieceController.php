@@ -24,6 +24,7 @@ use Vcmb\Component\BreezingformsNG\Administrator\View\Piece\HtmlView;
 
 class PieceController extends PackageItemController
 {
+    #[\Override]
     protected function logType(): string
     {
         return ActionLogger::PIECE;

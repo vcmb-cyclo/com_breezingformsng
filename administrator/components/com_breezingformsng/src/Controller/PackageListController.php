@@ -49,6 +49,7 @@ abstract class PackageListController extends AdminController
     /**
      * Every task of the list changes code.
      */
+    #[\Override]
     public function execute($task)
     {
         $user = $this->app->getIdentity() ?? throw new \RuntimeException('The current user is not loaded.');
@@ -67,6 +68,7 @@ abstract class PackageListController extends AdminController
      * @param string               $prefix
      * @param array<string, mixed> $config
      */
+    #[\Override]
     public function getModel($name = '', $prefix = 'Administrator', $config = ['ignore_request' => true])
     {
         return parent::getModel($name ?: ucfirst(Inflector::singularize($this->view_list)), $prefix, $config);
@@ -79,6 +81,7 @@ abstract class PackageListController extends AdminController
      * item. Publishing or unpublishing a trashed item restores it. Deleting
      * for good is the delete task, which the model limits to the trash.
      */
+    #[\Override]
     public function publish()
     {
         $ids = ArrayHelper::toInteger((array) $this->input->get('cid', [], 'array'));
@@ -177,6 +180,7 @@ abstract class PackageListController extends AdminController
         $this->setRedirect(Route::_('index.php?option=com_breezingformsng&view=' . $this->view_list, false));
     }
 
+    #[\Override]
     protected function postDeleteHook(BaseDatabaseModel $model, $id = null)
     {
         $deleted = ArrayHelper::toInteger((array) $id);

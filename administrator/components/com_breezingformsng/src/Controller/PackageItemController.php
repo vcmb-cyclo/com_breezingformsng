@@ -78,6 +78,7 @@ abstract class PackageItemController extends FormController
      */
     abstract protected function logType(): string;
 
+    #[\Override]
     public function execute($task)
     {
         $user = $this->app->getIdentity() ?? throw new \RuntimeException('The current user is not loaded.');
@@ -103,6 +104,7 @@ abstract class PackageItemController extends FormController
     /**
      * @param  array<string, mixed>  $validData
      */
+    #[\Override]
     protected function postSaveHook(BaseDatabaseModel $model, $validData = [])
     {
         $id = Cast::int($model->getState($model->getName() . '.id'));

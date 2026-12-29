@@ -31,6 +31,7 @@ class MenusModel extends ListModel
         parent::__construct($config, $factory);
     }
 
+    #[\Override]
     protected function getStoreId($id = '')
     {
         $id .= ':' . Cast::string($this->getState('filter.search'));
@@ -42,6 +43,7 @@ class MenusModel extends ListModel
     /**
      * Top level items first, each level in its saved order.
      */
+    #[\Override]
     protected function getListQuery()
     {
         $db = $this->getDatabase();

@@ -43,16 +43,19 @@ abstract class PackageListModel extends ListModel implements ListPositionInterfa
         parent::__construct($config, $factory);
     }
 
+    #[\Override]
     protected function populateState($ordering = 'name', $direction = 'ASC')
     {
         parent::populateState($ordering, $direction);
     }
 
+    #[\Override]
     protected function getPositionIdColumn(): string
     {
         return 'id';
     }
 
+    #[\Override]
     protected function getStoreId($id = '')
     {
         $id .= ':' . Cast::string($this->getState('filter.search'));
@@ -62,6 +65,7 @@ abstract class PackageListModel extends ListModel implements ListPositionInterfa
         return parent::getStoreId($id);
     }
 
+    #[\Override]
     protected function getListQuery()
     {
         $db = $this->getDatabase();

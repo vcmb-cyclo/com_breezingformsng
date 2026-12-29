@@ -144,6 +144,7 @@ Query List Settings: border / cellspacing / cellpadding / <tr(h)>class / <tr(1)>
 		parent::__construct('#__facileforms_elements', 'id', $db);
 	} // constructor
 
+    #[\Override]
 	public function load($id = null, $reset = null)
 	{
 		return parent::load($id, $reset ?? true);

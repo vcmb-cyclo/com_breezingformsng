@@ -29,6 +29,7 @@ class BreezingFormsNGComponent extends MVCComponent implements
 
     private EngineDispatcher $engineDispatcher;
 
+    #[\Override]
     public function boot(ContainerInterface $container): void
     {
         /** @var EngineDispatcher $engineDispatcher */

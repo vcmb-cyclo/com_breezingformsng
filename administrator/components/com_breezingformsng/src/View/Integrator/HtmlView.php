@@ -76,6 +76,7 @@ class HtmlView extends \Vcmb\Component\BreezingformsNG\Administrator\View\Breezi
     public string $auditCreatedBy = '';
     public string $auditModifiedBy = '';
     public \DateTimeZone $timezone;
+    #[\Override]
     public function display($tpl = null): void
     {
         AreaAccess::assert($this->getCurrentUser(), AreaAccess::CODE);
@@ -311,6 +312,7 @@ class HtmlView extends \Vcmb\Component\BreezingformsNG\Administrator\View\Breezi
         );
     }
 
+    #[\Override]
     protected function getDetailLabel(): ?string
     {
         if ($this->rule === null) {

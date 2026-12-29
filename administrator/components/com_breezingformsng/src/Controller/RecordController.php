@@ -21,6 +21,7 @@ use Vcmb\Component\BreezingformsNG\Administrator\Model\RecordsModel;
 
 class RecordController extends FormController
 {
+    #[\Override]
     public function save($key = null, $urlVar = null)
     {
         try {
@@ -84,6 +85,7 @@ class RecordController extends FormController
      *
      * @param  array<string, mixed>  $data
      */
+    #[\Override]
     protected function allowAdd($data = [])
     {
         return false;

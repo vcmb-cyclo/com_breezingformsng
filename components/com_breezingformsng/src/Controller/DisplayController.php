@@ -20,6 +20,7 @@ class DisplayController extends BaseController
     /**
      * @param array<string, string> $urlparams
      */
+    #[\Override]
     public function display($cachable = false, $urlparams = [])
     {
         $input = $this->input;

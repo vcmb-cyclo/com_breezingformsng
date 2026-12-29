@@ -64,6 +64,7 @@ final class MenuTable extends Table
 		parent::__construct('#__facileforms_compmenus', 'id', $db);
 	} // constructor
 
+    #[\Override]
 	public function load($id = null, $reset = true)
 	{
 		return parent::load($id, $reset ?? true);
@@ -73,6 +74,7 @@ final class MenuTable extends Table
 	 * The move event of Joomla takes the conditions as one string, while
 	 * AdminModel::reorder() hands over the list of them.
 	 */
+    #[\Override]
 	public function move($delta, $where = '')
 	{
 		return parent::move($delta, is_array($where) ? implode(' AND ', $where) : $where);

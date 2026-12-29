@@ -62,6 +62,7 @@ class BFPDF extends PdfDocument
      *
      * @return array<string, mixed>
      */
+    #[\Override]
     public function addPage(array|string $data = []): array
     {
         $this->cursorY = null;

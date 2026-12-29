@@ -62,6 +62,7 @@ class HtmlView extends BaseHtmlView
     /** The screen shown: the layout of the request, rendered by the default layout. */
     public string $step = 'select';
 
+    #[\Override]
     public function display($tpl = null)
     {
         $app = Factory::getApplication();
@@ -211,6 +212,7 @@ class HtmlView extends BaseHtmlView
         }
     }
 
+    #[\Override]
     protected function getDetailLabel(): ?string
     {
         return Text::_('COM_BREEZINGFORMSNG_TRANSFER_TITLE');

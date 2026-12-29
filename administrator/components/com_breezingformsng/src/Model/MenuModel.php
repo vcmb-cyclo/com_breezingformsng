@@ -27,6 +27,7 @@ class MenuModel extends AdminModel
     /**
      * @param array<string, mixed> $options
      */
+    #[\Override]
     public function getTable($name = 'Menu', $prefix = 'Site', $options = [])
     {
         return parent::getTable($name, $prefix, $options);
@@ -35,6 +36,7 @@ class MenuModel extends AdminModel
     /**
      * @param array<string, mixed> $data
      */
+    #[\Override]
     public function getForm($data = [], $loadData = true)
     {
         return $this->loadForm('com_breezingformsng.menu', 'menu', ['control' => 'jform', 'load_data' => $loadData]);
@@ -43,6 +45,7 @@ class MenuModel extends AdminModel
     /**
      * @return array<string, mixed>|object|false
      */
+    #[\Override]
     protected function loadFormData()
     {
         $application = Factory::getApplication();
@@ -66,6 +69,7 @@ class MenuModel extends AdminModel
     /**
      * The params column holds free text here, not a registry.
      */
+    #[\Override]
     public function getItem($pk = null)
     {
         $pk = Cast::int($pk ?: $this->getState($this->getName() . '.id'));
@@ -85,6 +89,7 @@ class MenuModel extends AdminModel
     /**
      * A new item goes last among its siblings.
      */
+    #[\Override]
     protected function prepareTable($table)
     {
         $table->package = (string) $table->package;
@@ -109,6 +114,7 @@ class MenuModel extends AdminModel
     /**
      * Items are ordered among the siblings of their package.
      */
+    #[\Override]
     protected function getReorderConditions($table)
     {
         $db = $this->getDatabase();
@@ -122,6 +128,7 @@ class MenuModel extends AdminModel
     /**
      * @param array<string, mixed> $data
      */
+    #[\Override]
     public function save($data)
     {
         if (!parent::save($data)) {
@@ -142,6 +149,7 @@ class MenuModel extends AdminModel
      *
      * @param array<int|string, mixed> $pks
      */
+    #[\Override]
     public function delete(&$pks)
     {
         $pks = ArrayHelper::toInteger((array) $pks);

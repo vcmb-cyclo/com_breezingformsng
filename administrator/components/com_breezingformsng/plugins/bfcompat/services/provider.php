@@ -22,6 +22,7 @@ use Vcmb\Plugin\System\Bfcompat\Extension\Bfcompat;
 
 return new class implements ServiceProviderInterface
 {
+    #[\Override]
     public function register(Container $container): void
     {
         $container->set(

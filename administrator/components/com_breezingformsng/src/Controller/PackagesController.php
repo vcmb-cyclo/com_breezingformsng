@@ -36,6 +36,7 @@ final class PackagesController extends BaseController
     /**
      * @param array<string, string> $urlparams
      */
+    #[\Override]
     public function display($cachable = false, $urlparams = []): static
     {
         $this->assertAuthorised();

@@ -35,6 +35,7 @@ class HtmlView extends BaseHtmlView
     public bool $canEditState = false;
     public bool $canOpen = false;
 
+    #[\Override]
     public function display($tpl = null)
     {
         $this->getDocument()->getWebAssetManager()->useStyle('com_breezingformsng.list-filters');

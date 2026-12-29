@@ -18,6 +18,7 @@ use Vcmb\Component\BreezingformsNG\Administrator\Service\ActionLogger;
 
 class ScriptController extends PackageItemController
 {
+    #[\Override]
     protected function logType(): string
     {
         return ActionLogger::SCRIPT;

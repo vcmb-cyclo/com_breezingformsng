@@ -41,16 +41,19 @@ class IntegratorRulesModel extends ListModel implements ListPositionInterface
         parent::__construct($config, $factory);
     }
 
+    #[\Override]
     protected function populateState($ordering = 'rules.name', $direction = 'ASC')
     {
         parent::populateState($ordering, $direction);
     }
 
+    #[\Override]
     protected function getPositionIdColumn(): string
     {
         return 'rules.id';
     }
 
+    #[\Override]
     protected function getStoreId($id = '')
     {
         $id .= ':' . Cast::string($this->getState('filter.search'));
@@ -59,6 +62,7 @@ class IntegratorRulesModel extends ListModel implements ListPositionInterface
         return parent::getStoreId($id);
     }
 
+    #[\Override]
     protected function getListQuery()
     {
         $db = $this->getDatabase();

@@ -31,6 +31,7 @@ final class Dispatcher extends AbstractModuleDispatcher
     /**
      * @return array<string, mixed>|false
      */
+    #[\Override]
     protected function getLayoutData(): array|false
     {
         $data = parent::getLayoutData();

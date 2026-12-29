@@ -41,6 +41,7 @@ class RecordstransferController extends BaseController
     /**
      * Transferring reads the records and creates new ones.
      */
+    #[\Override]
     public function execute($task)
     {
         $user = $this->app->getIdentity() ?? throw new \RuntimeException('The current user is not loaded.');

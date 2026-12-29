@@ -54,6 +54,7 @@ class RecordsController extends AdminController
     /**
      * @param array<string, mixed> $config
      */
+    #[\Override]
     public function getModel($name = 'Record', $prefix = 'Administrator', $config = ['ignore_request' => true])
     {
         return parent::getModel($name, $prefix, $config);
@@ -62,6 +63,7 @@ class RecordsController extends AdminController
     /**
      * @param array<string, string> $urlparams
      */
+    #[\Override]
     public function display($cachable = false, $urlparams = [])
     {
         $this->app->getInput()->set('view', 'records');
@@ -72,12 +74,14 @@ class RecordsController extends AdminController
      * Archive, trash and restore: the record screen sends them too, and leaves
      * it, so its edit session ends here as with Close.
      */
+    #[\Override]
     public function publish()
     {
         parent::publish();
         $this->releaseRecordEdits();
     }
 
+    #[\Override]
     public function delete()
     {
         $this->checkToken();
@@ -121,6 +125,7 @@ class RecordsController extends AdminController
      * Joomla calls this hook after a failed deletion too: the model leaves in
      * the ids only those actually deleted.
      */
+    #[\Override]
     protected function postDeleteHook(BaseDatabaseModel $model, $id = null)
     {
         $deleted = array_values(array_map('intval', (array) $id));

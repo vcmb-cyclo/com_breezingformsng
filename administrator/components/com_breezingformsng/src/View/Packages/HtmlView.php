@@ -114,6 +114,7 @@ final class HtmlView extends BaseHtmlView
     /** Installing the sample writes a form layout: it takes the Configure permission. */
     public bool $canInstallSample = false;
 
+    #[\Override]
     public function display($tpl = null)
     {
         AreaAccess::assert($this->getCurrentUser(), AreaAccess::CONFIGURATION);
@@ -248,6 +249,7 @@ final class HtmlView extends BaseHtmlView
         parent::display($tpl);
     }
 
+    #[\Override]
     protected function getDetailLabel(): ?string
     {
         return match ($this->getLayout()) {

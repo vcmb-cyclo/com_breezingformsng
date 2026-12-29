@@ -26,6 +26,7 @@ final class MenuparentField extends ListField
 {
     protected $type = 'Menuparent';
 
+    #[\Override]
     protected function getOptions()
     {
         $options = parent::getOptions();

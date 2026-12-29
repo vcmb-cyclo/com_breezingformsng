@@ -39,6 +39,7 @@ class FormsController extends AdminController
     /**
      * @param array<string, mixed> $config
      */
+    #[\Override]
     public function getModel($name = 'Form', $prefix = 'Administrator', $config = ['ignore_request' => true])
     {
         return parent::getModel($name, $prefix, $config);
@@ -47,6 +48,7 @@ class FormsController extends AdminController
     /**
      * @param array<string, string> $urlparams
      */
+    #[\Override]
     public function display($cachable = false, $urlparams = []): static
     {
         $this->app->getInput()->set('view', 'forms');
@@ -600,6 +602,7 @@ class FormsController extends AdminController
         return $this->notTrashed([$id]) === [];
     }
 
+    #[\Override]
     protected function postDeleteHook(BaseDatabaseModel $model, $id = null)
     {
         $deleted = ArrayHelper::toInteger((array) $id);

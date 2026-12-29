@@ -21,6 +21,7 @@ use Joomla\DI\ServiceProviderInterface;
 
 return new class implements ServiceProviderInterface
 {
+    #[\Override]
     public function register(Container $container): void
     {
         $container->registerServiceProvider(new ModuleDispatcherFactory('\\Vcmb\\Module\\BreezingformsNG'));

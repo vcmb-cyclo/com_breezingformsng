@@ -99,6 +99,7 @@ abstract class PackageItemModel extends AdminModel implements VersionableModelIn
     /**
      * @param array<string, mixed> $data
      */
+    #[\Override]
     public function save($data)
     {
         $nameProblem = $this->namedByIdentifier()
@@ -240,6 +241,7 @@ abstract class PackageItemModel extends AdminModel implements VersionableModelIn
      * @param string               $prefix
      * @param array<string, mixed> $options
      */
+    #[\Override]
     public function getTable($name = '', $prefix = 'Site', $options = [])
     {
         return parent::getTable($name ?: ucfirst($this->getName()), $prefix, $options);
@@ -249,6 +251,7 @@ abstract class PackageItemModel extends AdminModel implements VersionableModelIn
      * @param array<string, mixed> $data
      * @param bool                 $loadData
      */
+    #[\Override]
     public function getForm($data = [], $loadData = true)
     {
         return $this->loadForm('com_breezingformsng.' . $this->getName(), $this->getName(), ['control' => 'jform', 'load_data' => $loadData]);
@@ -257,6 +260,7 @@ abstract class PackageItemModel extends AdminModel implements VersionableModelIn
     /**
      * @return array<string, mixed>|object|false
      */
+    #[\Override]
     protected function loadFormData()
     {
         $application = Factory::getApplication();
@@ -280,6 +284,7 @@ abstract class PackageItemModel extends AdminModel implements VersionableModelIn
     /**
      * Stamps the author and the date of the change.
      */
+    #[\Override]
     protected function prepareTable($table)
     {
         $now = (new Date())->toSql();
@@ -301,6 +306,7 @@ abstract class PackageItemModel extends AdminModel implements VersionableModelIn
      *
      * @param array<mixed> $pks
      */
+    #[\Override]
     public function delete(&$pks)
     {
         $ids = array_values(array_unique(ArrayHelper::toInteger((array) $pks)));

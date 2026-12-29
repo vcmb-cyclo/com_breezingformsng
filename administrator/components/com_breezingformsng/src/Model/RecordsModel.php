@@ -42,11 +42,13 @@ class RecordsModel extends ListModel
         parent::__construct($config, $factory);
     }
 
+    #[\Override]
     protected function populateState($ordering = self::DEFAULT_ORDERING, $direction = 'DESC')
     {
         parent::populateState($ordering, $direction);
     }
 
+    #[\Override]
     protected function getStoreId($id = '')
     {
         $id .= ':' . Cast::string($this->getState('filter.search'));
@@ -57,6 +59,7 @@ class RecordsModel extends ListModel
         return parent::getStoreId($id);
     }
 
+    #[\Override]
     protected function getListQuery()
     {
         $db = $this->getDatabase();

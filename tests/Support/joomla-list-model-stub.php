@@ -17,6 +17,22 @@ namespace Joomla\CMS\MVC\Model;
 if (!class_exists(ListModel::class)) {
     class ListModel
     {
+        // Declared so that #[\Override] in the component code finds a parent method; never called by the tests.
+        protected function getListQuery()
+        {
+            throw new \LogicException(__METHOD__);
+        }
+
+        protected function getStoreId($id = '')
+        {
+            throw new \LogicException(__METHOD__);
+        }
+
+        protected function populateState($ordering = null, $direction = null)
+        {
+            throw new \LogicException(__METHOD__);
+        }
+
         /** @var array<string, mixed> */
         private array $stubState = [];
 
