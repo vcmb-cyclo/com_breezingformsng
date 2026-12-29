@@ -32,6 +32,7 @@ final class RecordformField extends GroupedlistField
     /**
      * @return array<array<mixed>> The options by group, as GroupedlistField::getGroups() returns them.
      */
+    #[\Override]
     protected function getGroups()
     {
         $groups = parent::getGroups();

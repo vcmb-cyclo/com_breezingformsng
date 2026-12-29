@@ -18,11 +18,13 @@ use Vcmb\Component\BreezingformsNG\Administrator\Service\ActionLogger;
 
 class ScriptsController extends PackageListController
 {
+    #[\Override]
     protected function logType(): string
     {
         return ActionLogger::SCRIPT;
     }
 
+    #[\Override]
     protected function copiedMessage(): string
     {
         return 'COM_BREEZINGFORMSNG_SCRIPTS_N_COPIED';

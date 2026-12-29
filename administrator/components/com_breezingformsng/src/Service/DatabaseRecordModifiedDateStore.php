@@ -28,6 +28,7 @@ final class DatabaseRecordModifiedDateStore implements RecordModifiedDateStore
     {
     }
 
+    #[\Override]
     public function getMarker(): ?string
     {
         $key = self::MARKER_KEY;
@@ -41,6 +42,7 @@ final class DatabaseRecordModifiedDateStore implements RecordModifiedDateStore
         return $value === null ? null : (string) $value;
     }
 
+    #[\Override]
     public function setMarker(string $state): void
     {
         $row = (object) ['id' => self::MARKER_KEY, 'value' => $state];
@@ -54,6 +56,7 @@ final class DatabaseRecordModifiedDateStore implements RecordModifiedDateStore
         $this->db->updateObject('#__facileforms_config', $row, 'id');
     }
 
+    #[\Override]
     public function loadModifiedDates(): array
     {
         $query = $this->db->createQuery()
@@ -69,6 +72,7 @@ final class DatabaseRecordModifiedDateStore implements RecordModifiedDateStore
         return $dates;
     }
 
+    #[\Override]
     public function updateModified(int $id, string $modified): void
     {
         $query = $this->db->createQuery()
@@ -80,16 +84,19 @@ final class DatabaseRecordModifiedDateStore implements RecordModifiedDateStore
         $this->db->setQuery($query)->execute();
     }
 
+    #[\Override]
     public function transactionStart(): void
     {
         $this->db->transactionStart();
     }
 
+    #[\Override]
     public function transactionCommit(): void
     {
         $this->db->transactionCommit();
     }
 
+    #[\Override]
     public function transactionRollback(): void
     {
         $this->db->transactionRollback();

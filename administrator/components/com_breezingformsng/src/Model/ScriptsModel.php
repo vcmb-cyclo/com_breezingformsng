@@ -16,6 +16,7 @@ namespace Vcmb\Component\BreezingformsNG\Administrator\Model;
 
 class ScriptsModel extends PackageListModel
 {
+    #[\Override]
     protected function getTableName(): string
     {
         return '#__facileforms_scripts';

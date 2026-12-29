@@ -32,6 +32,7 @@ class IntegratorController extends BaseController
     /** User state holding what was typed for a rule whose new table was refused. */
     public const DRAFT_STATE = 'com_breezingformsng.integrator.draft';
 
+    #[\Override]
     public function execute($task)
     {
         $user = $this->app->getIdentity() ?? throw new \RuntimeException('The current user is not loaded.');
@@ -43,6 +44,7 @@ class IntegratorController extends BaseController
     /**
      * @param array<string, string> $urlparams
      */
+    #[\Override]
     public function display($cachable = false, $urlparams = [])
     {
         $input = $this->app->getInput();

@@ -17,6 +17,7 @@ final class PackageTransferField extends FormField
 {
     protected $type = 'PackageTransfer';
 
+    #[\Override]
     protected function getInput(): string
     {
         $url = Route::_('index.php?option=com_breezingformsng&view=packages', false);

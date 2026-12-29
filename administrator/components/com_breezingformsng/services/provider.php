@@ -63,6 +63,7 @@ use Vcmb\Component\BreezingformsNG\Site\Service\Payment\PaymentProviderRegistry;
 
 return new class implements ServiceProviderInterface
 {
+    #[\Override]
     public function register(Container $container): void
     {
         $namespace = 'Vcmb\\Component\\BreezingformsNG';

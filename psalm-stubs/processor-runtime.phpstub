@@ -23,6 +23,22 @@ const _FF_DATA_TYPE = 3;
 const _FF_DATA_VALUE = 4;
 const _FF_DATA_FILE_SERVERPATH = 5;
 
+const _FF_TRACEMODE_EVAL = 8;
+const _FF_TRACEMODE_PIECE = 16;
+const _FF_TRACEMODE_FUNCTION = 32;
+const _FF_TRACEMODE_MESSAGE = 64;
+const _FF_TRACEMODE_LOCAL = 128;
+const _FF_TRACEMODE_DIRECT = 256;
+const _FF_TRACEMODE_APPEND = 512;
+const _FF_TRACEMODE_DISABLE = 1024;
+const _FF_TRACEMODE_FIRST = 2048;
+const _FF_TRACEMODE_PRIORITY = 7;
+const _FF_TRACEMODE_TOPIC = 120;
+const _FF_TRACEMODE_VARIABLE = 248;
+
+// Defined by the Joomla core at runtime.
+const JVERSION = '6.2.0';
+
 /** @return bool */
 function bf_startsWith($haystack, $needle) {}
 

@@ -26,6 +26,7 @@ class HtmlView extends BaseHtmlView
 {
     public Form $form;
 
+    #[\Override]
     public function display($tpl = null)
     {
         $app = Factory::getApplication();
@@ -62,6 +63,7 @@ class HtmlView extends BaseHtmlView
         parent::display($tpl);
     }
 
+    #[\Override]
     protected function getDetailLabel(): ?string
     {
         return Text::_('COM_BREEZINGFORMSNG_BTN_IMPORT_CSV');

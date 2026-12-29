@@ -137,6 +137,7 @@ class PdfDocument extends Tcpdf
         );
     }
 
+    #[\Override]
     public function getOutPDFString(): string
     {
         if (!$this->pageDecorated) {

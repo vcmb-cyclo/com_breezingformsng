@@ -24,21 +24,25 @@ final class ContentBuilderPermissionServiceAdapter implements ContentBuilderPerm
     {
     }
 
+    #[\Override]
     public function setPermissions(int $formId, int $recordId, string $suffix): void
     {
         call_user_func([$this->permissionService, 'setPermissions'], $formId, $recordId, $suffix);
     }
 
+    #[\Override]
     public function authorize(string $action): bool
     {
         return (bool) call_user_func([$this->permissionService, 'authorize'], $action);
     }
 
+    #[\Override]
     public function authorizeFrontend(string $action): bool
     {
         return (bool) call_user_func([$this->permissionService, 'authorizeFe'], $action);
     }
 
+    #[\Override]
     public function checkPermissions(string $action, string $errorMessage, string $suffix): void
     {
         call_user_func([$this->permissionService, 'checkPermissions'], $action, $errorMessage, $suffix);

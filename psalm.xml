@@ -54,6 +54,7 @@
                 <referencedFunction name="bf_sendNotificationByPaymentCache"/>
                 <referencedFunction name="bf_b64dec"/>
                 <referencedFunction name="bf_sanitizeFilename"/>
+                <referencedFunction name="bf_b64enc"/>
             </errorLevel>
         </UndefinedFunction>
         <UndefinedConstant>
@@ -62,6 +63,26 @@
                 <file name="components/com_breezingformsng/src/Service/Runtime/TraceRuntime.php"/>
             </errorLevel>
         </UndefinedConstant>
+        <!-- Paths built from JPATH_* constants follow the installed site layout, not the repository's,
+             and ContentBuilder NG is an optional component absent from the analysis. -->
+        <MissingFile>
+            <errorLevel type="suppress">
+                <file name="administrator/components/com_breezingformsng/src/Helper/FormsAdvancedOptionsHtml.php"/>
+                <file name="components/com_breezingformsng/src/Support/processor_facade.php"/>
+                <file name="script.php"/>
+            </errorLevel>
+        </MissingFile>
+        <!-- defined('_JEXEC') or die guards: the analysis bootstrap defines _JEXEC, Joomla does at runtime. -->
+        <ParadoxicalCondition>
+            <errorLevel type="suppress">
+                <file name="administrator/components/com_breezingformsng/tmpl/dashboard/tools.php"/>
+                <file name="components/com_breezingformsng/breezingformsng.php"/>
+                <file name="components/com_breezingformsng/downloadtpl/download.php"/>
+                <file name="components/com_breezingformsng/downloadtpl/error.php"/>
+                <file name="components/com_breezingformsng/downloadtpl/stripe_download.php"/>
+                <file name="components/com_breezingformsng/src/Support/runtime_bootstrap.php"/>
+            </errorLevel>
+        </ParadoxicalCondition>
     </issueHandlers>
 
     <stubs>

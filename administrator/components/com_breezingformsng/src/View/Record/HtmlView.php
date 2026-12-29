@@ -45,6 +45,7 @@ class HtmlView extends BaseHtmlView
 
     public bool $canEditValues = false;
 
+    #[\Override]
     public function display($tpl = null)
     {
         // Any controller can display a view: the screen checks the right itself.
@@ -248,6 +249,7 @@ class HtmlView extends BaseHtmlView
         Text::script('COM_BREEZINGFORMSNG_EXPORT_SAVE_FIRST');
     }
 
+    #[\Override]
     protected function getDetailLabel(): ?string
     {
         return (string) $this->item->title;

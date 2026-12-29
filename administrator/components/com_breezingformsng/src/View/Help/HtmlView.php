@@ -16,6 +16,7 @@ class HtmlView extends BaseHtmlView
 {
     public string $section = '';
 
+    #[\Override]
     public function display($tpl = null)
     {
         $this->section = Factory::getApplication()->getInput()->getString('section', '');

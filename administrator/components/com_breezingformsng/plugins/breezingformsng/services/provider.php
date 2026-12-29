@@ -24,6 +24,7 @@ use Vcmb\Plugin\Content\BreezingformsNG\Extension\Breezingforms;
 
 return new class implements ServiceProviderInterface
 {
+    #[\Override]
     public function register(Container $container): void
     {
         $container->set(PluginInterface::class, static function (Container $container): PluginInterface {

@@ -40,6 +40,7 @@ final class SubrecordTable extends Table
 		parent::__construct('#__facileforms_subrecords', 'id', $db);
 	} // constructor
 
+    #[\Override]
 	public function load($id = null, $reset = true)
 	{
 		return parent::load($id, $reset ?? true);

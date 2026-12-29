@@ -22,6 +22,7 @@ class Router extends RouterBase
      *
      * @return  list<mixed>
      */
+    #[\Override]
     public function build(&$query)
     {
         $segments = [];
@@ -46,6 +47,7 @@ class Router extends RouterBase
      *
      * @return  array<string, string>
      */
+    #[\Override]
     public function parse(&$segments)
     {
         $vars = [];

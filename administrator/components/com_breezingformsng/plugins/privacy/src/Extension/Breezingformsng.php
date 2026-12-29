@@ -73,6 +73,7 @@ final class Breezingformsng extends PrivacyPlugin implements SubscriberInterface
     private bool $logging = false;
 
     /** @return array<string, string> */
+    #[\Override]
     public static function getSubscribedEvents(): array
     {
         return [
