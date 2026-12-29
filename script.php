@@ -3787,6 +3787,7 @@ class com_breezingformsngInstallerScript implements InstallerScriptInterface
                 new \RecursiveDirectoryIterator($root, \FilesystemIterator::SKIP_DOTS)
             );
 
+            /** @var \SplFileInfo $file */
             foreach ($iterator as $file) {
                 if ($file->isFile()) {
                     $files[substr($file->getPathname(), \strlen($root))] = hash_file('sha256', $file->getPathname());
