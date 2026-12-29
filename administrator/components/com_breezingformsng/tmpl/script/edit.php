@@ -18,6 +18,7 @@ use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Layout\LayoutHelper;
 use Joomla\CMS\Router\Route;
+use Vcmb\Component\BreezingformsNG\Administrator\Helper\Cast;
 
 $saved = (int) $this->item->id > 0;
 $hasUnitTests = $saved && trim((string) $this->item->unit_tests) !== '';
@@ -71,9 +72,9 @@ $action = Route::_('index.php?option=com_breezingformsng&view=script&layout=edit
           endif; ?>
       </div>
       <div class="card-body">
-        <?= HTMLHelper::_('uitab.startTabSet', 'bf-edit-tabs', ['active' => $saved ? 'bf-tab-code' : 'bf-tab-details', 'breakpoint' => 0]); ?>
+        <?= Cast::string(HTMLHelper::_('uitab.startTabSet', 'bf-edit-tabs', ['active' => $saved ? 'bf-tab-code' : 'bf-tab-details', 'breakpoint' => 0])); ?>
 
-        <?= HTMLHelper::_('uitab.addTab', 'bf-edit-tabs', 'bf-tab-details', Text::_('COM_BREEZINGFORMSNG_PROPERTIES')); ?>
+        <?= Cast::string(HTMLHelper::_('uitab.addTab', 'bf-edit-tabs', 'bf-tab-details', Text::_('COM_BREEZINGFORMSNG_PROPERTIES'))); ?>
         <fieldset class="border-0 p-0 m-0"<?= $this->canEdit ? '' : ' disabled'; ?>>
           <?= $this->form->renderFieldset('details'); ?>
         </fieldset>
@@ -89,21 +90,21 @@ $action = Route::_('index.php?option=com_breezingformsng&view=script&layout=edit
                 'editRight' => 'COM_BREEZINGFORMSNG_ACTION_CODE',
           ], JPATH_ADMINISTRATOR . '/components/com_breezingformsng/layouts'); ?>
         <?php endif; ?>
-        <?= HTMLHelper::_('uitab.endTab'); ?>
+        <?= Cast::string(HTMLHelper::_('uitab.endTab')); ?>
 
-        <?= HTMLHelper::_('uitab.addTab', 'bf-edit-tabs', 'bf-tab-description', Text::_('COM_BREEZINGFORMSNG_SCRIPTS_DESCRIPTION')); ?>
+        <?= Cast::string(HTMLHelper::_('uitab.addTab', 'bf-edit-tabs', 'bf-tab-description', Text::_('COM_BREEZINGFORMSNG_SCRIPTS_DESCRIPTION'))); ?>
         <fieldset class="border-0 p-0 m-0 bfng-stacked-field"<?= $this->canEdit ? '' : ' disabled'; ?>>
           <?= $this->form->renderField('description', null, null, ['hiddenLabel' => true]); ?>
         </fieldset>
-        <?= HTMLHelper::_('uitab.endTab'); ?>
+        <?= Cast::string(HTMLHelper::_('uitab.endTab')); ?>
 
-        <?= HTMLHelper::_('uitab.addTab', 'bf-edit-tabs', 'bf-tab-code', Text::_('COM_BREEZINGFORMSNG_CODE')); ?>
+        <?= Cast::string(HTMLHelper::_('uitab.addTab', 'bf-edit-tabs', 'bf-tab-code', Text::_('COM_BREEZINGFORMSNG_CODE'))); ?>
         <fieldset class="border-0 p-0 m-0 bfng-code-field"<?= $this->canEdit ? '' : ' disabled'; ?>>
           <?= $this->form->renderField('code', null, null, ['hiddenLabel' => true]); ?>
         </fieldset>
-        <?= HTMLHelper::_('uitab.endTab'); ?>
+        <?= Cast::string(HTMLHelper::_('uitab.endTab')); ?>
 
-        <?= HTMLHelper::_('uitab.addTab', 'bf-edit-tabs', 'bf-tab-tests', Text::_('COM_BREEZINGFORMSNG_TESTS')); ?>
+        <?= Cast::string(HTMLHelper::_('uitab.addTab', 'bf-edit-tabs', 'bf-tab-tests', Text::_('COM_BREEZINGFORMSNG_TESTS'))); ?>
         <fieldset class="border-0 p-0 m-0"<?= $this->canEdit ? '' : ' disabled'; ?>>
           <div class="row g-4">
             <div class="col-lg-6 bfng-stacked-field">
@@ -136,13 +137,13 @@ $action = Route::_('index.php?option=com_breezingformsng&view=script&layout=edit
             </div>
           </div>
         </fieldset>
-        <?= HTMLHelper::_('uitab.endTab'); ?>
+        <?= Cast::string(HTMLHelper::_('uitab.endTab')); ?>
 
-        <?= HTMLHelper::_('uitab.endTabSet'); ?>
+        <?= Cast::string(HTMLHelper::_('uitab.endTabSet')); ?>
       </div>
   </div>
 
   <input type="hidden" name="task" value="">
   <input type="hidden" name="test_mode" value="">
-  <?= HTMLHelper::_('form.token'); ?>
+  <?= Cast::string(HTMLHelper::_('form.token')); ?>
 </form>

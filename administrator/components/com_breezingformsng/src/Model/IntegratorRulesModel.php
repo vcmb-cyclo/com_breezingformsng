@@ -17,6 +17,7 @@ namespace Vcmb\Component\BreezingformsNG\Administrator\Model;
 use Joomla\CMS\MVC\Factory\MVCFactoryInterface;
 use Joomla\CMS\MVC\Model\ListModel;
 use Joomla\Database\ParameterType;
+use Vcmb\Component\BreezingformsNG\Administrator\Helper\Cast;
 
 /**
  * List of the integrator rules.
@@ -52,8 +53,8 @@ class IntegratorRulesModel extends ListModel implements ListPositionInterface
 
     protected function getStoreId($id = '')
     {
-        $id .= ':' . $this->getState('filter.search');
-        $id .= ':' . $this->getState('filter.published');
+        $id .= ':' . Cast::string($this->getState('filter.search'));
+        $id .= ':' . Cast::string($this->getState('filter.published'));
 
         return parent::getStoreId($id);
     }
@@ -75,7 +76,7 @@ class IntegratorRulesModel extends ListModel implements ListPositionInterface
                 $db->quoteName('rules.form_id') . ' = ' . $db->quoteName('forms.id')
             );
 
-        $published = (string) $this->getState('filter.published');
+        $published = Cast::string($this->getState('filter.published'));
 
         if (is_numeric($published)) {
             $published = (int) $published;
@@ -88,7 +89,7 @@ class IntegratorRulesModel extends ListModel implements ListPositionInterface
                 ->bind(':trashed', $trashed, ParameterType::INTEGER);
         }
 
-        $search = trim((string) $this->getState('filter.search'));
+        $search = trim(Cast::string($this->getState('filter.search')));
 
         if ($search !== '') {
             $like = '%' . $search . '%';
@@ -102,9 +103,9 @@ class IntegratorRulesModel extends ListModel implements ListPositionInterface
                 ->bind(':searchTable', $like);
         }
 
-        $ordering = (string) $this->getState('list.ordering', 'rules.name');
+        $ordering = Cast::string($this->getState('list.ordering', 'rules.name'));
         $ordering = in_array($ordering, self::SORTS, true) ? $ordering : 'rules.name';
-        $direction = strtoupper((string) $this->getState('list.direction', 'ASC')) === 'DESC' ? 'DESC' : 'ASC';
+        $direction = strtoupper(Cast::string($this->getState('list.direction', 'ASC'))) === 'DESC' ? 'DESC' : 'ASC';
 
         return $query->order($db->quoteName($ordering) . ' ' . $direction . ', ' . $db->quoteName('rules.id') . ' ASC');
     }

@@ -14,6 +14,7 @@ use Joomla\CMS\MVC\Model\ListModel;
 use Joomla\Database\ParameterType;
 use Joomla\Database\QueryInterface;
 use Vcmb\Component\BreezingformsNG\Administrator\Service\RecordState;
+use Vcmb\Component\BreezingformsNG\Administrator\Helper\Cast;
 
 class RecordsModel extends ListModel
 {
@@ -48,10 +49,10 @@ class RecordsModel extends ListModel
 
     protected function getStoreId($id = '')
     {
-        $id .= ':' . $this->getState('filter.search');
-        $id .= ':' . $this->getState('filter.form');
-        $id .= ':' . $this->getState('filter.state');
-        $id .= ':' . $this->getState('filter.orphan_element');
+        $id .= ':' . Cast::string($this->getState('filter.search'));
+        $id .= ':' . Cast::string($this->getState('filter.form'));
+        $id .= ':' . Cast::string($this->getState('filter.state'));
+        $id .= ':' . Cast::string($this->getState('filter.orphan_element'));
 
         return parent::getStoreId($id);
     }
@@ -218,9 +219,9 @@ class RecordsModel extends ListModel
     /** @return array{0: string, 1: 'ASC'|'DESC'} */
     private function getOrdering(): array
     {
-        $orderCol = (string) $this->getState('list.ordering', self::DEFAULT_ORDERING);
+        $orderCol = Cast::string($this->getState('list.ordering', self::DEFAULT_ORDERING));
         $orderCol = in_array($orderCol, self::SORTS, true) ? $orderCol : self::DEFAULT_ORDERING;
-        $dir = strtoupper((string) $this->getState('list.direction', 'DESC')) === 'ASC' ? 'ASC' : 'DESC';
+        $dir = strtoupper(Cast::string($this->getState('list.direction', 'DESC'))) === 'ASC' ? 'ASC' : 'DESC';
 
         return [$orderCol, $dir];
     }
@@ -236,8 +237,8 @@ class RecordsModel extends ListModel
     {
         $this->restrictResponses($query);
         $db = $this->getDatabase();
-        $formId = (int) $this->getState('filter.form');
-        $searchTerm = trim((string) $this->getState('filter.search'));
+        $formId = Cast::int($this->getState('filter.form'));
+        $searchTerm = trim(Cast::string($this->getState('filter.search')));
 
         if ($formId > 0) {
             $query->where('records.form = :formId')
@@ -245,7 +246,7 @@ class RecordsModel extends ListModel
         }
 
         // Records holding values of an element that no longer exists (About audit).
-        $orphanElementId = (int) $this->getState('filter.orphan_element');
+        $orphanElementId = Cast::int($this->getState('filter.orphan_element'));
 
         if ($orphanElementId > 0) {
             $values = $db->createQuery()
@@ -263,7 +264,7 @@ class RecordsModel extends ListModel
                 ->bind(':orphanElementId', $orphanElementId, ParameterType::INTEGER);
         }
 
-        $states = RecordState::filterStates((string) $this->getState('filter.state'));
+        $states = RecordState::filterStates(Cast::string($this->getState('filter.state')));
 
         if ($states !== null) {
             $query->whereIn($db->quoteName('records.state'), $states);

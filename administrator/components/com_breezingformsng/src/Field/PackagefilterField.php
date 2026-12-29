@@ -69,6 +69,7 @@ final class PackagefilterField extends ListField
             }
         }
 
+        /** @var array<object> $options */
         return $options;
     }
 }

@@ -17,6 +17,7 @@ namespace Vcmb\Component\BreezingformsNG\Administrator\Model;
 use Joomla\CMS\MVC\Factory\MVCFactoryInterface;
 use Joomla\CMS\MVC\Model\ListModel;
 use Joomla\Database\ParameterType;
+use Vcmb\Component\BreezingformsNG\Administrator\Helper\Cast;
 
 /**
  * List of the code items kept in packages: scripts and pieces.
@@ -54,9 +55,9 @@ abstract class PackageListModel extends ListModel implements ListPositionInterfa
 
     protected function getStoreId($id = '')
     {
-        $id .= ':' . $this->getState('filter.search');
-        $id .= ':' . $this->getState('filter.category_id');
-        $id .= ':' . $this->getState('filter.published');
+        $id .= ':' . Cast::string($this->getState('filter.search'));
+        $id .= ':' . Cast::string($this->getState('filter.category_id'));
+        $id .= ':' . Cast::string($this->getState('filter.published'));
 
         return parent::getStoreId($id);
     }
@@ -82,7 +83,7 @@ abstract class PackageListModel extends ListModel implements ListPositionInterfa
                 . ') AS ' . $db->quoteName('category_title'))
             ->from($db->quoteName($this->getTableName()));
 
-        $category = (int) $this->getState('filter.category_id');
+        $category = Cast::int($this->getState('filter.category_id'));
 
         if ($category > 0) {
             // The chosen category and everything under it.
@@ -98,7 +99,7 @@ abstract class PackageListModel extends ListModel implements ListPositionInterfa
                 ->bind(':category', $category, ParameterType::INTEGER);
         }
 
-        $published = (string) $this->getState('filter.published');
+        $published = Cast::string($this->getState('filter.published'));
 
         if (is_numeric($published)) {
             $published = (int) $published;
@@ -109,7 +110,7 @@ abstract class PackageListModel extends ListModel implements ListPositionInterfa
             $query->where($db->quoteName('published') . ' >= 0');
         }
 
-        $search = trim((string) $this->getState('filter.search'));
+        $search = trim(Cast::string($this->getState('filter.search')));
 
         if ($search !== '') {
             $like = '%' . $search . '%';
@@ -123,9 +124,9 @@ abstract class PackageListModel extends ListModel implements ListPositionInterfa
                 ->bind(':searchDescription', $like);
         }
 
-        $ordering = (string) $this->getState('list.ordering', 'name');
+        $ordering = Cast::string($this->getState('list.ordering', 'name'));
         $ordering = in_array($ordering, self::SORTS, true) ? $ordering : 'name';
-        $direction = strtoupper((string) $this->getState('list.direction', 'ASC')) === 'DESC' ? 'DESC' : 'ASC';
+        $direction = strtoupper(Cast::string($this->getState('list.direction', 'ASC'))) === 'DESC' ? 'DESC' : 'ASC';
 
         return $query->order($db->quoteName($ordering) . ' ' . $direction . ', ' . $db->quoteName('id') . ' DESC');
     }

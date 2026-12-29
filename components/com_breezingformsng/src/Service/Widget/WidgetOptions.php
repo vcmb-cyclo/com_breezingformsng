@@ -14,6 +14,8 @@ declare(strict_types=1);
 
 namespace Vcmb\Component\BreezingformsNG\Site\Service\Widget;
 
+use Vcmb\Component\BreezingformsNG\Administrator\Helper\Cast;
+
 /**
  * Turns the widget properties of a QuickMode element (bfTextfield / bfFile)
  * into the normalised option set shared by the renderers, the stored
@@ -35,7 +37,7 @@ final class WidgetOptions
      */
     public static function widget(array $properties): string
     {
-        $widget = (string) ($properties['widget'] ?? '');
+        $widget = Cast::string($properties['widget'] ?? '');
 
         return \in_array($widget, self::WIDGETS, true) ? $widget : '';
     }
@@ -70,8 +72,8 @@ final class WidgetOptions
             // Filled by the renderer for the page being built; the stored form holds none.
             'robot' => \is_array($properties['robotChallenge'] ?? null) ? $properties['robotChallenge'] : [],
             'consent' => [
-                'url' => self::link((string) ($properties['consentUrl'] ?? '')),
-                'text' => trim((string) ($properties['consentText'] ?? '')),
+                'url' => self::link(Cast::string($properties['consentUrl'] ?? '')),
+                'text' => trim(Cast::string($properties['consentText'] ?? '')),
             ],
             'country' => [
                 'defaultCountry' => self::defaultCountry($properties),
@@ -80,8 +82,8 @@ final class WidgetOptions
             ],
             'address' => [
                 'provider' => self::provider($properties),
-                'minChars' => max(1, min(10, (int) ($properties['widgetMinChars'] ?? 3))),
-                'fill' => self::fill((string) ($properties['widgetFill'] ?? '')),
+                'minChars' => max(1, min(10, Cast::int($properties['widgetMinChars'] ?? 3))),
+                'fill' => self::fill(Cast::string($properties['widgetFill'] ?? '')),
                 'countries' => self::countries($properties),
             ],
             default => [],
@@ -94,16 +96,16 @@ final class WidgetOptions
      */
     private static function datetimeOptions(array $properties): array
     {
-        $mode = (string) ($properties['widgetMode'] ?? 'datetime');
+        $mode = Cast::string($properties['widgetMode'] ?? 'datetime');
         if (!\in_array($mode, self::MODES, true)) {
             $mode = 'datetime';
         }
 
         return [
             'mode' => $mode,
-            'min' => self::bound((string) ($properties['widgetMin'] ?? ''), $mode),
-            'max' => self::bound((string) ($properties['widgetMax'] ?? ''), $mode),
-            'step' => max(0, (int) ($properties['widgetStep'] ?? 15)),
+            'min' => self::bound(Cast::string($properties['widgetMin'] ?? ''), $mode),
+            'max' => self::bound(Cast::string($properties['widgetMax'] ?? ''), $mode),
+            'step' => max(0, Cast::int($properties['widgetStep'] ?? 15)),
         ];
     }
 
@@ -116,7 +118,7 @@ final class WidgetOptions
      */
     private static function ratingOptions(array $properties): array
     {
-        $style = (string) ($properties['ratingStyle'] ?? 'stars');
+        $style = Cast::string($properties['ratingStyle'] ?? 'stars');
         $style = \in_array($style, self::RATING_STYLES, true) ? $style : 'stars';
         $min = self::integer($properties['min'] ?? null);
         $max = self::integer($properties['max'] ?? null);
@@ -129,14 +131,14 @@ final class WidgetOptions
             $max = max($min + 1, min($min + 20, $max ?? $min + 10));
         }
 
-        $color = trim((string) ($properties['ratingColor'] ?? ''));
+        $color = trim(Cast::string($properties['ratingColor'] ?? ''));
 
         return [
             'style' => $style,
             'min' => $min,
             'max' => $max,
-            'low' => trim((string) ($properties['ratingLow'] ?? '')),
-            'high' => trim((string) ($properties['ratingHigh'] ?? '')),
+            'low' => trim(Cast::string($properties['ratingLow'] ?? '')),
+            'high' => trim(Cast::string($properties['ratingHigh'] ?? '')),
             'large' => self::bool($properties['ratingLarge'] ?? false, false),
             'color' => preg_match('/^#[0-9a-fA-F]{6}\z/', $color) === 1 ? $color : '',
         ];
@@ -171,7 +173,7 @@ final class WidgetOptions
     /** @param array<string, mixed> $properties */
     private static function defaultCountry(array $properties): string
     {
-        $code = strtolower(trim((string) ($properties['widgetDefaultCountry'] ?? 'fr')));
+        $code = strtolower(trim(Cast::string($properties['widgetDefaultCountry'] ?? 'fr')));
 
         return CountryCodes::isValid($code) ? $code : '';
     }
@@ -183,7 +185,7 @@ final class WidgetOptions
     private static function countries(array $properties): array
     {
         $countries = [];
-        foreach (explode(',', (string) ($properties['widgetCountries'] ?? '')) as $code) {
+        foreach (explode(',', Cast::string($properties['widgetCountries'] ?? '')) as $code) {
             $code = strtolower(trim($code));
             if (CountryCodes::isValid($code) && !\in_array($code, $countries, true)) {
                 $countries[] = $code;
@@ -196,7 +198,7 @@ final class WidgetOptions
     /** @param array<string, mixed> $properties */
     private static function provider(array $properties): string
     {
-        $provider = (string) ($properties['widgetProvider'] ?? '');
+        $provider = Cast::string($properties['widgetProvider'] ?? '');
 
         return \in_array($provider, self::PROVIDERS, true) ? $provider : '';
     }

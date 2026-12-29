@@ -74,13 +74,13 @@ final class LegacyXmlPackage
      */
     public static function toPayload(string $contents): array
     {
-        $useInternalErrors = libxml_use_internal_errors(true);
-        // No network access, and no entity expansion: LIBXML_NOENT is not given.
-        $xml = simplexml_load_string($contents, \SimpleXMLElement::class, LIBXML_NONET | LIBXML_NOCDATA);
-        libxml_clear_errors();
-        libxml_use_internal_errors($useInternalErrors);
+        try {
+            $xml = LegacyXmlReader::parse($contents);
+        } catch (\UnexpectedValueException) {
+            throw new \UnexpectedValueException('Not a FacileForms XML package.');
+        }
 
-        if ($xml === false || $xml->getName() !== 'FacileFormsPackage') {
+        if ($xml->getName() !== 'FacileFormsPackage') {
             throw new \UnexpectedValueException('Not a FacileForms XML package.');
         }
 
@@ -231,6 +231,6 @@ final class LegacyXmlPackage
     /** The legacy exporter stores the values with C-style escapes. */
     private static function text(?\SimpleXMLElement $node): string
     {
-        return $node === null || !isset($node[0]) ? '' : stripcslashes(trim((string) $node));
+        return LegacyXmlReader::text($node);
     }
 }

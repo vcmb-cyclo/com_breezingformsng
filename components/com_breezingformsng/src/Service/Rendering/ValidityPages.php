@@ -11,6 +11,7 @@ declare(strict_types=1);
 namespace Vcmb\Component\BreezingformsNG\Site\Service\Rendering;
 
 use Vcmb\Component\BreezingformsNG\Site\Service\Rendering\QuickMode\QuickModeThankYouPage;
+use Vcmb\Component\BreezingformsNG\Administrator\Helper\Cast;
 
 \defined('_JEXEC') or die;
 
@@ -35,7 +36,11 @@ final class ValidityPages
         $thankYouPage = QuickModeThankYouPage::number($tree);
 
         foreach (\is_array($tree['children'] ?? null) ? $tree['children'] : [] as $child) {
-            $old = (int) ($child['properties']['pageNumber'] ?? 0);
+            if (!\is_array($child)) {
+                continue;
+            }
+            $properties = \is_array($child['properties'] ?? null) ? $child['properties'] : [];
+            $old = Cast::int($properties['pageNumber'] ?? 0);
 
             if (!\in_array($old, $pages, true)) {
                 continue;
@@ -43,17 +48,22 @@ final class ValidityPages
 
             $new = \count($children) + 1;
             $numbers[$old] = $new;
-            $child['properties']['pageNumber'] = $new;
+            $properties['pageNumber'] = $new;
             if ($thankYouPage !== null) {
-                $child['properties']['thankYouPage'] = $old === $thankYouPage;
+                $properties['thankYouPage'] = $old === $thankYouPage;
             }
-            $child['attributes']['id'] = 'bfQuickModePage' . $new;
+            $child['properties'] = $properties;
+            $attributes = \is_array($child['attributes'] ?? null) ? $child['attributes'] : [];
+            $attributes['id'] = 'bfQuickModePage' . $new;
+            $child['attributes'] = $attributes;
             $children[] = $child;
         }
 
         $tree['children'] = $children;
         if ($thankYouPage !== null && !isset($numbers[$thankYouPage])) {
-            $tree['properties']['lastPageThankYou'] = false;
+            $treeProperties = \is_array($tree['properties'] ?? null) ? $tree['properties'] : [];
+            $treeProperties['lastPageThankYou'] = false;
+            $tree['properties'] = $treeProperties;
         }
 
         return ['tree' => $tree, 'numbers' => $numbers];
@@ -68,11 +78,13 @@ final class ValidityPages
      */
     public static function withoutActions(array $tree): array
     {
+        $properties = \is_array($tree['properties'] ?? null) ? $tree['properties'] : [];
         foreach (
             ['submitInclude', 'cancelInclude', 'pagingInclude', 'lastPageThankYou', 'themebootstrapUseProgress'] as $key
         ) {
-            $tree['properties'][$key] = false;
+            $properties[$key] = false;
         }
+        $tree['properties'] = $properties;
 
         return $tree;
     }
@@ -105,8 +117,9 @@ final class ValidityPages
         $thankYouPage = QuickModeThankYouPage::number($tree);
 
         foreach (\is_array($tree['children'] ?? null) ? $tree['children'] : [] as $child) {
-            $number = (int) ($child['properties']['pageNumber'] ?? 0);
-            $conditions = $child['properties']['validityPages'] ?? [];
+            $properties = \is_array($child) && \is_array($child['properties'] ?? null) ? $child['properties'] : [];
+            $number = Cast::int($properties['pageNumber'] ?? 0);
+            $conditions = $properties['validityPages'] ?? [];
             $all[] = $number;
 
             if ($number === $thankYouPage || !\is_array($conditions) || array_filter($conditions, $period->sets(...)) === []) {

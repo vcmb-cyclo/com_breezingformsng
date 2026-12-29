@@ -11,6 +11,7 @@
 /** @var \Vcmb\Component\BreezingformsNG\Administrator\View\Dashboard\HtmlView $this */
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Router\Route;
+use Vcmb\Component\BreezingformsNG\Administrator\Helper\Cast;
 
 $plugins = $this->plugins;
 $sortHeader = static fn (string $labelKey, string $type, string $class = ''): string => '<th scope="col"'
@@ -47,7 +48,7 @@ $sortHeader = static fn (string $labelKey, string $type, string $class = ''): st
                     <tbody>
                     <?php foreach ($plugins as $plugin) : ?>
                         <?php
-                        $pluginId = (int) ($plugin['id'] ?? 0);
+                        $pluginId = Cast::int($plugin['id'] ?? 0);
                         $isPlugin = ($plugin['type'] ?? 'plugin') === 'plugin';
                         $pluginEditUrl = $isPlugin && $pluginId > 0
                             ? Route::_('index.php?option=com_plugins&task=plugin.edit&extension_id=' . $pluginId, false)
@@ -58,18 +59,18 @@ $sortHeader = static fn (string $labelKey, string $type, string $class = ''): st
                             <th scope="row">
                                 <?php if ($pluginEditUrl !== '') : ?>
                                     <a href="<?php echo htmlspecialchars($pluginEditUrl, ENT_QUOTES, 'UTF-8'); ?>">
-                                        <strong><?php echo htmlspecialchars((string) ($plugin['name'] ?? ''), ENT_QUOTES, 'UTF-8'); ?></strong>
+                                        <strong><?php echo htmlspecialchars(Cast::string($plugin['name'] ?? ''), ENT_QUOTES, 'UTF-8'); ?></strong>
                                     </a>
                                 <?php else : ?>
-                                    <strong><?php echo htmlspecialchars((string) ($plugin['name'] ?? ''), ENT_QUOTES, 'UTF-8'); ?></strong>
+                                    <strong><?php echo htmlspecialchars(Cast::string($plugin['name'] ?? ''), ENT_QUOTES, 'UTF-8'); ?></strong>
                                 <?php endif; ?>
                                 <span class="text-muted small d-block">
-                                    <?php echo $isPlugin ? htmlspecialchars((string) ($plugin['group'] ?? ''), ENT_QUOTES, 'UTF-8') . ' /' : ''; ?>
-                                    <?php echo htmlspecialchars((string) ($plugin['element'] ?? ''), ENT_QUOTES, 'UTF-8'); ?>
+                                    <?php echo $isPlugin ? htmlspecialchars(Cast::string($plugin['group'] ?? ''), ENT_QUOTES, 'UTF-8') . ' /' : ''; ?>
+                                    <?php echo htmlspecialchars(Cast::string($plugin['element'] ?? ''), ENT_QUOTES, 'UTF-8'); ?>
                                 </span>
                             </th>
-                            <td><?php echo Text::_('COM_BREEZINGFORMSNG_ABOUT_EXTENSION_TYPE_' . strtoupper((string) ($plugin['type'] ?? 'plugin'))); ?></td>
-                            <td><?php echo htmlspecialchars((string) ($plugin['category'] ?? ''), ENT_QUOTES, 'UTF-8'); ?></td>
+                            <td><?php echo Text::_('COM_BREEZINGFORMSNG_ABOUT_EXTENSION_TYPE_' . strtoupper(Cast::string($plugin['type'] ?? 'plugin'))); ?></td>
+                            <td><?php echo htmlspecialchars(Cast::string($plugin['category'] ?? ''), ENT_QUOTES, 'UTF-8'); ?></td>
                             <?php $isEnabled = !empty($plugin['enabled']); ?>
                             <td class="text-center" data-bf-sort-value="<?php echo $isEnabled ? 1 : 0; ?>">
                                 <?php if (!empty($plugin['canToggle']) && $pluginId > 0) : ?>
@@ -91,17 +92,17 @@ $sortHeader = static fn (string $labelKey, string $type, string $class = ''): st
                                 <?php endif; ?>
                             </td>
                             <td>
-                                <?php $pluginDescription = htmlspecialchars((string) ($plugin['description'] ?? ''), ENT_QUOTES, 'UTF-8'); ?>
+                                <?php $pluginDescription = htmlspecialchars(Cast::string($plugin['description'] ?? ''), ENT_QUOTES, 'UTF-8'); ?>
                                 <div class="bf-extension-description" title="<?php echo $pluginDescription; ?>"><?php echo $pluginDescription; ?></div>
                             </td>
                             <td>
-                                <?php $pluginVersion = (string) ($plugin['version'] ?? ''); ?>
+                                <?php $pluginVersion = Cast::string($plugin['version'] ?? ''); ?>
                                 <?php if ($pluginVersion !== '' && $this->canViewChangelog && ($plugin['changelogUrl'] ?? '') !== '' && $pluginId > 0) : ?>
                                     <?php
                                     // Same dialog as the Installer's Manage screen: the version opens its changelog, in colour.
                                     $changelogDialog = [
                                         'popupType' => 'ajax',
-                                        'textHeader' => Text::sprintf('COM_INSTALLER_CHANGELOG_TITLE', (string) ($plugin['name'] ?? ''), $pluginVersion),
+                                        'textHeader' => Text::sprintf('COM_INSTALLER_CHANGELOG_TITLE', Cast::string($plugin['name'] ?? ''), $pluginVersion),
                                         'src' => Route::_('index.php?option=com_installer&task=manage.loadChangelogRaw&eid=' . $pluginId . '&source=manage&format=raw', false),
                                         'width' => '800px',
                                         'height' => 'fit-content',

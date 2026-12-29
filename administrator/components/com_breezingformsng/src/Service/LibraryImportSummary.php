@@ -16,6 +16,8 @@ namespace Vcmb\Component\BreezingformsNG\Administrator\Service;
 
 \defined('_JEXEC') or die;
 
+use Vcmb\Component\BreezingformsNG\Administrator\Helper\Cast;
+
 /**
  * The parts of the installation summary telling what the standard library
  * import did: created items, and items replaced by the standard version.
@@ -73,7 +75,7 @@ final class LibraryImportSummary
         }
 
         $items = array_values(array_unique(array_filter(
-            array_map(static fn(mixed $item): string => trim((string) $item), $items),
+            array_map(static fn(mixed $item): string => trim(Cast::string($item)), $items),
             static fn(string $item): bool => $item !== ''
         )));
         sort($items, SORT_NATURAL | SORT_FLAG_CASE);

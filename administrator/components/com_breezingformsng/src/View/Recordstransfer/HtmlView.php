@@ -24,6 +24,7 @@ use Vcmb\Component\BreezingformsNG\Administrator\Helper\HelpButton;
 use Vcmb\Component\BreezingformsNG\Administrator\Service\RecordTransfer;
 use Vcmb\Component\BreezingformsNG\Administrator\Model\RecordstransferModel;
 use Vcmb\Component\BreezingformsNG\Administrator\View\BreezingformsNG\HtmlView as BaseHtmlView;
+use Vcmb\Component\BreezingformsNG\Administrator\Helper\Cast;
 
 class HtmlView extends BaseHtmlView
 {
@@ -89,7 +90,7 @@ class HtmlView extends BaseHtmlView
 
         if (
             !isset($transfer['all'], $transfer['ids'], $transfer['source'])
-            || ($needsTarget && (int) ($transfer['target'] ?? 0) < 1)
+            || ($needsTarget && Cast::int($transfer['target'] ?? 0) < 1)
             || ($layout === 'report') !== is_array($transfer['report'] ?? null)
         ) {
             $app->enqueueMessage(Text::_('COM_BREEZINGFORMSNG_TRANSFER_ERROR_EXPIRED'), 'warning');
@@ -98,14 +99,16 @@ class HtmlView extends BaseHtmlView
             return;
         }
 
-        $this->sourceId = (int) $transfer['source'];
-        $this->targetId = (int) ($transfer['target'] ?? 0);
-        $this->keptIds = array_map('intval', (array) $transfer['ids']);
-        $this->map = array_map('intval', (array) ($transfer['map'] ?? []));
-        $this->defaults = array_map('strval', (array) ($transfer['defaults'] ?? []));
+        $this->sourceId = Cast::int($transfer['source']);
+        $this->targetId = Cast::int($transfer['target'] ?? 0);
+        $this->keptIds = array_map(Cast::int(...), (array) $transfer['ids']);
+        $this->map = array_map(Cast::int(...), (array) ($transfer['map'] ?? []));
+        $this->defaults = array_map(Cast::string(...), (array) ($transfer['defaults'] ?? []));
         $this->trash = (bool) ($transfer['trash'] ?? false);
         $this->canTrash = $user->authorise('core.edit.state', 'com_breezingformsng');
-        $this->report = (array) ($transfer['report'] ?? []);
+        /** @var array<string, mixed> $report */
+        $report = (array) ($transfer['report'] ?? []);
+        $this->report = $report;
 
         $this->forms = $model->getForms();
         usort($this->forms, fn (\stdClass $a, \stdClass $b): int => $this->compareNames((string) $a->title, (string) $b->title));
@@ -118,7 +121,9 @@ class HtmlView extends BaseHtmlView
         $this->sourceDeleted = !isset($titles[$this->sourceId]);
         $this->sourceTitle = $titles[$this->sourceId] ?? '';
         $this->targetTitle = $titles[$this->targetId] ?? '';
-        $this->records = $model->getRecords($layout === 'select' ? (array) $transfer['all'] : $this->keptIds);
+        $this->records = $model->getRecords(
+            $layout === 'select' ? array_map(Cast::int(...), (array) $transfer['all']) : $this->keptIds
+        );
 
         // A deleted form keeps no title: its records kept the one they were submitted with.
         if ($this->sourceTitle === '' && $this->records !== []) {
@@ -126,7 +131,10 @@ class HtmlView extends BaseHtmlView
         }
 
         if ($layout === 'mapping' || $layout === 'confirm') {
-            $this->sourceElements = $model->getSourceElements($this->sourceId, (array) $transfer['all']);
+            $this->sourceElements = $model->getSourceElements(
+                $this->sourceId,
+                array_map(Cast::int(...), (array) $transfer['all'])
+            );
             $this->targetElements = $model->getElements($this->targetId);
             $this->sourceOptions = $this->sourceElements;
             usort($this->sourceOptions, fn (array $a, array $b): int => $this->compareNames($this->elementText($a), $this->elementText($b)));
@@ -224,7 +232,7 @@ class HtmlView extends BaseHtmlView
      */
     public function elementLabel(array $element): string
     {
-        return $this->escape($this->elementText($element));
+        return Cast::string($this->escape($this->elementText($element)));
     }
 
     /**
@@ -268,13 +276,15 @@ class HtmlView extends BaseHtmlView
     {
         $url = $this->elementIconUrl($element);
 
-        return $url === '' ? '' : '<img src="' . $this->escape($url) . '" width="20" height="20" alt="" class="me-1 align-text-bottom">';
+        return $url === '' ? '' : '<img src="' . Cast::string($this->escape($url)) . '" width="20" height="20" alt="" class="me-1 align-text-bottom">';
     }
 
     public function sourceFormLink(): string
     {
         // A deleted form has no editor to open.
-        return $this->sourceDeleted ? $this->escape($this->sourceTitle) : $this->formLink($this->sourceId, $this->sourceTitle, 'bf-transfer-source-form');
+        return $this->sourceDeleted
+            ? Cast::string($this->escape($this->sourceTitle))
+            : $this->formLink($this->sourceId, $this->sourceTitle, 'bf-transfer-source-form');
     }
 
     public function targetFormLink(): string
@@ -289,8 +299,8 @@ class HtmlView extends BaseHtmlView
     {
         $url = Route::_('index.php?option=com_breezingformsng&task=quickmode.display&form=' . $formId, false);
 
-        return '<a id="' . $id . '" href="' . $this->escape($url) . '" target="_blank" rel="noopener noreferrer">'
-            . $this->escape($title)
+        return '<a id="' . Cast::string($id) . '" href="' . Cast::string($this->escape($url)) . '" target="_blank" rel="noopener noreferrer">'
+            . Cast::string($this->escape($title))
             . '<span class="visually-hidden">' . Text::_('JBROWSERTARGET_NEW') . '</span></a>';
     }
 }

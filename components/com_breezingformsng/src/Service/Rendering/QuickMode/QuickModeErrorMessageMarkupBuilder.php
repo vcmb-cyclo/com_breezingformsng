@@ -14,6 +14,8 @@ declare(strict_types=1);
 
 namespace Vcmb\Component\BreezingformsNG\Site\Service\Rendering\QuickMode;
 
+use Vcmb\Component\BreezingformsNG\Administrator\Helper\Cast;
+
 /** Builds the Bootstrap error-message container shared by two renderers. */
 final class QuickModeErrorMessageMarkupBuilder
 {
@@ -24,7 +26,7 @@ final class QuickModeErrorMessageMarkupBuilder
         string $titlePlural,
         string $newline
     ): string {
-        return '<div class="bfErrorMessage ' . (string) $alertClass . ' ' . (string) $errorClass
+        return '<div class="bfErrorMessage ' . Cast::string($alertClass) . ' ' . Cast::string($errorClass)
             . '" role="alert" aria-live="assertive" style="display:none">'
             . '<strong class="bfErrorSummaryTitle" data-title-singular="'
             . htmlspecialchars($titleSingular, ENT_QUOTES, 'UTF-8')

@@ -23,6 +23,7 @@ use Vcmb\Component\BreezingformsNG\Administrator\Service\FormCodeGuard;
 use Vcmb\Component\BreezingformsNG\Administrator\Service\FormAccessSettings;
 use Vcmb\Component\BreezingformsNG\Administrator\Service\ItemName;
 use Vcmb\Component\BreezingformsNG\Site\Service\Submission\SofortOnlyFormDetector;
+use Vcmb\Component\BreezingformsNG\Administrator\Helper\Cast;
 
 /**
  * The options of a form, edited from QuickMode or the advanced options page.
@@ -85,7 +86,7 @@ class FormOptionsModel extends BaseDatabaseModel
         $db  = $this->db();
         $now = (new \Joomla\CMS\Date\Date())->toSql();
         $uid = (string) $this->getCurrentUser()->username;
-        $id  = (int) ($data['id'] ?? 0);
+        $id  = Cast::int($data['id'] ?? 0);
         $user = $this->getCurrentUser();
         $editAction = $id > 0 ? 'core.edit' : 'core.create';
 
@@ -136,13 +137,13 @@ class FormOptionsModel extends BaseDatabaseModel
         }
 
         // A partial update that leaves the title or the name out keeps the stored one.
-        if (($id === 0 || array_key_exists('title', $data)) && trim((string) ($data['title'] ?? '')) === '') {
+        if (($id === 0 || array_key_exists('title', $data)) && trim(Cast::string($data['title'] ?? '')) === '') {
             throw new \RuntimeException(Text::_('COM_BREEZINGFORMSNG_FORMS_TITLEEMPTY'));
         }
 
         // A stored name that is posted back unchanged is not revalidated: a legacy name stays saveable.
         $nameProblem = $id === 0 || array_key_exists('name', $data)
-            ? ItemName::problemOnSave((string) ($data['name'] ?? ''), $id > 0 ? (string) ($this->getForm($id)->name ?? '') : null)
+            ? ItemName::problemOnSave(Cast::string($data['name'] ?? ''), $id > 0 ? Cast::string($this->getForm($id)->name ?? '') : null)
             : null;
         if ($nameProblem !== null) {
             throw new \RuntimeException(Text::_($nameProblem));
@@ -161,10 +162,10 @@ class FormOptionsModel extends BaseDatabaseModel
             $data['bf_mode'] = \Vcmb\Component\BreezingformsNG\Site\Service\Security\FrontendMode::validate($data['bf_mode'] ?? 'inherit');
         }
         if (array_key_exists('access', $data)) {
-            (new FormAccessSettings($db))->validateLevel((int) $data['access']);
+            (new FormAccessSettings($db))->validateLevel(Cast::int($data['access']));
         }
         if (isset($data['rules'])) {
-            $data['acl_rules'] = FormAccessSettings::encodeRules($data['rules']);
+            $data['acl_rules'] = FormAccessSettings::encodeRules((array) $data['rules']);
         }
 
         $cols = [
@@ -209,7 +210,7 @@ class FormOptionsModel extends BaseDatabaseModel
                 'piece3cond', 'piece3id', 'piece4cond', 'piece4id',
                 'mailchimp_double_optin', 'mailchimp_send_errors', 'mailchimp_delete_member',
                 'salesforce_enabled', 'dropbox_submission_enabled',
-            ], true) ? (int) $val : (string) $val;
+            ], true) ? Cast::int($val) : Cast::string($val);
         }
 
         // Only a category of the forms is stored; a new form without one takes the default.
@@ -240,7 +241,7 @@ class FormOptionsModel extends BaseDatabaseModel
                 ->columns(array_map(fn($c) => $db->quoteName($c), array_keys($sets)))
                 ->values(implode(',', array_map(fn($v) => $db->quote((string) $v), array_values($sets))));
             $db->setQuery($q)->execute();
-            $id = (int) $db->insertid();
+            $id = Cast::int($db->insertid());
         }
 
         $this->reorder((string) ($sets['package'] ?? $this->getForm($id)->package ?? ''));
@@ -284,7 +285,7 @@ class FormOptionsModel extends BaseDatabaseModel
                 $db->createQuery()
                     ->update($db->quoteName('#__facileforms_forms'))
                     ->set($db->quoteName('ordering') . ' = ' . ($pos + 1))
-                    ->where($db->quoteName('id') . ' = ' . $db->quote($rowId))
+                    ->where($db->quoteName('id') . ' = ' . $db->quote((string) $rowId))
             )->execute();
         }
     }

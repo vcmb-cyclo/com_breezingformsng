@@ -9,6 +9,7 @@ namespace Vcmb\Component\BreezingformsNG\Site\Service\Security;
 use Joomla\CMS\Access\Exception\NotAllowed;
 use Joomla\CMS\Application\CMSApplication;
 use Joomla\CMS\Language\Text;
+use Vcmb\Component\BreezingformsNG\Administrator\Helper\Cast;
 
 final class FrontendMode
 {
@@ -31,7 +32,8 @@ final class FrontendMode
             if ($mode !== 'inherit') {
                 break;
             }
-            $mode = json_decode((string) (($category['params'] ?? '') ?: '{}'), true, 512, JSON_THROW_ON_ERROR)['bf_mode'] ?? 'inherit';
+            $params = json_decode(Cast::string(($category['params'] ?? '') ?: '{}'), true, 512, JSON_THROW_ON_ERROR);
+            $mode = Cast::string(is_array($params) ? ($params['bf_mode'] ?? 'inherit') : 'inherit');
         }
 
         return $mode === 'inherit' ? 'direct' : self::validate($mode);
@@ -64,7 +66,8 @@ final class FrontendMode
         $user = (int) $identity->id;
         $contexts = array_filter(
             (array) $session->get('bfng.contexts', []),
-            static fn(array $entry): bool => $entry['until'] > time() && $entry['user'] === $user
+            static fn(mixed $entry): bool => is_array($entry)
+                && ($entry['until'] ?? 0) > time() && ($entry['user'] ?? null) === $user
         );
         $menu = $app->isClient('site') ? (int) ($app->getMenu()->getActive()->id ?? 0) : 0;
         $name = (string) $form->name;
@@ -78,11 +81,12 @@ final class FrontendMode
             $source = 0;
         } else {
             $token = $upload === null ? $input->getString('bfng_context', '')
-                : ((array) $session->get('bfng.uploadContexts', []))[$upload] ?? '';
-            $entry = $contexts[$token] ?? null;
+                : Cast::string(((array) $session->get('bfng.uploadContexts', []))[$upload] ?? '');
+            $entry = is_array($contexts[$token] ?? null) ? $contexts[$token] : null;
+            $entryMenu = $entry['menu'] ?? null;
             if (
                 !$entry || $entry['form'] !== $id || $entry['category'] !== (int) $form->catid
-                || ($entry['menu'] === 0 ? $mode !== 'embed' : !self::menu($app, $entry['menu'], $name))
+                || ($entryMenu === 0 ? $mode !== 'embed' : !is_int($entryMenu) || !self::menu($app, $entryMenu, $name))
                 || ($upload === null && $input->getMethod() !== 'POST' && !$input->getInt('ff_frame'))
             ) {
                 throw new NotAllowed(Text::_('JERROR_ALERTNOAUTHOR'), 403);

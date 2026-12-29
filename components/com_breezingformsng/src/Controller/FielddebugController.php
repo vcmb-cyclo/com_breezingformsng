@@ -32,6 +32,7 @@ use Vcmb\Component\BreezingformsNG\Administrator\Service\ContentBuilderFormSync;
 use Vcmb\Component\BreezingformsNG\Site\Service\Rendering\Debug\FieldEdit;
 use Vcmb\Component\BreezingformsNG\Site\Service\Rendering\Debug\FieldOrder;
 use Vcmb\Component\BreezingformsNG\Site\Service\Rendering\Debug\FieldWriter;
+use Vcmb\Component\BreezingformsNG\Administrator\Helper\Cast;
 
 /** Changes to a form made from its debug bar on the site. */
 class FielddebugController extends BaseController
@@ -69,8 +70,8 @@ class FielddebugController extends BaseController
         $post = $this->input->post;
         // Names only compared with those of the form; texts of a Super User, kept with
         // their markup as the editor does.
-        $moves = FieldOrder::moves((string) $post->get('moves', '[]', 'raw'));
-        $edits = FieldEdit::changes((string) $post->get('edits', '[]', 'raw'));
+        $moves = FieldOrder::moves(Cast::string($post->get('moves', '[]', 'raw')));
+        $edits = FieldEdit::changes(Cast::string($post->get('edits', '[]', 'raw')));
 
         if ($moves === null || $edits === null) {
             return [FieldWriter::INVALID, ''];

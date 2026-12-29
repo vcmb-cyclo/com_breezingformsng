@@ -14,6 +14,7 @@ use Joomla\CMS\User\User;
 use Vcmb\Component\BreezingformsNG\Administrator\Mcp\FormChecker;
 use Vcmb\Component\BreezingformsNG\Administrator\Mcp\McpTool;
 use Vcmb\Component\BreezingformsNG\Administrator\Mcp\ToolException;
+use Vcmb\Component\BreezingformsNG\Administrator\Helper\Cast;
 
 /**
  * Finds the inconsistencies of one form and proposes library validations for
@@ -84,7 +85,7 @@ final class CheckFormTool implements McpTool
             throw new ToolException('Give either the id or the name of the form.');
         }
 
-        $report = $this->checker->check($id === null ? null : (int) $id, $name === null ? null : (string) $name);
+        $report = $this->checker->check($id === null ? null : Cast::int($id), $name === null ? null : Cast::string($name));
         if ($report === null) {
             throw new ToolException('No form has this ' . ($id === null ? 'name.' : 'id.'));
         }

@@ -18,10 +18,11 @@ use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Router\Route;
 use Vcmb\Component\BreezingformsNG\Administrator\Model\ScriptModel;
+use Vcmb\Component\BreezingformsNG\Administrator\Helper\Cast;
 
 $item = $this->item;
 $auditUserIds = $this->auditUserIds;
-$escape = static fn (mixed $value): string => htmlspecialchars((string) $value, ENT_QUOTES, 'UTF-8');
+$escape = static fn (mixed $value): string => htmlspecialchars(Cast::string($value), ENT_QUOTES, 'UTF-8');
 $userLink = static function (string $stored, string $shown) use ($auditUserIds): string {
     $userId = $auditUserIds[$stored] ?? 0;
     $name = htmlspecialchars($shown, ENT_QUOTES, 'UTF-8');
@@ -35,7 +36,7 @@ $userLink = static function (string $stored, string $shown) use ($auditUserIds):
     return '<a href="' . $url . '">' . $name . '</a>';
 };
 $audit = function (mixed $date, string $stored, string $shown) use ($userLink): string {
-    $when = !empty($date) ? HTMLHelper::date($date, 'Y-m-d H:i', true) : '-';
+    $when = !empty($date) ? HTMLHelper::date(Cast::string($date), 'Y-m-d H:i', true) : '-';
     $who = $userLink($stored, $shown);
 
     return $who !== '' ? Text::sprintf('COM_BREEZINGFORMSNG_AUDIT_DATE_BY', $when, $who) : $when;

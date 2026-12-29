@@ -15,6 +15,7 @@ defined('_JEXEC') or die;
 
 use Joomla\CMS\Factory;
 use Joomla\CMS\Language\Text;
+use Vcmb\Component\BreezingformsNG\Administrator\Helper\Cast;
 
 /*
  * The bundled libraries and the helpers that show them, shared by the Libraries tile and its screen.
@@ -96,7 +97,7 @@ if (!function_exists('bf_about_library_url')) {
      */
     function bf_about_library_url($name, $package)
     {
-        $source = $package['source']['url'] ?? '';
+        $source = is_array($package) && is_array($package['source'] ?? null) ? ($package['source']['url'] ?? '') : '';
 
         /** @psalm-suppress MissingExtensionRequirement ext-filter is required by Joomla itself. */
         foreach (array($package['homepage'] ?? '', preg_replace('/\.git$/', '', is_string($source) ? $source : '')) as $url) {
@@ -164,11 +165,11 @@ if (!function_exists('bf_about_collect_php_libraries_from_installed_json')) {
                 continue;
             }
 
-            $name = (string) ($package['name'] ?? '');
-            $version = (string) ($package['pretty_version'] ?? $package['version'] ?? '');
+            $name = Cast::string($package['name'] ?? '');
+            $version = Cast::string($package['pretty_version'] ?? $package['version'] ?? '');
             $isDev = (bool) ($package['dev_requirement'] ?? false);
 
-            $released = (string) ($package['time'] ?? '');
+            $released = Cast::string($package['time'] ?? '');
 
             bf_about_add_php_library(
                 $indexedLibraries,
@@ -178,7 +179,7 @@ if (!function_exists('bf_about_collect_php_libraries_from_installed_json')) {
                 $released,
                 array(
                     'license' => implode(', ', array_filter((array) ($package['license'] ?? array()), 'is_string')),
-                    'description' => trim((string) ($package['description'] ?? '')),
+                    'description' => trim(Cast::string($package['description'] ?? '')),
                     'url' => bf_about_library_url($name, $package),
                     'requires' => array_keys((array) ($package['require'] ?? array())),
                 )
@@ -201,8 +202,8 @@ if (!function_exists('bf_about_collect_php_library_from_composer_json')) {
             return;
         }
 
-        $name = (string) ($composerData['name'] ?? '');
-        $version = (string) ($composerData['version'] ?? '');
+        $name = Cast::string($composerData['name'] ?? '');
+        $version = Cast::string($composerData['version'] ?? '');
         $isDev = false;
 
         bf_about_add_php_library($indexedLibraries, $name, $version, $isDev);
@@ -227,7 +228,7 @@ if (!function_exists('bf_about_get_php_libraries')) {
         $libraries = array_values(bf_about_add_library_use($indexedLibraries, $direct));
 
         usort($libraries, function ($a, $b) {
-            return strcasecmp((string) $a['name'], (string) $b['name']);
+            return strcasecmp(Cast::string($a['name']), Cast::string($b['name']));
         });
 
         return $libraries;
@@ -413,7 +414,7 @@ $formatLibraryDate = bf_about_format_library_date(...);
 $phpLibraries = bf_about_get_php_libraries();
 $javascriptLibraries = bf_about_get_javascript_libraries();
 $notAvailable = Text::_('COM_BREEZINGFORMSNG_NOT_AVAILABLE');
-$escape = static fn (mixed $value): string => htmlspecialchars((string) $value, ENT_QUOTES, 'UTF-8');
+$escape = static fn (mixed $value): string => htmlspecialchars(Cast::string($value), ENT_QUOTES, 'UTF-8');
 // The name opens the project page; its description shows as a tooltip.
 $libraryName = static function (array $library) use ($escape): string {
     $name = $escape($library['name'] ?? '');

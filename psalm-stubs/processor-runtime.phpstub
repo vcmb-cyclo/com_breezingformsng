@@ -1,0 +1,33 @@
+<?php
+
+// Analysis-only declarations from processor_facade.php and the guarded helpers.php block.
+// This file is never loaded by Joomla and does not sanitize or suppress any taint flow.
+
+const _FF_PACKBREAKAFTER = 250;
+const _FF_STATUS_OK = 0;
+const _FF_STATUS_UNPUBLISHED = 1;
+const _FF_STATUS_SAVERECORD_FAILED = 2;
+const _FF_STATUS_SAVESUBRECORD_FAILED = 3;
+const _FF_STATUS_UPLOAD_FAILED = 4;
+const _FF_STATUS_SENDMAIL_FAILED = 5;
+const _FF_STATUS_ATTACHMENT_FAILED = 6;
+const _FF_STATUS_CAPTCHA_FAILED = 7;
+const _FF_STATUS_FILE_EXTENSION_NOT_ALLOWED = 8;
+const _FF_STATUS_SALESFORCE_SOAP_ERROR = 9;
+const _FF_STATUS_VALIDITY_CLOSED = 10;
+
+const _FF_DATA_ID = 0;
+const _FF_DATA_NAME = 1;
+const _FF_DATA_TITLE = 2;
+const _FF_DATA_TYPE = 3;
+const _FF_DATA_VALUE = 4;
+const _FF_DATA_FILE_SERVERPATH = 5;
+
+/** @return bool */
+function bf_startsWith($haystack, $needle) {}
+
+/** @return bool */
+function bf_endsWith($haystack, $needle) {}
+
+/** @return bool */
+function bf_is_email($email, $checkDNS = false) {}

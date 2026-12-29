@@ -20,6 +20,7 @@ use Joomla\CMS\Language\Text;
 use Joomla\CMS\MVC\Model\AdminModel;
 use Joomla\Database\ParameterType;
 use Joomla\Utilities\ArrayHelper;
+use Vcmb\Component\BreezingformsNG\Administrator\Helper\Cast;
 
 class MenuModel extends AdminModel
 {
@@ -58,6 +59,7 @@ class MenuModel extends AdminModel
 
         $this->preprocessData('com_breezingformsng.menu', $data);
 
+        /** @var array<string, mixed>|object|false $data */
         return $data;
     }
 
@@ -66,7 +68,7 @@ class MenuModel extends AdminModel
      */
     public function getItem($pk = null)
     {
-        $pk = (int) ($pk ?: $this->getState($this->getName() . '.id'));
+        $pk = Cast::int($pk ?: $this->getState($this->getName() . '.id'));
         $table = $this->getTable();
 
         if ($pk > 0 && !$table->load($pk)) {
@@ -128,7 +130,7 @@ class MenuModel extends AdminModel
 
         $table = $this->getTable();
 
-        if ($table->load((int) $this->getState($this->getName() . '.id'))) {
+        if ($table->load(Cast::int($this->getState($this->getName() . '.id')))) {
             $table->reorder($this->getReorderConditions($table));
         }
 
@@ -210,6 +212,6 @@ class MenuModel extends AdminModel
             throw new \RuntimeException(Text::_('JERROR_AN_ERROR_HAS_OCCURRED'));
         }
 
-        return (int) $this->getState($this->getName() . '.id');
+        return Cast::int($this->getState($this->getName() . '.id'));
     }
 }

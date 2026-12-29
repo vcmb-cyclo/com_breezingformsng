@@ -48,7 +48,7 @@ Log::addLogger(
 Log::add('[OK] BreezingformsNG installation/update started.', Log::INFO, 'com_breezingformsng.install');
 Log::add('PHP Version: ' . PHP_VERSION . '.', Log::INFO, 'com_breezingformsng.install');
 Log::add('Joomla Version : ' . JVERSION . '.', Log::INFO, 'com_breezingformsng.install');
-Log::add('User Agent: ' . ($_SERVER['HTTP_USER_AGENT'] ?? 'CLI') . '.', Log::INFO, 'com_breezingformsng.install');
+Log::add('User Agent: ' . (is_string($_SERVER['HTTP_USER_AGENT'] ?? null) ? $_SERVER['HTTP_USER_AGENT'] : 'CLI') . '.', Log::INFO, 'com_breezingformsng.install');
 
 class com_breezingformsngInstallerScript implements InstallerScriptInterface
 {
@@ -290,7 +290,7 @@ class com_breezingformsngInstallerScript implements InstallerScriptInterface
             );
 
             foreach ($iterator as $item) {
-                $itemPath = $item instanceof \SplFileInfo ? $item->getPathname() : (string) $item;
+                $itemPath = $item instanceof \SplFileInfo ? $item->getPathname() : '';
 
                 if ($itemPath !== '' && !is_writable($itemPath)) {
                     $blocked[] = $itemPath;
@@ -329,7 +329,7 @@ class com_breezingformsngInstallerScript implements InstallerScriptInterface
 
                 foreach ($collations as $collation) {
                     if (!empty($collation['Collation'])) {
-                        $available[] = $collation['Collation'];
+                        $available[] = (string) $collation['Collation'];
                     }
                 }
 
@@ -441,7 +441,7 @@ class com_breezingformsngInstallerScript implements InstallerScriptInterface
         $issues = [];
 
         foreach ($tableRows as $row) {
-            $tableName = $row['TABLE_NAME'] ?? '';
+            $tableName = (string) ($row['TABLE_NAME'] ?? '');
             $tableCollation = (string) ($row['TABLE_COLLATION'] ?? '');
 
             if ($tableName !== '' && strpos($tableCollation, 'utf8mb4_') !== 0) {
@@ -450,8 +450,8 @@ class com_breezingformsngInstallerScript implements InstallerScriptInterface
         }
 
         foreach ($columnRows as $row) {
-            $tableName = $row['TABLE_NAME'] ?? '';
-            $columnName = $row['COLUMN_NAME'] ?? '';
+            $tableName = (string) ($row['TABLE_NAME'] ?? '');
+            $columnName = (string) ($row['COLUMN_NAME'] ?? '');
             $charset = (string) ($row['CHARACTER_SET_NAME'] ?? '');
             $collation = (string) ($row['COLLATION_NAME'] ?? '');
 
@@ -1368,11 +1368,14 @@ class com_breezingformsngInstallerScript implements InstallerScriptInterface
         $db->setQuery($query);
         $manifest = $db->loadResult();
 
-        if ($manifest) {
-            $manifest = json_decode($manifest, true);
-            $version = $manifest['version'] ?? '0.0.0';
-        } else {
-            $version = '0.0.0';
+        $version = '0.0.0';
+
+        if (is_string($manifest) && $manifest !== '') {
+            $decoded = json_decode($manifest, true);
+
+            if (is_array($decoded) && is_string($decoded['version'] ?? null)) {
+                $version = $decoded['version'];
+            }
         }
 
         return $version;
@@ -1747,7 +1750,7 @@ class com_breezingformsngInstallerScript implements InstallerScriptInterface
             );
 
             foreach ($iterator as $file) {
-                if (!$file->isFile()) {
+                if (!$file instanceof \SplFileInfo || !$file->isFile()) {
                     continue;
                 }
 
@@ -2808,6 +2811,9 @@ class com_breezingformsngInstallerScript implements InstallerScriptInterface
             throw new \RuntimeException('The BreezingForms component asset is missing.');
         }
         $rules = json_decode((string) $asset->rules, true, 512, JSON_THROW_ON_ERROR);
+        if (!is_array($rules)) {
+            $rules = [];
+        }
         if (!isset($rules['breezingformsng.upload']) && !isset($rules['breezingformsng.pay'])) {
             $rules['breezingformsng.upload'] = [1 => true];
             $rules['breezingformsng.pay'] = [1 => true];
@@ -3118,7 +3124,8 @@ class com_breezingformsngInstallerScript implements InstallerScriptInterface
             $manifest = json_decode((string) ($row['manifest_cache'] ?? ''), true);
             $isNg = is_array($manifest)
                 && stripos(
-                    (string) ($manifest['authorUrl'] ?? '') . ' ' . (string) ($manifest['name'] ?? ''),
+                    (is_string($manifest['authorUrl'] ?? null) ? $manifest['authorUrl'] : '') . ' '
+                    . (is_string($manifest['name'] ?? null) ? $manifest['name'] : ''),
                     'breezingforms-ng'
                 ) !== false ? 1 : 0;
             $enabled = (int) ($row['enabled'] ?? 0);
@@ -4286,6 +4293,8 @@ class com_breezingformsngInstallerScript implements InstallerScriptInterface
                 )->loadObjectList('Field');
             }
         }
+        // The tables read above now give one SHOW FULL COLUMNS object per column.
+        /** @var array<string, array<string, \stdClass>> $tables */
 
         $db->setQuery('CREATE TABLE IF NOT EXISTS ' . $db->quoteName('#__bfng_spam_counts') . ' (
             bucket BIGINT UNSIGNED NOT NULL,

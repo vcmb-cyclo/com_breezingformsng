@@ -16,6 +16,7 @@ namespace Vcmb\Component\BreezingformsNG\Site\Service\Rendering\QuickMode;
 
 use Vcmb\Component\BreezingformsNG\Site\Service\Widget\WidgetFieldBuilder;
 use Vcmb\Component\BreezingformsNG\Site\Service\Widget\WidgetOptions;
+use Vcmb\Component\BreezingformsNG\Administrator\Helper\Cast;
 
 /**
  * Applies the shared QuickMode semantics for text and number controls.
@@ -48,11 +49,11 @@ final class QuickModeTextFieldStrategy
         return (new QuickModeInputBuilder())->build(
             $class,
             !empty($field['password']) ? 'password' : 'text',
-            (string) $field['bfName'],
-            (string) ($field['value'] ?? ''),
-            (int) $field['dbId'],
+            Cast::string($field['bfName']),
+            Cast::string($field['value'] ?? ''),
+            Cast::int($field['dbId']),
             $attributesBeforeLength . $maxlength . $attributesAfterLength,
-            (string) ($field['placeholder'] ?? '')
+            Cast::string($field['placeholder'] ?? '')
         );
     }
 
@@ -83,7 +84,7 @@ final class QuickModeTextFieldStrategy
             : '';
 
         $attributes = $attributesBeforeLength . $length . $attributesAfterLength;
-        $percentId = 'ff_elem' . (int) $field['dbId'] . '_percent';
+        $percentId = 'ff_elem' . Cast::int($field['dbId']) . '_percent';
         if (!empty($field['percent'])) {
             // Keep any help/error descriptions already attached by the renderer.
             $attributes = preg_replace_callback(
@@ -102,14 +103,14 @@ final class QuickModeTextFieldStrategy
         $input = (new QuickModeInputBuilder())->build(
             $class,
             !empty($field['range']) ? 'range' : 'number',
-            (string) $field['bfName'],
-            (string) ($field['value'] ?? ''),
-            (int) $field['dbId'],
+            Cast::string($field['bfName']),
+            Cast::string($field['value'] ?? ''),
+            Cast::int($field['dbId']),
             $attributes,
-            (string) ($field['placeholder'] ?? ''),
+            Cast::string($field['placeholder'] ?? ''),
             $includeBounds
-                ? ' step="' . $this->step($field) . '" max="' . ($field['max'] ?? '')
-                    . '" min="' . ($field['min'] ?? '') . '"'
+                ? ' step="' . Cast::string($this->step($field)) . '" max="' . (Cast::string($field['max'] ?? ''))
+                    . '" min="' . (Cast::string($field['min'] ?? '')) . '"'
                 : ''
         );
 
@@ -130,7 +131,7 @@ final class QuickModeTextFieldStrategy
      */
     private function step(array $field): string
     {
-        $step = (string) ($field['step'] ?? '');
+        $step = Cast::string($field['step'] ?? '');
         $decimals = $field['decimals'] ?? '';
 
         if ($step !== '' || !is_numeric($decimals) || (int) $decimals < 0 || (int) $decimals > 10) {

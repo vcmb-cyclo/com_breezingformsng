@@ -10,6 +10,8 @@ namespace Vcmb\Component\BreezingformsNG\Administrator\Mcp;
 
 \defined('_JEXEC') or die;
 
+use Vcmb\Component\BreezingformsNG\Administrator\Helper\Cast;
+
 /**
  * Reorders the pages of a managed QuickMode tree, or the fields of its pages.
  * Nodes are only moved: none of their settings is rewritten, apart from the
@@ -65,7 +67,7 @@ final class McpReorder
 
             $nodes = [];
             foreach ($pages[$number - 1]['children'] as $node) {
-                $nodes[strtolower((string) $node['properties']['bfName'])] = $node;
+                $nodes[strtolower(Cast::string($node['properties']['bfName']))] = $node;
             }
             $names = $order['fields'] ?? null;
             $keys = is_array($names) && array_is_list($names)
@@ -136,7 +138,7 @@ final class McpReorder
         $position = 0;
         foreach ($pages as $page) {
             foreach ($page['children'] as $node) {
-                $positions[strtolower((string) $node['properties']['bfName'])] = ++$position;
+                $positions[strtolower(Cast::string($node['properties']['bfName']))] = ++$position;
             }
         }
 

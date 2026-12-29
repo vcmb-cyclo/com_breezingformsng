@@ -31,7 +31,9 @@ class BreezingFormsNGComponent extends MVCComponent implements
 
     public function boot(ContainerInterface $container): void
     {
-        $this->engineDispatcher = $container->get(EngineDispatcher::class);
+        /** @var EngineDispatcher $engineDispatcher */
+        $engineDispatcher = $container->get(EngineDispatcher::class);
+        $this->engineDispatcher = $engineDispatcher;
 
         // Without a logger, the component's warnings and errors (payment
         // problems, refused submissions) would be dropped.

@@ -14,6 +14,8 @@ declare(strict_types=1);
 
 namespace Vcmb\Component\BreezingformsNG\Site\Service\Rendering\QuickMode;
 
+use Vcmb\Component\BreezingformsNG\Administrator\Helper\Cast;
+
 /** Builds the shared visible ReCaptcha initialization script. */
 final class QuickModeReCaptchaInitScriptBuilder
 {
@@ -25,7 +27,7 @@ final class QuickModeReCaptchaInitScriptBuilder
     {
         return [
             'sitekey' => $field['pubkey'],
-            'theme' => trim((string) $field['theme']) === '' ? 'light' : trim((string) $field['theme']),
+            'theme' => trim(Cast::string($field['theme'])) === '' ? 'light' : trim(Cast::string($field['theme'])),
             'size' => ($field['size'] ?? '') !== '' ? $field['size'] : 'normal',
             'resetOnRerender' => $resetOnRerender,
         ];
@@ -41,7 +43,7 @@ final class QuickModeReCaptchaInitScriptBuilder
         bool $resetFlagOnCallback,
         string $submitFunction = 'ff_validate_submit'
     ): array {
-        $badge = str_replace('invisible_', '', trim((string) $field['theme']));
+        $badge = str_replace('invisible_', '', trim(Cast::string($field['theme'])));
 
         $configuration = [
             'sitekey' => $field['pubkey'],

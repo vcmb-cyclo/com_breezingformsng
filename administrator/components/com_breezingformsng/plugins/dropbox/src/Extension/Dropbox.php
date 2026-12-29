@@ -20,6 +20,7 @@ use Joomla\Database\ParameterType;
 use Joomla\Event\SubscriberInterface;
 use Vcmb\Component\BreezingformsNG\Site\Event\SubmissionArtifactsEvent;
 use Vcmb\Plugin\BreezingformsAddons\Dropbox\Service\DropboxUploader;
+use Vcmb\Component\BreezingformsNG\Administrator\Helper\Cast;
 
 /** Uploads configured submission artifacts to Dropbox. */
 final class Dropbox extends CMSPlugin implements SubscriberInterface
@@ -37,7 +38,7 @@ final class Dropbox extends CMSPlugin implements SubscriberInterface
 
     public function onSubmissionArtifacts(SubmissionArtifactsEvent $event): void
     {
-        $form = $this->loadForm((int) $event->getArgument('formId'));
+        $form = $this->loadForm(Cast::int($event->getArgument('formId')));
         $artifacts = $event->getArgument('artifacts', []);
         if ($form === null || (int) ($form->dropbox_submission_enabled ?? 0) !== 1) {
             return;
@@ -55,8 +56,11 @@ final class Dropbox extends CMSPlugin implements SubscriberInterface
         );
         $uploader = new DropboxUploader();
         foreach ($artifacts as $artifact) {
-            $path = (string) ($artifact['path'] ?? '');
-            $name = basename((string) ($artifact['name'] ?? ''));
+            if (!is_array($artifact)) {
+                continue;
+            }
+            $path = Cast::string($artifact['path'] ?? '');
+            $name = basename(Cast::string($artifact['name'] ?? ''));
             if ($name === '' || !is_file($path) || !is_readable($path)) {
                 continue;
             }

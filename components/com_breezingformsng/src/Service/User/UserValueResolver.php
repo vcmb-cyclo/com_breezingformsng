@@ -16,6 +16,7 @@ use Joomla\CMS\Factory;
 use Joomla\CMS\User\User;
 use Joomla\CMS\User\UserHelper;
 use Joomla\Component\Fields\Administrator\Helper\FieldsHelper;
+use Vcmb\Component\BreezingformsNG\Administrator\Helper\Cast;
 
 /** Resolves a permitted value from the current Joomla user for a form default. */
 final class UserValueResolver
@@ -62,7 +63,7 @@ final class UserValueResolver
             return '';
         }
 
-        return (string) $user->get($property, '');
+        return Cast::string($user->get($property, ''));
     }
 
     private static function profileValue(int $userId, string $key): string
@@ -122,9 +123,9 @@ final class UserValueResolver
     private static function stringValue(mixed $value): string
     {
         if (is_array($value)) {
-            return implode(';', array_map(static fn (mixed $item): string => trim((string) $item), $value));
+            return implode(';', array_map(static fn (mixed $item): string => trim(Cast::string($item)), $value));
         }
 
-        return trim((string) $value);
+        return trim(Cast::string($value));
     }
 }

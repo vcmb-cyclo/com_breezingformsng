@@ -30,6 +30,7 @@ use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
 use Vcmb\Component\BreezingformsNG\Site\Service\Runtime\RuntimeAssetLoader;
 use Joomla\CMS\Uri\Uri;
+use Vcmb\Component\BreezingformsNG\Administrator\Helper\Cast;
 
 \defined('_JEXEC') or die;
 
@@ -407,21 +408,21 @@ trait BootstrapStyleFieldTrait
         echo $label;
         echo '<span class="' . $this->bsClass('nonform-control') . '">';
         echo '<div style="display: inline-block; vertical-align: top;" class="ff_elem bfSummarize" id="ff_elem'
-            . $mdata['dbId'] . '"></div>' . "\n";
+            . Cast::string($mdata['dbId']) . '"></div>' . "\n";
         echo '<script type="text/javascript">bfRegisterSummarize('
-            . json_encode('ff_elem' . $mdata['dbId']) . ', '
+            . json_encode('ff_elem' . Cast::string($mdata['dbId'])) . ', '
             . json_encode($mdata['connectWith']) . ', '
             . json_encode($mdata['connectType']) . ', '
             . json_encode($mdata['emptyMessage']) . ', '
             . json_encode((bool) $mdata['hideIfEmpty']) . ');</script>';
-        if (trim($mdata['fieldCalc']) != '') {
+        if (trim(Cast::string($mdata['fieldCalc'])) != '') {
             echo '<script type="text/javascript">
                                                         <!--
-					function bfFieldCalcff_elem' . $mdata['dbId'] . '(value){
+					function bfFieldCalcff_elem' . Cast::string($mdata['dbId']) . '(value){
 						if(!isNaN(value)){
 							value = Number(value);
 						}
-						' . $mdata['fieldCalc'] . '
+						' . Cast::string($mdata['fieldCalc']) . '
 						return value;
 					}
                                                         //-->
@@ -455,7 +456,7 @@ trait BootstrapStyleFieldTrait
             if (!isset($mdata['icon']) || $mdata['icon'] == '') {
                 $icon = '<i class="fa-solid fa-calendar iconf--fumi" aria-hidden="true"></i>';
             } else {
-                $icon = '<i class="fa-solid ' . htmlentities($mdata['icon'], ENT_QUOTES, 'UTF-8')
+                $icon = '<i class="fa-solid ' . htmlentities(Cast::string($mdata['icon']), ENT_QUOTES, 'UTF-8')
                     . ' iconf--fumi" aria-hidden="true"></i>';
             }
         }
@@ -466,7 +467,7 @@ trait BootstrapStyleFieldTrait
         echo $icon;
         echo '<span class="' . $this->bsClass('nonform-control') . '">';
 
-        $exploded = explode('::', trim((string) $mdata['value']));
+        $exploded = explode('::', trim(Cast::string($mdata['value'])));
         $left = '';
 
         if (count($exploded) == 2) {
@@ -487,21 +488,21 @@ trait BootstrapStyleFieldTrait
             'todayBtn' => $this->bfCalendarIsTruthy($mdata, 'todayButton'),
             'weekNumbers' => $this->bfCalendarIsTruthy($mdata, 'weekNumbers'),
             'minYear' => (isset($mdata['minYear']) && $mdata['minYear'] != '')
-                ? '-' . $mdata['minYear'] : '',
+                ? '-' . Cast::string($mdata['minYear']) : '',
             'maxYear' => (isset($mdata['maxYear']) && $mdata['maxYear'] != '')
-                ? '+' . $mdata['maxYear'] : '',
+                ? '+' . Cast::string($mdata['maxYear']) : '',
             'firstDay' => (isset($mdata['firstDay']) && $mdata['firstDay'] != '')
                 ? $mdata['firstDay'] : '7',
         ];
 
-        echo HTMLHelper::_(
+        echo Cast::string(HTMLHelper::_(
             'calendar',
             $left,
-            "ff_nm_" . $mdata['bfName'] . "[]",
-            "ff_elem" . $mdata['dbId'],
+            "ff_nm_" . Cast::string($mdata['bfName']) . "[]",
+            "ff_elem" . Cast::string($mdata['dbId']),
             $mdata['format'],
             $calAttr
-        );
+        ));
 
         echo '</span>';
         echo '</div>';
@@ -531,7 +532,7 @@ trait BootstrapStyleFieldTrait
             if (!isset($mdata['icon']) || $mdata['icon'] == '') {
                 $icon = '<i class="fa-solid fa-calendar iconf--fumi" aria-hidden="true"></i>';
             } else {
-                $icon = '<i class="fa-solid ' . htmlentities($mdata['icon'], ENT_QUOTES, 'UTF-8')
+                $icon = '<i class="fa-solid ' . htmlentities(Cast::string($mdata['icon']), ENT_QUOTES, 'UTF-8')
                     . ' iconf--fumi" aria-hidden="true"></i>';
             }
         }
@@ -547,10 +548,10 @@ trait BootstrapStyleFieldTrait
 
         $size = '';
         if ($mdata['size'] != '') {
-            $size = 'style="width:' . htmlentities(strip_tags($mdata['size'])) . '" ';
+            $size = 'style="width:' . htmlentities(strip_tags(Cast::string($mdata['size']))) . '" ';
         }
 
-        $exploded = explode('::', trim($mdata['value']));
+        $exploded = explode('::', trim(Cast::string($mdata['value'])));
 
         $left = '';
         $right = '';
@@ -567,14 +568,14 @@ trait BootstrapStyleFieldTrait
         echo '<div class="' . $this->bsClass('input-append') . '">';
         echo $this->quickModeCalendarInputBuilder()->build(
             $this->bsClass('form-control') . ' ' . $this->bsClass('custom-form-control') . ' ff_elem',
-            (string) $mdata['bfName'],
-            (int) $mdata['dbId'],
+            Cast::string($mdata['bfName']),
+            Cast::int($mdata['dbId']),
             (string) $left,
             $size
         );
         echo $this->quickModeCalendarButtonBuilder()->build(
             'style="cursor:pointer !important;" type="button"',
-            'ff_elem' . $mdata['dbId'] . '_calendarButton',
+            'ff_elem' . Cast::string($mdata['dbId']) . '_calendarButton',
             'bfCalendar ' . $this->bsClass('btn') . ' ' . $this->bsClass('btn-primary') . ' button',
             (string) $right,
             '<i class="' . $this->bsClass('icon-calendar') . '"></i>'
@@ -603,7 +604,7 @@ trait BootstrapStyleFieldTrait
         }
 
         echo $this->quickModeCalendarInitScriptBuilder()->buildResponsive(
-            (int) $mdata['dbId'],
+            Cast::int($mdata['dbId']),
             (string) $mdata['format'],
             (int) $pickerSelectYears,
             (int) $pickerFirstDay,
@@ -635,8 +636,8 @@ trait BootstrapStyleFieldTrait
         $size = '';
 
         if ($mdata['size'] != '') {
-            $size = 'style="width:' . htmlentities(strip_tags($mdata['size']))
-                . ' !important; min-width:' . htmlentities(strip_tags($mdata['size'])) . ' !important;" ';
+            $size = 'style="width:' . htmlentities(strip_tags(Cast::string($mdata['size'])))
+                . ' !important; min-width:' . htmlentities(strip_tags(Cast::string($mdata['size']))) . ' !important;" ';
         }
         $icon = '';
         if (
@@ -646,7 +647,7 @@ trait BootstrapStyleFieldTrait
             if (!isset($mdata['icon']) || $mdata['icon'] == '') {
                 $icon = '<i class="fa-solid fa-pencil iconf--fumi" aria-hidden="true"></i>';
             } else {
-                $icon = '<i class="fa-solid ' . htmlentities($mdata['icon'], ENT_QUOTES, 'UTF-8')
+                $icon = '<i class="fa-solid ' . htmlentities(Cast::string($mdata['icon']), ENT_QUOTES, 'UTF-8')
                     . ' iconf--fumi" aria-hidden="true"></i>';
             }
         }
@@ -664,7 +665,9 @@ trait BootstrapStyleFieldTrait
         echo '</div>';
         echo '</div>';
         if ($mdata['mailbackAsSender']) {
-            echo '<input type="hidden" name="mailbackSender[' . $mdata['bfName'] . ']" value="true"/>' . "\n";
+            echo '<input type="hidden" name="mailbackSender['
+                . htmlspecialchars(Cast::string($mdata['bfName']), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8')
+                . ']" value="true"/>' . "\n";
         }
     }
 
@@ -691,7 +694,7 @@ trait BootstrapStyleFieldTrait
             if (!isset($mdata['icon']) || $mdata['icon'] == '') {
                 $icon = '<i class="fa-solid fa-pencil iconf--fumi" aria-hidden="true"></i>';
             } else {
-                $icon = '<i class="fa-solid ' . htmlentities($mdata['icon'], ENT_QUOTES, 'UTF-8')
+                $icon = '<i class="fa-solid ' . htmlentities(Cast::string($mdata['icon']), ENT_QUOTES, 'UTF-8')
                     . ' iconf--fumi" aria-hidden="true"></i>';
             }
         }
@@ -718,7 +721,7 @@ trait BootstrapStyleFieldTrait
                 Uri::root(true) . '/media/com_breezingformsng/js/site/quickmode-number-input.js'
             );
             echo '<script type="text/javascript">bfSetNumberInputWidth('
-                . json_encode((int) $mdata['dbId']) . ', ' . json_encode($mdata['size']) . ');</script>';
+                . json_encode(Cast::int($mdata['dbId'])) . ', ' . json_encode($mdata['size']) . ');</script>';
         }
     }
 
@@ -754,7 +757,8 @@ trait BootstrapStyleFieldTrait
         echo '</div>';
         if ($mdata['mailbackAccept']) {
             echo '<input type="hidden" class="ff_elem" name="mailbackConnectWith['
-                . $mdata['mailbackConnectWith'] . ']" value="true_' . $mdata['bfName'] . '"/>' . "\n";
+                . Cast::string($mdata['mailbackConnectWith']) . ']" value="true_'
+                . Cast::string($mdata['bfName']) . '"/>' . "\n";
         }
     }
 
@@ -782,12 +786,13 @@ trait BootstrapStyleFieldTrait
         if ($mdata['list'] != '') {
             $width = '';
             if (isset($mdata['width']) && $mdata['width'] != '') {
-                $width = 'width:' . htmlentities(strip_tags($mdata['width']))
-                    . ' !important; min-width:' . htmlentities(strip_tags($mdata['width'])) . ' !important;';
+                $width = 'width:' . htmlentities(strip_tags(Cast::string($mdata['width'])))
+                    . ' !important; min-width:' . htmlentities(strip_tags(Cast::string($mdata['width'])))
+                    . ' !important;';
             }
             $height = '';
             if (isset($mdata['height']) && $mdata['height'] != '') {
-                $height = 'height:' . htmlentities(strip_tags($mdata['height'])) . ';';
+                $height = 'height:' . htmlentities(strip_tags(Cast::string($mdata['height']))) . ';';
             }
             $size = '';
             if ($height != '' || $width != '') {
@@ -799,9 +804,9 @@ trait BootstrapStyleFieldTrait
             echo $label;
             echo $this->quickModeSelectBuilder()->build(
                 $this->bsClass('form-select') . ' ff_elem chzn-done',
-                (string) $mdata['bfName'],
-                (int) $mdata['dbId'],
-                (string) $mdata['list'],
+                Cast::string($mdata['bfName']),
+                Cast::int($mdata['dbId']),
+                Cast::string($mdata['list']),
                 (bool) $mdata['multiple'],
                 $tabIndex . $onclick . $onblur . $onchange . $onfocus . $onselect . $readonly,
                 $size
@@ -846,17 +851,17 @@ trait BootstrapStyleFieldTrait
 
         if ($mdata['src'] != '') {
             $type = 'image';
-            $src = 'src="' . $mdata['src'] . '" ';
+            $src = 'src="' . Cast::string($mdata['src']) . '" ';
         }
         if ($mdata['value'] != '') {
-            $value = 'value="' . htmlentities(trim($mdata['value']), ENT_QUOTES, 'UTF-8') . '" ';
+            $value = 'value="' . htmlentities(trim(Cast::string($mdata['value'])), ENT_QUOTES, 'UTF-8') . '" ';
         }
         if (isset($mdata['actionClick']) && $mdata['actionClick'] == 1) {
             $onclick = 'onclick="if(typeof bf_htmltextareainit != \'undefined\'){ bf_htmltextareainit() }'
                 . 'populateSummarizers();'
                 . 'if(document.getElementById(\'bfPaymentMethod\')){'
                 . 'document.getElementById(\'bfPaymentMethod\').value=\'\';};'
-                . $mdata['actionFunctionName'] . '(this,\'click\');return false;" ';
+                . Cast::string($mdata['actionFunctionName']) . '(this,\'click\');return false;" ';
         } else {
             $onclick = 'onclick="if(typeof bf_htmltextareainit != \'undefined\'){ bf_htmltextareainit() }'
                 . 'populateSummarizers();'
@@ -871,9 +876,9 @@ trait BootstrapStyleFieldTrait
                     . $this->bsClass('btn-primary') . ' button bfCustomSubmitButton"',
                 $value . $src . $tabIndex . $onclick . $onblur . $onchange . $onfocus . $onselect . $readonly,
                 $type,
-                (string) $mdata['bfName'],
-                (int) $mdata['dbId'],
-                (string) $mdata['value']
+                Cast::string($mdata['bfName']),
+                Cast::int($mdata['dbId']),
+                Cast::string($mdata['value'])
             );
         } else {
             echo $this->quickModeSubmitButtonBuilder()->build(
@@ -881,11 +886,11 @@ trait BootstrapStyleFieldTrait
                 'type="button" class="ff_elem bfCustomSubmitButton"',
                 $value . $src . $tabIndex . $onclick . $onblur . $onchange . $onfocus . $onselect . $readonly,
                 $type,
-                (string) $mdata['bfName'],
-                (int) $mdata['dbId'],
+                Cast::string($mdata['bfName']),
+                Cast::int($mdata['dbId']),
                 '',
                 ' alt=""',
-                ' value="' . $mdata['value'] . '"'
+                ' value="' . Cast::string($mdata['value']) . '"'
             );
         }
         echo '</span>';
@@ -920,9 +925,9 @@ trait BootstrapStyleFieldTrait
 
         echo QuickModePaymentButtonBuilder::build(
             'Stripe',
-            (string) $mdata['bfName'],
-            (int) $mdata['dbId'],
-            (string) $mdata['image'],
+            Cast::string($mdata['bfName']),
+            Cast::int($mdata['dbId']),
+            Cast::string($mdata['image']),
             'Stripe',
             'Stripe',
             $tabIndex,
@@ -932,7 +937,7 @@ trait BootstrapStyleFieldTrait
             $onselect,
             $readonly,
             isset($mdata['actionClick']) && $mdata['actionClick'] == 1,
-            (string) ($mdata['actionFunctionName'] ?? ''),
+            Cast::string($mdata['actionFunctionName'] ?? ''),
             $this->quickModeSubmitActionBuilder()->buildForPaymentButton($this instanceof OnePageRenderer)
         );
         echo '</span>';
@@ -967,9 +972,9 @@ trait BootstrapStyleFieldTrait
 
         echo QuickModePaymentButtonBuilder::build(
             'PayPal',
-            (string) $mdata['bfName'],
-            (int) $mdata['dbId'],
-            (string) $mdata['image'],
+            Cast::string($mdata['bfName']),
+            Cast::int($mdata['dbId']),
+            Cast::string($mdata['image']),
             'PayPal',
             'PayPal',
             $tabIndex,
@@ -979,7 +984,7 @@ trait BootstrapStyleFieldTrait
             $onselect,
             $readonly,
             isset($mdata['actionClick']) && $mdata['actionClick'] == 1,
-            (string) ($mdata['actionFunctionName'] ?? ''),
+            Cast::string($mdata['actionFunctionName'] ?? ''),
             $this->quickModeSubmitActionBuilder()->buildForPaymentButton($this instanceof OnePageRenderer)
         );
         echo '</span>';
@@ -1003,7 +1008,7 @@ trait BootstrapStyleFieldTrait
         );
         $document = $this->p->app->getDocument() ?? throw new \RuntimeException('The document is not available.');
         $document->getWebAssetManager()->addInlineScript(
-            'bfSignatureInit(' . json_encode((int) $mdata['dbId']) . ');'
+            'bfSignatureInit(' . json_encode(Cast::int($mdata['dbId'])) . ');'
         );
 
         echo '<div class="' . $this->bsClass('controls') . ' ' . $this->bsClass('form-inline') . ' bfSignatureWrap">';
@@ -1012,9 +1017,9 @@ trait BootstrapStyleFieldTrait
         echo '<span class="' . $this->bsClass('nonform-control') . '">';
 
         echo QuickModeSignatureMarkupBuilder::build(
-            (int) $mdata['dbId'],
-            (string) $mdata['bfName'],
-            'onclick="bfSignatureReset(' . json_encode((int) $mdata['dbId'])
+            Cast::int($mdata['dbId']),
+            Cast::string($mdata['bfName']),
+            'onclick="bfSignatureReset(' . json_encode(Cast::int($mdata['dbId']))
                 . ');" class="bfSignatureResetButton button ' . $this->bsClass('btn') . ' '
                 . $this->bsClass('btn-primary') . '"',
             Text::_('COM_BREEZINGFORMSNG_SIGNATURE_RESET_BUTTON'),

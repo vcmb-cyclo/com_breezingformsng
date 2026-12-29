@@ -42,4 +42,16 @@ final class QuickModeDeactivationScriptBuilderTest extends TestCase
             (new QuickModeDeactivationScriptBuilder())->field('email')
         );
     }
+
+    public function testANameCannotCloseTheGeneratedScript(): void
+    {
+        $builder = new QuickModeDeactivationScriptBuilder();
+        $name = '</script><img src=x onerror="alert(1)">';
+        foreach ([$builder->section($name), $builder->field($name)] as $script) {
+            self::assertSame(1, substr_count($script, '</script>'));
+            self::assertStringNotContainsString('<img', $script);
+            self::assertStringContainsString('\\u003C', $script);
+            self::assertStringContainsString('\\u0022', $script);
+        }
+    }
 }

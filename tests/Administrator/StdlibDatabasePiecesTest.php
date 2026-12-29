@@ -149,7 +149,8 @@ final class StdlibDatabasePiecesTest extends TestCase
         self::assertSame('default', \ff_selectValue('SELECT broken', 'default'));
         self::assertSame(0, \ff_query('UPDATE broken'));
         self::assertSame(0, \ff_query('INSERT broken', true));
-        self::assertSame(array_fill(0, 4, 'database error'), $GLOBALS['ff_died']);
+        // The visitor gets a general message: the text of the database error may quote the query or data.
+        self::assertSame(array_fill(0, 4, 'JERROR_AN_ERROR_HAS_OCCURRED'), $GLOBALS['ff_died']);
 
         // FF_IGNOREDIE: the caller chose to go on.
         $GLOBALS['ff_died'] = [];
@@ -157,6 +158,14 @@ final class StdlibDatabasePiecesTest extends TestCase
         self::assertSame('default', \ff_selectValue('SELECT broken', 'default', FF_IGNOREDIE));
         self::assertSame(0, \ff_query('UPDATE broken', false, FF_IGNOREDIE));
         self::assertSame([], $GLOBALS['ff_died']);
+
+        // Every failure is logged, by its kind only.
+        self::assertCount(7, \Joomla\CMS\Log\Log::$entries);
+        foreach (\Joomla\CMS\Log\Log::$entries as [$entry]) {
+            self::assertStringContainsString('RuntimeException', $entry);
+            self::assertStringNotContainsString('database error', $entry);
+        }
+        \Joomla\CMS\Log\Log::$entries = [];
 
         // A list that cannot be filled says so, and leaves the field as it was.
         \ff_databaseToSelect('choice', 'test', 'label', 'value', 'SELECT broken');

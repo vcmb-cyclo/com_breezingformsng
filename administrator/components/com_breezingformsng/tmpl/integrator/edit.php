@@ -14,6 +14,7 @@ use Joomla\CMS\Editor\Editor;
 use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Layout\LayoutHelper;
+use Vcmb\Component\BreezingformsNG\Administrator\Helper\Cast;
 
 $rule        = $this->rule;
 $ruleId      = $rule ? (int) $rule->id : 0;
@@ -77,7 +78,7 @@ $typeLabelOf = static fn(string $type): string => isset($elementIcons[$type])
   <input type="hidden" name="itemId" value="0">
   <input type="hidden" name="criteriaId" value="0">
   <input type="hidden" name="publish_id" value="0">
-  <?= HTMLHelper::_('form.token'); ?>
+  <?= Cast::string(HTMLHelper::_('form.token')); ?>
 </form>
 
 <?php /* ── Base data card ── */ ?>
@@ -165,7 +166,7 @@ $typeLabelOf = static fn(string $type): string => isset($elementIcons[$type])
               <div class="input-group">
                 <span class="input-group-text"><?= htmlspecialchars($this->tablePrefix); ?></span>
                 <input type="text" name="new_table_name" id="bf-integrator-new-table-name" class="form-control"
-                       value="<?= htmlspecialchars((string) ($draft['new_table_name'] ?? '')); ?>"
+                       value="<?= htmlspecialchars(Cast::string($draft['new_table_name'] ?? '')); ?>"
                        maxlength="40" pattern="[a-z][a-z0-9_]*" autocomplete="off" spellcheck="false"
                        aria-describedby="bf-integrator-new-table-hint">
               </div>
@@ -229,7 +230,7 @@ $typeLabelOf = static fn(string $type): string => isset($elementIcons[$type])
       <input type="hidden" name="finalizeCode" value="" disabled>
       <input type="hidden" name="task" value="integrator.apply">
       <input type="hidden" name="id" value="<?= $ruleId; ?>">
-      <?= HTMLHelper::_('form.token'); ?>
+      <?= Cast::string(HTMLHelper::_('form.token')); ?>
     </form>
   </div>
 </div>
@@ -269,7 +270,7 @@ $typeLabelOf = static fn(string $type): string => isset($elementIcons[$type])
             <td>
               <select name="reference_column" class="form-select form-select-sm">
                 <?php foreach ($this->tableColumns as $colName => $colType): ?>
-                  <option value="<?= htmlspecialchars($colName); ?>"><?= htmlspecialchars($colName); ?> (<?= htmlspecialchars($colType); ?>)</option>
+                  <option value="<?= htmlspecialchars(Cast::string($colName)); ?>"><?= htmlspecialchars(Cast::string($colName)); ?> (<?= htmlspecialchars(Cast::string($colType)); ?>)</option>
                 <?php endforeach; ?>
               </select>
             </td>
@@ -288,7 +289,7 @@ $typeLabelOf = static fn(string $type): string => isset($elementIcons[$type])
               <td class="text-center">=&gt;</td>
               <td>
                 <?= htmlspecialchars($item->reference_column); ?>
-                (<?= htmlspecialchars($this->tableColumns[$item->reference_column] ?? ''); ?>)
+                (<?= htmlspecialchars(Cast::string($this->tableColumns[$item->reference_column] ?? '')); ?>)
               </td>
               <td>
                 <div id="codeBlock<?= (int) $item->id; ?>" class="mb-2" style="display:none">
@@ -326,7 +327,7 @@ $typeLabelOf = static fn(string $type): string => isset($elementIcons[$type])
 
       <input type="hidden" name="task" value="integrator.addItem">
       <input type="hidden" name="id" value="<?= $ruleId; ?>">
-      <?= HTMLHelper::_('form.token'); ?>
+      <?= Cast::string(HTMLHelper::_('form.token')); ?>
     </form>
   </div>
 </div>
@@ -336,7 +337,7 @@ $typeLabelOf = static fn(string $type): string => isset($elementIcons[$type])
   <input type="hidden" name="code" value="">
   <input type="hidden" name="itemId" value="-1">
   <input type="hidden" name="id" value="<?= $ruleId; ?>">
-  <?= HTMLHelper::_('form.token'); ?>
+  <?= Cast::string(HTMLHelper::_('form.token')); ?>
 </form>
 
 <?php if ($rule->type === 'update'): ?>
@@ -361,11 +362,11 @@ $typeLabelOf = static fn(string $type): string => isset($elementIcons[$type])
             <td>
               <select name="reference_column" class="form-select form-select-sm">
                 <?php foreach ($this->tableColumns as $colName => $colType): ?>
-                  <option value="<?= htmlspecialchars($colName); ?>"><?= htmlspecialchars($colName); ?> (<?= htmlspecialchars($colType); ?>)</option>
+                  <option value="<?= htmlspecialchars(Cast::string($colName)); ?>"><?= htmlspecialchars(Cast::string($colName)); ?> (<?= htmlspecialchars(Cast::string($colType)); ?>)</option>
                 <?php endforeach; ?>
               </select>
             </td>
-            <td><?= HTMLHelper::_('select.genericlist', array_combine(array_keys($operators), array_values($operators)), 'operator', 'class="form-select form-select-sm"'); ?></td>
+            <td><?= Cast::string(HTMLHelper::_('select.genericlist', array_combine(array_keys($operators), array_values($operators)), 'operator', 'class="form-select form-select-sm"')); ?></td>
             <td>
               <select name="element_id" class="form-select form-select-sm">
                 <?php foreach ($this->formElements as $el): if ($fakeName($el->name)) continue; ?>
@@ -381,7 +382,7 @@ $typeLabelOf = static fn(string $type): string => isset($elementIcons[$type])
           </tr>
           <?php foreach ($this->criteria as $crit): ?>
             <tr>
-              <td><?= htmlspecialchars($crit->reference_column); ?> (<?= htmlspecialchars($this->tableColumns[$crit->reference_column] ?? ''); ?>)</td>
+              <td><?= htmlspecialchars(Cast::string($crit->reference_column)); ?> (<?= htmlspecialchars(Cast::string($this->tableColumns[$crit->reference_column] ?? '')); ?>)</td>
               <td><?= htmlspecialchars($crit->operator); ?></td>
               <td>
                 <span<?= $typeLabelOf($crit->element_type); ?>>
@@ -401,7 +402,7 @@ $typeLabelOf = static fn(string $type): string => isset($elementIcons[$type])
       </table>
       <input type="hidden" name="task" value="integrator.addCriteria">
       <input type="hidden" name="id" value="<?= $ruleId; ?>">
-      <?= HTMLHelper::_('form.token'); ?>
+      <?= Cast::string(HTMLHelper::_('form.token')); ?>
     </form>
   </div>
 </div>
@@ -426,11 +427,11 @@ $typeLabelOf = static fn(string $type): string => isset($elementIcons[$type])
             <td>
               <select name="reference_column" class="form-select form-select-sm">
                 <?php foreach ($this->tableColumns as $colName => $colType): ?>
-                  <option value="<?= htmlspecialchars($colName); ?>"><?= htmlspecialchars($colName); ?> (<?= htmlspecialchars($colType); ?>)</option>
+                  <option value="<?= htmlspecialchars(Cast::string($colName)); ?>"><?= htmlspecialchars(Cast::string($colName)); ?> (<?= htmlspecialchars(Cast::string($colType)); ?>)</option>
                 <?php endforeach; ?>
               </select>
             </td>
-            <td><?= HTMLHelper::_('select.genericlist', array_combine(array_keys($operators), array_values($operators)), 'operator', 'class="form-select form-select-sm"'); ?></td>
+            <td><?= Cast::string(HTMLHelper::_('select.genericlist', array_combine(array_keys($operators), array_values($operators)), 'operator', 'class="form-select form-select-sm"')); ?></td>
             <td>
               <select name="joomla_object" class="form-select form-select-sm">
                 <option value="Userid"><?= Text::_('COM_BREEZINGFORMSNG_INTEGRATOR_USERID'); ?></option>
@@ -447,7 +448,7 @@ $typeLabelOf = static fn(string $type): string => isset($elementIcons[$type])
           </tr>
           <?php foreach ($this->criteriaJoomla as $crit): ?>
             <tr>
-              <td><?= htmlspecialchars($crit->reference_column); ?> (<?= htmlspecialchars($this->tableColumns[$crit->reference_column] ?? ''); ?>)</td>
+              <td><?= htmlspecialchars(Cast::string($crit->reference_column)); ?> (<?= htmlspecialchars(Cast::string($this->tableColumns[$crit->reference_column] ?? '')); ?>)</td>
               <td><?= htmlspecialchars($crit->operator); ?></td>
               <td><?= htmlspecialchars($crit->joomla_object); ?></td>
               <td><?= htmlspecialchars($crit->andor); ?></td>
@@ -463,7 +464,7 @@ $typeLabelOf = static fn(string $type): string => isset($elementIcons[$type])
       </table>
       <input type="hidden" name="task" value="integrator.addCriteriaJoomla">
       <input type="hidden" name="id" value="<?= $ruleId; ?>">
-      <?= HTMLHelper::_('form.token'); ?>
+      <?= Cast::string(HTMLHelper::_('form.token')); ?>
     </form>
   </div>
 </div>
@@ -488,11 +489,11 @@ $typeLabelOf = static fn(string $type): string => isset($elementIcons[$type])
             <td>
               <select name="reference_column" class="form-select form-select-sm">
                 <?php foreach ($this->tableColumns as $colName => $colType): ?>
-                  <option value="<?= htmlspecialchars($colName); ?>"><?= htmlspecialchars($colName); ?> (<?= htmlspecialchars($colType); ?>)</option>
+                  <option value="<?= htmlspecialchars(Cast::string($colName)); ?>"><?= htmlspecialchars(Cast::string($colName)); ?> (<?= htmlspecialchars(Cast::string($colType)); ?>)</option>
                 <?php endforeach; ?>
               </select>
             </td>
-            <td><?= HTMLHelper::_('select.genericlist', array_combine(array_keys($operators), array_values($operators)), 'operator', 'class="form-select form-select-sm"'); ?></td>
+            <td><?= Cast::string(HTMLHelper::_('select.genericlist', array_combine(array_keys($operators), array_values($operators)), 'operator', 'class="form-select form-select-sm"')); ?></td>
             <td><input type="text" name="fixed_value" class="form-control form-control-sm"></td>
             <td>
               <?= Text::_('COM_BREEZINGFORMSNG_INTEGRATOR_AND'); ?> <input type="radio" name="andor" value="AND" checked class="form-check-input">
@@ -502,7 +503,7 @@ $typeLabelOf = static fn(string $type): string => isset($elementIcons[$type])
           </tr>
           <?php foreach ($this->criteriaFixed as $crit): ?>
             <tr>
-              <td><?= htmlspecialchars($crit->reference_column); ?> (<?= htmlspecialchars($this->tableColumns[$crit->reference_column] ?? ''); ?>)</td>
+              <td><?= htmlspecialchars(Cast::string($crit->reference_column)); ?> (<?= htmlspecialchars(Cast::string($this->tableColumns[$crit->reference_column] ?? '')); ?>)</td>
               <td><?= htmlspecialchars($crit->operator); ?></td>
               <td><?= htmlspecialchars($crit->fixed_value); ?></td>
               <td><?= htmlspecialchars($crit->andor); ?></td>
@@ -518,7 +519,7 @@ $typeLabelOf = static fn(string $type): string => isset($elementIcons[$type])
       </table>
       <input type="hidden" name="task" value="integrator.addCriteriaFixed">
       <input type="hidden" name="id" value="<?= $ruleId; ?>">
-      <?= HTMLHelper::_('form.token'); ?>
+      <?= Cast::string(HTMLHelper::_('form.token')); ?>
     </form>
   </div>
 </div>
@@ -537,7 +538,7 @@ $typeLabelOf = static fn(string $type): string => isset($elementIcons[$type])
       <button type="submit" class="btn btn-primary mt-2"><?= Text::_('JSAVE'); ?></button>
       <input type="hidden" name="task" value="integrator.saveFinalizeCode">
       <input type="hidden" name="id" value="<?= $ruleId; ?>">
-      <?= HTMLHelper::_('form.token'); ?>
+      <?= Cast::string(HTMLHelper::_('form.token')); ?>
     </form>
   </div>
 </div>

@@ -12,6 +12,8 @@
 
 namespace Vcmb\Component\BreezingformsNG\Administrator\Service;
 
+use Vcmb\Component\BreezingformsNG\Administrator\Helper\Cast;
+
 /**
  * The name of a form, piece or script is an identifier: letters, digits and underscores, never empty.
  * The QuickMode editor and the item forms check it in the browser; the models check it here as well,
@@ -47,7 +49,7 @@ final class ItemName
         $properties = $node['properties'] ?? null;
 
         if (is_array($properties) && ($properties['type'] ?? null) === 'element') {
-            $name = trim((string) ($properties['bfName'] ?? ''));
+            $name = trim(Cast::string($properties['bfName'] ?? ''));
             $key  = strtolower($name);
 
             if ($key !== '' && isset($seen[$key])) {

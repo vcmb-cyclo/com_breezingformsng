@@ -99,7 +99,7 @@ final class FormConfiguration
 		foreach (['disable_ip', 'emailadr', 'uploads', 'csvdelimiter', 'csvquote', 'cellnewline'] as $key) {
 			$value = $params->get($key);
 			if ($value !== null) {
-				$this->$key = $value;
+				$this->$key = in_array($key, ['disable_ip', 'cellnewline'], true) && is_int($value) ? $value : (string) $value;
 			}
 		}
 	} // load

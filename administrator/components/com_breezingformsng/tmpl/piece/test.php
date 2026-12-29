@@ -17,10 +17,11 @@
 use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Router\Route;
+use Vcmb\Component\BreezingformsNG\Administrator\Helper\Cast;
 
 $row = $this->item;
 $functionName = $this->functionName;
-$paramNames = $this->paramNames;
+$paramNames = array_map(Cast::string(...), $this->paramNames);
 $paramDefaults = $this->paramDefaults;
 $paramValues = $this->paramValues;
 $result = $this->result;
@@ -30,7 +31,9 @@ $errorDetails = $this->errorDetails;
 $testMode = $this->testMode;
 $unitTestResult = $this->unitTestResult;
 
-$unitTestFailures = !empty($unitTestResult['failures']) ? count($unitTestResult['failures']) : 0;
+$unitTestFailureList = is_array($unitTestResult['failures'] ?? null) ? $unitTestResult['failures'] : [];
+$unitTestFailureText = implode("\n\n", array_map(Cast::string(...), $unitTestFailureList));
+$unitTestFailures = count($unitTestFailureList);
 $showAutoOpenUnitWarning = $this->autoOpened
     && $unitTestResult !== []
     && ((isset($unitTestResult['error']) && $unitTestResult['error'] !== '') || $unitTestFailures > 0);
@@ -102,7 +105,7 @@ $modifiedAudit = $modifiedBy !== ''
       <div class="card-header"><?php echo Text::_('COM_BREEZINGFORMSNG_PIECES_DESCRIPTION'); ?></div>
       <div class="card-body">
         <div class="form-control bg-light" style="white-space: pre-wrap;">
-          <?php echo HTMLHelper::_('content.prepare', $row->description); ?>
+          <?php echo Cast::string(HTMLHelper::_('content.prepare', $row->description)); ?>
         </div>
       </div>
     </div>
@@ -164,11 +167,11 @@ $modifiedAudit = $modifiedBy !== ''
           $value = isset($paramValues[$i]) ? $paramValues[$i] : $default;
           ?>
           <tr>
-            <td><?php echo htmlspecialchars($name, ENT_QUOTES); ?> :</td>
+            <td><?php echo htmlspecialchars(Cast::string($name), ENT_QUOTES); ?> :</td>
             <td>
-              <input type="hidden" name="test_param_names[]" value="<?php echo htmlspecialchars($name, ENT_QUOTES); ?>" />
-              <input type="hidden" name="test_param_defaults[]" value="<?php echo htmlspecialchars($default, ENT_QUOTES); ?>" />
-              <input type="text" name="test_param_values[]" value="<?php echo htmlspecialchars($value, ENT_QUOTES); ?>" class="inputbox" />
+              <input type="hidden" name="test_param_names[]" value="<?php echo htmlspecialchars(Cast::string($name), ENT_QUOTES); ?>" />
+              <input type="hidden" name="test_param_defaults[]" value="<?php echo htmlspecialchars(Cast::string($default), ENT_QUOTES); ?>" />
+              <input type="text" name="test_param_values[]" value="<?php echo htmlspecialchars(Cast::string($value), ENT_QUOTES); ?>" class="inputbox" />
             </td>
             <td>
               <?php if ($i === $lastParamIndex) { ?>
@@ -247,23 +250,23 @@ $modifiedAudit = $modifiedBy !== ''
     <div class="alert <?php echo $unitAlertClass; ?>">
       <strong><?php echo Text::_('COM_BREEZINGFORMSNG_TEST_UNIT_TESTS'); ?>:</strong>
       <?php if (isset($unitTestResult['error'])) { ?>
-        <div><?php echo htmlspecialchars($unitTestResult['error'], ENT_QUOTES); ?></div>
+        <div><?php echo htmlspecialchars(Cast::string($unitTestResult['error']), ENT_QUOTES); ?></div>
       <?php } elseif (isset($unitTestResult['warning'])) { ?>
-        <div><?php echo htmlspecialchars($unitTestResult['warning'], ENT_QUOTES); ?></div>
+        <div><?php echo htmlspecialchars(Cast::string($unitTestResult['warning']), ENT_QUOTES); ?></div>
       <?php } else { ?>
-        <div><?php echo (int) $unitTestResult['passed']; ?>/<?php echo (int) $unitTestResult['total']; ?> <?php echo Text::_('COM_BREEZINGFORMSNG_TEST_PASSED_SHORT'); ?></div>
+        <div><?php echo Cast::int($unitTestResult['passed']); ?>/<?php echo Cast::int($unitTestResult['total']); ?> <?php echo Text::_('COM_BREEZINGFORMSNG_TEST_PASSED_SHORT'); ?></div>
         <?php if (!empty($unitTestResult['failures'])) { ?>
           <div><strong><?php echo Text::_('COM_BREEZINGFORMSNG_TEST_DETAIL'); ?>:</strong></div>
-          <pre><?php echo htmlspecialchars(implode("\n\n", $unitTestResult['failures']), ENT_QUOTES); ?></pre>
+          <pre><?php echo htmlspecialchars($unitTestFailureText, ENT_QUOTES); ?></pre>
         <?php } ?>
       <?php } ?>
     </div>
   <?php } ?>
 
   <input type="hidden" name="task" value="piece.runTest">
-  <input type="hidden" name="test_function" value="<?= $this->escape($functionName); ?>">
+  <input type="hidden" name="test_function" value="<?= Cast::string($this->escape($functionName)); ?>">
   <input type="hidden" name="test_context" value="1">
-  <input type="hidden" name="test_mode" value="<?= $this->escape($testMode); ?>">
+  <input type="hidden" name="test_mode" value="<?= Cast::string($this->escape($testMode)); ?>">
   <input type="hidden" name="auto_open_tests" value="0">
-  <?= HTMLHelper::_('form.token'); ?>
+  <?= Cast::string(HTMLHelper::_('form.token')); ?>
 </form>

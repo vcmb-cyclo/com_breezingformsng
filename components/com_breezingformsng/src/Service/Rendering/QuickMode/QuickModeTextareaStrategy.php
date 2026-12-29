@@ -14,6 +14,8 @@ declare(strict_types=1);
 
 namespace Vcmb\Component\BreezingformsNG\Site\Service\Rendering\QuickMode;
 
+use Vcmb\Component\BreezingformsNG\Administrator\Helper\Cast;
+
 /**
  * Builds the shared plain QuickMode textarea control.
  *
@@ -39,11 +41,11 @@ final class QuickModeTextareaStrategy
 
         return (new QuickModeTextareaBuilder())->build(
             $class,
-            (string) $field['bfName'],
-            (string) ($field['value'] ?? ''),
-            (int) $field['dbId'],
+            Cast::string($field['bfName']),
+            Cast::string($field['value'] ?? ''),
+            Cast::int($field['dbId']),
             $onkeyup . $size . $attributes,
-            (string) ($field['placeholder'] ?? ''),
+            Cast::string($field['placeholder'] ?? ''),
             $beforeClass
         );
     }
@@ -74,17 +76,17 @@ final class QuickModeTextareaStrategy
         $size = '';
 
         if ($width !== '') {
-            $width = 'width:' . htmlentities(strip_tags((string) $width));
+            $width = 'width:' . htmlentities(strip_tags(Cast::string($width)));
             if ($bootstrapSizing) {
                 $width .= ' !important; min-width:'
-                    . htmlentities(strip_tags((string) $field['width'])) . ' !important;';
+                    . htmlentities(strip_tags(Cast::string($field['width']))) . ' !important;';
             } else {
                 $width .= ';';
             }
         }
 
         if ($height !== '') {
-            $height = 'height:' . htmlentities(strip_tags((string) $height)) . ';';
+            $height = 'height:' . htmlentities(strip_tags(Cast::string($height))) . ';';
         }
 
         if ($width !== '' || $height !== '') {
@@ -103,7 +105,7 @@ final class QuickModeTextareaStrategy
             return '';
         }
 
-        return 'onkeyup="bfCheckMaxlength(' . intval($field['dbId']) . ', ' . intval($field['maxlength']) . ', '
+        return 'onkeyup="bfCheckMaxlength(' . Cast::int($field['dbId']) . ', ' . Cast::int($field['maxlength']) . ', '
             . (!empty($field['showMaxlengthCounter']) ? 'true' : 'false') . ')" ';
     }
 }

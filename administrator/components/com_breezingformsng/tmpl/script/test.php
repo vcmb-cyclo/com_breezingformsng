@@ -18,6 +18,7 @@ use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Router\Route;
 use Vcmb\Component\BreezingformsNG\Administrator\Model\ScriptModel;
+use Vcmb\Component\BreezingformsNG\Administrator\Helper\Cast;
 
 $action = Route::_('index.php?option=com_breezingformsng&view=script&layout=test&id=' . (int) $this->item->id);
 $createdDate = !empty($this->item->created) ? HTMLHelper::date($this->item->created, 'Y-m-d H:i', true) : '-';
@@ -85,7 +86,7 @@ $modifiedAudit = $modifiedBy !== ''
       <div class="card-header"><?php echo Text::_('COM_BREEZINGFORMSNG_SCRIPTS_DESCRIPTION'); ?></div>
       <div class="card-body">
         <div class="form-control bg-light" style="white-space: pre-wrap;">
-          <?php echo HTMLHelper::_('content.prepare', $this->item->description); ?>
+          <?php echo Cast::string(HTMLHelper::_('content.prepare', $this->item->description)); ?>
         </div>
       </div>
     </div>
@@ -222,6 +223,6 @@ $modifiedAudit = $modifiedBy !== ''
   </div>
   <input type="hidden" name="task" value="">
   <input type="hidden" name="test_context" value="1">
-  <input type="hidden" name="test_mode" value="<?= $this->escape($this->testMode); ?>">
-  <?= HTMLHelper::_('form.token'); ?>
+  <input type="hidden" name="test_mode" value="<?= Cast::string($this->escape($this->testMode)); ?>">
+  <?= Cast::string(HTMLHelper::_('form.token')); ?>
 </form>

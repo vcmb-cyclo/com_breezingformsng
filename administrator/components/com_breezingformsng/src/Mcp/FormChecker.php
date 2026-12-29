@@ -12,6 +12,7 @@ namespace Vcmb\Component\BreezingformsNG\Administrator\Mcp;
 
 use Joomla\Database\DatabaseInterface;
 use Joomla\Database\ParameterType;
+use Vcmb\Component\BreezingformsNG\Administrator\Helper\Cast;
 
 /**
  * Finds the inconsistencies of a form and proposes validations, for the MCP
@@ -71,7 +72,7 @@ final class FormChecker
         }
 
         $db = $this->db;
-        $formId = (int) $form['id'];
+        $formId = Cast::int($form['id']);
         $query = $db->createQuery()
             ->select($db->quoteName([
                 'id', 'name', 'title', 'type', 'page', 'published',
@@ -95,7 +96,7 @@ final class FormChecker
         $scripts = $db->setQuery($query)->loadAssocList('id') ?: [];
 
         return self::analyse(
-            ['id' => $formId, 'name' => (string) $form['name'], 'title' => (string) $form['title'], 'pages' => (int) $form['pages']],
+            ['id' => Cast::int($formId), 'name' => Cast::string($form['name']), 'title' => Cast::string($form['title']), 'pages' => Cast::int($form['pages'])],
             $elements,
             $scripts
         );
@@ -115,25 +116,25 @@ final class FormChecker
 
         // Only an element whose value is stored can collide with another one.
         foreach ($elements as $element) {
-            $name = trim((string) ($element['name'] ?? ''));
-            if ($name !== '' && \in_array((string) ($element['type'] ?? ''), self::INPUT_TYPES, true)) {
-                $names[$name][] = ['id' => (int) $element['id'], 'type' => (string) $element['type']];
+            $name = trim(Cast::string($element['name'] ?? ''));
+            if ($name !== '' && \in_array(Cast::string($element['type'] ?? ''), self::INPUT_TYPES, true)) {
+                $names[$name][] = ['id' => Cast::int($element['id']), 'type' => Cast::string($element['type'])];
             }
         }
 
         foreach ($elements as $element) {
-            $type = (string) ($element['type'] ?? '');
-            $name = trim((string) ($element['name'] ?? ''));
-            $title = trim((string) ($element['title'] ?? ''));
-            $page = (int) ($element['page'] ?? 0);
-            $about = ['element_id' => (int) $element['id'], 'element' => $name !== '' ? $name : $title, 'type' => $type];
+            $type = Cast::string($element['type'] ?? '');
+            $name = trim(Cast::string($element['name'] ?? ''));
+            $title = trim(Cast::string($element['title'] ?? ''));
+            $page = Cast::int($element['page'] ?? 0);
+            $about = ['element_id' => Cast::int($element['id']), 'element' => $name !== '' ? $name : $title, 'type' => $type];
             $isInput = \in_array($type, self::INPUT_TYPES, true);
 
             if ($isInput && $name === '') {
                 $issues[] = ['severity' => 'error', 'code' => 'missing_name'] + $about
                     + ['message' => 'The element has no name: its value is not stored with the record.'];
             }
-            if ($name !== '' && self::collides($names[$name] ?? []) && $names[$name][0]['id'] === (int) $element['id']) {
+            if ($name !== '' && self::collides($names[$name] ?? []) && $names[$name][0]['id'] === Cast::int($element['id'])) {
                 $issues[] = ['severity' => 'error', 'code' => 'duplicate_name'] + $about
                     + [
                         'element_ids' => array_column($names[$name], 'id'),
@@ -151,33 +152,33 @@ final class FormChecker
             }
 
             foreach (self::SCRIPT_SLOTS as $slot => [$role, $libraryType]) {
-                $condition = (int) ($element['script' . $slot . 'cond'] ?? 0);
+                $condition = Cast::int($element['script' . $slot . 'cond'] ?? 0);
                 if ($condition === 1) {
-                    $script = $scripts[(int) ($element['script' . $slot . 'id'] ?? 0)] ?? null;
+                    $script = $scripts[Cast::int($element['script' . $slot . 'id'] ?? 0)] ?? null;
                     $problem = match (true) {
                         $script === null => 'no longer exists',
-                        (string) $script['type'] !== $libraryType => 'is a "' . $script['type'] . '" script, not an "' . $libraryType . '" one',
-                        (int) $script['published'] !== 1 => 'is unpublished',
+                        Cast::string($script['type']) !== $libraryType => 'is a "' . Cast::string($script['type']) . '" script, not an "' . Cast::string($libraryType) . '" one',
+                        Cast::int($script['published']) !== 1 => 'is unpublished',
                         default => null,
                     };
                     if ($problem !== null) {
                         $issues[] = ['severity' => 'error', 'code' => 'library_script_' . $role] + $about
-                            + ['script_id' => (int) ($element['script' . $slot . 'id'] ?? 0), 'message' => sprintf('The library %s script of the element %s: it does not run.', $role, $problem)];
+                            + ['script_id' => Cast::int($element['script' . $slot . 'id'] ?? 0), 'message' => sprintf('The library %s script of the element %s: it does not run.', $role, $problem)];
                     }
-                } elseif ($condition === 2 && (int) ($element['script' . $slot . 'custom'] ?? 0) === 0) {
+                } elseif ($condition === 2 && Cast::int($element['script' . $slot . 'custom'] ?? 0) === 0) {
                     $issues[] = ['severity' => 'warning', 'code' => 'empty_custom_' . $role] + $about
                         + ['message' => sprintf('The element uses a custom %s script, but its code is empty.', $role)];
                 }
             }
 
-            if ($type === 'Text' && (int) ($element['script3cond'] ?? 0) === 0 && (int) ($element['published'] ?? 0) === 1) {
+            if ($type === 'Text' && Cast::int($element['script3cond'] ?? 0) === 0 && Cast::int($element['published'] ?? 0) === 1) {
                 $words = mb_strtolower($name . ' ' . $title);
                 foreach (self::SUGGESTIONS as $validation => $pattern) {
                     $script = self::scriptNamed($scripts, $validation);
                     if ($script !== null && preg_match($pattern, $words) === 1) {
                         $suggestions[] = $about + [
                             'validation' => $validation,
-                            'script_id' => (int) $script['id'],
+                            'script_id' => Cast::int($script['id']),
                             'reason' => 'Its name or label suggests this kind of value, and it has no validation.',
                         ];
                         break;
@@ -222,7 +223,7 @@ final class FormChecker
     private static function scriptNamed(array $scripts, string $name): ?array
     {
         foreach ($scripts as $script) {
-            if ((string) $script['name'] === $name && (string) $script['type'] === 'Element Validation' && (int) $script['published'] === 1) {
+            if (Cast::string($script['name']) === $name && Cast::string($script['type']) === 'Element Validation' && Cast::int($script['published']) === 1) {
                 return $script;
             }
         }

@@ -2,6 +2,7 @@
 defined('_JEXEC') or die;
 use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
+use Vcmb\Component\BreezingformsNG\Administrator\Helper\Cast;
 /** @var \Vcmb\Component\BreezingformsNG\Administrator\View\Hiddenvalidation\HtmlView $this */
 /** @psalm-suppress InvalidScope */
 ?>
@@ -10,7 +11,7 @@ use Joomla\CMS\Language\Text;
 <?php if ($this->hasBackup) : ?>
 <form method="post" action="index.php?option=com_breezingformsng&amp;task=hiddenvalidation.restore">
 <button type="submit" class="btn btn-warning"><?= Text::_('COM_BREEZINGFORMSNG_HIDDEN_VALIDATION_RESTORE') ?></button>
-    <?= HTMLHelper::_('form.token') ?>
+    <?= Cast::string(HTMLHelper::_('form.token')) ?>
 </form>
 <?php endif; ?>
 <?php if ($this->items === []) : ?>
@@ -19,8 +20,8 @@ use Joomla\CMS\Language\Text;
 <ul>
     <?php foreach ($this->items as $item) : ?>
 <li>
-        <?= $this->escape($item['form']['title']) ?> (#<?= (int) $item['form']['id'] ?>):
-        <?= $this->escape(implode(', ', $item['names'])) ?>
+        <?= Cast::string($this->escape($item['form']['title'])) ?> (#<?= Cast::int($item['form']['id']) ?>):
+        <?= Cast::string($this->escape(implode(', ', $item['names']))) ?>
 </li>
     <?php endforeach; ?>
 </ul>
@@ -29,6 +30,6 @@ use Joomla\CMS\Language\Text;
     <?= Text::_('COM_BREEZINGFORMSNG_HIDDEN_VALIDATION_CONFIRM') ?>
 </label>
 <button type="submit" class="btn btn-warning"><?= Text::_('COM_BREEZINGFORMSNG_HIDDEN_VALIDATION_CLEAN') ?></button>
-    <?= HTMLHelper::_('form.token') ?>
+    <?= Cast::string(HTMLHelper::_('form.token')) ?>
 </form>
 <?php endif; ?>

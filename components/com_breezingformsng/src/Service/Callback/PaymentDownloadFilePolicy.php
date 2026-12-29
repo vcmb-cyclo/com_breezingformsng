@@ -18,6 +18,7 @@ namespace Vcmb\Component\BreezingformsNG\Site\Service\Callback;
 
 use Joomla\CMS\Application\CMSApplication;
 use Vcmb\Component\BreezingformsNG\Site\Service\Upload\UploadExtensionPolicy;
+use Vcmb\Component\BreezingformsNG\Administrator\Helper\Cast;
 
 /**
  * Decides whether the file set on a payment element may be sent to the payer.
@@ -75,8 +76,8 @@ final class PaymentDownloadFilePolicy
             JPATH_CACHE,
             JPATH_SITE . '/components/com_breezingformsng/libraries',
             JPATH_SITE . '/components/com_breezingformsng/src',
-            (string) $application->get('log_path'),
-            (string) $application->get('tmp_path'),
+            Cast::string($application->get('log_path')),
+            Cast::string($application->get('tmp_path')),
         ];
 
         $configuration = realpath(JPATH_CONFIGURATION);

@@ -66,5 +66,6 @@
 
     <stubs>
         <file name="psalm-stubs/joomla-taint.phpstub"/>
+        <file name="psalm-stubs/processor-runtime.phpstub"/>
     </stubs>
 </psalm>

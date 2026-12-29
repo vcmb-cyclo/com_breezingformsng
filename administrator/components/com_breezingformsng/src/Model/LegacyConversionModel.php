@@ -16,6 +16,7 @@ use Joomla\Database\ParameterType;
 use Vcmb\Component\BreezingformsNG\Administrator\Service\AreaAccess;
 use Vcmb\Component\BreezingformsNG\Administrator\Service\FormCodeGuard;
 use Vcmb\Component\BreezingformsNG\Administrator\Service\LegacyFormConverter;
+use Vcmb\Component\BreezingformsNG\Administrator\Helper\Cast;
 
 /** Creates an unpublished QuickMode copy; the source and its submissions stay untouched. */
 class LegacyConversionModel extends BaseDatabaseModel
@@ -34,7 +35,7 @@ class LegacyConversionModel extends BaseDatabaseModel
         $source = $this->loadSource($id);
         $report = [
             'id' => $id,
-            'title' => (string) ($source['title'] ?? ''),
+            'title' => Cast::string($source['title'] ?? ''),
             'convertible' => false,
             'blockers' => [],
         ];
@@ -100,12 +101,14 @@ class LegacyConversionModel extends BaseDatabaseModel
 
             // Never pass source element IDs to QuickmodeModel::save(): it updates by ID.
             $copyName = 'quickmode_' . $id . '_' . bin2hex(random_bytes(8));
-            $copyTitle = mb_substr((string) $source['title'], 0, 243) . ' (QuickMode)';
-            $tree['properties']['name'] = $copyName;
-            $tree['properties']['title'] = $copyTitle;
-            $tree['properties']['mailNotification'] = (int) $source['emailntf'] !== 0;
-            $tree['properties']['mailRecipient'] = (string) $source['emailadr'];
-            unset($tree['properties']['themebootstrapvars']);
+            $copyTitle = mb_substr(Cast::string($source['title']), 0, 243) . ' (QuickMode)';
+            $properties = \is_array($tree['properties'] ?? null) ? $tree['properties'] : [];
+            $properties['name'] = $copyName;
+            $properties['title'] = $copyTitle;
+            $properties['mailNotification'] = Cast::int($source['emailntf']) !== 0;
+            $properties['mailRecipient'] = Cast::string($source['emailadr']);
+            unset($properties['themebootstrapvars']);
+            $tree['properties'] = $properties;
 
             $copy = (object) $source;
             unset($copy->id);
@@ -133,7 +136,7 @@ class LegacyConversionModel extends BaseDatabaseModel
                 throw new \RuntimeException('Could not create form copy');
             }
 
-            $newId = (int) $db->insertid();
+            $newId = Cast::int($db->insertid());
             $model = $this->getMVCFactory()->createModel('Quickmode', 'Administrator', ['ignore_request' => true]);
 
             if (!$model instanceof QuickmodeModel || $newId <= 0 || $model->save($newId, $tree) !== $newId) {
@@ -142,8 +145,8 @@ class LegacyConversionModel extends BaseDatabaseModel
 
             // The editor normalises notification settings on save. Preserve the
             // exact source values on the newly created copy.
-            $emailNotification = (int) $source['emailntf'];
-            $emailAddress = (string) ($source['emailadr'] ?? '');
+            $emailNotification = Cast::int($source['emailntf']);
+            $emailAddress = Cast::string($source['emailadr'] ?? '');
             $query = $db->createQuery()->update($db->quoteName('#__facileforms_forms'))
                 ->set($db->quoteName('emailntf') . ' = :notification')
                 ->set($db->quoteName('emailadr') . ' = :address')
@@ -160,7 +163,7 @@ class LegacyConversionModel extends BaseDatabaseModel
             $savedNames = $db->setQuery($query)->loadColumn();
 
             foreach ($elements as $element) {
-                if (!in_array((string) $element['name'], $savedNames, true)) {
+                if (!in_array(Cast::string($element['name']), $savedNames, true)) {
                     throw new \RuntimeException('Converted element was not saved');
                 }
             }
@@ -194,8 +197,8 @@ class LegacyConversionModel extends BaseDatabaseModel
     {
         // QuickMode saves notification mode from the recipient, so unusual
         // legacy combinations would otherwise change on the next edit.
-        $notification = (int) ($source['emailntf'] ?? 0);
-        $recipient = trim((string) ($source['emailadr'] ?? ''));
+        $notification = Cast::int($source['emailntf'] ?? 0);
+        $recipient = trim(Cast::string($source['emailadr'] ?? ''));
         if (
             !in_array($notification, [0, 1, 2], true)
             || ($notification === 1 && $recipient !== '')
@@ -206,7 +209,7 @@ class LegacyConversionModel extends BaseDatabaseModel
 
         // Form-specific mail and PDF templates are named after the source.
         // The clone has a different name, so silently continuing would lose them.
-        $sourceName = (string) ($source['name'] ?? '');
+        $sourceName = Cast::string($source['name'] ?? '');
         if ($sourceName === '' || basename($sourceName) !== $sourceName || str_contains($sourceName, '\\')) {
             throw new \DomainException('unsupported_options');
         }
@@ -222,13 +225,13 @@ class LegacyConversionModel extends BaseDatabaseModel
         }
 
         foreach (['script1cond', 'script2cond', 'piece1cond', 'piece2cond', 'piece3cond', 'piece4cond'] as $field) {
-            if ((int) ($source[$field] ?? 0) !== 0) {
+            if (Cast::int($source[$field] ?? 0) !== 0) {
                 throw new \DomainException('unsupported_scripts');
             }
         }
 
         foreach (['salesforce_enabled', 'dropbox_submission_enabled'] as $field) {
-            if ((int) ($source[$field] ?? 0) !== 0) {
+            if (Cast::int($source[$field] ?? 0) !== 0) {
                 throw new \DomainException('unsupported_options');
             }
         }

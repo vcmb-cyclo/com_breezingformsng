@@ -9,6 +9,7 @@ namespace Vcmb\Component\BreezingformsNG\Administrator\Field;
 use Joomla\CMS\Access\Access;
 use Joomla\CMS\Form\Field\RulesField;
 use Joomla\CMS\Layout\LayoutHelper;
+use Vcmb\Component\BreezingformsNG\Administrator\Helper\Cast;
 
 /** Save local decisions with the form, without Joomla's live asset editor. */
 final class SubmitrulesField extends RulesField
@@ -20,7 +21,7 @@ final class SubmitrulesField extends RulesField
     protected function getLayoutData()
     {
         $data = parent::getLayoutData();
-        $data['assetId'] = $data['parentAssetId'] = (int) $this->form->getValue('category_asset_id');
+        $data['assetId'] = $data['parentAssetId'] = Cast::int($this->form->getValue('category_asset_id'));
         $data['assetRules'] = new \Joomla\CMS\Access\Rules(is_array($this->value) ? $this->value : []);
         $data['newItem'] = false;
 
@@ -39,7 +40,7 @@ final class SubmitrulesField extends RulesField
             if ((int) $category->asset_id > 0) {
                 $rules = Access::getAssetRules((int) $category->asset_id, true);
                 $inherited[$category->id] = array_intersect_key(
-                    json_decode((string) $rules, true, 512, JSON_THROW_ON_ERROR),
+                    (array) json_decode((string) $rules, true, 512, JSON_THROW_ON_ERROR),
                     array_flip(\Vcmb\Component\BreezingformsNG\Site\Service\Security\FormAccess::ACTIONS)
                 );
             }

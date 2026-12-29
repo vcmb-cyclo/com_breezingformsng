@@ -71,6 +71,7 @@ use CB\Component\Contentbuilderng\Administrator\Helper\FormSourceFactory;
 use CB\Component\Contentbuilderng\Administrator\Service\ArticleService;
 use CB\Component\Contentbuilderng\Administrator\Service\ListSupportService;
 use CB\Component\Contentbuilderng\Administrator\Service\PermissionService;
+use Vcmb\Component\BreezingformsNG\Administrator\Helper\Cast;
 
 /**
  * Submit data collection, submission pipeline and HTML sanitizing.
@@ -1333,7 +1334,7 @@ final class SubmissionEngine
                     (int) $this->processor->form,
                     $antiSpam->maxSubmissions,
                     $input->server->getString('REMOTE_ADDR', ''),
-                    (string) $app->get('secret'),
+                    Cast::string($app->get('secret')),
                     $antiSpamRefusal
                 );
             }

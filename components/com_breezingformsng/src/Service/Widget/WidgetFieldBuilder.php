@@ -15,6 +15,7 @@ declare(strict_types=1);
 namespace Vcmb\Component\BreezingformsNG\Site\Service\Widget;
 
 use Vcmb\Component\BreezingformsNG\Site\Service\Rendering\QuickMode\QuickModeInputBuilder;
+use Vcmb\Component\BreezingformsNG\Administrator\Helper\Cast;
 
 /**
  * Builds the markup of the QuickMode widgets shared by the three renderers.
@@ -64,18 +65,18 @@ final class WidgetFieldBuilder
         $widget = WidgetOptions::widget($field);
         $options = WidgetOptions::options($widget, $field);
         // The answer to a robot check belongs to the page that asks it: nothing is restored.
-        $value = $widget === 'robot' ? '' : trim((string) ($field['value'] ?? ''));
+        $value = $widget === 'robot' ? '' : trim(Cast::string($field['value'] ?? ''));
         $data = self::dataAttributes($widget, $options) . ' data-bfng-value="' . self::escape($value) . '"';
 
         if ($widget === 'country') {
             return '<select class="' . self::escape($class) . '" ' . $attributes
-                . 'name="ff_nm_' . self::escape((string) $field['bfName']) . '[]"'
-                . ' id="ff_elem' . (int) $field['dbId'] . '"' . $data
+                . 'name="ff_nm_' . self::escape(Cast::string($field['bfName'])) . '[]"'
+                . ' id="ff_elem' . Cast::int($field['dbId']) . '"' . $data
                 . ' data-value="' . self::escape($value) . '"></select>' . "\n";
         }
 
         $type = $widget === 'datetime'
-            ? self::DATETIME_TYPES[$options['mode']]
+            ? self::DATETIME_TYPES[Cast::string($options['mode'])]
             : self::INPUT_TYPES[$widget];
         if ($widget === 'email' || $widget === 'url') {
             $attributes .= 'inputmode="' . $widget . '" autocomplete="' . $widget . '" autocapitalize="off" spellcheck="false" ';
@@ -88,11 +89,11 @@ final class WidgetFieldBuilder
         return (new QuickModeInputBuilder())->build(
             $class,
             $type,
-            (string) $field['bfName'],
+            Cast::string($field['bfName']),
             $value,
-            (int) $field['dbId'],
+            Cast::int($field['dbId']),
             $attributes,
-            (string) ($field['placeholder'] ?? ''),
+            Cast::string($field['placeholder'] ?? ''),
             $data
         );
     }

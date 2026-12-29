@@ -20,6 +20,7 @@ use Joomla\CMS\Uri\Uri;
 use Joomla\Database\DatabaseInterface;
 use Joomla\CMS\Language\Text;
 use Vcmb\Component\BreezingformsNG\Administrator\Service\DatabaseRepairService;
+use Vcmb\Component\BreezingformsNG\Administrator\Helper\Cast;
 
 if (!function_exists('bf_about_get_version_information')) {
     /**
@@ -52,13 +53,13 @@ if (!function_exists('bf_about_get_version_information')) {
                 $manifestData = json_decode($manifestCache, true);
 
                 if (json_last_error() === JSON_ERROR_NONE && is_array($manifestData)) {
-                    $versionInformation['version'] = (string) ($manifestData['version'] ?? '');
-                    $versionInformation['creationDate'] = (string) ($manifestData['creationDate'] ?? '');
-                    $versionInformation['author'] = (string) ($manifestData['author'] ?? '');
-                    $versionInformation['copyright'] = (string) ($manifestData['copyright'] ?? '');
-                    $versionInformation['license'] = (string) ($manifestData['license'] ?? '');
-                    $versionInformation['buildType'] = (string) ($manifestData['buildType'] ?? '');
-                    $versionInformation['buildTimestamp'] = (string) ($manifestData['buildTimestamp'] ?? '');
+                    $versionInformation['version'] = Cast::string($manifestData['version'] ?? '');
+                    $versionInformation['creationDate'] = Cast::string($manifestData['creationDate'] ?? '');
+                    $versionInformation['author'] = Cast::string($manifestData['author'] ?? '');
+                    $versionInformation['copyright'] = Cast::string($manifestData['copyright'] ?? '');
+                    $versionInformation['license'] = Cast::string($manifestData['license'] ?? '');
+                    $versionInformation['buildType'] = Cast::string($manifestData['buildType'] ?? '');
+                    $versionInformation['buildTimestamp'] = Cast::string($manifestData['buildTimestamp'] ?? '');
                 }
             }
         } catch (Throwable $e) {
@@ -280,7 +281,7 @@ HTMLHelper::_('bootstrap.collapse');
     <input type="hidden" name="option" value="com_breezingformsng" />
     <input type="hidden" name="task" id="bf-about-task" value="dashboard.display" />
     <input type="hidden" name="view" value="dashboard" />
-    <?php echo HTMLHelper::_('form.token'); ?>
+    <?php echo Cast::string(HTMLHelper::_('form.token')); ?>
 </form>
 
     <?php if ($this->spamTotals) : ?>

@@ -28,6 +28,7 @@ use Joomla\Utilities\ArrayHelper;
 use Vcmb\Component\BreezingformsNG\Administrator\Service\FormContentSummary;
 use Vcmb\Component\BreezingformsNG\Administrator\Service\FormVersioning;
 use Vcmb\Component\BreezingformsNG\Site\Service\Submission\SofortOnlyFormDetector;
+use Vcmb\Component\BreezingformsNG\Administrator\Helper\Cast;
 
 /**
  * List actions on forms: publish, delete, copy and reorder. The form itself
@@ -90,7 +91,7 @@ class FormModel extends AdminModel implements VersionableModelInterface
     {
         $table = $this->getTable();
 
-        if ($table->load((int) $this->getState($this->getName() . '.id'))) {
+        if ($table->load(Cast::int($this->getState($this->getName() . '.id')))) {
             $content = FormContentSummary::fromTemplateCode((string) ($table->template_code ?? ''));
 
             if ($content !== []) {
@@ -165,11 +166,14 @@ class FormModel extends AdminModel implements VersionableModelInterface
     /**
      * Forms are ordered among the forms of their package.
      */
+    /**
+     * @param object $table Table or row of the form being reordered.
+     */
     protected function getReorderConditions($table)
     {
         $db = $this->getDatabase();
 
-        return [$db->quoteName('package') . ' = ' . $db->quote((string) $table->package)];
+        return [$db->quoteName('package') . ' = ' . $db->quote((string) ($table->package ?? ''))];
     }
 
     /**
@@ -204,7 +208,7 @@ class FormModel extends AdminModel implements VersionableModelInterface
             $list->setState('list.direction', 'ASC');
             $list->setState('list.start', 0);
             $list->setState('list.limit', 0);
-            $visible = array_values(array_map(static fn ($row) => (int) $row->id, $list->getItems()));
+            $visible = array_values(array_map(static fn ($row) => (int) $row->id, $list->getItems() ?: []));
             $index = array_search($id, $visible, true);
             $neighbour = $index === false ? null : ($visible[$index + (int) $delta] ?? null);
 
@@ -369,11 +373,11 @@ class FormModel extends AdminModel implements VersionableModelInterface
                     ->insert($db->quoteName('#__facileforms_forms'))
                     ->columns($db->quoteName(array_keys($data)))
                     ->values(implode(',', array_map(
-                        static fn($value) => $value === null ? 'NULL' : $db->quote($value),
+                        static fn($value) => $value === null ? 'NULL' : $db->quote(Cast::string($value)),
                         array_values($data)
                     )))
             )->execute();
-            $newId = (int) $db->insertid();
+            $newId = Cast::int($db->insertid());
 
             $query = $db->createQuery()
                 ->select('*')
@@ -391,7 +395,7 @@ class FormModel extends AdminModel implements VersionableModelInterface
                         ->columns($db->quoteName(array_map('strval', array_keys($element))))
                         // As for the form above: a NULL stays NULL, which an integer column accepts.
                         ->values(implode(',', array_map(
-                            static fn($value) => $value === null ? 'NULL' : $db->quote($value),
+                            static fn($value) => $value === null ? 'NULL' : $db->quote(Cast::string($value)),
                             array_values($element)
                         )))
                 )->execute();
@@ -420,7 +424,7 @@ class FormModel extends AdminModel implements VersionableModelInterface
     {
         foreach (self::INTEGER_COLUMNS as $column) {
             if (array_key_exists($column, $data)) {
-                $data[$column] = (int) $data[$column];
+                $data[$column] = Cast::int($data[$column]);
             }
         }
 
@@ -428,7 +432,7 @@ class FormModel extends AdminModel implements VersionableModelInterface
             if (array_key_exists($column, $data)) {
                 $data[$column] = $data[$column] === '' || $data[$column] === null
                     ? null
-                    : (int) $data[$column];
+                    : Cast::int($data[$column]);
             }
         }
 

@@ -48,6 +48,10 @@ final class CodeToolsRuntime
 
     // dispTraceMode
 
+    /**
+     * @param mixed $code
+     * @param-out ($code is string ? string : mixed) $code
+     */
     public function trim(mixed &$code): mixed
     {
         if (!is_string($code)) {
@@ -59,6 +63,11 @@ final class CodeToolsRuntime
 
     // trim
 
+    /**
+     * @template T
+     * @param T $code
+     * @param-out T $code
+     */
     public function nonblank(mixed &$code): int
     {
         $string = $this->legacyString($code);
@@ -363,6 +372,12 @@ final class CodeToolsRuntime
 
     // patchCode
 
+    /**
+     * A string stays a string: the code is only rewritten when it was one.
+     *
+     * @param mixed $code
+     * @param-out ($code is string ? string : mixed) $code
+     */
     public function prepareEvalCode(mixed &$code, mixed $name, mixed $type, mixed $id, mixed $pane): bool
     {
         if (!is_string($code)) {

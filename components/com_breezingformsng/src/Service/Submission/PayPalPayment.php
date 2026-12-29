@@ -14,6 +14,8 @@ declare(strict_types=1);
 
 namespace Vcmb\Component\BreezingformsNG\Site\Service\Submission;
 
+use Vcmb\Component\BreezingformsNG\Administrator\Helper\Cast;
+
 /**
  * What a PayPal payment is expected to be, decided by the server.
  *
@@ -91,11 +93,11 @@ final class PayPalPayment
     public function fromOptions(array $options): array
     {
         $money = static function (mixed $value): string {
-            $value = str_replace(',', '.', trim((string) $value));
+            $value = str_replace(',', '.', trim(Cast::string($value)));
 
             return preg_match(self::MONEY, $value) ? $value : '0';
         };
-        $currency = strtoupper(trim((string) ($options['currencyCode'] ?? '')));
+        $currency = strtoupper(trim(Cast::string($options['currencyCode'] ?? '')));
 
         return [
             'amount' => $money($options['amount'] ?? ''),

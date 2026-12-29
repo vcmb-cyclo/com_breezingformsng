@@ -10,6 +10,8 @@ namespace Vcmb\Component\BreezingformsNG\Administrator\Mcp;
 
 \defined('_JEXEC') or die;
 
+use Vcmb\Component\BreezingformsNG\Administrator\Helper\Cast;
+
 /**
  * Turns the report of the database audit into what an AI client may receive.
  *
@@ -47,8 +49,8 @@ final class AuditReportFilter
     public static function filter(array $report, string $root): array
     {
         $result = [
-            'generated_at' => (string) ($report['generated_at'] ?? ''),
-            'target_collation' => (string) ($report['target_collation'] ?? ''),
+            'generated_at' => Cast::string($report['generated_at'] ?? ''),
+            'target_collation' => Cast::string($report['target_collation'] ?? ''),
             'summary' => (array) ($report['summary'] ?? []),
         ];
         $truncated = [];
@@ -64,7 +66,7 @@ final class AuditReportFilter
     }
 
     /**
-     * @param array<array-key, mixed>|string|int|float|bool|null $item
+     * @param mixed $item
      */
     private static function clean(string $list, mixed $item, string $root): mixed
     {

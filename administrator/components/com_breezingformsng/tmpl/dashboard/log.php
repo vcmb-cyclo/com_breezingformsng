@@ -13,18 +13,19 @@
 defined('_JEXEC') or die('Direct Access to this location is not allowed.');
 
 use Joomla\CMS\Language\Text;
+use Vcmb\Component\BreezingformsNG\Administrator\Helper\Cast;
 
 /** @var \Vcmb\Component\BreezingformsNG\Administrator\View\Dashboard\HtmlView $this */
 
 $notAvailable = Text::_('COM_BREEZINGFORMSNG_NOT_AVAILABLE');
 /** @psalm-suppress InvalidScope */
 $logReport = $this->logReport;
-$logFileName = (string) ($logReport['file'] ?? $notAvailable);
-$logSize = (int) ($logReport['size'] ?? 0);
-$logLoadedAt = (string) ($logReport['loaded_at'] ?? $notAvailable);
-$logContent = (string) ($logReport['content'] ?? '');
-$logTruncated = (int) ($logReport['truncated'] ?? 0) === 1;
-$logTailBytes = (int) ($logReport['tail_bytes'] ?? 0);
+$logFileName = Cast::string($logReport['file'] ?? $notAvailable);
+$logSize = Cast::int($logReport['size'] ?? 0);
+$logLoadedAt = Cast::string($logReport['loaded_at'] ?? $notAvailable);
+$logContent = Cast::string($logReport['content'] ?? '');
+$logTruncated = Cast::int($logReport['truncated'] ?? 0) === 1;
+$logTailBytes = Cast::int($logReport['tail_bytes'] ?? 0);
 
 // Newest line first.
 $logLines = $logContent === '' ? [] : (preg_split('/\r\n|\r|\n/', $logContent) ?: []);

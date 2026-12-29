@@ -11,6 +11,7 @@ declare(strict_types=1);
 namespace Vcmb\Component\BreezingformsNG\Site\Service\Submission;
 
 use Vcmb\Component\BreezingformsNG\Site\Service\Rendering\QuickMode\QuickModeThankYouPage;
+use Vcmb\Component\BreezingformsNG\Administrator\Helper\Cast;
 
 /**
  * Server-side check of the required select, radio and number fields.
@@ -48,17 +49,22 @@ final class RequiredAnswerValidator
     public function firstUnanswered(array $tree, callable $posted): ?array
     {
         $root = \is_array($tree['properties'] ?? null) ? $tree['properties'] : [];
-        $pages = \is_array($tree['children'] ?? null) ? array_values($tree['children']) : [];
+        $pages = \is_array($tree['children'] ?? null) ? array_values(array_filter($tree['children'], 'is_array')) : [];
         // The thank-you page is shown after the submission: nothing on it is posted.
         $thankYouPage = QuickModeThankYouPage::number($tree);
         $rules = \is_string($root['toggleFields'] ?? null) ? $root['toggleFields'] : '';
 
         // Direct children of a page only: a section can be hidden as a whole.
         foreach ($pages as $index => $page) {
-            if ($thankYouPage !== null && (int) ($page['properties']['pageNumber'] ?? ($index + 1)) === $thankYouPage) {
+            $pageProperties = \is_array($page['properties'] ?? null) ? $page['properties'] : [];
+            $pageNumber = Cast::int($pageProperties['pageNumber'] ?? ($index + 1));
+            if ($thankYouPage !== null && $pageNumber === $thankYouPage) {
                 continue;
             }
             foreach (\is_array($page['children'] ?? null) ? $page['children'] : [] as $node) {
+                if (!\is_array($node)) {
+                    continue;
+                }
                 $properties = \is_array($node['properties'] ?? null) ? $node['properties'] : [];
                 $name = \is_string($properties['bfName'] ?? null) ? $properties['bfName'] : '';
                 if (
@@ -92,7 +98,7 @@ final class RequiredAnswerValidator
         return ($properties[self::MARKER] ?? false) === true
             && \in_array($properties['bfType'] ?? '', self::TYPES, true)
             && ($properties['validationFunctionName'] ?? '') === self::requiredCheck((string) $properties['bfType'])
-            && (int) ($properties['validationCondition'] ?? 0) === 1;
+            && Cast::int($properties['validationCondition'] ?? 0) === 1;
     }
 
     /** @param list<string> $values */

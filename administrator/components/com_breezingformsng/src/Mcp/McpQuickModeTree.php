@@ -13,6 +13,7 @@ namespace Vcmb\Component\BreezingformsNG\Administrator\Mcp;
 use Joomla\CMS\Language\Text;
 use Vcmb\Component\BreezingformsNG\Administrator\Model\FormOptionsModel;
 use Vcmb\Component\BreezingformsNG\Administrator\Model\QuickmodeModel;
+use Vcmb\Component\BreezingformsNG\Administrator\Helper\Cast;
 
 /**
  * Builds and validates the bounded QuickMode tree handled by MCP writes.
@@ -75,7 +76,7 @@ final class McpQuickModeTree
             if ($field['section'] !== '') {
                 // Consecutive fields of a page with the same title share one section.
                 $previousNodes = $nodesByPage[$field['page']];
-                $previous = $previousNodes === [] ? '' : (string) ($previousNodes[array_key_last($previousNodes)]['sectionTitle'] ?? '');
+                $previous = $previousNodes === [] ? '' : Cast::string($previousNodes[array_key_last($previousNodes)]['sectionTitle'] ?? '');
                 if (mb_strtolower($previous) !== mb_strtolower($field['section'])) {
                     $id = 'bfQuickModeSection' . (count($sections) + 1);
                     $sections[$id] = $this->section($id, $field['section'], $field['section_description']);
@@ -199,7 +200,7 @@ final class McpQuickModeTree
                 if (isset($closed[$id])) {
                     throw new ToolException(sprintf(
                         'The fields of the section "%s" must stay together: another field is between them.',
-                        (string) ($sections[$id]['properties']['title'] ?? $id)
+                        Cast::string(self::properties($sections[$id])['title'] ?? $id)
                     ));
                 }
                 if ($open !== null) {
@@ -209,7 +210,11 @@ final class McpQuickModeTree
                 $children[] = $sections[$id];
             }
             $last = array_key_last($children);
-            $children[$last]['children'][] = $node;
+            $section = $children[$last];
+            $sectionChildren = is_array($section['children'] ?? null) ? $section['children'] : [];
+            $sectionChildren[] = $node;
+            $section['children'] = $sectionChildren;
+            $children[$last] = $section;
         }
 
         return $children;
@@ -241,7 +246,7 @@ final class McpQuickModeTree
             if (
                 is_string($childSection) && isset($sections[$childSection])
                 && ($id === null || $childSection === $id)
-                && mb_strtolower((string) $sections[$childSection]['properties']['title']) === mb_strtolower($title)
+                && mb_strtolower(Cast::string(self::properties($sections[$childSection])['title'] ?? '')) === mb_strtolower($title)
             ) {
                 $id = $childSection;
                 $last = $index;
@@ -411,6 +416,15 @@ final class McpQuickModeTree
     }
 
     /**
+     * @param array<mixed> $node
+     * @return array<mixed> The properties of the node, none when they are not an object.
+     */
+    private static function properties(array $node): array
+    {
+        return is_array($node['properties'] ?? null) ? $node['properties'] : [];
+    }
+
+    /**
      * The fields of a page, those inside its sections included, once its sections are checked: a section holds
      * only fields, has a text title and an id of its own.
      *
@@ -423,12 +437,12 @@ final class McpQuickModeTree
     {
         $elements = [];
         foreach ($children as $node) {
-            if (!is_array($node) || ($node['properties']['type'] ?? null) !== 'section') {
+            if (!is_array($node) || (self::properties($node)['type'] ?? null) !== 'section') {
                 $elements[] = $node;
                 continue;
             }
-            $id = $node['attributes']['id'] ?? null;
-            $properties = $node['properties'];
+            $id = is_array($node['attributes'] ?? null) ? ($node['attributes']['id'] ?? null) : null;
+            $properties = self::properties($node);
             if (
                 !is_array($node['attributes'] ?? null) || !is_string($id) || isset($ids[$id])
                 || !in_array($properties['bfType'] ?? null, ['normal', 'section'], true)
@@ -439,7 +453,7 @@ final class McpQuickModeTree
                 throw new ToolException('This form has a section that the MCP field editor cannot safely preserve.');
             }
             foreach ($node['children'] as $child) {
-                if (is_array($child) && ($child['properties']['type'] ?? null) === 'section') {
+                if (is_array($child) && (self::properties($child)['type'] ?? null) === 'section') {
                     throw new ToolException('This form has sections inside sections, which the MCP field editor cannot safely preserve.');
                 }
             }
@@ -481,7 +495,10 @@ final class McpQuickModeTree
 
             $nodes = [];
             foreach ($page['children'] as $node) {
-                if (is_array($node) && ($node['properties']['type'] ?? null) === 'section' && is_array($node['children'] ?? null)) {
+                if (
+                    is_array($node) && (self::properties($node)['type'] ?? null) === 'section'
+                    && is_array($node['children'] ?? null)
+                ) {
                     array_push($nodes, ...$node['children']);
                     continue;
                 }

@@ -15,6 +15,7 @@ defined('_JEXEC') or die('Direct Access to this location is not allowed.');
 use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Router\Route;
+use Vcmb\Component\BreezingformsNG\Administrator\Helper\Cast;
 
 /** @var \Vcmb\Component\BreezingformsNG\Administrator\View\Dashboard\HtmlView $this */
 
@@ -184,5 +185,5 @@ $trashedTotal = array_sum(array_column($trashed, 'trashed'));
     <input type="hidden" name="layout" value="trash" />
     <input type="hidden" name="trash_type" id="bf-trash-type" value="" />
     <input type="hidden" name="trash_extension" id="bf-trash-extension" value="" />
-    <?php echo HTMLHelper::_('form.token'); ?>
+    <?php echo Cast::string(HTMLHelper::_('form.token')); ?>
 </form>

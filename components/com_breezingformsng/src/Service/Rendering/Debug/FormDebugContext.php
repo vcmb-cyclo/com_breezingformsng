@@ -14,6 +14,8 @@ declare(strict_types=1);
 
 namespace Vcmb\Component\BreezingformsNG\Site\Service\Rendering\Debug;
 
+use Vcmb\Component\BreezingformsNG\Administrator\Helper\Cast;
+
 /**
  * Rules of the frontend debug bar: who sees it, which theme it may apply and
  * which fields it lists. Field values are never read.
@@ -109,7 +111,7 @@ final class FormDebugContext
      */
     public static function isActive(mixed $debugMode, bool $siteClient, bool $superUser): bool
     {
-        return (int) $debugMode === 1 && $siteClient && $superUser;
+        return Cast::int($debugMode) === 1 && $siteClient && $superUser;
     }
 
     /**

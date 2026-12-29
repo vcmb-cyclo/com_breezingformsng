@@ -281,21 +281,21 @@ final class RecordExporter
                 $xml .= $ind(1) . '<record id="' . (int) $rec->id . '">' . "\n"
                     . $ind(2) . '<submitted>' . $date->format('Y-m-d H:i:s', true) . '</submitted>' . "\n"
                     . $ind(2) . '<user_id>' . (int) $rec->user_id . '</user_id>' . "\n"
-                    . $ind(2) . '<username>' . htmlspecialchars((string) $rec->username) . '</username>' . "\n"
-                    . $ind(2) . '<user_full_name>' . htmlspecialchars((string) $rec->user_full_name)
+                    . $ind(2) . '<username>' . self::xmlText((string) $rec->username) . '</username>' . "\n"
+                    . $ind(2) . '<user_full_name>' . self::xmlText((string) $rec->user_full_name)
                     . '</user_full_name>' . "\n"
                     . $ind(2) . '<form>' . (int) $rec->form . '</form>' . "\n"
-                    . $ind(2) . '<title>' . htmlspecialchars((string) $rec->title) . '</title>' . "\n"
-                    . $ind(2) . '<name>' . htmlspecialchars((string) $rec->name) . '</name>' . "\n"
-                    . $ind(2) . '<ip>' . htmlspecialchars((string) $rec->ip) . '</ip>' . "\n"
-                    . $ind(2) . '<browser>' . htmlspecialchars((string) $rec->browser) . '</browser>' . "\n"
-                    . $ind(2) . '<opsys>' . htmlspecialchars((string) $rec->opsys) . '</opsys>' . "\n"
-                    . $ind(2) . '<provider>' . htmlspecialchars((string) ($rec->provider ?? '')) . '</provider>' . "\n"
+                    . $ind(2) . '<title>' . self::xmlText((string) $rec->title) . '</title>' . "\n"
+                    . $ind(2) . '<name>' . self::xmlText((string) $rec->name) . '</name>' . "\n"
+                    . $ind(2) . '<ip>' . self::xmlText((string) $rec->ip) . '</ip>' . "\n"
+                    . $ind(2) . '<browser>' . self::xmlText((string) $rec->browser) . '</browser>' . "\n"
+                    . $ind(2) . '<opsys>' . self::xmlText((string) $rec->opsys) . '</opsys>' . "\n"
+                    . $ind(2) . '<provider>' . self::xmlText((string) ($rec->provider ?? '')) . '</provider>' . "\n"
                     . $ind(2) . '<viewed>' . (int) $rec->viewed . '</viewed>' . "\n"
                     . $ind(2) . '<exported>' . (int) $rec->exported . '</exported>' . "\n"
                     . $ind(2) . '<state>' . (int) $rec->state . '</state>' . "\n"
-                    . $ind(2) . '<pptxid>' . htmlspecialchars((string) $rec->paypal_tx_id) . '</pptxid>' . "\n"
-                    . $ind(2) . '<pppdate>' . htmlspecialchars((string) $rec->paypal_payment_date) . '</pppdate>' . "\n"
+                    . $ind(2) . '<pptxid>' . self::xmlText((string) $rec->paypal_tx_id) . '</pptxid>' . "\n"
+                    . $ind(2) . '<pppdate>' . self::xmlText((string) $rec->paypal_payment_date) . '</pppdate>' . "\n"
                     . $ind(2) . '<pptestacc>' . (int) $rec->paypal_testaccount . '</pptestacc>' . "\n"
                     . $ind(2) . '<ppdltries>' . (int) $rec->paypal_download_tries . '</ppdltries>' . "\n"
                     . $ind(2) . '<opted>' . (int) ($rec->opted ?? 0) . '</opted>' . "\n";
@@ -307,10 +307,10 @@ final class RecordExporter
                     }
                     $xml .= $ind(2) . '<subrecord id="' . (int) $sub->id . '">' . "\n"
                         . $ind(3) . '<element>' . (int) $sub->element . '</element>' . "\n"
-                        . $ind(3) . '<name>' . htmlspecialchars((string) $sub->name) . '</name>' . "\n"
-                        . $ind(3) . '<title>' . htmlspecialchars((string) $sub->title) . '</title>' . "\n"
-                        . $ind(3) . '<type>' . htmlspecialchars((string) $sub->type) . '</type>' . "\n"
-                        . $ind(3) . '<value>' . htmlspecialchars($value) . '</value>' . "\n"
+                        . $ind(3) . '<name>' . self::xmlText((string) $sub->name) . '</name>' . "\n"
+                        . $ind(3) . '<title>' . self::xmlText((string) $sub->title) . '</title>' . "\n"
+                        . $ind(3) . '<type>' . self::xmlText((string) $sub->type) . '</type>' . "\n"
+                        . $ind(3) . '<value>' . self::xmlText($value) . '</value>' . "\n"
                         . $ind(2) . '</subrecord>' . "\n";
                 }
                 $xml .= $ind(1) . '</record>' . "\n";
@@ -323,6 +323,16 @@ final class RecordExporter
             'content' => $xml,
             'ids' => $updIds,
         ];
+    }
+
+    /** Text for an XML element: the characters XML 1.0 forbids are dropped, the others escaped. */
+    private static function xmlText(string $value): string
+    {
+        return htmlspecialchars(
+            preg_replace('/[^\x{9}\x{A}\x{D}\x{20}-\x{D7FF}\x{E000}-\x{FFFD}\x{10000}-\x{10FFFF}]/u', '', mb_scrub($value, 'UTF-8')) ?? '',
+            ENT_QUOTES | ENT_SUBSTITUTE,
+            'UTF-8'
+        );
     }
 
     /**

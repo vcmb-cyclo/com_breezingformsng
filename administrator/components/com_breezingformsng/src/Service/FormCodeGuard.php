@@ -16,6 +16,8 @@ namespace Vcmb\Component\BreezingformsNG\Administrator\Service;
 
 \defined('_JEXEC') or die;
 
+use Vcmb\Component\BreezingformsNG\Administrator\Helper\Cast;
+
 /**
  * Keeps the code of a form (the PHP pieces and the scripts run on the site)
  * away from users who may edit forms but do not hold the "code" permission.
@@ -77,7 +79,7 @@ final class FormCodeGuard
             $stored = $existing === null ? '' : (string) ($existing->$column ?? '');
 
             // A field the screen did not post arrives as null: that is no change.
-            if (($data[$column] ?? null) !== null && $this->normalise((string) $data[$column]) !== $this->normalise($stored)) {
+            if (($data[$column] ?? null) !== null && $this->normalise(Cast::string($data[$column])) !== $this->normalise($stored)) {
                 $ignored[] = $column;
             }
 
@@ -111,7 +113,7 @@ final class FormCodeGuard
         $ignored = [];
 
         foreach (self::ELEMENT_CODE_COLUMNS as $column) {
-            $kept = (string) ($stored[$column] ?? '');
+            $kept = Cast::string($stored[$column] ?? '');
 
             if (!$this->sameElementValue($row[$column] ?? null, $kept)) {
                 $ignored[] = $column;
@@ -121,8 +123,8 @@ final class FormCodeGuard
         }
 
         foreach (['data1', 'data2', 'data3', 'mailbackfile'] as $column) {
-            $kept = $this->storedValue($stored ?? [], $column, isset($row['type']) ? (string) $row['type'] : null);
-            $posted = (string) ($row[$column] ?? '');
+            $kept = $this->storedValue($stored ?? [], $column, isset($row['type']) ? Cast::string($row['type']) : null);
+            $posted = Cast::string($row[$column] ?? '');
 
             if ($column === 'mailbackfile' || $this->containsPhp($posted) || $this->containsPhp($kept)) {
                 if (!$this->sameElementValue($row[$column] ?? null, $kept)) {
@@ -212,44 +214,61 @@ final class FormCodeGuard
     {
         $decoded = json_decode($areas, true);
 
-        if (!is_array($decoded) || !is_array($decoded[0]['elements'] ?? null)) {
+        $firstArea = is_array($decoded) && is_array($decoded[0] ?? null) ? $decoded[0] : [];
+        if (!is_array($firstArea['elements'] ?? null)) {
             return $areas;
         }
 
         $changed = false;
+        $areaElements = $firstArea['elements'];
 
-        foreach ($decoded[0]['elements'] as $position => $element) {
+        foreach ($areaElements as $position => $element) {
             if (is_array($element)) {
+                /** @var array<string, mixed> $element */
+                $updated = $element;
                 $ignored = [];
-                $stored = $elements[(int) ($element['dbId'] ?? 0)] ?? [];
+                $stored = $elements[Cast::int($element['dbId'] ?? 0)] ?? [];
                 $guarded = $this->applyToElement($element, $stored, false)['data'];
                 foreach (array_intersect(array_keys($element), self::ELEMENT_GUARDED_COLUMNS) as $column) {
                     if ($guarded[$column] !== $element[$column]) {
-                        $decoded[0]['elements'][$position][$column] = $guarded[$column];
+                        $updated[$column] = $guarded[$column];
                         $changed = true;
                     }
                 }
-                $options = $this->guardValues((array) ($element['options'] ?? []), $stored, $ignored);
+                /** @var array<string, mixed> $currentOptions */
+                $currentOptions = (array) ($element['options'] ?? []);
+                $options = $this->guardValues($currentOptions, $stored, $ignored);
 
                 if ($options !== ($element['options'] ?? [])) {
-                    $decoded[0]['elements'][$position]['options'] = $options;
+                    $updated['options'] = $options;
                     $changed = true;
                 }
+                $areaElements[$position] = $updated;
             }
 
             if (!is_array($element) || !is_array($element['options'] ?? null) || !array_key_exists(self::FILEPATH_OPTION, $element['options'])) {
                 continue;
             }
 
-            $kept = $filepathsByName[(string) ($element['name'] ?? '')] ?? '';
+            $kept = $filepathsByName[Cast::string($element['name'] ?? '')] ?? '';
 
             if ($element['options'][self::FILEPATH_OPTION] !== $kept) {
-                $decoded[0]['elements'][$position]['options'][self::FILEPATH_OPTION] = $kept;
+                $current = is_array($areaElements[$position]) ? $areaElements[$position] : [];
+                $currentOptions = is_array($current['options'] ?? null) ? $current['options'] : [];
+                $currentOptions[self::FILEPATH_OPTION] = $kept;
+                $current['options'] = $currentOptions;
+                $areaElements[$position] = $current;
                 $changed = true;
             }
         }
 
-        return $changed ? (string) json_encode($decoded) : $areas;
+        if (!$changed) {
+            return $areas;
+        }
+        $firstArea['elements'] = $areaElements;
+        $decoded[0] = $firstArea;
+
+        return (string) json_encode($decoded);
     }
 
     /**
@@ -268,11 +287,11 @@ final class FormCodeGuard
             $type       = $properties['type'] ?? null;
 
             if ($type === 'element') {
-                $id = (int) ($properties['dbId'] ?? 0);
+                $id = Cast::int($properties['dbId'] ?? 0);
                 $properties = $this->guardValues($properties, $elements[$id] ?? [], $ignored);
 
                 foreach (self::ELEMENT_TREE_PROPERTIES as $property => $column) {
-                    $kept = (string) ($elements[$id][$column] ?? '');
+                    $kept = Cast::string($elements[$id][$column] ?? '');
 
                     if (!$this->sameElementValue($properties[$property] ?? null, $kept)) {
                         $ignored[] = $column;
@@ -284,18 +303,18 @@ final class FormCodeGuard
                 if (array_key_exists(self::FILEPATH_OPTION, $properties)) {
                     $kept = $filepaths[$id] ?? '';
 
-                    if ($properties[self::FILEPATH_OPTION] !== null && (string) $properties[self::FILEPATH_OPTION] !== $kept) {
+                    if ($properties[self::FILEPATH_OPTION] !== null && Cast::string($properties[self::FILEPATH_OPTION]) !== $kept) {
                         $ignored[] = self::FILEPATH_OPTION;
                     }
 
                     $properties[self::FILEPATH_OPTION] = $kept;
                 }
-            } elseif ($type === 'root' && (int) ($properties['submittedScriptCondidtion'] ?? -1) !== -1) {
+            } elseif ($type === 'root' && Cast::int($properties['submittedScriptCondidtion'] ?? -1) !== -1) {
                 // -1 is "do not write the script run after the submission": nothing to guard.
                 // The condition alone selects nothing new; the code is the stored one.
-                $keptCode = (string) ($form['script2code'] ?? '');
+                $keptCode = Cast::string($form['script2code'] ?? '');
 
-                if ($this->normalise((string) ($properties['submittedScriptCode'] ?? '')) !== $this->normalise($keptCode)) {
+                if ($this->normalise(Cast::string($properties['submittedScriptCode'] ?? '')) !== $this->normalise($keptCode)) {
                     $ignored[] = 'script2code';
                 }
 
@@ -306,11 +325,14 @@ final class FormCodeGuard
         }
 
         if (is_array($node['children'] ?? null)) {
-            foreach ($node['children'] as $position => $child) {
+            $children = $node['children'];
+            foreach ($children as $position => $child) {
                 if (is_array($child)) {
-                    $node['children'][$position] = $this->guardNode($child, $elements, $form, $filepaths, $ignored);
+                    /** @var array<string, mixed> $child */
+                    $children[$position] = $this->guardNode($child, $elements, $form, $filepaths, $ignored);
                 }
             }
+            $node['children'] = $children;
         }
 
         return $node;
@@ -348,7 +370,7 @@ final class FormCodeGuard
             $storedProperty = $options[$key] ?? '';
             $kept = isset($columns[$key]) ? $this->storedValue($stored, $columns[$key])
                 : (is_scalar($storedProperty) ? (string) $storedProperty : '');
-            $posted = (string) ($properties[$key] ?? '');
+            $posted = Cast::string($properties[$key] ?? '');
 
             if ($key !== 'mailbackfile' && !$this->containsPhp($posted) && !$this->containsPhp($kept)) {
                 continue;
@@ -372,12 +394,12 @@ final class FormCodeGuard
      */
     private function storedValue(array $stored, string $column, ?string $targetType = null): string
     {
-        $value = (string) ($stored[$column] ?? '');
+        $value = Cast::string($stored[$column] ?? '');
         if (!$this->containsPhp($value) || $column === 'mailbackfile') {
             return $value;
         }
 
-        $type = (string) ($stored['type'] ?? '');
+        $type = Cast::string($stored['type'] ?? '');
         foreach ([$type, $targetType ?? $type] as $checkedType) {
             $executable = $column === 'data1'
                 ? in_array($checkedType, ['Text', 'Textarea', 'Checkbox', 'Regular Button', 'Hidden Input', 'Number Input', 'Calendar'], true)
@@ -403,10 +425,13 @@ final class FormCodeGuard
             if (!is_array($tree['properties'])) {
                 throw new \UnexpectedValueException('Editor properties must be an object.');
             }
-            self::assertProperties($tree['properties']);
+            /** @var array<string, mixed> $properties */
+            $properties = $tree['properties'];
+            self::assertProperties($properties);
         }
         foreach ((array) ($tree['children'] ?? []) as $child) {
             if (is_array($child)) {
+                /** @var array<string, mixed> $child */
                 self::assertTreeValues($child);
             }
         }
@@ -438,7 +463,7 @@ final class FormCodeGuard
     /** Absent or null is no change, as for the form: the screen did not post it. */
     private function sameElementValue(mixed $posted, string $kept): bool
     {
-        return $posted === null || $this->normalise((string) $posted) === $this->normalise($kept);
+        return $posted === null || $this->normalise(Cast::string($posted)) === $this->normalise($kept);
     }
 
     /** A browser posts line breaks as CRLF: the same code is not a change. */

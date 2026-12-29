@@ -17,6 +17,7 @@
 use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Router\Route;
+use Vcmb\Component\BreezingformsNG\Administrator\Helper\Cast;
 
 $action = Route::_('index.php?option=com_breezingformsng&view=menu&layout=edit&id=' . (int) $this->item->id);
 ?>
@@ -29,5 +30,5 @@ $action = Route::_('index.php?option=com_breezingformsng&view=menu&layout=edit&i
   </div>
 
   <input type="hidden" name="task" value="">
-  <?= HTMLHelper::_('form.token'); ?>
+  <?= Cast::string(HTMLHelper::_('form.token')); ?>
 </form>

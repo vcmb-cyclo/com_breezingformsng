@@ -12,6 +12,7 @@ use Joomla\CMS\Factory;
 use Joomla\CMS\Filter\InputFilter;
 use Joomla\CMS\Uri\Uri;
 use Joomla\CMS\Session\Session;
+use Vcmb\Component\BreezingformsNG\Administrator\Helper\Cast;
 
 /**
  * Create the request global object
@@ -66,7 +67,37 @@ class BFRequest
      */
     public static function getMethod()
     {
-        return strtoupper($_SERVER['REQUEST_METHOD']);
+        return strtoupper(Cast::string($_SERVER['REQUEST_METHOD']));
+    }
+
+    /**
+     * What getVar() and setVar() remember of one request variable.
+     *
+     * @return array<string, mixed>
+     */
+    private static function entry(int|string $name): array
+    {
+        $registry = $GLOBALS['_BFREQUEST'] ?? null;
+        $entry = is_array($registry) ? ($registry[$name] ?? null) : null;
+
+        /** @var array<string, mixed> */
+        return is_array($entry) ? $entry : [];
+    }
+
+    private static function remember(int|string $name, string $key, mixed $value): void
+    {
+        $registry = is_array($GLOBALS['_BFREQUEST'] ?? null) ? $GLOBALS['_BFREQUEST'] : [];
+        $entry = self::entry($name);
+        $entry[$key] = $value;
+        $registry[$name] = $entry;
+        $GLOBALS['_BFREQUEST'] = $registry;
+    }
+
+    private static function forget(int|string $name): void
+    {
+        $registry = is_array($GLOBALS['_BFREQUEST'] ?? null) ? $GLOBALS['_BFREQUEST'] : [];
+        $registry[$name] = [];
+        $GLOBALS['_BFREQUEST'] = $registry;
     }
 
     /**
@@ -105,7 +136,7 @@ class BFRequest
         $hash = strtoupper($hash);
 
         if ($hash === 'METHOD') {
-            $hash = strtoupper($_SERVER['REQUEST_METHOD']);
+            $hash = strtoupper(Cast::string($_SERVER['REQUEST_METHOD']));
         }
 
         $type = strtoupper($type);
@@ -137,16 +168,17 @@ class BFRequest
                 break;
         }
 
-        if (isset($GLOBALS['_BFREQUEST'][$name]['SET.' . $hash]) && ($GLOBALS['_BFREQUEST'][$name]['SET.' . $hash] === true)) {
+        $entry = self::entry($name);
+        if (($entry['SET.' . $hash] ?? null) === true) {
             // Get the variable from the input hash
             $var = isset($input[$name]) ? $input[$name] : $default;
             $var = self::_cleanVar($var, $mask, $type);
-        } elseif (!isset($GLOBALS['_BFREQUEST'][$name][$sig])) {
+        } elseif (!isset($entry[$sig])) {
             if (isset($input[$name])) {
                 // Get the variable from the input hash and clean it
                 $var = self::_cleanVar($input[$name], $mask, $type);
 
-                $GLOBALS['_BFREQUEST'][$name][$sig] = $var;
+                self::remember($name, $sig, $var);
             } elseif ($default !== null) {
                 // Clean the default value
                 $var = self::_cleanVar($default, $mask, $type);
@@ -154,7 +186,7 @@ class BFRequest
                 $var = $default;
             }
         } else {
-            $var = $GLOBALS['_BFREQUEST'][$name][$sig];
+            $var = $entry[$sig];
         }
 
         return $var;
@@ -178,7 +210,7 @@ class BFRequest
      */
     public static function getInt($name, $default = 0, $hash = 'default')
     {
-        return self::getVar($name, $default, $hash, 'int');
+        return Cast::int(self::getVar($name, $default, $hash, 'int'));
     }
 
     /**
@@ -199,7 +231,7 @@ class BFRequest
      */
     public static function getUInt($name, $default = 0, $hash = 'default')
     {
-        return self::getVar($name, $default, $hash, 'uint');
+        return Cast::int(self::getVar($name, $default, $hash, 'uint'));
     }
 
     /**
@@ -220,7 +252,7 @@ class BFRequest
      */
     public static function getFloat($name, $default = 0.0, $hash = 'default')
     {
-        return self::getVar($name, $default, $hash, 'float');
+        return Cast::float(self::getVar($name, $default, $hash, 'float'));
     }
 
     /**
@@ -241,7 +273,7 @@ class BFRequest
      */
     public static function getBool($name, $default = false, $hash = 'default')
     {
-        return self::getVar($name, $default, $hash, 'bool');
+        return (bool) self::getVar($name, $default, $hash, 'bool');
     }
 
     /**
@@ -262,7 +294,7 @@ class BFRequest
      */
     public static function getWord($name, $default = '', $hash = 'default')
     {
-        return self::getVar($name, $default, $hash, 'word');
+        return Cast::string(self::getVar($name, $default, $hash, 'word'));
     }
 
     /**
@@ -285,7 +317,7 @@ class BFRequest
      */
     public static function getCmd($name, $default = '', $hash = 'default')
     {
-        return self::getVar($name, $default, $hash, 'cmd');
+        return Cast::string(self::getVar($name, $default, $hash, 'cmd'));
     }
 
     /**
@@ -308,18 +340,18 @@ class BFRequest
     public static function getString($name, $default = '', $hash = 'default', $mask = 0)
     {
         // Cast to string, in case BFREQUEST_ALLOWRAW was specified for mask
-        return (string) self::getVar($name, $default, $hash, 'string', $mask);
+        return Cast::string(self::getVar($name, $default, $hash, 'string', $mask));
     }
 
     /**
      * Set a variable in one of the request variables.
      *
      * @param   string   $name       Name
-     * @param   string   $value      Value
+     * @param   mixed    $value      Value
      * @param   string   $hash       Hash
      * @param   boolean  $overwrite  Boolean
      *
-     * @return  string   Previous value
+     * @return  mixed    Previous value
      *
      * @since   1.5
      * #deprecated  1.7
@@ -332,13 +364,13 @@ class BFRequest
         }
 
         // Clean global request var
-        $GLOBALS['_BFREQUEST'][$name] = array();
+        self::forget($name);
 
         // Get the request hash value
         $hash = strtoupper($hash);
 
         if ($hash === 'METHOD') {
-            $hash = strtoupper($_SERVER['REQUEST_METHOD']);
+            $hash = strtoupper(Cast::string($_SERVER['REQUEST_METHOD']));
         }
 
         $previous = array_key_exists($name, $_REQUEST) ? $_REQUEST[$name] : null;
@@ -368,8 +400,8 @@ class BFRequest
         }
 
         // Mark this variable as 'SET'
-        $GLOBALS['_BFREQUEST'][$name]['SET.' . $hash] = true;
-        $GLOBALS['_BFREQUEST'][$name]['SET.REQUEST'] = true;
+        self::remember($name, 'SET.' . $hash, true);
+        self::remember($name, 'SET.REQUEST', true);
 
         return $previous;
     }
@@ -406,7 +438,7 @@ class BFRequest
         $hash = strtoupper($hash);
 
         if ($hash === 'METHOD') {
-            $hash = strtoupper($_SERVER['REQUEST_METHOD']);
+            $hash = strtoupper(Cast::string($_SERVER['REQUEST_METHOD']));
         }
 
         switch ($hash) {

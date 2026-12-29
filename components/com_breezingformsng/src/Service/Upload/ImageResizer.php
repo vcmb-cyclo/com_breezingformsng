@@ -13,6 +13,7 @@ namespace Vcmb\Component\BreezingformsNG\Site\Service\Upload;
 \defined('_JEXEC') or die;
 
 use Joomla\Filesystem\File;
+use Vcmb\Component\BreezingformsNG\Administrator\Helper\Cast;
 
 final class ImageResizer
 {
@@ -70,6 +71,11 @@ final class ImageResizer
         int $type = 0,
         array $backgroundColor = [0, 0, 0]
     ): mixed {
+        // imagesx() refused anything else with the same error.
+        if (!$sourceImage instanceof \GdImage) {
+            throw new \TypeError('The image to resize must be a GdImage');
+        }
+
         $sourceWidth  = imagesx($sourceImage);
         $sourceHeight = imagesy($sourceImage);
         $sourceRatio  = $sourceWidth / $sourceHeight;
@@ -183,7 +189,7 @@ final class ImageResizer
     /** @return int<0, 255> */
     private function colorChannel(mixed $value): int
     {
-        $channel = (int) $value;
+        $channel = Cast::int($value);
 
         if ($channel < 0 || $channel > 255) {
             throw new \ValueError('Image color channels must be between 0 and 255');
@@ -195,9 +201,10 @@ final class ImageResizer
     /** @param array<int|string, mixed> $image */
     private function hasEnoughMemory(array $image): bool
     {
-        $channels = (int) ($image['channels'] ?? 0);
-        $bits = (int) ($image['bits'] ?? 0);
-        $memoryNeeded = (int) round(($image[0] * $image[1] * $bits * ($channels / 8) + 65536) * 1.5);
+        $channels = Cast::int($image['channels'] ?? 0);
+        $bits = Cast::int($image['bits'] ?? 0);
+        $pixels = Cast::int($image[0] ?? 0) * Cast::int($image[1] ?? 0);
+        $memoryNeeded = (int) round(($pixels * $bits * ($channels / 8) + 65536) * 1.5);
         $memoryLimit = ini_get('memory_limit') === false
             ? 8 * 1048576
             : $this->parseByteSize((string) ini_get('memory_limit'));
@@ -240,6 +247,10 @@ final class ImageResizer
         }
 
         $resized = $this->resizeImage($source, $width, $height, $resizeType, $background ?? [0, 0, 0]);
+
+        if (!$resized instanceof \GdImage) {
+            return;
+        }
 
         ob_start();
         @$writer($resized);

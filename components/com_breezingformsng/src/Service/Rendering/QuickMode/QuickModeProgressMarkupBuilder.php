@@ -14,6 +14,8 @@ declare(strict_types=1);
 
 namespace Vcmb\Component\BreezingformsNG\Site\Service\Rendering\QuickMode;
 
+use Vcmb\Component\BreezingformsNG\Administrator\Helper\Cast;
+
 /** Builds the shared Bootstrap QuickMode progress widget. */
 final class QuickModeProgressMarkupBuilder
 {
@@ -30,8 +32,8 @@ final class QuickModeProgressMarkupBuilder
             : 'var inputPages=' . json_encode($inputPages, JSON_THROW_ON_ERROR) . ';'
                 . 'var index=inputPages.indexOf(Number(ff_currentpage));'
                 . 'var result=index<0?100:Math.round(index/Math.max(1,inputPages.length)*100);';
-        return '<div class="' . (string) $progressClass . '"><div id="bfProgressBar" class="'
-            . (string) $barClass . '"></div></div>
+        return '<div class="' . Cast::string($progressClass) . '"><div id="bfProgressBar" class="'
+            . Cast::string($barClass) . '"></div></div>
                         <script type="text/javascript">
                         <!--
                         function bfUpdateProgress(){

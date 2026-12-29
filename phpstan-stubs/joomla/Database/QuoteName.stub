@@ -18,9 +18,48 @@ namespace Joomla\Database;
 interface DatabaseInterface
 {
     /**
-     * @return list<mixed>
+     * @return list<string|int|float|null>
      */
     public function loadColumn(int $offset = 0);
+
+    /**
+     * @return array<string, string|int|float|null>|null
+     */
+    public function loadAssoc();
+
+    /**
+     * @param string|null $key
+     * @param string|null $column
+     * @return ($key is null ? ($column is null ? list<array<string, string|int|float|null>> : list<string|int|float|null>) : ($column is null ? array<int|string, array<string, string|int|float|null>> : array<int|string, string|int|float|null>))
+     */
+    public function loadAssocList($key = null, $column = null);
+
+    /**
+     * @template T of object
+     * @param class-string<T> $class
+     * @return T|null
+     */
+    public function loadObject($class = \stdClass::class);
+
+    /**
+     * @template T of object
+     * @param string $key
+     * @param class-string<T> $class
+     * @return ($key is '' ? list<T> : array<int|string, T>)
+     */
+    public function loadObjectList($key = '', $class = \stdClass::class);
+
+    /**
+     * @return string|int|float|null
+     */
+    public function loadResult();
+
+    /**
+     * @param string $table
+     * @param bool $typeOnly
+     * @return ($typeOnly is true ? array<string, string> : array<string, \stdClass>)
+     */
+    public function getTableColumns($table, $typeOnly = true);
 
     /**
      * @param string|array<string> $name
@@ -38,6 +77,18 @@ interface DatabaseInterface
 interface QueryInterface
 {
     /**
+     * @template T
+     * @param array<string>|string|int $key
+     * @param T $value
+     * @param-out T $value
+     * @param array<string>|string|int $dataType
+     * @param int $length
+     * @param array<mixed> $driverOptions
+     * @return $this
+     */
+    public function bind($key, &$value, $dataType = \Joomla\Database\ParameterType::STRING, $length = 0, $driverOptions = []);
+
+    /**
      * @param string|array<string> $name
      * @param string|array<string>|null $as
      * @return ($name is string ? string : list<string>)
@@ -48,9 +99,60 @@ interface QueryInterface
 abstract class DatabaseDriver
 {
     /**
-     * @return list<mixed>
+     * @return list<string|int|float|null>
      */
     public function loadColumn(int $offset = 0)
+    {
+    }
+
+    /**
+     * @return array<string, string|int|float|null>|null
+     */
+    public function loadAssoc()
+    {
+    }
+
+    /**
+     * @param string|null $key
+     * @param string|null $column
+     * @return ($key is null ? ($column is null ? list<array<string, string|int|float|null>> : list<string|int|float|null>) : ($column is null ? array<int|string, array<string, string|int|float|null>> : array<int|string, string|int|float|null>))
+     */
+    public function loadAssocList($key = null, $column = null)
+    {
+    }
+
+    /**
+     * @template T of object
+     * @param class-string<T> $class
+     * @return T|null
+     */
+    public function loadObject($class = \stdClass::class)
+    {
+    }
+
+    /**
+     * @template T of object
+     * @param string $key
+     * @param class-string<T> $class
+     * @return ($key is '' ? list<T> : array<int|string, T>)
+     */
+    public function loadObjectList($key = '', $class = \stdClass::class)
+    {
+    }
+
+    /**
+     * @return string|int|float|null
+     */
+    public function loadResult()
+    {
+    }
+
+    /**
+     * @param string $table
+     * @param bool $typeOnly
+     * @return ($typeOnly is true ? array<string, string> : array<string, \stdClass>)
+     */
+    public function getTableColumns($table, $typeOnly = true)
     {
     }
 
@@ -73,6 +175,20 @@ abstract class DatabaseDriver
 
 abstract class DatabaseQuery
 {
+    /**
+     * @template T
+     * @param array<string>|string|int $key
+     * @param T $value
+     * @param-out T $value
+     * @param array<string>|string|int $dataType
+     * @param int $length
+     * @param array<mixed> $driverOptions
+     * @return $this
+     */
+    public function bind($key, &$value, $dataType = \Joomla\Database\ParameterType::STRING, $length = 0, $driverOptions = [])
+    {
+    }
+
     /**
      * @param string|array<string> $name
      * @param string|array<string>|null $as

@@ -57,6 +57,6 @@ final class SpamCounters
             ->group('counter_key');
         $counts = $this->db->setQuery($query)->loadAssocList('counter_key', 'total');
 
-        return [array_sum($counts), (int) ($counts['rate_limited'] ?? 0), (int) ($counts['honeypot'] ?? 0)];
+        return [(int) array_sum($counts), (int) ($counts['rate_limited'] ?? 0), (int) ($counts['honeypot'] ?? 0)];
     }
 }

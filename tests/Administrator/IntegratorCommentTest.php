@@ -97,7 +97,7 @@ final class IntegratorCommentTest extends TestCase
             self::assertStringContainsString("\$draft['" . $field . "']", $edit);
         }
 
-        self::assertStringContainsString("htmlspecialchars((string) (\$draft['new_table_name'] ?? ''))", $edit);
+        self::assertStringContainsString("htmlspecialchars(Cast::string(\$draft['new_table_name'] ?? ''))", $edit);
     }
 
     /** @return iterable<string, array{string}> */

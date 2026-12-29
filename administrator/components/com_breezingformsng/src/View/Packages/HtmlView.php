@@ -33,6 +33,16 @@ use Vcmb\Component\BreezingformsNG\Administrator\View\BreezingformsNG\HtmlView a
 /**
  * Tools screen: the default layout only holds the toolbar, each
  * action (create a package, install one) opens its own layout.
+ *
+ * @phpstan-type PackageDraft array{
+ *     package?: string,
+ *     new?: bool,
+ *     metadata?: array<string, string>,
+ *     select?: array<string, list<int>>,
+ *     include_templates?: bool,
+ *     include_integrator?: bool
+ * }
+ * @phpstan-type ImportReport array{package?: string, items?: array<string, list<array<string, mixed>>>}
  */
 final class HtmlView extends BaseHtmlView
 {
@@ -63,7 +73,7 @@ final class HtmlView extends BaseHtmlView
     /**
      * What the user typed and selected when an update or export was refused, to show it again.
      *
-     * @var array{package?: string, new?: bool, metadata?: array<string, string>, select?: array<string, list<int>>, include_templates?: bool, include_integrator?: bool}
+     * @var PackageDraft
      */
     public array $draft = [];
     /** Time zone the audit dates are shown in. */
@@ -76,7 +86,7 @@ final class HtmlView extends BaseHtmlView
     /**
      * What the last import wrote, shown once after it.
      *
-     * @var array{package?: string, items?: array<string, list<array<string, mixed>>>}
+     * @var ImportReport
      */
     public array $importReport = [];
 
@@ -153,6 +163,7 @@ final class HtmlView extends BaseHtmlView
                 /** @var CMSApplication $app */
                 $app = Factory::getApplication();
                 $draft = $app->getUserState(PackagesController::UPDATE_DRAFT_STATE, []);
+                /** @var PackageDraft $draft */
                 $this->draft = is_array($draft) ? $draft : [];
                 $app->setUserState(PackagesController::UPDATE_DRAFT_STATE, null);
                 $this->listRows = PackageListRows::forUpdate($this->choices, $this->selectedPackage, $this->draft['select'] ?? []);
@@ -160,6 +171,7 @@ final class HtmlView extends BaseHtmlView
                 /** @var CMSApplication $app */
                 $app = Factory::getApplication();
                 $draft = $app->getUserState(PackagesController::EXPORT_DRAFT_STATE, []);
+                /** @var PackageDraft $draft */
                 $this->draft = is_array($draft) ? $draft : [];
                 $app->setUserState(PackagesController::EXPORT_DRAFT_STATE, null);
                 $this->isNewPackage = ($this->draft['new'] ?? $this->isNewPackage) === true;
@@ -172,6 +184,7 @@ final class HtmlView extends BaseHtmlView
             /** @var CMSApplication $app */
             $app = Factory::getApplication();
             $report = $app->getUserState(PackagesController::REPORT_STATE, []);
+            /** @var ImportReport $report */
             $this->importReport = is_array($report) ? $report : [];
             $app->setUserState(PackagesController::REPORT_STATE, null);
         }

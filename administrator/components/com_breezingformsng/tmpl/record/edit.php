@@ -15,6 +15,7 @@ use Joomla\CMS\Language\Text;
 use Joomla\CMS\Layout\LayoutHelper;
 use Joomla\CMS\Router\Route;
 use Vcmb\Component\BreezingformsNG\Administrator\Service\RecordState;
+use Vcmb\Component\BreezingformsNG\Administrator\Helper\Cast;
 
 $record = $this->item;
 // Dates are shown in the time zone of the user, named in the tooltip of each
@@ -37,7 +38,7 @@ $optionalDate = static fn (?string $utc): string => $utc !== null && $utc !== ''
 $position = $this->recordPosition !== null
     ? Text::sprintf('COM_BREEZINGFORMSNG_RECORD_POSITION', $this->recordPosition, $this->recordTotal)
     : '';
-$value = static fn(mixed $field): string => htmlspecialchars((string) ($field ?? ''), ENT_QUOTES, 'UTF-8');
+$value = static fn(mixed $field): string => htmlspecialchars(Cast::string($field ?? ''), ENT_QUOTES, 'UTF-8');
 // A value stored under a deleted element, shown like the fields of the record: the label on the left
 // with the code of the element under it, the value in a read-only field.
 $orphanField = static function (int $index, array $orphan) use ($value): array {
@@ -314,7 +315,7 @@ $paginationNav = static function (string $spacing) use ($pages, $pageLink, $posi
   <?= $this->form->getInput('id'); ?>
   <input type="hidden" name="task" value="">
   <input type="hidden" name="cid[]" value="<?= (int) $record->id; ?>">
-  <?= HTMLHelper::_('form.token'); ?>
+  <?= Cast::string(HTMLHelper::_('form.token')); ?>
 </form>
 
 <?php $paginationNav('mt-3'); ?>

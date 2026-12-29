@@ -137,7 +137,7 @@ final class FormCategoryWiringTest extends TestCase
     {
         $controller = (string) file_get_contents(self::COMPONENT . '/src/Controller/DisplayController.php');
 
-        self::assertStringContainsString("isset(\$input->get('filter', [], 'array')['category_id'])", $controller);
+        self::assertStringContainsString("isset(((array) \$input->get('filter', [], 'array'))['category_id'])", $controller);
     }
 
     public function testTheExportOffersAShortcutToTickAWholeCategory(): void
@@ -148,7 +148,7 @@ final class FormCategoryWiringTest extends TestCase
 
         self::assertStringContainsString('public function getExportCategories(): array', $model);
         self::assertStringContainsString('data-bf-category', $layout);
-        self::assertStringContainsString('data-bf-catid="<?= (int) $row[\'catid\']; ?>"', $layout);
+        self::assertStringContainsString('data-bf-catid="<?= Cast::int($row[\'catid\']); ?>"', $layout);
         self::assertStringContainsString("section.querySelector('[data-bf-category]')", $script);
         self::assertStringContainsString("getAttribute('data-bf-catid')", $script);
     }

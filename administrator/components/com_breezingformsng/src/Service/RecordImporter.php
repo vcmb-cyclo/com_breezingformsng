@@ -18,6 +18,7 @@ use Joomla\CMS\Date\Date;
 use Joomla\CMS\User\User;
 use Joomla\Database\DatabaseInterface;
 use Vcmb\Component\BreezingformsNG\Administrator\Model\RecordModel;
+use Vcmb\Component\BreezingformsNG\Administrator\Helper\Cast;
 
 /**
  * Imports the records of a CSV file into a form. The file has the layout the
@@ -154,8 +155,8 @@ final class RecordImporter
             return $index === false ? $default : ($row[$index] ?? $default);
         };
         $decodeCell = static fn (mixed $value): string => (int) $config->cellnewline === 0
-            ? (string) $value
-            : str_replace('\\n', "\n", (string) $value);
+            ? Cast::string($value)
+            : str_replace('\\n', "\n", Cast::string($value));
         $imported = 0;
         $db->transactionStart();
 
@@ -165,8 +166,8 @@ final class RecordImporter
                     continue;
                 }
 
-                $submitted = trim((string) $valueAt($row, $normalizedHeader, 'submitted', ''));
-                $paymentDate = trim((string) $valueAt($row, $normalizedHeader, 'paypal_payment_date', ''));
+                $submitted = trim(Cast::string($valueAt($row, $normalizedHeader, 'submitted', '')));
+                $paymentDate = trim(Cast::string($valueAt($row, $normalizedHeader, 'paypal_payment_date', '')));
                 $record = (object) [
                     'submitted' => preg_match('/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/', $submitted)
                         ? $submitted
@@ -174,25 +175,25 @@ final class RecordImporter
                     'form' => $formId,
                     'title' => $decodeCell($valueAt($row, $normalizedHeader, 'bf_form_title', $form->title)),
                     'name' => (string) $form->name,
-                    'ip' => (string) $valueAt($row, $normalizedHeader, 'ip', ''),
+                    'ip' => Cast::string($valueAt($row, $normalizedHeader, 'ip', '')),
                     'browser' => $decodeCell($valueAt($row, $normalizedHeader, 'browser', '')),
-                    'opsys' => (string) $valueAt($row, $normalizedHeader, 'opsys', ''),
-                    'provider' => (string) $valueAt($row, $normalizedHeader, 'provider', ''),
+                    'opsys' => Cast::string($valueAt($row, $normalizedHeader, 'opsys', '')),
+                    'provider' => Cast::string($valueAt($row, $normalizedHeader, 'provider', '')),
                     'viewed' => (int) (bool) $valueAt($row, $normalizedHeader, 'viewed', 0),
                     'exported' => (int) (bool) $valueAt($row, $normalizedHeader, 'exported', 0),
                     'state' => RecordState::fromImport(
                         $valueAt($row, $normalizedHeader, 'state', null),
                         $valueAt($row, $normalizedHeader, 'archived', null)
                     ),
-                    'user_id' => (int) $valueAt($row, $normalizedHeader, 'user_id', $identity->id),
-                    'username' => (string) $valueAt($row, $normalizedHeader, 'username', $identity->username),
-                    'user_full_name' => (string) $valueAt($row, $normalizedHeader, 'user_full_name', $identity->name),
-                    'paypal_tx_id' => (string) $valueAt($row, $normalizedHeader, 'paypal_tx_id', ''),
+                    'user_id' => Cast::int($valueAt($row, $normalizedHeader, 'user_id', $identity->id)),
+                    'username' => Cast::string($valueAt($row, $normalizedHeader, 'username', $identity->username)),
+                    'user_full_name' => Cast::string($valueAt($row, $normalizedHeader, 'user_full_name', $identity->name)),
+                    'paypal_tx_id' => Cast::string($valueAt($row, $normalizedHeader, 'paypal_tx_id', '')),
                     'paypal_payment_date' => preg_match('/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/', $paymentDate)
                         ? $paymentDate
                         : '1970-01-01 00:00:00',
                     'paypal_testaccount' => (int) (bool) $valueAt($row, $normalizedHeader, 'paypal_testaccount', 0),
-                    'paypal_download_tries' => (int) $valueAt($row, $normalizedHeader, 'paypal_download_tries', 0),
+                    'paypal_download_tries' => Cast::int($valueAt($row, $normalizedHeader, 'paypal_download_tries', 0)),
                     'opted' => (int) (bool) $valueAt(
                         $row,
                         $normalizedHeader,

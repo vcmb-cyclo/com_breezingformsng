@@ -17,6 +17,7 @@ namespace Vcmb\Component\BreezingformsNG\Site\Service\Rendering\Debug;
 use stdClass;
 use Vcmb\Component\BreezingformsNG\Site\Service\Widget\WidgetOptions;
 use Vcmb\Component\BreezingformsNG\Site\Service\Widget\WidgetValueValidator;
+use Vcmb\Component\BreezingformsNG\Administrator\Helper\Cast;
 
 /**
  * The limits of a field that the field window changes: the length of a text, the
@@ -146,7 +147,7 @@ final class FieldLimits
         $type = self::text($properties, 'bfType');
         $widget = WidgetOptions::widget((array) $properties);
         $option = static fn (string $key): string
-            => (string) WidgetOptions::options($widget, (array) $properties)[$key];
+            => Cast::string(WidgetOptions::options($widget, (array) $properties)[$key]);
 
         return match (true) {
             $type === 'bfTextarea' => 'textarea',

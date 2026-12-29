@@ -17,6 +17,7 @@ namespace Vcmb\Component\BreezingformsNG\Administrator\Field;
 use Joomla\CMS\Form\Field\ListField;
 use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\Database\ParameterType;
+use Vcmb\Component\BreezingformsNG\Administrator\Helper\Cast;
 
 /**
  * The top level menu items of the package of the edited one.
@@ -28,8 +29,8 @@ final class MenuparentField extends ListField
     protected function getOptions()
     {
         $options = parent::getOptions();
-        $itemId = (int) $this->form->getValue('id');
-        $package = (string) $this->form->getValue('package');
+        $itemId = Cast::int($this->form->getValue('id'));
+        $package = Cast::string($this->form->getValue('package'));
 
         $db = $this->getDatabase();
         $query = $db->createQuery()
@@ -49,6 +50,7 @@ final class MenuparentField extends ListField
             $options[] = HTMLHelper::_('select.option', (int) $parent->id, (string) $parent->title);
         }
 
+        /** @var array<object> $options */
         return $options;
     }
 }

@@ -12,6 +12,8 @@
 
 namespace Vcmb\Component\BreezingformsNG\Administrator\Service;
 
+use Vcmb\Component\BreezingformsNG\Administrator\Helper\Cast;
+
 /**
  * The rows of the checkbox lists of the package screens (manage and export): one row
  * per item, with what the shared layout `packages.item-lists` needs to draw it.
@@ -41,7 +43,7 @@ final class PackageListRows
             $free = [];
 
             foreach ($choices[$section] ?? [] as $item) {
-                $package = (string) $item['package'];
+                $package = Cast::string($item['package']);
 
                 if ($selectedPackage !== '' && $package === $selectedPackage) {
                     $members[] = self::row($section, $item, true, null, $draftSelect[$section] ?? null);
@@ -97,18 +99,18 @@ final class PackageListRows
      */
     private static function row(string $section, array $item, bool $saved, ?bool $checked, ?array $draft): array
     {
-        $id = (int) $item['id'];
-        $package = (string) $item['package'];
+        $id = Cast::int($item['id']);
+        $package = Cast::string($item['package']);
 
         return [
             'id' => $id,
-            'title' => (string) ($item['title'] ?: $item['name']),
-            'rules' => (int) ($item['rules'] ?? 0),
+            'title' => Cast::string($item['title'] ?: $item['name']),
+            'rules' => Cast::int($item['rules'] ?? 0),
             'package' => $package,
             'saved' => $saved,
             'checked' => $checked ?? ($draft !== null ? in_array($id, $draft, true) : $saved),
             'url' => self::editUrl($section, $id, $package),
-            'catid' => (int) ($item['catid'] ?? 0),
+            'catid' => Cast::int($item['catid'] ?? 0),
         ];
     }
 }

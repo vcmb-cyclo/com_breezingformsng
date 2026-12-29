@@ -20,6 +20,7 @@ use Joomla\CMS\Table\ContentHistory;
 use Joomla\Database\DatabaseInterface;
 use Joomla\Database\ParameterType;
 use Vcmb\Component\BreezingformsNG\Administrator\Model\FormModel;
+use Vcmb\Component\BreezingformsNG\Administrator\Helper\Cast;
 
 /**
  * Versions of a form, kept in the Joomla content history: each save gives the
@@ -91,7 +92,7 @@ final class FormVersioning
 
             if (self::isEnabled()) {
                 $this->forms->setState($this->forms->getName() . '.id', $formId);
-                $itemId = self::TYPE_ALIAS . '.' . $formId;
+                $itemId = self::TYPE_ALIAS . '.' . Cast::string($formId);
                 $lastVersion = $this->lastHistoryId($itemId);
 
                 // Saved without its note: given a note, Joomla rewrites the note and
@@ -168,13 +169,15 @@ final class FormVersioning
 
         $formId = (int) substr((string) $history->item_id, \strlen($prefix));
         $columns = json_decode((string) $history->version_data, true);
-        $code = \is_array($columns) ? base64_decode((string) ($columns['template_code'] ?? ''), true) : false;
+        $code = \is_array($columns) ? base64_decode(Cast::string($columns['template_code'] ?? ''), true) : false;
         $structure = \is_string($code) ? json_decode($code, true) : null;
 
         if ($formId <= 0 || !\is_array($columns) || !\is_array($structure)) {
             throw new \RuntimeException(Text::_('COM_BREEZINGFORMSNG_FORM_VERSION_NOT_FOUND'));
         }
 
+        /** @var array<string, mixed> $columns */
+        /** @var array<string, mixed> $structure */
         return [
             'versionId' => $versionId,
             'formId' => $formId,
@@ -221,7 +224,7 @@ final class FormVersioning
                 continue;
             }
 
-            $query->set($db->quoteName($column) . ' = ' . ($value === null ? 'NULL' : $db->quote((string) $value)));
+            $query->set($db->quoteName($column) . ' = ' . ($value === null ? 'NULL' : $db->quote(Cast::string($value))));
             $set++;
         }
 
@@ -263,7 +266,7 @@ final class FormVersioning
         if (
             \is_array($node['properties'] ?? null)
             && ($node['properties']['type'] ?? null) === 'element'
-            && !\in_array((int) ($node['properties']['dbId'] ?? 0), $existingIds, true)
+            && !\in_array(Cast::int($node['properties']['dbId'] ?? 0), $existingIds, true)
         ) {
             $node['properties']['dbId'] = 0;
         }
@@ -271,6 +274,7 @@ final class FormVersioning
         if (\is_array($node['children'] ?? null)) {
             foreach ($node['children'] as $key => $child) {
                 if (\is_array($child)) {
+                    /** @var array<string, mixed> $child */
                     $node['children'][$key] = self::resetMissingElementIds($child, $existingIds);
                 }
             }

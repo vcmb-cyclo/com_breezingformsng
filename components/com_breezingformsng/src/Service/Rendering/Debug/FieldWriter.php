@@ -23,6 +23,7 @@ use stdClass;
 use Vcmb\Component\BreezingformsNG\Administrator\Model\FormModel;
 use Vcmb\Component\BreezingformsNG\Administrator\Model\FormOptionsModel;
 use Vcmb\Component\BreezingformsNG\Administrator\Service\FormVersioning;
+use Vcmb\Component\BreezingformsNG\Administrator\Helper\Cast;
 
 /**
  * Saves what the debug bar of the site changes in a form: the places of fields, their
@@ -305,7 +306,7 @@ final class FieldWriter
             }
 
             $id = $ids[$name];
-            $ordering = (int) $position;
+            $ordering = Cast::int($position);
             $db->setQuery(
                 $db->createQuery()
                     ->update($db->quoteName('#__facileforms_elements'))

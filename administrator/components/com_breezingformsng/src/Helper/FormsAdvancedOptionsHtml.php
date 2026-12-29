@@ -257,7 +257,7 @@ final class FormsAdvancedOptionsHtml
             ->order($db->quoteName('ordering'))
             ->bind(':formId', $formId, ParameterType::INTEGER);
 
-        return $db->setQuery($query)->loadColumn();
+        return array_map('strval', $db->setQuery($query)->loadColumn());
     }
 
     /**
@@ -360,8 +360,8 @@ final class FormsAdvancedOptionsHtml
 
         foreach ($model->getPackageProfiles() as $id => $profile) {
             $id = (string) $id;
-            $title = trim((string) ($profile['title'] ?? ''));
-            $name = trim((string) ($profile['name'] ?? ''));
+            $title = trim(Cast::string($profile['title'] ?? ''));
+            $name = trim(Cast::string($profile['name'] ?? ''));
             // The title alone: the identifier is kept as the value, not shown.
             $packages[$id] = $title !== '' ? $title : ($name !== '' ? $name : $id);
         }
@@ -403,7 +403,7 @@ final class FormsAdvancedOptionsHtml
         $vars['canConfigureAccess'] = $application->getIdentity()?->authorise('core.admin', 'com_breezingformsng') === true;
         if ($vars['canConfigureAccess']) {
             $vars['accessForm'] = (new FormAccessSettings(Factory::getContainer()->get(DatabaseInterface::class)))
-                ->form($vars['f'], Factory::getContainer()->get(FormFactoryInterface::class));
+                ->form(is_object($vars['f']) ? $vars['f'] : new \stdClass(), Factory::getContainer()->get(FormFactoryInterface::class));
         }
         extract($vars, EXTR_SKIP);
 

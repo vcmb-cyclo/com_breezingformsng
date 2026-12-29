@@ -21,6 +21,7 @@ namespace {
     class HTML_facileFormsProcessor extends \stdClass {
         public function trim(string $value): bool { return trim($value) !== ''; }
     }
+    require 'administrator/components/com_breezingformsng/src/Helper/Cast.php';
     require 'components/com_breezingformsng/src/Service/Scripting/RequestParameterJavascript.php';
     require 'components/com_breezingformsng/src/Service/Rendering/QuickMode/QuickModeThankYouPage.php';
     require 'components/com_breezingformsng/src/Service/Scripting/ScriptingEngine.php';

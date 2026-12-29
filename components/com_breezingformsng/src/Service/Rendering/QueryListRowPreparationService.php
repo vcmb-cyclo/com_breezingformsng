@@ -16,6 +16,7 @@ namespace Vcmb\Component\BreezingformsNG\Site\Service\Rendering;
 
 use HTML_facileFormsProcessor;
 use Vcmb\Component\BreezingformsNG\Site\Table\QueryColumn;
+use Vcmb\Component\BreezingformsNG\Administrator\Helper\Cast;
 
 /** Prepares Query List data and its client-side row state for one element. */
 final class QueryListRowPreparationService
@@ -36,7 +37,7 @@ final class QueryListRowPreparationService
         $columns = [];
 
         if ($this->processor->trim($row->data3)) {
-            foreach (explode("\n", $row->data3) as $definition) {
+            foreach (explode("\n", Cast::string($row->data3)) as $definition) {
                 if ($definition === '') {
                     continue;
                 }
@@ -70,7 +71,7 @@ final class QueryListRowPreparationService
                 (int) $row->height,
                 (int) $checkbox,
                 $header,
-                (int) $pageNavigation,
+                Cast::int($pageNavigation),
                 array_map(
                     static fn (QueryColumn $column): int => $column->thspan > 0 ? 1 : 0,
                     $columns

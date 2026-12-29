@@ -15,6 +15,7 @@ use Joomla\CMS\Language\Text;
 use Joomla\Database\DatabaseInterface;
 use Joomla\Database\ParameterType;
 use Joomla\Filesystem\Folder;
+use Vcmb\Component\BreezingformsNG\Administrator\Helper\Cast;
 
 final class DatabaseRepairService
 {
@@ -36,7 +37,7 @@ final class DatabaseRepairService
             static fn(mixed $entry): bool => is_array($entry) && ($entry['table'] ?? '') === $alias
         ));
 
-        if ($unexpected === [] || (int) ($unexpected[0]['rows'] ?? -1) !== 0 || !in_array($physical, $this->db->getTableList(), true)) {
+        if ($unexpected === [] || Cast::int($unexpected[0]['rows'] ?? -1) !== 0 || !in_array($physical, $this->db->getTableList(), true)) {
             throw new \RuntimeException(Text::_('JERROR_AN_ERROR_HAS_OCCURRED'));
         }
 
@@ -45,7 +46,7 @@ final class DatabaseRepairService
     }
 
     /**
-     * @param array<string, mixed> $group
+     * @param array<mixed> $group
      */
     public static function getDuplicateIndexSelectionToken(array $group): string
     {

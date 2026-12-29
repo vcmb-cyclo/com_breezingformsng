@@ -18,6 +18,7 @@ use HTML_facileFormsProcessor;
 use Joomla\CMS\Language\Text;
 use Joomla\Database\DatabaseInterface;
 use Joomla\Database\ParameterType;
+use Vcmb\Component\BreezingformsNG\Administrator\Helper\Cast;
 
 /** Executes the optional before/after form pieces through the processor. */
 final class FormPieceExecutionService
@@ -42,7 +43,7 @@ final class FormPieceExecutionService
                 );
                 break;
             case 2:
-                echo $this->processor->execPiece($form->piece1code, $customLabel, 'f', $formId, 2);
+                echo Cast::string($this->processor->execPiece($form->piece1code, $customLabel, 'f', $formId, 2));
                 break;
             default:
                 break;
@@ -65,7 +66,7 @@ final class FormPieceExecutionService
                 );
                 break;
             case 2:
-                echo $this->processor->execPiece($form->piece2code, $customLabel, 'f', $formId, 2);
+                echo Cast::string($this->processor->execPiece($form->piece2code, $customLabel, 'f', $formId, 2));
                 break;
             default:
                 break;
@@ -93,7 +94,9 @@ final class FormPieceExecutionService
         $rows = $database->loadObjectList();
 
         if (count($rows)) {
-            echo $this->processor->execPiece($rows[0]->code, $label . ' ' . $rows[0]->name, 'p', $executionId, $pane);
+            echo Cast::string(
+                $this->processor->execPiece($rows[0]->code, $label . ' ' . $rows[0]->name, 'p', $executionId, $pane)
+            );
 
             return;
         }

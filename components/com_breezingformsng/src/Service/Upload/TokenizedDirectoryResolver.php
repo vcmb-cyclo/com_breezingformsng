@@ -17,6 +17,7 @@ use Joomla\Filesystem\File;
 use Joomla\Filesystem\Folder;
 use Joomla\Input\Input;
 use Vcmb\Component\BreezingformsNG\Site\Service\Runtime\SubmissionTimestampAdjuster;
+use Vcmb\Component\BreezingformsNG\Administrator\Helper\Cast;
 
 final class TokenizedDirectoryResolver
 {
@@ -61,7 +62,7 @@ final class TokenizedDirectoryResolver
         foreach ($rows as $row) {
             $rawValue = $this->input->post->get('ff_nm_' . $row->name, [], 'raw');
             $values = \is_array($rawValue)
-                ? array_map(static fn ($value) => $filter->clean((string) $value, 'html'), $rawValue)
+                ? array_map(static fn ($value) => Cast::string($filter->clean(Cast::string($value), 'html')), $rawValue)
                 : [];
             $value = implode('/', $values);
             $path = str_replace(
@@ -76,10 +77,10 @@ final class TokenizedDirectoryResolver
             );
         }
 
-        $userId = (string) ($identity['id'] ?? 0);
+        $userId = Cast::string($identity['id'] ?? 0);
         $path = str_replace('{userid}', $userId, $path);
-        $path = str_replace('{username}', (string) ($identity['username'] ?? 'anonymous') . '_' . $userId, $path);
-        $path = str_replace('{name}', (string) ($identity['name'] ?? 'Anonymous') . '_' . $userId, $path);
+        $path = str_replace('{username}', Cast::string($identity['username'] ?? 'anonymous') . '_' . $userId, $path);
+        $path = str_replace('{name}', Cast::string($identity['name'] ?? 'Anonymous') . '_' . $userId, $path);
         $path = str_replace('{field}', File::makeSafe(strtolower(trim($fieldName))), $path);
 
         [$date, $time, $dateTime] = $this->formatSubmittedAt($submittedAt, $timezone);

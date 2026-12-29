@@ -109,7 +109,7 @@ final class ContentBuilderRecordCleanup
         $articleIds = [];
 
         foreach ($db->setQuery($query)->loadAssocList() as $article) {
-            if ((int) $deletesArticles[$article['form_id']] === 1) {
+            if ((int) $deletesArticles[(int) $article['form_id']] === 1) {
                 $articleIds[] = (int) $article['article_id'];
             }
         }

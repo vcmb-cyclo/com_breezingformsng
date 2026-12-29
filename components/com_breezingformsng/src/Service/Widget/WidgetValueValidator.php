@@ -16,6 +16,7 @@ namespace Vcmb\Component\BreezingformsNG\Site\Service\Widget;
 
 use DateTimeImmutable;
 use DateTimeZone;
+use Vcmb\Component\BreezingformsNG\Administrator\Helper\Cast;
 
 /**
  * Server-side check of the values posted by the QuickMode widgets.
@@ -93,12 +94,12 @@ final class WidgetValueValidator
             foreach ($area['elements'] as $element) {
                 if (
                     !\is_array($element)
-                    || trim((string) ($element['name'] ?? '')) !== trim($name)
+                    || trim(Cast::string($element['name'] ?? '')) !== trim($name)
                     || !\is_array($element['options'] ?? null)
                 ) {
                     continue;
                 }
-                $widget = (string) ($element['options']['widget'] ?? '');
+                $widget = Cast::string($element['options']['widget'] ?? '');
                 if ($widget === '') {
                     return null;
                 }
@@ -106,7 +107,7 @@ final class WidgetValueValidator
                     ? $element['options']['widgetOptions']
                     : [];
                 foreach ($values as $value) {
-                    $error = $this->validate($widget, $widgetOptions, (string) $value, $now);
+                    $error = $this->validate($widget, $widgetOptions, Cast::string($value), $now);
                     if ($error !== null) {
                         return $error;
                     }
@@ -124,7 +125,7 @@ final class WidgetValueValidator
     {
         $note = preg_match('/^(0|[1-9]\d{0,2})\z/', $value) === 1 ? (int) $value : null;
 
-        return $note === null || $note < (int) ($options['min'] ?? 1) || $note > (int) ($options['max'] ?? 5)
+        return $note === null || $note < Cast::int($options['min'] ?? 1) || $note > Cast::int($options['max'] ?? 5)
             ? self::INVALID_RATING
             : null;
     }
@@ -137,19 +138,36 @@ final class WidgetValueValidator
     {
         $areas = str_contains($templateAreas, '"widget"') ? json_decode($templateAreas, true) : null;
 
-        foreach (\is_array($areas) ? $areas : [] as $area) {
-            foreach (\is_array($area['elements'] ?? null) ? $area['elements'] : [] as $element) {
-                if (
-                    \is_array($element)
-                    && trim((string) ($element['name'] ?? '')) === trim($name)
-                    && ($element['options']['widget'] ?? '') === $widget
-                ) {
-                    return (array) ($element['options']['widgetOptions'] ?? []);
-                }
+        foreach (self::areaElements($areas) as $element) {
+            $options = \is_array($element['options'] ?? null) ? $element['options'] : [];
+            if (
+                trim(Cast::string($element['name'] ?? '')) === trim($name)
+                && ($options['widget'] ?? '') === $widget
+            ) {
+                /** @var array<string, mixed> */
+                return (array) ($options['widgetOptions'] ?? []);
             }
         }
 
         return null;
+    }
+
+    /**
+     * @return list<array<mixed>> The elements of every stored template area, in their order.
+     */
+    private static function areaElements(mixed $areas): array
+    {
+        $elements = [];
+        foreach (\is_array($areas) ? $areas : [] as $area) {
+            $areaElements = \is_array($area) && \is_array($area['elements'] ?? null) ? $area['elements'] : [];
+            foreach ($areaElements as $element) {
+                if (\is_array($element)) {
+                    $elements[] = $element;
+                }
+            }
+        }
+
+        return $elements;
     }
 
     /** @return list<string> Names of the elements whose stored template area gives them the widget. */
@@ -158,11 +176,10 @@ final class WidgetValueValidator
         $areas = str_contains($templateAreas, '"widget"') ? json_decode($templateAreas, true) : null;
         $names = [];
 
-        foreach (\is_array($areas) ? $areas : [] as $area) {
-            foreach (\is_array($area['elements'] ?? null) ? $area['elements'] : [] as $element) {
-                if (\is_array($element) && ($element['options']['widget'] ?? '') === $widget) {
-                    $names[] = trim((string) ($element['name'] ?? ''));
-                }
+        foreach (self::areaElements($areas) as $element) {
+            $options = \is_array($element['options'] ?? null) ? $element['options'] : [];
+            if (($options['widget'] ?? '') === $widget) {
+                $names[] = trim(Cast::string($element['name'] ?? ''));
             }
         }
 
@@ -185,7 +202,7 @@ final class WidgetValueValidator
     /** @param array<string, mixed> $options */
     private function validateDatetime(array $options, string $value, ?DateTimeImmutable $now): ?string
     {
-        $mode = (string) ($options['mode'] ?? 'datetime');
+        $mode = Cast::string($options['mode'] ?? 'datetime');
         if (!isset(self::FORMATS[$mode])) {
             $mode = 'datetime';
         }
@@ -196,8 +213,8 @@ final class WidgetValueValidator
         }
 
         $now ??= new DateTimeImmutable('now', new DateTimeZone('UTC'));
-        $min = $this->bound((string) ($options['min'] ?? ''), $mode, $format, $now, -self::NOW_TOLERANCE_HOURS);
-        $max = $this->bound((string) ($options['max'] ?? ''), $mode, $format, $now, self::NOW_TOLERANCE_HOURS);
+        $min = $this->bound(Cast::string($options['min'] ?? ''), $mode, $format, $now, -self::NOW_TOLERANCE_HOURS);
+        $max = $this->bound(Cast::string($options['max'] ?? ''), $mode, $format, $now, self::NOW_TOLERANCE_HOURS);
 
         if (($min !== null && $value < $min) || ($max !== null && $value > $max)) {
             return self::INVALID_DATETIME;
@@ -234,7 +251,7 @@ final class WidgetValueValidator
         }
 
         $allowed = array_map(
-            static fn (mixed $code): string => strtoupper((string) $code),
+            static fn (mixed $code): string => strtoupper(Cast::string($code)),
             \is_array($options['countries'] ?? null) ? $options['countries'] : []
         );
 

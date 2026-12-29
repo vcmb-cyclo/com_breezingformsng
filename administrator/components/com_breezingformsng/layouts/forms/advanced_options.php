@@ -47,6 +47,7 @@ use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Plugin\PluginHelper;
 use Vcmb\Component\BreezingformsNG\Administrator\Helper\FormsAdvancedOptionsHtml;
+use Vcmb\Component\BreezingformsNG\Administrator\Helper\Cast;
 
 HTMLHelper::_('bootstrap.tab');
 
@@ -138,7 +139,7 @@ $countBadge = static fn (int $count): string => $count > 0
     : '';
 $labelTip = static fn (string $key): string => ' title="' . htmlspecialchars(Text::_($key), ENT_QUOTES, 'UTF-8') . '"';
 
-$mailEditor = Editor::getInstance(Factory::getApplication()->get('editor'));
+$mailEditor = Editor::getInstance((string) Factory::getApplication()->get('editor'));
 // Joomla enables TinyMCE's sticky toolbar against the document scroll.
 // QuickMode's full-page button scrolls <main> instead, so keep these
 // email toolbars in the editor rather than docking them outside it.
@@ -213,13 +214,13 @@ $indicatorTip = static fn (string $details): string => ' title="' . htmlspecialc
         <label class="col-sm-3 col-form-label" for="jf_catid"<?= $labelTip('COM_BREEZINGFORMSNG_FORMS_CATEGORY_TIP'); ?>><?= Text::_('JCATEGORY'); ?></label>
         <div class="col-sm-9">
           <select class="form-select" id="jf_catid" name="catid" <?= !$canConfigureAccess && !empty($formOptions->id) ? 'disabled' : ''; ?>>
-            <?= HTMLHelper::_(
+            <?= Cast::string(HTMLHelper::_(
                 'select.options',
                 HTMLHelper::_('category.options', 'com_breezingformsng'),
                 'value',
                 'text',
                 (int) ($formOptions->catid ?? 0)
-            ); ?>
+            )); ?>
           </select>
         </div>
       </div>

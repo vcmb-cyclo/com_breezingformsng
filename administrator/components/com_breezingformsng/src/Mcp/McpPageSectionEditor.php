@@ -11,6 +11,7 @@ namespace Vcmb\Component\BreezingformsNG\Administrator\Mcp;
 \defined('_JEXEC') or die;
 
 use Joomla\CMS\Language\Text;
+use Vcmb\Component\BreezingformsNG\Administrator\Helper\Cast;
 
 /**
  * The page and section changes of a manage-fields call, made on the pages of the tree being saved.
@@ -87,7 +88,8 @@ final class McpPageSectionEditor
     /**
      * Renames sections or changes their description.
      *
-     * @param array<mixed> $sectionUpdates
+     * @param list<array{page: int, title: string, new_title?: mixed, description?: mixed}> $sectionUpdates
+     *        Checked by McpFormWriter before any change.
      * @param list<EditablePage> $resultPages
      * @param array<string, array<string, mixed>> $sectionNodes
      * @return list<string> The titles of the sections changed.
@@ -102,7 +104,10 @@ final class McpPageSectionEditor
                 $nodeSection = $node['section'] ?? null;
                 if (
                     is_string($nodeSection) && isset($sectionNodes[$nodeSection])
-                    && mb_strtolower((string) $sectionNodes[$nodeSection]['properties']['title']) === mb_strtolower(trim($sectionUpdate['title']))
+                    && mb_strtolower(Cast::string(
+                        (is_array($sectionNodes[$nodeSection]['properties'] ?? null)
+                            ? $sectionNodes[$nodeSection]['properties'] : [])['title'] ?? ''
+                    )) === mb_strtolower(trim($sectionUpdate['title']))
                 ) {
                     $sectionId = $nodeSection;
                     break;
@@ -111,18 +116,24 @@ final class McpPageSectionEditor
             if ($sectionId === null) {
                 throw new ToolException(sprintf('Page %d has no section titled "%s".', $sectionUpdate['page'], $sectionUpdate['title']));
             }
+            $section = $sectionNodes[$sectionId];
+            $properties = is_array($section['properties'] ?? null) ? $section['properties'] : [];
             if (array_key_exists('new_title', $sectionUpdate)) {
                 $newTitle = $this->input->normalizeSectionTitle($sectionUpdate['new_title']);
                 if ($newTitle === '') {
                     throw new ToolException('A section needs a title.');
                 }
-                $sectionNodes[$sectionId]['properties']['title'] = $newTitle;
-                $sectionNodes[$sectionId]['data']['title'] = $newTitle;
+                $properties['title'] = $newTitle;
+                $data = is_array($section['data'] ?? null) ? $section['data'] : [];
+                $data['title'] = $newTitle;
+                $section['data'] = $data;
             }
             if (array_key_exists('description', $sectionUpdate)) {
-                $sectionNodes[$sectionId]['properties']['description'] = $this->input->normalizeSectionDescription($sectionUpdate['description']);
+                $properties['description'] = $this->input->normalizeSectionDescription($sectionUpdate['description']);
             }
-            $sectionsUpdated[] = (string) $sectionNodes[$sectionId]['properties']['title'];
+            $section['properties'] = $properties;
+            $sectionNodes[$sectionId] = $section;
+            $sectionsUpdated[] = Cast::string($properties['title'] ?? '');
         }
 
         return $sectionsUpdated;

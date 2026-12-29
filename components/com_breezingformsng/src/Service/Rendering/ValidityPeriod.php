@@ -12,6 +12,8 @@ namespace Vcmb\Component\BreezingformsNG\Site\Service\Rendering;
 
 \defined('_JEXEC') or die;
 
+use Vcmb\Component\BreezingformsNG\Administrator\Helper\Cast;
+
 /**
  * When a form accepts submissions: an opening and a closing date, a number of
  * records. Read from the root properties of a QuickMode form; the pages shown
@@ -41,7 +43,8 @@ final class ValidityPeriod
     {
         $tree = json_decode((string) base64_decode($templateCode), true);
 
-        return $dblog === 0 && \is_array($tree) && (int) ($tree['properties']['validityMaxRecords'] ?? 0) > 0;
+        return $dblog === 0 && \is_array($tree) && \is_array($tree['properties'] ?? null)
+            && Cast::int($tree['properties']['validityMaxRecords'] ?? 0) > 0;
     }
 
     /**
@@ -103,7 +106,7 @@ final class ValidityPeriod
             $conditions = $page['validityPages'] ?? null;
 
             if (\is_array($conditions) && \in_array($condition, $conditions, true)) {
-                $number = (int) ($page['pageNumber'] ?? 0);
+                $number = Cast::int($page['pageNumber'] ?? 0);
 
                 return $number > 0 ? $number : null;
             }

@@ -24,6 +24,7 @@ use Joomla\CMS\Factory;
 use Vcmb\Component\BreezingformsNG\Administrator\Model\RecordModel;
 use Vcmb\Component\BreezingformsNG\Administrator\Model\RecordsimportModel;
 use Vcmb\Component\BreezingformsNG\Administrator\Service\RecordImporter;
+use Vcmb\Component\BreezingformsNG\Administrator\Helper\Cast;
 
 /**
  * @property CMSApplication $app
@@ -65,7 +66,7 @@ class RecordsimportController extends BaseController
         $data = (array) $this->input->post->get('jform', [], 'array');
         $files = (array) $this->input->files->get('jform', [], 'array');
         $upload = (array) ($files['csv_file'] ?? []);
-        $data['csv_file'] = (string) ($upload['name'] ?? '');
+        $data['csv_file'] = Cast::string($upload['name'] ?? '');
 
         $form = $model->getForm($data, false);
 
@@ -74,9 +75,9 @@ class RecordsimportController extends BaseController
         }
 
         $valid = $model->validate($form, $data);
-        $file = (string) ($upload['tmp_name'] ?? '');
+        $file = Cast::string($upload['tmp_name'] ?? '');
 
-        $uploadError = (int) ($upload['error'] ?? UPLOAD_ERR_NO_FILE);
+        $uploadError = Cast::int($upload['error'] ?? UPLOAD_ERR_NO_FILE);
 
         // Every problem of the submission is told at once: the form fields,
         // then the upload, so a second attempt does not reveal another one.
@@ -140,7 +141,7 @@ class RecordsimportController extends BaseController
             }
         } else {
             $key = $importer->getError() ?? 'COM_BREEZINGFORMSNG_RECORDS_IMPORT_NONE';
-            $name = basename(str_replace('\\', '/', (string) ($upload['name'] ?? '')));
+            $name = basename(str_replace('\\', '/', Cast::string($upload['name'] ?? '')));
             $message = match ($key) {
                 'COM_BREEZINGFORMSNG_RECORDS_IMPORT_FILE_UNREADABLE',
                 'COM_BREEZINGFORMSNG_RECORDS_IMPORT_HEADER_INVALID',

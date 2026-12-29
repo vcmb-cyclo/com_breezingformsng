@@ -17,6 +17,7 @@ namespace Vcmb\Component\BreezingformsNG\Administrator\Model;
 use Joomla\CMS\MVC\Factory\MVCFactoryInterface;
 use Joomla\CMS\MVC\Model\ListModel;
 use Joomla\Database\ParameterType;
+use Vcmb\Component\BreezingformsNG\Administrator\Helper\Cast;
 
 class MenusModel extends ListModel
 {
@@ -32,8 +33,8 @@ class MenusModel extends ListModel
 
     protected function getStoreId($id = '')
     {
-        $id .= ':' . $this->getState('filter.search');
-        $id .= ':' . $this->getState('filter.published');
+        $id .= ':' . Cast::string($this->getState('filter.search'));
+        $id .= ':' . Cast::string($this->getState('filter.published'));
 
         return parent::getStoreId($id);
     }
@@ -65,7 +66,7 @@ class MenusModel extends ListModel
             )
             ->order([$db->quoteName('menus.parent') . ' ASC', $db->quoteName('menus.ordering') . ' ASC']);
 
-        $published = (string) $this->getState('filter.published');
+        $published = Cast::string($this->getState('filter.published'));
 
         if (is_numeric($published)) {
             $published = (int) $published;
@@ -73,7 +74,7 @@ class MenusModel extends ListModel
                 ->bind(':published', $published, ParameterType::INTEGER);
         }
 
-        $search = trim((string) $this->getState('filter.search'));
+        $search = trim(Cast::string($this->getState('filter.search')));
 
         if ($search !== '') {
             $like = '%' . $search . '%';

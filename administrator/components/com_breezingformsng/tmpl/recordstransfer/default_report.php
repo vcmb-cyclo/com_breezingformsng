@@ -16,9 +16,10 @@
 
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Router\Route;
+use Vcmb\Component\BreezingformsNG\Administrator\Helper\Cast;
 
-$copied = (int) ($this->report['copied'] ?? 0);
-$trashed = (int) ($this->report['trashed'] ?? 0);
+$copied = Cast::int($this->report['copied'] ?? 0);
+$trashed = Cast::int($this->report['trashed'] ?? 0);
 ?>
 <div class="card mb-3">
   <div class="card-header"><?= Text::_('COM_BREEZINGFORMSNG_TRANSFER_STEP_REPORT'); ?></div>

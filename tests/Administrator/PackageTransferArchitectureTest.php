@@ -329,7 +329,7 @@ final class PackageTransferArchitectureTest extends TestCase
         self::assertSame(2, substr_count($model, 'return $this->buildPayload('));
         self::assertStringContainsString('[$scripts, $pieces] = $this->withReferencedLibraries($forms, $elements, $scripts, $pieces);', $model);
         // Only active references, from non-trashed items, and before the names are checked.
-        self::assertStringContainsString("(int) (\$row[\$kind . \$number . 'cond'] ?? 0) === 1", $model);
+        self::assertStringContainsString("Cast::int(\$row[\$kind . \$number . 'cond'] ?? 0) === 1", $model);
         self::assertStringContainsString("loadRowsByIds('#__facileforms_scripts', \$missingScripts, true)", $model);
         self::assertLessThan(
             strpos($model, "\$this->assertImportableNames('#__facileforms_scripts', \$scripts, true);"),

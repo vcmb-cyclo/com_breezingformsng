@@ -17,6 +17,7 @@ use Joomla\CMS\Uri\Uri;
 use Joomla\Database\ParameterType;
 use Joomla\Database\DatabaseInterface;
 use Joomla\Filesystem\File;
+use Vcmb\Component\BreezingformsNG\Administrator\Helper\Cast;
 
 /**
  * Double-opt-in / opt-out email confirmation endpoints.
@@ -76,7 +77,7 @@ final class OptCallback
     $database->execute();
 
     // A link used twice changes nothing but still names its record; a link that names none says so.
-    if ($database->getAffectedRows() === 0 && !$this->recordHasToken((int) $userSubmitedID, $token)) {
+    if ($database->getAffectedRows() === 0 && !$this->recordHasToken(Cast::int($userSubmitedID), $token)) {
         echo Text::_('JGLOBAL_RESOURCE_NOT_FOUND');
 
         return;
@@ -132,7 +133,7 @@ final class OptCallback
     $database->execute();
 
     // A link used twice changes nothing but still names its record; a link that names none says so.
-    if ($database->getAffectedRows() === 0 && !$this->recordHasToken((int) $userSubmitedID, $token)) {
+    if ($database->getAffectedRows() === 0 && !$this->recordHasToken(Cast::int($userSubmitedID), $token)) {
         echo Text::_('JGLOBAL_RESOURCE_NOT_FOUND');
 
         return;
@@ -155,7 +156,7 @@ final class OptCallback
                 $token,
                 Text::_($textKey),
                 Text::_($buttonKey),
-                HTMLHelper::_('form.token')
+                Cast::string(HTMLHelper::_('form.token'))
             );
 
             return false;

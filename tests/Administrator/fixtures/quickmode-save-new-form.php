@@ -264,6 +264,7 @@ namespace {
         }
     };
 
+    require dirname(__DIR__, 3) . '/administrator/components/com_breezingformsng/src/Helper/Cast.php';
     require dirname(__DIR__, 3)
         . '/administrator/components/com_breezingformsng/src/Controller/QuickmodeController.php';
 

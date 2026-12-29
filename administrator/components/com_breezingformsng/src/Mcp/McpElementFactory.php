@@ -11,6 +11,7 @@ namespace Vcmb\Component\BreezingformsNG\Administrator\Mcp;
 \defined('_JEXEC') or die;
 
 use Vcmb\Component\BreezingformsNG\Site\Service\Submission\RequiredAnswerValidator;
+use Vcmb\Component\BreezingformsNG\Administrator\Helper\Cast;
 
 /**
  * Builds the QuickMode node of a field created through MCP, with the settings the editor gives a new one.
@@ -206,7 +207,7 @@ final class McpElementFactory
         return [
             'attributes' => [
                 'class' => 'bfQuickModeElementClass',
-                'id' => 'bfQuickModeElement' . $order . '_' . strtolower($field['name']),
+                'id' => 'bfQuickModeElement' . $order . '_' . strtolower(Cast::string($field['name'])),
                 'mdata' => '{"deletable":true,"type":"element"}',
             ],
             'data' => ['title' => $field['label']],

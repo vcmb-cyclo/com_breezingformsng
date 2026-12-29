@@ -24,7 +24,7 @@ final class ContentBuilderCleanupRegressionTest extends TestCase
     {
         $source = (string) file_get_contents(dirname(__DIR__, 4) . self::SOURCES . 'Export/ExportEngine.php');
 
-        $cleanup = strpos($source, "\$cleanup->removeData((int) \$editableFormValue, array_column(\$records, 'id'));");
+        $cleanup = strpos($source, "\$cleanup->removeData(Cast::int(\$editableFormValue), array_column(\$records, 'id'));");
         $sourceDelete = strpos($source, "->delete(\$this->processor->database->quoteName('#__facileforms_records'))");
 
         self::assertNotFalse($cleanup);

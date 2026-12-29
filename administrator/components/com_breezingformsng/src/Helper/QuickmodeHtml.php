@@ -175,6 +175,7 @@ final class QuickmodeHtml
         array $advancedOptions = []
     ) {
         $optionsForm = $advancedOptions['form'] ?? null;
+        $optionsForm = $optionsForm instanceof \stdClass ? $optionsForm : null;
         $optionsEditor = $advancedOptions['editor'] ?? null;
         $optionsTabEntryCounts = $advancedOptions['tabEntryCounts'] ?? [];
         $optionsInitScripts = $advancedOptions['initScripts'] ?? [];
@@ -550,7 +551,7 @@ final class QuickmodeHtml
                                             ?>
                                             <input type="hidden" name="id" value="<?php echo (int) $formId; ?>">
                                             <input type="hidden" name="task" value="forms.saveOptions">
-                                            <?php echo HTMLHelper::_('form.token'); ?>
+                                            <?php echo Cast::string(HTMLHelper::_('form.token')); ?>
                                         </div>
                                     <?php endif; ?>
                                     <br />

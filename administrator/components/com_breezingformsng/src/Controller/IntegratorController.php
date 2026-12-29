@@ -21,6 +21,7 @@ use Joomla\CMS\MVC\Factory\MVCFactoryServiceInterface;
 use Vcmb\Component\BreezingformsNG\Administrator\Model\IntegratorModel;
 use Vcmb\Component\BreezingformsNG\Administrator\Model\IntegratorRulesModel;
 use Vcmb\Component\BreezingformsNG\Administrator\Service\AreaAccess;
+use Vcmb\Component\BreezingformsNG\Administrator\Helper\Cast;
 
 /** @property CMSApplication $app */
 class IntegratorController extends BaseController
@@ -191,7 +192,7 @@ class IntegratorController extends BaseController
     private function changeState(int $state): void
     {
         $input = $this->app->getInput();
-        $ids   = array_map('intval', (array) $input->get('cid', [], 'ARRAY'));
+        $ids   = array_map(Cast::int(...), (array) $input->get('cid', [], 'ARRAY'));
         $ids[] = $input->getInt('publish_id', 0);
         $ids   = array_unique(array_filter($ids));
         $model = $this->getIntegratorModel();
@@ -245,7 +246,7 @@ class IntegratorController extends BaseController
         $this->getIntegratorModel()->saveCode(
             $input->getInt('itemId', 0),
             $ruleId,
-            $input->post->getRaw('code') ?? ''
+            Cast::string($input->post->getRaw('code'))
         );
         $this->setRedirect($this->editUrl($ruleId));
     }
@@ -257,7 +258,7 @@ class IntegratorController extends BaseController
         $ruleId = $input->getInt('id', 0);
         $this->getIntegratorModel()->saveFinalizeCode(
             $ruleId,
-            $input->post->getRaw('finalizeCode') ?? ''
+            Cast::string($input->post->getRaw('finalizeCode'))
         );
         $this->setRedirect($this->editUrl($ruleId));
     }
@@ -372,7 +373,7 @@ class IntegratorController extends BaseController
         $model  = $this->getIntegratorModel();
         $id     = $input->getInt('id', 0);
         // Plain text, escaped on output: the string filter would cut at a "<".
-        $comment = (string) $input->post->getRaw('comment');
+        $comment = Cast::string($input->post->getRaw('comment'));
 
         if ($id <= 0 && $input->post->getString('reference_table', '') === self::NEW_TABLE) {
             return $this->storeRuleWithNewTable($comment);
@@ -390,7 +391,7 @@ class IntegratorController extends BaseController
 
         // Absent when the editor could not be read: the stored code then stays.
         $code = $input->post->getRaw('finalizeCode');
-        $model->saveDetails($id, $comment, $code === null ? null : (string) $code);
+        $model->saveDetails($id, $comment, $code === null ? null : Cast::string($code));
 
         return $id;
     }

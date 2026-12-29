@@ -27,6 +27,7 @@ use Vcmb\Component\BreezingformsNG\Administrator\Model\PackageItemModel;
 use Vcmb\Component\BreezingformsNG\Administrator\Model\PackageListModel;
 use Vcmb\Component\BreezingformsNG\Administrator\Service\ActionLogger;
 use Vcmb\Component\BreezingformsNG\Administrator\Service\AreaAccess;
+use Vcmb\Component\BreezingformsNG\Administrator\Helper\Cast;
 
 /**
  * Editing of a code item kept in a package: a script or a piece.
@@ -104,8 +105,8 @@ abstract class PackageItemController extends FormController
      */
     protected function postSaveHook(BaseDatabaseModel $model, $validData = [])
     {
-        $id = (int) $model->getState($model->getName() . '.id');
-        $name = (string) ($validData['name'] ?? '');
+        $id = Cast::int($model->getState($model->getName() . '.id'));
+        $name = Cast::string($validData['name'] ?? '');
 
         // A restored version comes without form data (VersionableControllerTrait).
         if ($name === '' && $model instanceof PackageItemModel) {

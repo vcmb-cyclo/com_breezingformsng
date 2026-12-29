@@ -16,6 +16,7 @@ namespace Vcmb\Component\BreezingformsNG\Administrator\Service;
 
 use Joomla\Database\DatabaseInterface;
 use Joomla\Database\ParameterType;
+use Vcmb\Component\BreezingformsNG\Administrator\Helper\Cast;
 
 /**
  * Read-only inventory of the submitted records: how many each form holds,
@@ -69,12 +70,12 @@ final class RecordInventoryService
     public static function normalize(array $rows): array
     {
         return array_map(static fn (array $row): array => [
-            'form' => (int) ($row['form'] ?? 0),
-            'name' => trim((string) ($row['name'] ?? '')),
-            'published' => (int) ($row['published'] ?? 0),
-            'archived' => (int) ($row['archived'] ?? 0),
-            'trashed' => (int) ($row['trashed'] ?? 0),
-            'total' => (int) ($row['total'] ?? 0),
+            'form' => Cast::int($row['form'] ?? 0),
+            'name' => trim(Cast::string($row['name'] ?? '')),
+            'published' => Cast::int($row['published'] ?? 0),
+            'archived' => Cast::int($row['archived'] ?? 0),
+            'trashed' => Cast::int($row['trashed'] ?? 0),
+            'total' => Cast::int($row['total'] ?? 0),
         ], $rows);
     }
 }

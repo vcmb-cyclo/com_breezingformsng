@@ -17,6 +17,7 @@ use Joomla\CMS\Log\Log;
 use Joomla\CMS\Uri\Uri;
 use Vcmb\Component\BreezingformsNG\Site\Service\Submission\PayPalPayment;
 use Joomla\Http\Http;
+use Vcmb\Component\BreezingformsNG\Administrator\Helper\Cast;
 
 /**
  * PayPal payment callbacks: IPN notification, return-URL confirmation,
@@ -54,17 +55,19 @@ final class PayPalCallback
         }
 
         foreach ($areas as $area) {
-            foreach ($area['elements'] as $element) {
-                if ($element['internalType'] == 'bfPayPal') {
-                    $options = $element['options'];
+            $elements = is_array($area) && is_array($area['elements'] ?? null) ? $area['elements'] : [];
+            foreach ($elements as $element) {
+                if (is_array($element) && ($element['internalType'] ?? null) == 'bfPayPal') {
+                    /** @var array<string, mixed> $options */
+                    $options = is_array($element['options'] ?? null) ? $element['options'] : [];
 
                     $auth_token = $options['token'];
-                    $business = (string) ($options['business'] ?? '');
+                    $business = Cast::string($options['business'] ?? '');
                     $paypal = 'https://www.paypal.com';
                     if ($options['testaccount']) {
                         $paypal = 'https://www.sandbox.paypal.com';
                         $auth_token = $options['testToken'];
-                        $business = (string) ($options['testBusiness'] ?? '');
+                        $business = Cast::string($options['testBusiness'] ?? '');
                     }
 
                     $req = 'cmd=_notify-validate';
@@ -75,7 +78,7 @@ final class PayPalCallback
                             continue;
                         }
 
-                        $value = urlencode(stripslashes($value));
+                        $value = urlencode(stripslashes(Cast::string($value)));
                         $req .= "&$key=$value";
                     }
 
@@ -89,7 +92,7 @@ final class PayPalCallback
                         $expected = $payment->verify(
                             (string) $input->post->getString('custom', ''),
                             $recordId,
-                            (string) $this->application->get('secret')
+                            Cast::string($this->application->get('secret'))
                         );
 
                         // Only a completed payment for this record, of the amount the
@@ -182,9 +185,11 @@ final class PayPalCallback
         }
 
         foreach ($areas as $area) {
-            foreach ($area['elements'] as $element) {
-                if ($element['internalType'] == 'bfPayPal') {
-                    $options = $element['options'];
+            $elements = is_array($area) && is_array($area['elements'] ?? null) ? $area['elements'] : [];
+            foreach ($elements as $element) {
+                if (is_array($element) && ($element['internalType'] ?? null) == 'bfPayPal') {
+                    /** @var array<string, mixed> $options */
+                    $options = is_array($element['options'] ?? null) ? $element['options'] : [];
 
                     $auth_token = $options['token'];
                     $paypal = 'https://www.paypal.com';
@@ -196,7 +201,7 @@ final class PayPalCallback
                     $req = 'cmd=_notify-synch';
 
                     $tx_token = $input->getString('tx', '0');
-                    $req .= "&tx=" . urlencode($tx_token) . "&at=" . urlencode($auth_token);
+                    $req .= "&tx=" . urlencode(Cast::string($tx_token)) . "&at=" . urlencode(Cast::string($auth_token));
 
                     $lines = explode("\n", $this->requestVerification($paypal, $req));
                     $keyarray = array();
@@ -213,7 +218,7 @@ final class PayPalCallback
                         $expected = $payment->verify(
                             (string) ($keyarray['custom'] ?? ''),
                             $input->getInt('record_id', -1),
-                            (string) $this->application->get('secret')
+                            Cast::string($this->application->get('secret'))
                         );
 
                         // The amount and currency are the ones the server signed for this
@@ -268,7 +273,7 @@ final class PayPalCallback
                                     require_once(JPATH_SITE . '/components/com_breezingformsng/downloadtpl/download.php');
                                 } else {
                                     if ($options['thankYouPage'] != '') {
-                                        $this->redirectHelper->to($options['thankYouPage']);
+                                        $this->redirectHelper->to(Cast::string($options['thankYouPage']));
                                     } else {
                                         $this->redirectHelper->to(Uri::root(), Text::_('COM_BREEZINGFORMSNG_THANK_YOU_FOR_PAYING_WITH_PAYPAL'));
                                     }
@@ -284,7 +289,7 @@ final class PayPalCallback
                                 } else {
                                     if ($options['useIpn']) {
                                         if ($options['thankYouPage'] != '') {
-                                            $this->redirectHelper->to($options['thankYouPage']);
+                                            $this->redirectHelper->to(Cast::string($options['thankYouPage']));
                                         } else {
                                             $this->redirectHelper->to(Uri::root(), Text::_('COM_BREEZINGFORMSNG_THANK_YOU_FOR_PAYING_WITH_PAYPAL'));
                                         }

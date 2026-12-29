@@ -18,6 +18,7 @@ namespace Vcmb\Component\BreezingformsNG\Administrator\Model;
 
 use Joomla\CMS\MVC\Model\BaseDatabaseModel;
 use Vcmb\Component\BreezingformsNG\Administrator\Service\NgExtensions;
+use Vcmb\Component\BreezingformsNG\Administrator\Helper\Cast;
 
 final class DashboardModel extends BaseDatabaseModel
 {
@@ -67,7 +68,7 @@ final class DashboardModel extends BaseDatabaseModel
         }
 
         foreach ($this->getInstalledPluginRows() as $row) {
-            if ((int) ($row['extension_id'] ?? 0) === $extensionId) {
+            if (Cast::int($row['extension_id'] ?? 0) === $extensionId) {
                 return true;
             }
         }
@@ -81,12 +82,12 @@ final class DashboardModel extends BaseDatabaseModel
     public function isPackageModule(int $extensionId): bool
     {
         foreach ($this->getBreezingFormsExtensionRows() as $row) {
-            if ((int) ($row['extension_id'] ?? 0) === $extensionId) {
+            if (Cast::int($row['extension_id'] ?? 0) === $extensionId) {
                 return ($row['type'] ?? '') === 'module' && NgExtensions::owns(
                     'module',
-                    (string) ($row['element'] ?? ''),
+                    Cast::string($row['element'] ?? ''),
                     '',
-                    (int) ($row['client_id'] ?? 0)
+                    Cast::int($row['client_id'] ?? 0)
                 );
             }
         }

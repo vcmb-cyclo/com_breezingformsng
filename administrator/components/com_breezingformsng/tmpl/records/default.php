@@ -14,6 +14,7 @@ use Joomla\CMS\Language\Text;
 use Joomla\CMS\Layout\LayoutHelper;
 use Joomla\CMS\Router\Route;
 use Vcmb\Component\BreezingformsNG\Administrator\Service\RecordState;
+use Vcmb\Component\BreezingformsNG\Administrator\Helper\Cast;
 
 $listOrder = $this->escape($this->state->get('list.ordering'));
 $listDirn  = $this->escape($this->state->get('list.direction'));
@@ -76,43 +77,43 @@ $deletedFormMark = static fn (\stdClass $rec): string => $rec->form_id === null
         </caption>
         <thead>
           <tr>
-            <td class="w-1 text-center"><?= HTMLHelper::_('grid.checkall'); ?></td>
-            <th scope="col" title="<?= $headerTitle('COM_BREEZINGFORMSNG_ID_DESC'); ?>"><?= HTMLHelper::_('searchtools.sort', 'COM_BREEZINGFORMSNG_ID', 'records.id', $listDirn, $listOrder); ?></th>
-            <th scope="col" title="<?= $headerTitle('COM_BREEZINGFORMSNG_RECORDS_FORM_DESC'); ?>"><?= HTMLHelper::_('searchtools.sort', 'COM_BREEZINGFORMSNG_FORM', 'forms.title', $listDirn, $listOrder); ?></th>
-            <th scope="col" title="<?= $headerTitle('COM_BREEZINGFORMSNG_IP_DESC'); ?>"><?= HTMLHelper::_('searchtools.sort', 'COM_BREEZINGFORMSNG_IP', 'records.ip', $listDirn, $listOrder); ?></th>
-            <th scope="col" title="<?= $headerTitle('COM_BREEZINGFORMSNG_USER_DESC'); ?>"><?= HTMLHelper::_('searchtools.sort', 'COM_BREEZINGFORMSNG_USER', 'records.username', $listDirn, $listOrder); ?></th>
-            <th scope="col" class="d-none text-center" title="<?= $headerTitle('COM_BREEZINGFORMSNG_VIEWED_DESC'); ?>"><?= HTMLHelper::_('searchtools.sort', 'COM_BREEZINGFORMSNG_VIEWED', 'records.viewed', $listDirn, $listOrder); ?></th>
-            <th scope="col" class="d-none text-center" title="<?= $headerTitle('COM_BREEZINGFORMSNG_EXPORTED_DESC'); ?>"><?= HTMLHelper::_('searchtools.sort', 'COM_BREEZINGFORMSNG_EXPORTED', 'records.exported', $listDirn, $listOrder); ?></th>
-            <th scope="col" class="text-center" title="<?= $headerTitle('COM_BREEZINGFORMSNG_RECORDS_STATE_DESC'); ?>"><?= HTMLHelper::_('searchtools.sort', 'JSTATUS', 'records.state', $listDirn, $listOrder); ?></th>
-            <th scope="col" title="<?= $headerTitle('COM_BREEZINGFORMSNG_SUBMITTED_DESC'); ?>"><?= HTMLHelper::_('searchtools.sort', 'COM_BREEZINGFORMSNG_SUBMITTED', 'records.submitted', $listDirn, $listOrder); ?></th>
-            <th scope="col" title="<?= $headerTitle('COM_BREEZINGFORMSNG_MODIFIED_DESC'); ?>"><?= HTMLHelper::_('searchtools.sort', 'COM_BREEZINGFORMSNG_FORMS_MODIFIED', 'records.modified', $listDirn, $listOrder); ?></th>
+            <td class="w-1 text-center"><?= Cast::string(HTMLHelper::_('grid.checkall')); ?></td>
+            <th scope="col" title="<?= Cast::string($headerTitle('COM_BREEZINGFORMSNG_ID_DESC')); ?>"><?= Cast::string(HTMLHelper::_('searchtools.sort', 'COM_BREEZINGFORMSNG_ID', 'records.id', $listDirn, $listOrder)); ?></th>
+            <th scope="col" title="<?= Cast::string($headerTitle('COM_BREEZINGFORMSNG_RECORDS_FORM_DESC')); ?>"><?= Cast::string(HTMLHelper::_('searchtools.sort', 'COM_BREEZINGFORMSNG_FORM', 'forms.title', $listDirn, $listOrder)); ?></th>
+            <th scope="col" title="<?= Cast::string($headerTitle('COM_BREEZINGFORMSNG_IP_DESC')); ?>"><?= Cast::string(HTMLHelper::_('searchtools.sort', 'COM_BREEZINGFORMSNG_IP', 'records.ip', $listDirn, $listOrder)); ?></th>
+            <th scope="col" title="<?= Cast::string($headerTitle('COM_BREEZINGFORMSNG_USER_DESC')); ?>"><?= Cast::string(HTMLHelper::_('searchtools.sort', 'COM_BREEZINGFORMSNG_USER', 'records.username', $listDirn, $listOrder)); ?></th>
+            <th scope="col" class="d-none text-center" title="<?= Cast::string($headerTitle('COM_BREEZINGFORMSNG_VIEWED_DESC')); ?>"><?= Cast::string(HTMLHelper::_('searchtools.sort', 'COM_BREEZINGFORMSNG_VIEWED', 'records.viewed', $listDirn, $listOrder)); ?></th>
+            <th scope="col" class="d-none text-center" title="<?= Cast::string($headerTitle('COM_BREEZINGFORMSNG_EXPORTED_DESC')); ?>"><?= Cast::string(HTMLHelper::_('searchtools.sort', 'COM_BREEZINGFORMSNG_EXPORTED', 'records.exported', $listDirn, $listOrder)); ?></th>
+            <th scope="col" class="text-center" title="<?= Cast::string($headerTitle('COM_BREEZINGFORMSNG_RECORDS_STATE_DESC')); ?>"><?= Cast::string(HTMLHelper::_('searchtools.sort', 'JSTATUS', 'records.state', $listDirn, $listOrder)); ?></th>
+            <th scope="col" title="<?= Cast::string($headerTitle('COM_BREEZINGFORMSNG_SUBMITTED_DESC')); ?>"><?= Cast::string(HTMLHelper::_('searchtools.sort', 'COM_BREEZINGFORMSNG_SUBMITTED', 'records.submitted', $listDirn, $listOrder)); ?></th>
+            <th scope="col" title="<?= Cast::string($headerTitle('COM_BREEZINGFORMSNG_MODIFIED_DESC')); ?>"><?= Cast::string(HTMLHelper::_('searchtools.sort', 'COM_BREEZINGFORMSNG_FORMS_MODIFIED', 'records.modified', $listDirn, $listOrder)); ?></th>
           </tr>
         </thead>
         <tbody>
           <?php foreach ($this->items as $i => $rec): ?>
             <?php $recId = (int) $rec->id; ?>
             <tr class="row<?= $i % 2; ?>">
-              <td class="text-center"><?= HTMLHelper::_('grid.id', $i, $recId, false, 'cid', 'cb', (string) $recId); ?></td>
+              <td class="text-center"><?= Cast::string(HTMLHelper::_('grid.id', $i, $recId, false, 'cid', 'cb', (string) $recId)); ?></td>
               <td><?= $recId; ?></td>
               <th scope="row">
                 <?php if ((int) $rec->checked_out > 0): ?>
-                  <?= HTMLHelper::_('jgrid.checkedout', $i, (string) $rec->editor, $rec->checked_out_time, 'records.', $canManageCheckin || (int) $rec->checked_out === $userId); ?>
+                  <?= Cast::string(HTMLHelper::_('jgrid.checkedout', $i, (string) $rec->editor, $rec->checked_out_time, 'records.', $canManageCheckin || (int) $rec->checked_out === $userId)); ?>
                 <?php endif; ?>
                 <?php if ($this->canOpen): ?>
                   <a href="index.php?option=com_breezingformsng&amp;task=record.edit&amp;id=<?= $recId; ?>" title="<?= $headerTitle('JACTION_EDIT'); ?>">
-                    <?= $deletedFormMark($rec); ?><?= $this->escape((string) $rec->form_title); ?>
+                    <?= Cast::string($deletedFormMark($rec)); ?><?= Cast::string($this->escape((string) $rec->form_title)); ?>
                   </a>
                 <?php else : ?>
                     <a href="index.php?option=com_breezingformsng&amp;view=record&amp;layout=view&amp;id=<?= $recId; ?>">
-                      <?= $deletedFormMark($rec); ?><?= $this->escape((string) $rec->form_title); ?>
+                      <?= Cast::string($deletedFormMark($rec)); ?><?= Cast::string($this->escape((string) $rec->form_title)); ?>
                     </a>
                 <?php endif; ?>
               </th>
-              <td><?= $this->escape((string) $rec->ip); ?></td>
+              <td><?= Cast::string($this->escape((string) $rec->ip)); ?></td>
                 <?php $recordUserName = $this->escape((string) ($rec->user_full_name ?: $rec->username)); ?>
-                <td><?= (int) $rec->user_id > 0
-                    ? '<a href="' . $this->escape(Route::_('index.php?option=com_users&task=user.edit&id=' . (int) $rec->user_id, false)) . '">' . $recordUserName . '</a>'
-                    : $recordUserName; ?></td>
+                <td><?= Cast::string((int) $rec->user_id > 0
+                    ? '<a href="' . Cast::string($this->escape(Route::_('index.php?option=com_users&task=user.edit&id=' . (int) $rec->user_id, false))) . '">' . Cast::string($recordUserName) . '</a>'
+                    : $recordUserName); ?></td>
               <td class="d-none text-center">
                 <?php if ($canEditState): ?>
                   <a href="#" data-bf-record-id="<?= $recId; ?>" data-bf-flag="viewed" title="<?= $headerTitle('COM_BREEZINGFORMSNG_TOGGLE_VIEWED'); ?>">
@@ -131,9 +132,9 @@ $deletedFormMark = static fn (\stdClass $rec): string => $rec->form_id === null
                   <span class="<?= $rec->exported ? 'icon-check text-success' : 'icon-times text-danger'; ?>" aria-hidden="true"></span>
                 <?php endif; ?>
               </td>
-              <td class="text-center"><?= HTMLHelper::_('jgrid.state', $stateIcons, (int) $rec->state, $i, 'records.', $canEditState && (int) $rec->state !== RecordState::TRASHED); ?></td>
-              <td title="<?= $dateTitle; ?>"><?= HTMLHelper::_('date', (string) $rec->submitted, $dateFormat); ?></td>
-              <td<?= $rec->modified ? ' title="' . $dateTitle . '"' : ''; ?>><?= $rec->modified ? HTMLHelper::_('date', (string) $rec->modified, $dateFormat) : '—'; ?></td>
+              <td class="text-center"><?= Cast::string(HTMLHelper::_('jgrid.state', $stateIcons, (int) $rec->state, $i, 'records.', $canEditState && (int) $rec->state !== RecordState::TRASHED)); ?></td>
+              <td title="<?= Cast::string($dateTitle); ?>"><?= Cast::string(HTMLHelper::_('date', (string) $rec->submitted, $dateFormat)); ?></td>
+              <td<?= Cast::string($rec->modified ? ' title="' . Cast::string($dateTitle) . '"' : ''); ?>><?= Cast::string($rec->modified ? HTMLHelper::_('date', (string) $rec->modified, $dateFormat) : '—'); ?></td>
             </tr>
           <?php endforeach; ?>
         </tbody>
@@ -144,7 +145,7 @@ $deletedFormMark = static fn (\stdClass $rec): string => $rec->form_id === null
 
     <input type="hidden" name="task" value="">
     <input type="hidden" name="boxchecked" value="0">
-    <?= HTMLHelper::_('form.token'); ?>
+    <?= Cast::string(HTMLHelper::_('form.token')); ?>
   </div>
 </form>
 

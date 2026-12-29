@@ -28,6 +28,11 @@ final class DashboardLibraryReleaseDateTest extends TestCase
         );
         self::assertIsString($template);
 
+        // The extracted functions are evaluated without the template's imports.
+        if (!class_exists('Cast', false)) {
+            class_alias(\Vcmb\Component\BreezingformsNG\Administrator\Helper\Cast::class, 'Cast');
+        }
+
         $functions = [
             'bf_about_read_json_file',
             'bf_about_library_url',

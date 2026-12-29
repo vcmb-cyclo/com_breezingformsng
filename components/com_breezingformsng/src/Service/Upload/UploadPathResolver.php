@@ -17,6 +17,7 @@ use Joomla\Filesystem\File;
 use Joomla\Filesystem\Path;
 use Joomla\Input\Input;
 use Vcmb\Component\BreezingformsNG\Site\Service\Runtime\SubmissionTimestampAdjuster;
+use Vcmb\Component\BreezingformsNG\Administrator\Helper\Cast;
 
 final class UploadPathResolver
 {
@@ -85,11 +86,11 @@ final class UploadPathResolver
         foreach ($rows as $row) {
             $rawValues = $this->input->post->get('ff_nm_' . $row->name, [], 'raw');
             $values = \is_array($rawValues)
-                ? array_map(static fn ($value) => $filter->clean((string) $value, 'html'), $rawValues)
+                ? array_map(static fn ($value) => $filter->clean(Cast::string($value), 'html'), $rawValues)
                 : [];
 
             foreach ($values as $value) {
-                $safeValue = File::makeSafe(trim($value));
+                $safeValue = File::makeSafe(trim(Cast::string($value)));
                 $filemask = str_replace('{filemask:' . strtolower($row->name) . '}', $safeValue, $filemask);
                 $filemask = str_replace('{' . strtolower($row->name) . ':value}', $safeValue, $filemask);
             }
@@ -99,9 +100,9 @@ final class UploadPathResolver
         $extension = File::getExt($clientFilename);
         $replacements = [
             '{filemask:_separator}' => '_',
-            '{filemask:_username}' => trim((string) ($identity['username'] ?? '')),
-            '{filemask:_userid}' => trim((string) ($identity['id'] ?? '')),
-            '{filemask:_name}' => trim((string) ($identity['name'] ?? '')),
+            '{filemask:_username}' => trim(Cast::string($identity['username'] ?? '')),
+            '{filemask:_userid}' => trim(Cast::string($identity['id'] ?? '')),
+            '{filemask:_name}' => trim(Cast::string($identity['name'] ?? '')),
             '{filemask:_datetime}' => $dateTime,
             '{filemask:_date}' => $date,
             '{filemask:_timestamp}' => (string) time(),

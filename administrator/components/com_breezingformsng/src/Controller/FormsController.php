@@ -27,6 +27,7 @@ use Vcmb\Component\BreezingformsNG\Administrator\Service\AjaxStateService;
 use Vcmb\Component\BreezingformsNG\Administrator\Service\ActionLogger;
 use Vcmb\Component\BreezingformsNG\Administrator\Service\FormVersioning;
 use Vcmb\Component\BreezingformsNG\Site\Service\Rendering\ValidityPeriod;
+use Vcmb\Component\BreezingformsNG\Administrator\Helper\Cast;
 
 /** @property CMSApplication $app */
 class FormsController extends AdminController
@@ -201,18 +202,18 @@ class FormsController extends AdminController
         // Only when the screen sends them: an empty list is not an absent one.
         if ($input->post->exists('salesforce_fields')) {
             $data['salesforce_fields'] = implode(',', array_filter(
-                $input->post->get('salesforce_fields', [], 'array'),
+                (array) $input->post->get('salesforce_fields', [], 'array'),
                 static fn($value): bool => is_string($value) && $value !== ''
             ));
         }
         if ($input->post->exists('dropbox_submission_types')) {
             $data['dropbox_submission_types'] = implode(',', array_intersect(
-                $input->post->get('dropbox_submission_types', [], 'array'),
+                array_map(Cast::string(...), (array) $input->post->get('dropbox_submission_types', [], 'array')),
                 ['pdf', 'csv', 'xml']
             ));
         }
 
-        $id = (int) ($data['id'] ?? 0);
+        $id = Cast::int($data['id'] ?? 0);
         if ($id > 0 && $data['salesforce_password'] === '') {
             $data['salesforce_password'] = (string) ($this->getOptionsModel()->getForm($id)->salesforce_password ?? '');
         }
@@ -242,14 +243,14 @@ class FormsController extends AdminController
     private function storeOptions(array $data): int
     {
         $app = $this->app;
-        $id  = (int) ($data['id'] ?? 0);
+        $id  = Cast::int($data['id'] ?? 0);
         $this->assertFormEditPermission($id);
 
         if (
             $id > 0 && isset($data['dblog'])
             && ValidityPeriod::limitWithoutRecords(
                 (string) ($this->getOptionsModel()->getForm($id)->template_code ?? ''),
-                (int) $data['dblog']
+                Cast::int($data['dblog'])
             )
         ) {
             throw new \RuntimeException(Text::_('COM_BREEZINGFORMSNG_VALIDITY_LIMIT_NEEDS_RECORDS'));
@@ -285,7 +286,7 @@ class FormsController extends AdminController
         } catch (\Throwable $e) {
             $app->enqueueMessage(Text::sprintf('COM_BREEZINGFORMSNG_FORM_VERSION_NOT_KEPT', $e->getMessage()), 'warning');
         }
-        $title = trim((string) ($data['title'] ?? ''));
+        $title = trim(Cast::string($data['title'] ?? ''));
         $app->enqueueMessage(
             $title !== ''
                 ? Text::sprintf('COM_BREEZINGFORMSNG_FORM_SAVE_SUCCESS', $title)
@@ -466,7 +467,7 @@ class FormsController extends AdminController
     {
         $this->checkToken();
 
-        $ids = array_filter((array) $this->input->get('cid', [], 'int'));
+        $ids = array_values(array_filter(array_map(Cast::int(...), (array) $this->input->get('cid', [], 'int'))));
 
         if ($ids !== [] && $this->notTrashed($ids) !== []) {
             $this->setMessage(Text::_('JLIB_APPLICATION_ERROR_DELETE_NOT_PERMITTED'), 'error');

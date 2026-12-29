@@ -2,7 +2,7 @@ includes:
     - phpstan-baseline.neon
 
 parameters:
-    level: 8
+    level: 9
     phpVersion:
         min: 80400
         max: 80599
@@ -34,9 +34,10 @@ parameters:
         - api/components/com_breezingformsng/src
         - script.php
     excludePaths:
-        - administrator/components/com_breezingformsng/vendor
-        - administrator/components/com_breezingformsng/libraries
-        - components/com_breezingformsng/libraries
+        analyse:
+            - administrator/components/com_breezingformsng/vendor
+            - administrator/components/com_breezingformsng/libraries
+            - components/com_breezingformsng/libraries
     scanFiles:
         - administrator/components/com_breezingformsng/libraries/crosstec/functions/helpers.php
         - components/com_breezingformsng/breezingformsng.php
@@ -45,8 +46,14 @@ parameters:
         - phpstan-stubs/contentbuilderng
         - phpstan-stubs/joomla
     stubFiles:
+        - phpstan-stubs/joomla/Application/ConfigurationAwareApplicationInterface.stub
         - phpstan-stubs/joomla/Database/QuoteName.stub
         - phpstan-stubs/joomla/DI/Container.stub
+        - phpstan-stubs/joomla/HTML/HTMLHelper.stub
+        - phpstan-stubs/joomla/Input/Input.stub
+        - phpstan-stubs/joomla/MVC/ListModel.stub
+        - phpstan-stubs/joomla/MVC/StateBehaviorTrait.stub
+        - phpstan-stubs/joomla/Registry/Registry.stub
     treatPhpDocTypesAsCertain: false
     ignoreErrors:
         - '#^Path in (require|include)(_once)?\(\) ".*" is not a file or it does not exist\.$#'

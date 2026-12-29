@@ -18,6 +18,7 @@ use Vcmb\Component\BreezingformsNG\Administrator\Mcp\AuditReportFilter;
 use Vcmb\Component\BreezingformsNG\Administrator\Service\AreaAccess;
 use Vcmb\Component\BreezingformsNG\Administrator\Service\DatabaseAuditService;
 use Vcmb\Component\BreezingformsNG\Administrator\Service\DatabaseRepairService;
+use Vcmb\Component\BreezingformsNG\Administrator\Helper\Cast;
 
 /**
  * The database audit of the About screen, and the repairs of its orphan rows,
@@ -123,7 +124,7 @@ class AuditController extends BaseController
     {
         return new DatabaseAuditService(
             Factory::getContainer()->get(DatabaseInterface::class),
-            (string) $this->requireApplication()->get('tmp_path', JPATH_ROOT . '/tmp')
+            Cast::string($this->requireApplication()->get('tmp_path', JPATH_ROOT . '/tmp'))
         );
     }
 
@@ -131,7 +132,7 @@ class AuditController extends BaseController
     {
         return new DatabaseRepairService(
             Factory::getContainer()->get(DatabaseInterface::class),
-            (string) $this->requireApplication()->get('tmp_path', JPATH_ROOT . '/tmp')
+            Cast::string($this->requireApplication()->get('tmp_path', JPATH_ROOT . '/tmp'))
         );
     }
 

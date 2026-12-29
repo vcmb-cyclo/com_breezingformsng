@@ -21,6 +21,7 @@ use Vcmb\Component\BreezingformsNG\Administrator\Service\ContentBuilderFormSync;
 use Vcmb\Component\BreezingformsNG\Administrator\Service\FormVersioning;
 use Vcmb\Component\BreezingformsNG\Administrator\Service\ItemName;
 use Vcmb\Component\BreezingformsNG\Site\Service\Submission\RequiredAnswerValidator;
+use Vcmb\Component\BreezingformsNG\Administrator\Helper\Cast;
 
 /**
  * Creates forms and applies bounded, permission-checked updates through MCP.
@@ -570,7 +571,11 @@ final class McpFormWriter
                         $node['properties']['mailback'] = $change['mailback'];
                     }
                     if (isset($change['requiredConfig'])) {
-                        $this->applyRequiredConfiguration($node['properties'], $change['requiredConfig']);
+                        /**
+                         * @var array{required: bool, message: string, requested: bool, library?: bool} $requiredConfig
+                         */
+                        $requiredConfig = $change['requiredConfig'];
+                        $this->applyRequiredConfiguration($node['properties'], $requiredConfig);
                     }
                     // As on creation, an explicit library validation takes precedence over the required check.
                     if (array_key_exists('validation', $change)) {
@@ -588,7 +593,9 @@ final class McpFormWriter
                                 $node['properties']['validationCondition'] = 1;
                             }
                         } else {
-                            $node['properties']['validationId'] = $this->requiredValidationScriptId($change['validation']);
+                            $node['properties']['validationId'] = $this->requiredValidationScriptId(
+                                Cast::string($change['validation'])
+                            );
                             $node['properties']['validationCode'] = '';
                             $node['properties']['validationFunctionName'] = $change['validation'];
                             $node['properties']['validationCondition'] = 1;
@@ -621,7 +628,9 @@ final class McpFormWriter
                     }
                     if (array_key_exists('options', $change)) {
                         $choiceProperty = $node['properties']['bfType'] === 'bfSelect' ? 'list' : 'group';
-                        $node['properties'][$choiceProperty] = $this->serializeChoices($change['options']);
+                        /** @var list<array{label: string, value: string, selected: bool}> $choices */
+                        $choices = $change['options'];
+                        $node['properties'][$choiceProperty] = $this->serializeChoices($choices);
                     }
                     foreach (['multiple', 'checked', 'value'] as $property) {
                         if (array_key_exists($property, $change)) {
@@ -631,7 +640,7 @@ final class McpFormWriter
                     if (isset($change['new_name'])) {
                         $node['properties']['bfName'] = $change['new_name'];
                         if (preg_match('/^(bfQuickModeElement[1-9][0-9]*)_/', $this->stringValue($node['attributes']['id'] ?? null), $matches) === 1) {
-                            $node['attributes']['id'] = $matches[1] . '_' . strtolower($change['new_name']);
+                            $node['attributes']['id'] = $matches[1] . '_' . strtolower(Cast::string($change['new_name']));
                         }
                     }
                     $targetPage = $change['page'] ?? $currentPages[$key];
@@ -642,7 +651,7 @@ final class McpFormWriter
                         if ($sectionChange && $change['section'] !== '') {
                             $node['sectionTitle'] = $change['section'];
                         }
-                        $movedFields[$targetPage - 1][] = $node;
+                        $movedFields[Cast::int($targetPage) - 1][] = $node;
                         $updated[] = $this->stringValue($node['properties']['bfName'] ?? null);
                         continue;
                     }
@@ -795,7 +804,7 @@ final class McpFormWriter
             'visibility_rules_updated' => $visibilityRulesProvided,
             'visibility_rule_count' => $visibilityRulesProvided ? count($visibilityRules) : 0,
             'pages_reordered' => $reorderPages,
-            'field_pages_reordered' => $reorderFields ? array_column($arguments['field_order'], 'page') : [],
+            'field_pages_reordered' => $reorderFields ? array_column((array) $arguments['field_order'], 'page') : [],
             'field_count' => count($allFields),
             'version' => $version,
             'versioned' => $versioned,

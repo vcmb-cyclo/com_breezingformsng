@@ -166,8 +166,8 @@ final class ToolsPageTemplateTest extends TestCase
         $action = substr($controller, $start, $end - $start);
         self::assertStringContainsString('$this->getAuthorizedApplication();', $action);
         self::assertStringContainsString('JINVALID_TOKEN', $action);
-        self::assertStringContainsString("'issues' => (int)", $action);
-        self::assertStringContainsString("'errors' => (int)", $action);
+        self::assertStringContainsString("'issues' => Cast::int", $action);
+        self::assertStringContainsString("'errors' => Cast::int", $action);
         self::assertStringNotContainsString("'report' =>", $action);
     }
 
@@ -250,7 +250,7 @@ final class ToolsPageTemplateTest extends TestCase
         // The form name takes the place of the former Manage button.
         self::assertStringNotContainsString('COM_BREEZINGFORMSNG_TOOLS_SAMPLE_MANAGE', $template);
         self::assertStringNotContainsString('btn btn-link', $template);
-        self::assertSame(2, substr_count($template, "<?= \$view->escape(\$sample['name']); ?>"));
+        self::assertSame(2, substr_count($template, "<?= Cast::string(\$view->escape(\$sample['name'])); ?>"));
 
         $row = substr($template, (int) strpos($template, "if (\$sample['manageId'] > 0)"));
         $row = substr($row, 0, (int) strpos($row, '<?php endif; ?>'));

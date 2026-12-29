@@ -20,6 +20,7 @@ defined('_JEXEC') or die('Direct Access to this location is not allowed.');
 use Joomla\CMS\Table\Table;
 use Joomla\Database\DatabaseInterface;
 use Joomla\Database\ParameterType;
+use Vcmb\Component\BreezingformsNG\Administrator\Helper\Cast;
 
 final class RecordTable extends Table
 {
@@ -79,7 +80,7 @@ final class RecordTable extends Table
 	 */
 	public function delete($pk = null)
 	{
-		$recordId = (int) ($pk ?? $this->id);
+		$recordId = Cast::int($pk ?? $this->id);
 
 		if (!parent::delete($pk)) {
 			return false;

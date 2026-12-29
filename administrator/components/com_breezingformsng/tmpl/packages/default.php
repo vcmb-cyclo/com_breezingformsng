@@ -15,6 +15,7 @@ use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Router\Route;
 use Joomla\CMS\Uri\Uri;
+use Vcmb\Component\BreezingformsNG\Administrator\Helper\Cast;
 
 /** @var \Vcmb\Component\BreezingformsNG\Administrator\View\Packages\HtmlView $this */
 /** @var \Vcmb\Component\BreezingformsNG\Administrator\View\Packages\HtmlView $view */
@@ -119,7 +120,7 @@ require JPATH_COMPONENT_ADMINISTRATOR . '/tmpl/dashboard/default.php';
                 <h2 class="h5" id="bf-tools-maintenance-title"><?= Text::_('COM_BREEZINGFORMSNG_TOOLS_MAINTENANCE_TITLE'); ?></h2>
                 <form action="<?= Route::_('index.php?option=com_breezingformsng&task=dashboard.runAudit'); ?>" method="post" id="bf-tools-audit-form" class="d-none"
                     data-bf-summary-url="<?= Route::_('index.php?option=com_breezingformsng&task=dashboard.auditSummary&format=json', false); ?>">
-                    <?= HTMLHelper::_('form.token'); ?>
+                    <?= Cast::string(HTMLHelper::_('form.token')); ?>
                 </form>
                 <div class="bf-tiles">
                     <?php foreach ($maintenanceTiles as $tile) : ?>

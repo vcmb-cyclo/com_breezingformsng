@@ -25,6 +25,7 @@ use Vcmb\Component\BreezingformsNG\Site\Service\Upload\FlashChunkAssembler;
 use Vcmb\Component\BreezingformsNG\Site\Service\Upload\FlashUploadSizeValidator;
 use Vcmb\Component\BreezingformsNG\Site\Service\Upload\UploadDirectoryProtection;
 use Vcmb\Component\BreezingformsNG\Site\Service\Upload\UploadExtensionPolicy;
+use Vcmb\Component\BreezingformsNG\Administrator\Helper\Cast;
 
 /**
  * Chunked upload endpoint of the file fields (flashUpload=1). A stored chunk, or a removed file, is
@@ -52,7 +53,7 @@ final class FlashUploadCallback
         $this->application->setHeader('Content-Type', 'text/plain; charset=utf-8', true);
         $this->application->sendHeaders();
         $input = $this->application->getInput();
-        $uploadedFile = $input->files->get('Filedata', [], 'array');
+        $uploadedFile = (array) $input->files->get('Filedata', [], 'array');
         $removal = $input->getInt('remove', 0) === 1;
         if (is_numeric($input->getString('form', '')) && ($uploadedFile !== [] || $removal) && $this->isUploadTarget($input)) {
             $formId = $input->getInt('form', -1);
@@ -97,8 +98,8 @@ final class FlashUploadCallback
                     $this->application->close();
                 }
 
-                $tempFile = (string) ($uploadedFile['tmp_name'] ?? '');
-                $temporaryUploads = new TemporaryUploadDirectory((string) $this->application->get('tmp_path'));
+                $tempFile = Cast::string($uploadedFile['tmp_name'] ?? '');
+                $temporaryUploads = new TemporaryUploadDirectory(Cast::string($this->application->get('tmp_path')));
                 $targetPath = $temporaryUploads->path();
                 if ($temporaryUploads->ensure()) {
                     UploadDirectoryProtection::ensureWithinWebRoot($targetPath, JPATH_SITE);
@@ -114,7 +115,7 @@ final class FlashUploadCallback
                         $offset = max(0, $input->getInt('chunk', 0)) * FlashUploadSizeValidator::CHUNK_BYTES;
                     }
 
-                    $suffix = '_' . $input->getString('itemName', '') . '_' . $input->getString('bfFlashUploadTicket', '') . '_' . $secureTicket;
+                    $suffix = '_' . Cast::string($input->getString('itemName', '')) . '_' . Cast::string($input->getString('bfFlashUploadTicket', '')) . '_' . Cast::string($secureTicket);
                     $targetFile = str_replace('//', '/', $targetPath) . 'chunks/' . $offset . '_' . $name . $suffix . '_chunktmp';
                     $finaltargetFile = str_replace('//', '/', $targetPath) . $name . $suffix . '_flashtmp';
 
@@ -138,7 +139,7 @@ final class FlashUploadCallback
 
                         if ($status === FlashChunkAssembler::TOO_LARGE) {
                             $label = $limit['label'] !== '' ? $limit['label'] : $itemName;
-                            echo htmlspecialchars($label, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . ': ' . Text::sprintf(
+                            echo htmlspecialchars(Cast::string($label), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . ': ' . Text::sprintf(
                                 'COM_BREEZINGFORMSNG_UPLOAD_FILE_TOO_LARGE_DETAIL',
                                 basename(str_replace('\\', '/', $input->getString('name', 'unknown'))),
                                 (string) $limit['maxBytes']

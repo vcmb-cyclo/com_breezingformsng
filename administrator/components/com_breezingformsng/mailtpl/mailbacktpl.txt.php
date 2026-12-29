@@ -1,4 +1,7 @@
 <?php
+
+use Vcmb\Component\BreezingformsNG\Administrator\Helper\Cast;
+
 /**
 * BreezingForms - A Joomla Forms Application
 * @package BreezingFormsNG
@@ -8,6 +11,7 @@
 
 defined('_JEXEC') or die('Direct Access to this location is not allowed.');
 
+/** @var array<array<int, mixed>> $MAILDATA */
 if (!isset(
     $RECORD_ID, $NL, $PROCESS_RECORDSAVEDID, $FORM, $PROCESS_FORMID,
     $PROCESS_FORMTITLE, $TITLE, $NAME, $PROCESS_FORMNAME, $SUBMITTED,
@@ -37,5 +41,6 @@ if (!isset(
 <?php echo $PROCESS_OPSYS ?>: <?php echo $OPSYS ?><?php echo $NL ?>
 
 <?php foreach ($MAILDATA as $DATA): ?>
-<?php echo $DATA[_FF_DATA_TITLE]?>: <?php echo $DATA[_FF_DATA_VALUE]?><?php echo $NL ?>
+<?php echo Cast::string($DATA[_FF_DATA_TITLE]) . ': '
+    . Cast::string($DATA[_FF_DATA_VALUE]) . Cast::string($NL) ?>
 <?php endforeach; ?>
