@@ -8,6 +8,7 @@ on:
       - main
     tags:
       - 'v*'
+      - '!v*-*'
     paths-ignore:
       - com_breezingformsng_update.xml
 
@@ -87,8 +88,11 @@ jobs:
         run: git ls-files -z '*.xml' | xargs -0 xmllint --noout
 
       - name: Check version consistency
-        # Development branches may retain an earlier package version while
-        # main's update stream tracks releases published from versioned tags.
+        run: |
+          grep -Eq '<version>[0-9]+(\.[0-9]+){2,3}</version>' breezingformsng.xml
+          grep -Fq '<tag>stable</tag>' com_breezingformsng_update.xml
+          if grep -Eiq '(-rc[0-9]+|<tag>rc</tag>)' com_breezingformsng_update.xml; then exit 1; fi
+      - name: Check release version
         if: startsWith(github.ref, 'refs/tags/v')
         run: |
           manifest_version="$(grep -oPm1 '(?<=<version>)[^<]+' breezingformsng.xml)"
@@ -333,6 +337,7 @@ jobs:
       - name: Build production package
         id: package
         run: |
+          grep -Eq '<version>[0-9]+(\.[0-9]+){2,3}</version>' breezingformsng.xml
           archive="$(scripts/build-package.sh)"
           echo "archive=${archive}" >> "$GITHUB_OUTPUT"
 
@@ -518,24 +523,11 @@ jobs:
             echo $matches[1];
           ' )"
           echo "php_minimum=${php_minimum}" >> "$GITHUB_OUTPUT"
-          # Re-running an old tag must not downgrade what sites are offered:
-          # only a version at least as recent as the published update stream
-          # may become the latest release and rewrite that stream.
+          [[ "$version" =~ ^[0-9]+(\.[0-9]+){2,3}$ ]] || exit 1
           git fetch origin main
+          test "$(git rev-parse origin/main)" = "$GITHUB_SHA"
           stream_version="$(git show origin/main:com_breezingformsng_update.xml | grep -oPm1 '(?<=<version>)[^<]+')"
-          if php -r 'exit(version_compare($argv[1], $argv[2], ">=") ? 0 : 1);' "${version}" "${stream_version}"; then
-            echo "current=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "::notice::v${version} is older than the published update stream (${stream_version}); the release is refreshed without becoming latest."
-            echo "current=false" >> "$GITHUB_OUTPUT"
-          fi
-          # A release candidate is a GitHub pre-release and never the latest
-          # release, even when it feeds the update stream (tagged rc there).
-          if [[ "${version}" =~ -RC[0-9]+$ ]]; then
-            echo "prerelease=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "prerelease=false" >> "$GITHUB_OUTPUT"
-          fi
+          php -r 'exit(version_compare($argv[1], $argv[2], ">") ? 0 : 1);' "$version" "$stream_version"
 
       - name: Calculate package checksum
         id: checksum
@@ -566,32 +558,13 @@ jobs:
           GITHUB_TOKEN: ${{ github.token }}
         run: |
           archive="${{ steps.release.outputs.archive }}"
-          if gh release view "${GITHUB_REF_NAME}" >/dev/null 2>&1; then
-            gh release upload "${GITHUB_REF_NAME}" "${archive}" --clobber
-          else
-            gh release create "${GITHUB_REF_NAME}" \
-              "${archive}" \
-              --latest="${{ steps.release.outputs.current == 'true' && steps.release.outputs.prerelease == 'false' }}" \
-              --prerelease="${{ steps.release.outputs.prerelease }}" \
-              --target "${GITHUB_SHA}" \
-              --title "BreezingForms NG ${GITHUB_REF_NAME}" \
-              --notes-file build/release-notes.md
-          fi
-
-      - name: Ensure release is published
-        env:
-          GITHUB_TOKEN: ${{ github.token }}
-        run: |
-          gh release edit "${GITHUB_REF_NAME}" \
-            --draft=false \
-            --notes-file build/release-notes.md \
-            --prerelease="${{ steps.release.outputs.prerelease }}" \
-            --latest="${{ steps.release.outputs.current == 'true' && steps.release.outputs.prerelease == 'false' }}"
+          gh release create "${GITHUB_REF_NAME}" "${archive}" \
+            --verify-tag --latest --title "BreezingForms NG ${GITHUB_REF_NAME}" \
+            --notes-file build/release-notes.md
 
       # Same mechanism as ContentBuilder NG: the update stream served from main
       # is rewritten only once the archive is published, with its checksum.
       - name: Publish update manifest to main
-        if: steps.release.outputs.current == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -602,9 +575,6 @@ jobs:
           gh release view "v${release_version}" --json assets \
             --jq '.assets[].name' | grep -Fx "com_breezingformsng-${release_version}.zip"
           stability=stable
-          if [[ "${release_version}" =~ -RC[0-9]+$ ]]; then
-            stability=rc
-          fi
           git fetch origin main
           git switch -C main origin/main
           RELEASE_VERSION="${release_version}" RELEASE_URL="${release_url}" RELEASE_STABILITY="${stability}" \

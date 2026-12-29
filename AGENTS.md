@@ -1,5 +1,7 @@
 # AGENTS.md
 
+Read and follow the mandatory private testing and stable release policy in [SECURITY.md](SECURITY.md) before any Git, CI, packaging or publication work. Never publish RC artifacts or undisclosed fixes in a public repository.
+
 ## Development budget and local execution (Gilles, 2026-12-20)
 
 - Default workflow: inspect only relevant code, make the requested changes, review the diff, and stop. Build a local ZIP once only when requested. A local RC/ZIP request does not authorize local testing.
@@ -42,7 +44,8 @@
 - Every code path that runs only when an optional extension is enabled (add-on plugins Dropbox, Mailchimp, Salesforce, event listeners, integrations) must be executed by at least one GitHub CI test, on the real Joomla classes, with that extension enabled. A source-text test or a run with the extension disabled does not cover it. Explicitly requested manual runs must restore the previous state, except compatibility plugins which must remain disabled outside an explicitly authorized compatibility test.
 - Put every locally built release ZIP in `build/`.
 - When Gilles requests local Joomla testing, use only the existing instance he identifies. The current BreezingForms NG instance is Docker project `breezingforms-ng`, container `bfng_joomla`, at `http://localhost:8082`; confirm its installed version before testing. The former `joomla6-joomla-1`/9080 reference is obsolete. Check Docker Desktop first and ask Gilles to start it if its engine is unavailable. Never create an instance to replace an unavailable one. Docker is not required for a Git push or pull request.
-- Push an RC branch without waiting for local PHPStan or PHPUnit; let PR CI validate the exact commit and fix failures before merge or stable publication.
+- Use private CI for release candidates. Never push an RC branch to this public repository.
+- After a PR is merged into `main` and GitHub CI passes on the merged commit, automatically delete the remote source branch (including RC and Dependabot branches) unless Gilles asks to keep it. First verify that its current tip is included in `main`, no open PR uses it, and it is neither protected nor the default branch. Delete only the verified tip and confirm removal on GitHub. If any check fails or the branch changes, keep it and report why. Preserve local branches, tags and releases.
 - After copying installed application files into the explicitly authorized existing Joomla container, restore them to `www-data:www-data` with normal file permissions so Joomla updates remain writable.
 - In GitHub CI, verify installer/DB changes with fresh install, upgrade and idempotence against disposable databases. Verify view/form changes with relevant frontend/administrator paths, ACL, CSRF, translations and light/dark desktop layouts. No local execution or mobile testing is implied.
 - For GitHub CI visual coverage or explicitly requested local desktop validation, use the Windows reference displays: 1920 × 1080 physical pixels at 150% scaling (1280 × 720 logical CSS pixels) and 125% scaling (1536 × 864 logical CSS pixels). Account for browser chrome, taskbar and window borders. Do not produce local captures unless explicitly requested.
