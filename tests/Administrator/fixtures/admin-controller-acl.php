@@ -533,10 +533,32 @@ namespace Joomla\CMS\MVC\Controller {
 
     class FormController extends BaseController
     {
+        // Declared so that #[\Override] in the component code finds a parent method; never called by the tests.
+        protected function allowAdd($data = [])
+        {
+            throw new \LogicException(__METHOD__);
+        }
+
+        protected function postSaveHook(\Joomla\CMS\MVC\Model\BaseDatabaseModel $model, $validData = [])
+        {
+            throw new \LogicException(__METHOD__);
+        }
+
+        public function save($key = null, $urlVar = null)
+        {
+            throw new \LogicException(__METHOD__);
+        }
+
     }
 
     class AdminController extends BaseController
     {
+        // Declared so that #[\Override] in the component code finds a parent method; never called by the tests.
+        protected function postDeleteHook(\Joomla\CMS\MVC\Model\BaseDatabaseModel $model, $id = null)
+        {
+            throw new \LogicException(__METHOD__);
+        }
+
         public function unregisterTask(string $task): void
         {
         }

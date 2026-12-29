@@ -30,6 +30,16 @@ if (!class_exists(\Joomla\CMS\MVC\Model\AdminModel::class)) {
         . ' public function setState($property, $value = null) { return null; }'
         . ' public function reorder($pks, $delta = 0) { return true; }'
         . ' protected function canDelete($record) { return true; }'
+        . ' public function delete(&$pks) { throw new \\LogicException(__METHOD__); }'
+        . ' public function getForm($data = [], $loadData = true) { throw new \\LogicException(__METHOD__); }'
+        . ' public function getItem($pk = null) { throw new \\LogicException(__METHOD__); }'
+        . ' protected function getReorderConditions($table) { throw new \\LogicException(__METHOD__); }'
+        . ' public function getTable($name = \'\', $prefix = \'\', $options = []) { throw new \\LogicException(__METHOD__); }'
+        . ' protected function loadFormData() { throw new \\LogicException(__METHOD__); }'
+        . ' protected function prepareTable($table) { throw new \\LogicException(__METHOD__); }'
+        . ' protected function preprocessForm(\\Joomla\\CMS\\Form\\Form $form, $data, $group = \'content\') { throw new \\LogicException(__METHOD__); }'
+        . ' public function publish(&$pks, $value = 1) { throw new \\LogicException(__METHOD__); }'
+        . ' public function save($data) { throw new \\LogicException(__METHOD__); }'
         . '}'
     );
 }

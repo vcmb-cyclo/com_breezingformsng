@@ -105,6 +105,47 @@ namespace Joomla\CMS\Versioning {
 namespace Joomla\CMS\MVC\Model {
     class AdminModel
     {
+        // Declared so that #[\Override] in the component code finds a parent method; never called by the tests.
+        public function getForm($data = [], $loadData = true)
+        {
+            throw new \LogicException(__METHOD__);
+        }
+
+        protected function getReorderConditions($table)
+        {
+            throw new \LogicException(__METHOD__);
+        }
+
+        protected function loadFormData()
+        {
+            throw new \LogicException(__METHOD__);
+        }
+
+        protected function prepareTable($table)
+        {
+            throw new \LogicException(__METHOD__);
+        }
+
+        protected function preprocessForm(\Joomla\CMS\Form\Form $form, $data, $group = 'content')
+        {
+            throw new \LogicException(__METHOD__);
+        }
+
+        public function publish(&$pks, $value = 1)
+        {
+            throw new \LogicException(__METHOD__);
+        }
+
+        public function reorder($pks, $delta = 0)
+        {
+            throw new \LogicException(__METHOD__);
+        }
+
+        public function saveHistory(array $data, string $context)
+        {
+            throw new \LogicException(__METHOD__);
+        }
+
         public $typeAlias = '';
         /** @var array<string, mixed> */
         private array $state = [];

@@ -13,6 +13,17 @@ declare(strict_types=1);
 namespace Joomla\CMS\MVC\Controller {
     class BaseController
     {
+        // Declared so that #[\Override] in the component code finds a parent method; never called by the tests.
+        public function display($cachable = false, $urlparams = [])
+        {
+            throw new \LogicException(__METHOD__);
+        }
+
+        public function execute($task)
+        {
+            throw new \LogicException(__METHOD__);
+        }
+
         public function __construct(protected object $app)
         {
         }
