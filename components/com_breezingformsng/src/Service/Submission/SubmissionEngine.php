@@ -144,9 +144,9 @@ final class SubmissionEngine
             self::stringValue($this->processor->submitted),
             self::stringValue($this->processor->app->get('offset')),
             [
-                'username' => $identity->get('username'),
-                'id' => $identity->get('id'),
-                'name' => $identity->get('name'),
+                'username' => $identity->username,
+                'id' => $identity->id,
+                'name' => $identity->name,
             ],
             (bool) $this->processor->app->getSession()->get('bfFileUploadOverride', true),
             $filemode,
@@ -611,17 +611,17 @@ final class SubmissionEngine
                                                 $fm = str_replace('{filemask:_separator}', '_', $fm);
                                                 $fm = str_replace(
                                                     '{filemask:_username}',
-                                                    trim(self::stringValue($identity->get('username'))),
+                                                    trim(self::stringValue($identity->username)),
                                                     $fm
                                                 );
                                                 $fm = str_replace(
                                                     '{filemask:_userid}',
-                                                    trim(self::stringValue($identity->get('id'))),
+                                                    trim(self::stringValue($identity->id)),
                                                     $fm
                                                 );
                                                 $fm = str_replace(
                                                     '{filemask:_name}',
-                                                    trim(self::stringValue($identity->get('name'))),
+                                                    trim(self::stringValue($identity->name)),
                                                     $fm
                                                 );
                                                 $fm = str_replace('{filemask:_datetime}', trim($date_stamp), $fm);
@@ -2083,7 +2083,7 @@ final class SubmissionEngine
 
                 $identity = $this->processor->app->getIdentity()
                     ?? throw new \RuntimeException('The current user is not loaded.');
-                if (!$identity->get('id', 0)) {
+                if (!$identity->id) {
                     $this->processor->app->redirect(Route::_(
                         'index.php?option=com_users&view=login&Itemid='
                             . $this->processor->app->getInput()->getInt('Itemid', 0),

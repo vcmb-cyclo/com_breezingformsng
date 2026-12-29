@@ -156,9 +156,9 @@ final class RenderingEngine
             $this->processor->findtags ?? [],
             $this->processor->replacetags ?? [],
             [
-                'username' => $identity->get('username', 'anonymous'),
-                'id' => $identity->get('id', 0),
-                'name' => $identity->get('name', 'Anonymous'),
+                'username' => (self::stringValue($identity->username) ?: 'anonymous'),
+                'id' => $identity->id,
+                'name' => (self::stringValue($identity->name) ?: 'Anonymous'),
             ],
             self::stringValue($this->processor->submitted),
             self::stringValue($this->processor->app->get('offset'))
@@ -491,7 +491,7 @@ final class RenderingEngine
                         $cbData,
                         $input->getInt('cb_record_id', 0),
                         $cbFrontend,
-                        self::integerValue($identity->get('id', 0)),
+                        self::integerValue($identity->id),
                         $input->getBool('cbIsNew', false),
                         Text::_('COM_CONTENTBUILDERNG_RECORD_NOT_FOUND')
                     );
@@ -703,7 +703,7 @@ final class RenderingEngine
         if ($this->processor->editable && $cbRecord === null) {
             $identity = $this->processor->app->getIdentity()
                 ?? throw new \RuntimeException('The current user is not loaded.');
-            $userId = $identity->get('id', -1);
+            $userId = $identity->id;
             $editableRecord = $this->editableRecordLoader()->load(
                 self::integerValue($this->processor->form),
                 self::integerValue($userId)
