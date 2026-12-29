@@ -115,7 +115,7 @@ class BFDbo
      * @param class-string $class
      * @return object|null
      */
-    public function loadObject($class = 'stdClass')
+    public function loadObject($class = \stdClass::class)
     {
         if (!$this->last_query)
             return null;
