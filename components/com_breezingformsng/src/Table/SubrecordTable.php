@@ -43,7 +43,7 @@ final class SubrecordTable extends Table
     #[\Override]
 	public function load($keys = null, $reset = true)
 	{
-		return parent::load($keys, $reset ?? true);
+		return parent::load($keys, $reset);
 	}
 
 } // class SubrecordTable
