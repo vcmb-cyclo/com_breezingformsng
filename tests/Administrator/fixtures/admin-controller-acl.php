@@ -548,7 +548,6 @@ namespace Joomla\CMS\MVC\Controller {
         {
             throw new \LogicException(__METHOD__);
         }
-
     }
 
     class AdminController extends BaseController

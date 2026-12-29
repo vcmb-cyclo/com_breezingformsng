@@ -34,7 +34,14 @@ final class InstallerScriptMissingFormNamesTest extends TestCase
                 }
             }
             namespace Joomla\CMS\Installer {
-                interface InstallerScriptInterface {}
+                interface InstallerScriptInterface
+                {
+                    public function install(InstallerAdapter $adapter): bool;
+                    public function update(InstallerAdapter $adapter): bool;
+                    public function uninstall(InstallerAdapter $adapter): bool;
+                    public function preflight(string $type, InstallerAdapter $adapter): bool;
+                    public function postflight(string $type, InstallerAdapter $adapter): bool;
+                }
             }
             namespace Joomla\CMS\Log {
                 final class Log
