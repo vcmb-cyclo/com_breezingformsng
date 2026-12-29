@@ -209,7 +209,8 @@ $ff_request = array();
             }
         } // if
         $top = $this->application->getInput()->getInt('ff_top', $top);
-        $suffix = $this->application->getInput()->getString('ff_suffix', $suffix);
+        // Written into class attributes: escaped like the plugin path above.
+        $suffix = htmlentities($this->application->getInput()->getString('ff_suffix', $suffix), ENT_QUOTES, 'UTF-8');
     }
 
         if ($previewFormId !== null) {

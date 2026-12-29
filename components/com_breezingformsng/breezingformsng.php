@@ -91,7 +91,7 @@ $ff_compath = $ff_mospath . '/components/com_breezingformsng';
 // load config and initialize globals
 require_once $ff_compath . '/src/Support/runtime_bootstrap.php';
 $ff_config = new FormConfiguration();
-$runtimeContext = (new RuntimeContextInitializer($mainframe, $ff_config))->initialize(
+$runtimeContext = (new RuntimeContextInitializer($mainframe))->initialize(
     $ff_mossite ?? null,
     $ff_comsite ?? null,
     $ff_otherparams ?? null,
