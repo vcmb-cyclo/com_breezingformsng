@@ -24,6 +24,7 @@ use Vcmb\Plugin\Privacy\Breezingformsng\Extension\Breezingformsng;
 
 return new class implements ServiceProviderInterface
 {
+    #[\Override]
     public function register(Container $container): void
     {
         $container->set(

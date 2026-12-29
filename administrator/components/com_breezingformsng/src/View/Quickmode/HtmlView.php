@@ -77,6 +77,7 @@ class HtmlView extends BaseHtmlView
     /** @var list<\stdClass> */
     public array $advancedOptionsPieceEndSubmit = [];
 
+    #[\Override]
     public function display($tpl = null): void
     {
         /** @var CMSApplication $app */

@@ -36,6 +36,7 @@ class HtmlView extends BaseHtmlView
     private bool $canEditState = false;
     private bool $canDelete = false;
 
+    #[\Override]
     public function display($tpl = null)
     {
         $this->getDocument()->getWebAssetManager()->useScript('keepalive')->useStyle('com_breezingformsng.list-filters');

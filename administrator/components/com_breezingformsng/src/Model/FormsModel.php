@@ -37,11 +37,13 @@ class FormsModel extends ListModel
         return $this->getDatabase();
     }
 
+    #[\Override]
     protected function populateState($ordering = 'ordering', $direction = 'ASC')
     {
         parent::populateState($ordering, $direction);
     }
 
+    #[\Override]
     protected function getStoreId($id = '')
     {
         $id .= ':' . Cast::string($this->getState('filter.search'));
@@ -51,6 +53,7 @@ class FormsModel extends ListModel
         return parent::getStoreId($id);
     }
 
+    #[\Override]
     protected function getListQuery()
     {
         $db = $this->db();

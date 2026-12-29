@@ -31,6 +31,7 @@ class MenusController extends AdminController
     /**
      * @param array<string, mixed> $config
      */
+    #[\Override]
     public function getModel($name = 'Menu', $prefix = 'Administrator', $config = ['ignore_request' => true])
     {
         return parent::getModel($name, $prefix, $config);

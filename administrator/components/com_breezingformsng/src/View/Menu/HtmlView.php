@@ -28,6 +28,7 @@ class HtmlView extends BaseHtmlView
     public Form $form;
     public \stdClass $item;
 
+    #[\Override]
     public function display($tpl = null)
     {
         // Any controller can display a view: the screen checks the right itself.
@@ -73,6 +74,7 @@ class HtmlView extends BaseHtmlView
         parent::display($tpl);
     }
 
+    #[\Override]
     protected function getDetailLabel(): ?string
     {
         $title = trim((string) $this->item->title);

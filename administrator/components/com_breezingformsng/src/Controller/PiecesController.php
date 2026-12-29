@@ -18,11 +18,13 @@ use Vcmb\Component\BreezingformsNG\Administrator\Service\ActionLogger;
 
 class PiecesController extends PackageListController
 {
+    #[\Override]
     protected function logType(): string
     {
         return ActionLogger::PIECE;
     }
 
+    #[\Override]
     protected function copiedMessage(): string
     {
         return 'COM_BREEZINGFORMSNG_PIECES_N_COPIED';

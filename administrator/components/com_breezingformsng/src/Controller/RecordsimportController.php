@@ -38,6 +38,7 @@ class RecordsimportController extends BaseController
     /**
      * Importing creates records.
      */
+    #[\Override]
     public function execute($task)
     {
         $user = $this->app->getIdentity() ?? throw new \RuntimeException('The current user is not loaded.');

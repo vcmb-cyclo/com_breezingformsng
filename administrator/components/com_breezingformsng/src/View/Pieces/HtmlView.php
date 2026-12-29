@@ -44,6 +44,7 @@ class HtmlView extends BaseHtmlView
     public bool $canEdit = false;
     public bool $canOpen = false;
 
+    #[\Override]
     public function display($tpl = null)
     {
         // Any controller can display a view: the screen checks the right itself.

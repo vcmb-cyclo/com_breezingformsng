@@ -4191,6 +4191,7 @@ class com_breezingformsngInstallerScript implements InstallerScriptInterface
      *
      * @return bool
      */
+    #[\Override]
     public function install(InstallerAdapter $adapter): bool
     {
         $this->log('Fresh installation of BreezingForms.');
@@ -4202,6 +4203,7 @@ class com_breezingformsngInstallerScript implements InstallerScriptInterface
      *
      * @return bool
      */
+    #[\Override]
     public function update(InstallerAdapter $adapter): bool
     {
         $this->log('Updating BreezingForms from version ' . $this->currentInstalledVersion . '.');
@@ -4940,6 +4942,7 @@ class com_breezingformsngInstallerScript implements InstallerScriptInterface
      *
      * @return bool
      */
+    #[\Override]
     public function uninstall(InstallerAdapter $adapter): bool
     {
         $db = self::getDatabase();
@@ -4989,6 +4992,7 @@ class com_breezingformsngInstallerScript implements InstallerScriptInterface
      * @return bool
      */
 
+    #[\Override]
     public function preflight(string $type, InstallerAdapter $adapter): bool
     {
         $this->resetCriticalFailures();
@@ -5047,6 +5051,7 @@ class com_breezingformsngInstallerScript implements InstallerScriptInterface
      *
      * @return bool
      */
+    #[\Override]
     public function postflight(string $type, InstallerAdapter $adapter): bool
     {
         $type = strtolower((string) $type);

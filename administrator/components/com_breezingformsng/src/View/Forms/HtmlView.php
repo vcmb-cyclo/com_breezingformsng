@@ -41,6 +41,7 @@ class HtmlView extends \Vcmb\Component\BreezingformsNG\Administrator\View\Breezi
     /** @var array<string, string> Names of the creators and last editors, by stored value */
     public array $authorNames = [];
 
+    #[\Override]
     public function display($tpl = null): void
     {
         $this->getDocument()->getWebAssetManager()->useStyle('com_breezingformsng.list-filters');

@@ -115,6 +115,7 @@ class FormModel extends AdminModel implements VersionableModelInterface
      * @param  string                $prefix
      * @param  array<string, mixed>  $options
      */
+    #[\Override]
     public function getTable($name = 'Form', $prefix = 'Site', $options = [])
     {
         return parent::getTable($name, $prefix, $options);
@@ -126,12 +127,14 @@ class FormModel extends AdminModel implements VersionableModelInterface
      * @param  array<string, mixed>  $data
      * @param  bool                  $loadData
      */
+    #[\Override]
     public function getForm($data = [], $loadData = true)
     {
         return $this->getFormFactory()->createForm('com_breezingformsng.form', ['control' => 'jform']);
     }
 
     /** @param array<int|string, mixed> $pks */
+    #[\Override]
     public function publish(&$pks, $value = 1)
     {
         if ((int) $value === 1) {
@@ -169,6 +172,7 @@ class FormModel extends AdminModel implements VersionableModelInterface
     /**
      * @param object $table Table or row of the form being reordered.
      */
+    #[\Override]
     protected function getReorderConditions($table)
     {
         $db = $this->getDatabase();
@@ -280,6 +284,7 @@ class FormModel extends AdminModel implements VersionableModelInterface
      *
      * @param  array<int|string, mixed>  $pks
      */
+    #[\Override]
     public function delete(&$pks)
     {
         $ids = array_values(array_unique(ArrayHelper::toInteger((array) $pks)));

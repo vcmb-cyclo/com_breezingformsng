@@ -29,6 +29,7 @@ class HtmlView extends BaseHtmlView
 {
     protected mixed $modules = null;
 
+    #[\Override]
     public function display($tpl = null)
     {
         $doc = $this->getDocument();

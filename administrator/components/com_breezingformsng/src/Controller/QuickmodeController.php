@@ -36,6 +36,7 @@ class QuickmodeController extends BaseController
     /**
      * @param array<string, mixed> $urlparams
      */
+    #[\Override]
     public function display($cachable = false, $urlparams = []): static
     {
         $formId = $this->app->getInput()->getInt('form', 0);

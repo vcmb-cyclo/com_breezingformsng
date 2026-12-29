@@ -78,6 +78,7 @@ class HtmlView extends BaseHtmlView
     public array $spamTotals = [];
     public bool $canUseAdminTools = false;
 
+    #[\Override]
     public function display($tpl = null)
     {
         if ($this->getLayout() === 'help') {

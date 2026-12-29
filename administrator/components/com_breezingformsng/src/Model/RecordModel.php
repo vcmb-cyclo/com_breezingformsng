@@ -39,6 +39,7 @@ class RecordModel extends AdminModel
      * The record with the title and name of its form, and its submitted
      * values keyed by form field name.
      */
+    #[\Override]
     public function getItem($pk = null)
     {
         $pk = self::intValue($pk ?: $this->getState($this->getName() . '.id'));
@@ -466,6 +467,7 @@ class RecordModel extends AdminModel
      * @param string               $prefix
      * @param array<string, mixed> $options
      */
+    #[\Override]
     public function getTable($name = 'Record', $prefix = 'Site', $options = [])
     {
         return parent::getTable($name, $prefix, $options);
@@ -475,6 +477,7 @@ class RecordModel extends AdminModel
      * @param array<string, mixed> $data
      * @param bool                 $loadData
      */
+    #[\Override]
     public function getForm($data = [], $loadData = true)
     {
         // The fields depend on the record: keep the id of the submitted one.
@@ -488,6 +491,7 @@ class RecordModel extends AdminModel
     /**
      * @return array<string, mixed>|object|false
      */
+    #[\Override]
     protected function loadFormData()
     {
         $data = $this->getApplication()->getUserState('com_breezingformsng.edit.record.data', []);
@@ -522,6 +526,7 @@ class RecordModel extends AdminModel
     /**
      * Adds one field per editable element of the form the record belongs to.
      */
+    #[\Override]
     protected function preprocessForm(Form $form, $data, $group = 'content')
     {
         $record = (array) $data;
@@ -567,6 +572,7 @@ class RecordModel extends AdminModel
      *
      * @param array<string, mixed> $data
      */
+    #[\Override]
     public function save($data)
     {
         if (!$this->getCurrentUser()->authorise('core.edit', 'com_breezingformsng')) {
@@ -618,6 +624,7 @@ class RecordModel extends AdminModel
     /**
      * As in Joomla content, a record is deleted for good only from the trash.
      */
+    #[\Override]
     protected function canDelete($record)
     {
         return $record instanceof \stdClass
@@ -629,6 +636,7 @@ class RecordModel extends AdminModel
      * @param array<mixed> $pks
      * @param int          $value
      */
+    #[\Override]
     public function publish(&$pks, $value = 1)
     {
         (new \Vcmb\Component\BreezingformsNG\Administrator\Service\RecordAccess($this->getDatabase(), $this->getCurrentUser()))->check((array) $pks, (int) $value === RecordState::TRASHED ? \Vcmb\Component\BreezingformsNG\Site\Service\Security\FormAccess::DELETERECORDS : \Vcmb\Component\BreezingformsNG\Site\Service\Security\FormAccess::VIEWRECORDS);
@@ -648,6 +656,7 @@ class RecordModel extends AdminModel
      *
      * @param array<mixed> $pks
      */
+    #[\Override]
     public function delete(&$pks)
     {
         $ids = array_values(array_unique(ArrayHelper::toInteger((array) $pks)));

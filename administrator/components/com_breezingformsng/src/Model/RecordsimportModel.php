@@ -29,6 +29,7 @@ class RecordsimportModel extends FormModel
      * @param  array<int|string, mixed>  $data
      * @param  bool                      $loadData
      */
+    #[\Override]
     public function getForm($data = [], $loadData = true)
     {
         return $this->loadForm(
@@ -43,6 +44,7 @@ class RecordsimportModel extends FormModel
      *
      * @return  array<string, mixed>
      */
+    #[\Override]
     protected function loadFormData()
     {
         $application = Factory::getApplication();
