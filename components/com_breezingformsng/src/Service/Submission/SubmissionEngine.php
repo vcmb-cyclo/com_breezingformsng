@@ -2083,7 +2083,7 @@ final class SubmissionEngine
 
                 $identity = $this->processor->app->getIdentity()
                     ?? throw new \RuntimeException('The current user is not loaded.');
-                if (!($identity->id ?? 0)) {
+                if (!$identity->id) {
                     $this->processor->app->redirect(Route::_(
                         'index.php?option=com_users&view=login&Itemid='
                             . $this->processor->app->getInput()->getInt('Itemid', 0),

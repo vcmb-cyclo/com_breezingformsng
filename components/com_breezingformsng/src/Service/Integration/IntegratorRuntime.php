@@ -487,10 +487,10 @@ class IntegratorRuntime
             foreach ($criteria['joomla'] as $crit) {
                 switch ($crit->joomla_object) {
                     case 'Userid':
-                        $jobject = $this->currentUser()->id ?? '';
+                        $jobject = $this->currentUser()->id;
                         break;
                     case 'Username':
-                        $jobject = $this->currentUser()->username ?? '';
+                        $jobject = (string) $this->currentUser()->username;
                         break;
                     case 'Language':
                         $jobject = Factory::getApplication()->getLanguage()->getName();
