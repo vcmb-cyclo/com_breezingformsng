@@ -35,7 +35,6 @@ use Joomla\CMS\Plugin\PluginHelper;
 use Joomla\CMS\Log\Log;
 use Exception;
 use Closure;
-use Vcmb\Component\BreezingformsNG\Administrator\Helper\Cast;
 use Vcmb\Component\BreezingformsNG\Site\Service\Rendering\QuickMode\QuickModeThankYouPage;
 use Vcmb\Component\BreezingformsNG\Site\Table\QueryColumn;
 use HTML_facileFormsProcessor;
@@ -157,9 +156,9 @@ final class RenderingEngine
             $this->processor->findtags ?? [],
             $this->processor->replacetags ?? [],
             [
-                'username' => (Cast::string($identity->username) ?: 'anonymous'),
+                'username' => (self::stringValue($identity->username) ?: 'anonymous'),
                 'id' => $identity->id,
-                'name' => (Cast::string($identity->name) ?: 'Anonymous'),
+                'name' => (self::stringValue($identity->name) ?: 'Anonymous'),
             ],
             self::stringValue($this->processor->submitted),
             self::stringValue($this->processor->app->get('offset'))
