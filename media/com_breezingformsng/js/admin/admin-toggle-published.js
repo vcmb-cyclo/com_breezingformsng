@@ -165,3 +165,10 @@ document.addEventListener('click', function (event) {
 if (__bfToggleOpts.published !== undefined) {
 	bfSyncSitePreviewHint(Number(__bfToggleOpts.published) === 1);
 }
+
+// Tooltip of the toolbar's Preview button (editor screen only).
+const bfPreviewButton = document.querySelector('joomla-toolbar-button[task="preview"] button');
+
+if (bfPreviewButton) {
+	bfPreviewButton.title = Joomla.Text._('COM_BREEZINGFORMSNG_TOOLBAR_QUICKMODE_PREVIEW_DESC');
+}
