@@ -7,6 +7,15 @@
   "assets": [
 
     {
+      "name": "com_breezingformsng.toolbar-tooltips",
+      "type": "script",
+      "uri": "media/com_breezingformsng/js/admin/toolbar-tooltips.js",
+      "dependencies": ["core"],
+      "attributes": {"defer": true},
+      "version": "auto"
+    },
+
+    {
       "name": "com_breezingformsng.jquery-alias",
       "type": "script",
       "uri": "media/com_breezingformsng/js/admin/jquery-alias.js",
