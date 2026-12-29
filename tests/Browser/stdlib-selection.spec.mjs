@@ -16,7 +16,7 @@ function decodePackageText(value) {
     });
 }
 
-const scripts = [...packageXml.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/g)].map(match => {
+const scripts = [...packageXml.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)].map(match => {
     const name = decodePackageText(match[1].match(/<name>([\s\S]*?)<\/name>/)[1]);
     const code = decodePackageText(match[1].match(/<code>([\s\S]*?)<\/code>/)[1]);
     return [name, code];
