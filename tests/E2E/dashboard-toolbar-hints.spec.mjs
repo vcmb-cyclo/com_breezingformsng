@@ -20,13 +20,31 @@ for (const [view, task, description] of [
     });
 }
 
-test('script editing describes both save actions without changing their commands', async ({ page }) => {
-    await page.goto('administrator/index.php?option=com_breezingformsng&view=scripts');
-    await page.locator('joomla-toolbar-button[task="script.add"] button').click();
-    await expect(page.locator('joomla-toolbar-button[task="script.apply"] button')).toHaveAttribute('title', 'Save changes and keep this screen open.');
-    await expect(page.locator('joomla-toolbar-button[task="script.save"] button')).toHaveAttribute('title', 'Save changes and close this screen.');
-    await expect(page.locator('joomla-toolbar-button[task="script.cancel"] button')).toHaveAttribute('title', 'Return without saving pending changes.');
+for (const [view, item] of [['scripts', 'script'], ['pieces', 'piece']]) {
+    test(`${item} editing describes save actions as its dirty state changes`, async ({ page }) => {
+        await page.goto(`administrator/index.php?option=com_breezingformsng&view=${view}`);
+        await page.locator(`joomla-toolbar-button[task="${item}.add"] button`).click();
+        const apply = page.locator(`joomla-toolbar-button[task="${item}.apply"] button`);
+        const save = page.locator(`joomla-toolbar-button[task="${item}.save"] button`);
+        for (const button of [apply, save]) {
+            await expect(button).toBeDisabled();
+            await expect(button).toHaveAttribute('title', 'No changes to save.');
+        }
+        const title = page.locator('#jform_title');
+        const initialTitle = await title.inputValue();
+        await title.fill('Toolbar hint regression');
+        await expect(apply).toBeEnabled();
+        await expect(save).toBeEnabled();
+        await expect(apply).toHaveAttribute('title', 'Save changes and keep this screen open.');
+        await expect(save).toHaveAttribute('title', 'Save changes and close this screen.');
+        await expect(page.locator(`joomla-toolbar-button[task="${item}.cancel"] button`)).toHaveAttribute('title', 'Return without saving pending changes.');
+        await title.fill(initialTitle);
+        for (const button of [apply, save]) {
+            await expect(button).toBeDisabled();
+            await expect(button).toHaveAttribute('title', 'No changes to save.');
+        }
 });
+}
 
 test('table inventory totals all displayed rows and bytes and keeps the footer when sorting', async ({ page }) => {
     await page.goto('administrator/index.php?option=com_breezingformsng&view=dashboard&layout=statistics');

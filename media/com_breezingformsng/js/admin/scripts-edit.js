@@ -137,7 +137,8 @@ function checkIdentifier(value, name)
 						button.title = Joomla.Text._('COM_BREEZINGFORMSNG_TEST_NO_CHANGES');
 					} else {
 						button.removeAttribute('tabindex');
-						button.title = '';
+						var task = button.closest('joomla-toolbar-button')?.getAttribute('task');
+						button.title = Joomla.getOptions('com_breezingformsng.toolbar-tooltips')?.buttons?.[task?.split('.').pop()] || '';
 					}
 				});
 			}
