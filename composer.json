@@ -9,6 +9,18 @@
         "squizlabs/php_codesniffer": "^4.0.4",
         "vimeo/psalm": "^7.2"
     },
+    "suggest": {
+        "ext-ctype": "Used by the runtime: character class checks",
+        "ext-dom": "Used by the runtime: HTML and XML documents",
+        "ext-filter": "Used by the runtime: input validation",
+        "ext-gd": "Used by the runtime: image resizing",
+        "ext-iconv": "Used by the runtime: character set conversion",
+        "ext-intl": "Used by the runtime: locale-aware formatting",
+        "ext-libxml": "Used by the runtime: XML parsing",
+        "ext-mbstring": "Used by the runtime: multibyte strings",
+        "ext-session": "Used by the runtime: form sessions",
+        "ext-simplexml": "Used by the runtime: package and manifest files"
+    },
     "autoload-dev": {
         "psr-4": {
             "Vcmb\\Component\\BreezingformsNG\\Administrator\\": "administrator/components/com_breezingformsng/src/",
