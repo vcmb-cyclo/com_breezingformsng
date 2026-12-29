@@ -1,6 +1,34 @@
 # Changelog
 
-Historical GitHub prerelease notes: [6.1.0 RCs](docs/release-archive/6.1.0-RC.md) and [6.1.1 RCs](docs/release-archive/6.1.1-RC.md). The Git tags remain available for code comparisons.
+Historical GitHub prerelease notes: [6.1.0 RCs](docs/release-archive/6.1.0-RC.md) and [6.1.1 RCs](docs/release-archive/6.1.1-RC.md).
+
+## 6.1.6
+
+### Security
+
+- Updating now protects existing HTML5 upload folders, including files received before 6.1.5 (CVE-2026-156695). Thank you to Yuji Takada of MEGA WAVE INC. for reporting the original issue.
+- Apply category publication and access rules to direct and embedded forms, submissions and uploads. Copies and exports retain access rules. Imports stop if restricted categories or groups cannot be resolved safely.
+- Show submitted HTML as text in custom HTML notifications and confirmations while keeping template formatting and line breaks.
+- Exclude integration credentials from package exports. Imports preserve existing credentials where possible and warn when replacing payment or reCAPTCHA fields removes them. Configure credentials on newly imported forms.
+
+### Added
+
+- Choose direct links, authorised menu access, integrations or inherited category settings for each form. Review effective permissions for uploads, payments and response management.
+- Apply hourly guest submission limits across sessions by IP address and see blocked submissions from the past 24 hours on the dashboard.
+- Use Joomla categories to organise forms, scripts and pieces. Filter by category, open items from category counts and select whole categories for export.
+- Create multipage forms through MCP, manage calendar, upload, separator and signature fields, and prefill text from the signed-in user profile. Field edits preserve other controls and their validation settings.
+- Use Save and Close in the form, response, script, piece and integration rule editors.
+
+### Changed
+
+- Updates and imports migrate package assignments to categories while preserving identifiers. Manage categories in the dashboard trash. Permanently deleting a category moves its items to Uncategorised.
+- Category selection replaces package fields in the form, script and piece editors. The package menu shows the package title.
+
+### Fixed
+
+- Keep the sidebar open when following a category count and choose a published category for new items when Uncategorised is unpublished.
+- Keep the complete installation summary visible after redirects and grouped updates. The summary reports display failures and uses consistent buttons.
+- Correct field matching and filtered response handling in ContentBuilder exports.
 
 ## 6.1.6-RC4
 

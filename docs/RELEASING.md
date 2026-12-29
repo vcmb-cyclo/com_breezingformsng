@@ -1,12 +1,10 @@
 # Releasing BreezingForms NG
 
-This is the procedure for publishing a release candidate (`6.1.0-RC23`) or a stable version (`6.1.0`). Most of it is automated by [`.github/workflows/build-package.yml`](../.github/workflows/build-package.yml); the steps below say what a person must do and check, and what the workflow does by itself.
-
-A version is written the same way everywhere: `6.1.0-RC23` in the manifest, the changelogs and the ZIP name, and `v6.1.0-RC23` for the Git tag.
+Only stable releases are published. Keep RC builds and reviews private. Follow [SECURITY.md](../SECURITY.md) for all security work. Use a numeric version such as `6.1.6` and the matching `v6.1.6` tag.
 
 ## 1. Before you start
 
-Work on a branch and merge it into `main` through a pull request. A release is always tagged on a commit that is already on `main`.
+For ordinary public changes, work on a branch and merge it into `main` through a pull request. A release is always tagged on a commit that is already on `main`.
 
 Check each point and fix what fails before tagging:
 
@@ -40,8 +38,8 @@ On an up-to-date `main`:
 
 ```bash
 git switch main && git pull --ff-only
-git tag v6.1.0-RC23
-git push origin v6.1.0-RC23
+git tag v6.1.6
+git push origin v6.1.6
 ```
 
 Pushing a tag that starts with `v` is what starts the publication. Do not move or delete a tag once it is published.
@@ -52,18 +50,14 @@ Pushing a tag that starts with `v` is what starts the publication. Do not move o
 2. Installs it on a Joomla, runs the update and migration smoke test and the browser journeys.
 3. The `release` job reads the version from `breezingformsng.xml` and stops if the tag is different.
 4. It takes the release notes from the `## <version>` section of `CHANGELOG.md` and appends the SHA-256 of the ZIP.
-5. It creates the GitHub release with the ZIP attached:
-   - a version ending in `-RC<n>` is a **pre-release** and never the "latest" release;
-   - a stable version becomes "latest" only if it is at least as recent as the version already in the update stream.
-6. If the version is current, a bot commits `com_breezingformsng_update.xml` to `main` (version, download URL, SHA-256, minimum PHP version, and the `rc` or `stable` tag). That file is what Joomla sites read to be offered the update.
-
-Only one publication runs at a time. Re-running an older tag refreshes its release without touching the update stream.
+5. Publishes a new stable release only for a matching numeric version on the current main commit, newer than the update feed.
+6. Updates the Joomla stable feed with the public download URL and SHA-256. Never retag or replace a published package.
 
 ## 4. After the workflow: verify what is public
 
 Do not say that a release is published or that its notes are up to date before you have checked it.
 
-- The release page shows the right title, the right pre-release or latest status, and the ZIP.
+- The release page shows the right title, the latest stable status, and the ZIP.
 - Read the release body back and compare it with the changelog section: same items, plus the SHA-256 line.
 - `com_breezingformsng_update.xml` on `main` shows the new version, the download URL and the SHA-256 that match the release.
 - Download the ZIP from the release, check its SHA-256, and install it on a test Joomla (fresh install, then an update from the previous version).
@@ -77,7 +71,7 @@ The workflow has no automatic rollback, so the response is manual.
 2. **Judge the impact**: data loss or a security problem is urgent; a visual defect is not. For a vulnerability, follow [SECURITY.md](../SECURITY.md) and prepare an advisory.
 3. **Warn people quickly**: edit the release notes on GitHub to add a "Known issue" line with the workaround, and comment on the related issue.
 4. **Fix on a branch**, with a test that fails without the fix, and merge it through a pull request.
-5. **Publish a new version** (the next RC, or the next patch for a stable release) with its own changelog entry that says what was fixed. Versions only go forward.
+5. **Publish a new version** (a new stable patch) with its own changelog entry that says what was fixed. Versions only go forward.
 6. **Stop offering a bad version only if you must.** The update stream never moves backwards by itself. To make sites stop being offered a faulty version before the fix is ready, edit `com_breezingformsng_update.xml` on `main` by hand through a pull request so that it points to the last good release. Sites that already updated keep what they have until the fixed version is out.
 
 ## 6. Reference
