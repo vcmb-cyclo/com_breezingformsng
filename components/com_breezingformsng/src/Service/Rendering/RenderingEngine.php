@@ -156,9 +156,9 @@ final class RenderingEngine
             $this->processor->findtags ?? [],
             $this->processor->replacetags ?? [],
             [
-                'username' => ((string) $identity->username ?: 'anonymous'),
+                'username' => (Cast::string($identity->username) ?: 'anonymous'),
                 'id' => $identity->id,
-                'name' => ((string) $identity->name ?: 'Anonymous'),
+                'name' => (Cast::string($identity->name) ?: 'Anonymous'),
             ],
             self::stringValue($this->processor->submitted),
             self::stringValue($this->processor->app->get('offset'))

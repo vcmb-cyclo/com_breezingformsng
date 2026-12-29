@@ -490,7 +490,7 @@ class IntegratorRuntime
                         $jobject = $this->currentUser()->id;
                         break;
                     case 'Username':
-                        $jobject = (string) $this->currentUser()->username;
+                        $jobject = Cast::string($this->currentUser()->username);
                         break;
                     case 'Language':
                         $jobject = Factory::getApplication()->getLanguage()->getName();

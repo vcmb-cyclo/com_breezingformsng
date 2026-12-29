@@ -118,8 +118,8 @@ final class ExportEngine
         $record->state = 1;
         if ($user->id > 0) {
             $record->user_id = $user->id;
-            $record->username = (string) $user->username;
-            $record->user_full_name = (string) $user->name;
+            $record->username = Cast::string($user->username);
+            $record->user_full_name = Cast::string($user->name);
         } else {
             $record->user_id = $user->id;
             $record->username = '-';

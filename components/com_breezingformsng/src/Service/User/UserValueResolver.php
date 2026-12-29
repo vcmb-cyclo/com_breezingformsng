@@ -63,7 +63,7 @@ final class UserValueResolver
             return '';
         }
 
-        return Cast::string($user->{$property} ?? '');
+        return Cast::string($user->{$property});
     }
 
     private static function profileValue(int $userId, string $key): string

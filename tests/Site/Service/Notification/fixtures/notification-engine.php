@@ -135,6 +135,10 @@ namespace {
         public function getIdentity(): object
         {
             return new class {
+                public int $id = 0;
+                public ?string $username = null;
+                public ?string $name = null;
+
                 public function get(string $key, mixed $default = null): mixed
                 {
                     return $default;

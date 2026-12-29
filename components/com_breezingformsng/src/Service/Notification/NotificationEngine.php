@@ -247,8 +247,8 @@ final class NotificationEngine
 
                 if ($user->id > 0) {
                     $SUBMITTERID = $user->id;
-                    $SUBMITTERUSERNAME = (string) $user->username;
-                    $SUBMITTERFULLNAME = (string) $user->name;
+                    $SUBMITTERUSERNAME = Cast::string($user->username);
+                    $SUBMITTERFULLNAME = Cast::string($user->name);
                 }
 
                 $MAILDATA = array();
@@ -317,8 +317,8 @@ final class NotificationEngine
             $SUBMITTERFULLNAME = '-';
             if ($user->id > 0) {
                 $SUBMITTERID = Cast::string($user->id);
-                $SUBMITTERUSERNAME = (string) $user->username;
-                $SUBMITTERFULLNAME = (string) $user->name;
+                $SUBMITTERUSERNAME = Cast::string($user->username);
+                $SUBMITTERFULLNAME = Cast::string($user->name);
             }
 
             $body = str_replace('{BF_RECORD_ID:label}', Text::_('COM_BREEZINGFORMSNG_PROCESS_RECORDSAVEDID'), $body);
@@ -1009,8 +1009,8 @@ final class NotificationEngine
 
                 if ($user->id > 0) {
                     $SUBMITTERID = $user->id;
-                    $SUBMITTERUSERNAME = (string) $user->username;
-                    $SUBMITTERFULLNAME = (string) $user->name;
+                    $SUBMITTERUSERNAME = Cast::string($user->username);
+                    $SUBMITTERFULLNAME = Cast::string($user->name);
                 }
 
                 $MAILDATA = array();
@@ -1104,8 +1104,8 @@ final class NotificationEngine
             $SUBMITTERFULLNAME = '-';
             if ($user->id > 0) {
                 $SUBMITTERID = Cast::string($user->id);
-                $SUBMITTERUSERNAME = (string) $user->username;
-                $SUBMITTERFULLNAME = (string) $user->name;
+                $SUBMITTERUSERNAME = Cast::string($user->username);
+                $SUBMITTERFULLNAME = Cast::string($user->name);
             }
 
             $body = str_replace('{BF_RECORD_ID:label}', Text::_('COM_BREEZINGFORMSNG_PROCESS_RECORDSAVEDID'), $body);
