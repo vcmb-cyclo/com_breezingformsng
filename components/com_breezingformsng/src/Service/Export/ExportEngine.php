@@ -116,12 +116,12 @@ final class ExportEngine
         $record->viewed = 0;
         $record->exported = 0;
         $record->state = 1;
-        if ($user->get('id', 0) > 0) {
-            $record->user_id = $user->get('id', 0);
-            $record->username = $user->get('username', '');
-            $record->user_full_name = $user->get('name', '');
+        if (($user->id ?? 0) > 0) {
+            $record->user_id = $user->id ?? 0;
+            $record->username = $user->username ?? '';
+            $record->user_full_name = $user->name ?? '';
         } else {
-            $record->user_id = $user->get('id', 0);
+            $record->user_id = $user->id ?? 0;
             $record->username = '-';
             $record->user_full_name = '-';
         }
@@ -129,7 +129,7 @@ final class ExportEngine
         $cbFileFields = array();
         if (!is_object($cbForm)) {
             $replacedUserId = $this->processor->editable && $this->processor->editable_override
-                ? Cast::int($user->get('id', 0))
+                ? Cast::int($user->id ?? 0)
                 : null;
 
             if (!$this->storeRecordWithValues($record, $replacedUserId)) {
@@ -162,8 +162,8 @@ final class ExportEngine
                     $this->processor->app->getInput()->getInt('record_id', 0),
                     $_settings->published_only,
                     $cbFrontend
-                        ? ($_settings->own_only_fe ? Cast::int($user->get('id', 0)) : -1)
-                        : ($_settings->own_only ? Cast::int($user->get('id', 0)) : -1),
+                        ? ($_settings->own_only_fe ? Cast::int($user->id ?? 0) : -1)
+                        : ($_settings->own_only ? Cast::int($user->id ?? 0) : -1),
                     true
                 );
                 foreach (is_array($_record) ? $_record : [] as $_rec) {
@@ -487,8 +487,8 @@ final class ExportEngine
                         $recordId,
                         $cbData->published_only,
                         $cbFrontend
-                            ? ($cbData->own_only_fe ? Cast::int($user->get('id', 0)) : -1)
-                            : ($cbData->own_only ? Cast::int($user->get('id', 0)) : -1),
+                            ? ($cbData->own_only_fe ? Cast::int($user->id ?? 0) : -1)
+                            : ($cbData->own_only ? Cast::int($user->id ?? 0) : -1),
                         true
                     );
                     if (!is_countable($cbData->items) || !count($cbData->items)) {

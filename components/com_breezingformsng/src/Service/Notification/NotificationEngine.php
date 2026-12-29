@@ -245,10 +245,10 @@ final class NotificationEngine
                 $PROCESS_SUBMITTERFULLNAME = Text::_('COM_BREEZINGFORMSNG_PROCESS_SUBMITTERFULLNAME');
                 $SUBMITTERFULLNAME = '-';
 
-                if ($user->get('id', 0) > 0) {
-                    $SUBMITTERID = $user->get('id', 0);
-                    $SUBMITTERUSERNAME = $user->get('username', '');
-                    $SUBMITTERFULLNAME = $user->get('name', '');
+                if (($user->id ?? 0) > 0) {
+                    $SUBMITTERID = $user->id ?? 0;
+                    $SUBMITTERUSERNAME = $user->username ?? '';
+                    $SUBMITTERFULLNAME = $user->name ?? '';
                 }
 
                 $MAILDATA = array();
@@ -278,9 +278,9 @@ final class NotificationEngine
                     Text::_('COM_BREEZINGFORMSNG_PROCESS_FORMNAME') . ": " . Cast::string($this->processor->formrow->name) . nl() . nl() .
                     Text::_('COM_BREEZINGFORMSNG_PROCESS_SUBMITTEDAT') . ": " . Cast::string($submitted) . nl() .
                     Text::_('COM_BREEZINGFORMSNG_PROCESS_SUBMITTERIP') . ": " . Cast::string($this->processor->ip) . nl() .
-                    Text::_('COM_BREEZINGFORMSNG_PROCESS_SUBMITTERID') . ": " . Cast::string($user->get('id', 0)) . nl() .
-                    Text::_('COM_BREEZINGFORMSNG_PROCESS_SUBMITTERUSERNAME') . ": " . Cast::string($user->get('username', '')) . nl() .
-                    Text::_('COM_BREEZINGFORMSNG_PROCESS_SUBMITTERFULLNAME') . ": " . Cast::string($user->get('name', '')) . nl() .
+                    Text::_('COM_BREEZINGFORMSNG_PROCESS_SUBMITTERID') . ": " . Cast::string($user->id ?? 0) . nl() .
+                    Text::_('COM_BREEZINGFORMSNG_PROCESS_SUBMITTERUSERNAME') . ": " . Cast::string($user->username ?? '') . nl() .
+                    Text::_('COM_BREEZINGFORMSNG_PROCESS_SUBMITTERFULLNAME') . ": " . Cast::string($user->name ?? '') . nl() .
                     Text::_('COM_BREEZINGFORMSNG_PROCESS_PROVIDER') . ": " . Cast::string($this->processor->provider) . nl() .
                     Text::_('COM_BREEZINGFORMSNG_PROCESS_BROWSER') . ": " . Cast::string($this->processor->browser) . nl() .
                     Text::_('COM_BREEZINGFORMSNG_PROCESS_OPSYS') . ": " . Cast::string($this->processor->opsys) . nl() . nl();
@@ -315,10 +315,10 @@ final class NotificationEngine
             $SUBMITTERID = '0';
             $SUBMITTERUSERNAME = '-';
             $SUBMITTERFULLNAME = '-';
-            if ($user->get('id', 0) > 0) {
-                $SUBMITTERID = Cast::string($user->get('id', 0));
-                $SUBMITTERUSERNAME = $user->get('username', '');
-                $SUBMITTERFULLNAME = $user->get('name', '');
+            if (($user->id ?? 0) > 0) {
+                $SUBMITTERID = Cast::string($user->id ?? 0);
+                $SUBMITTERUSERNAME = $user->username ?? '';
+                $SUBMITTERFULLNAME = $user->name ?? '';
             }
 
             $body = str_replace('{BF_RECORD_ID:label}', Text::_('COM_BREEZINGFORMSNG_PROCESS_RECORDSAVEDID'), $body);
@@ -1007,10 +1007,10 @@ final class NotificationEngine
                 $PROCESS_SUBMITTERFULLNAME = Text::_('COM_BREEZINGFORMSNG_PROCESS_SUBMITTERFULLNAME');
                 $SUBMITTERFULLNAME = '-';
 
-                if ($user->get('id', 0) > 0) {
-                    $SUBMITTERID = $user->get('id', 0);
-                    $SUBMITTERUSERNAME = $user->get('username', '');
-                    $SUBMITTERFULLNAME = $user->get('name', '');
+                if (($user->id ?? 0) > 0) {
+                    $SUBMITTERID = $user->id ?? 0;
+                    $SUBMITTERUSERNAME = $user->username ?? '';
+                    $SUBMITTERFULLNAME = $user->name ?? '';
                 }
 
                 $MAILDATA = array();
@@ -1053,9 +1053,9 @@ final class NotificationEngine
                     Text::_('COM_BREEZINGFORMSNG_PROCESS_FORMNAME') . ": " . Cast::string($this->processor->formrow->name) . nl() . nl() .
                     Text::_('COM_BREEZINGFORMSNG_PROCESS_SUBMITTEDAT') . ": " . Cast::string($submitted) . nl() .
                     Text::_('COM_BREEZINGFORMSNG_PROCESS_SUBMITTERIP') . ": " . Cast::string($this->processor->ip) . nl() .
-                    Text::_('COM_BREEZINGFORMSNG_PROCESS_SUBMITTERID') . ": " . Cast::string($user->get('id', 0)) . nl() .
-                    Text::_('COM_BREEZINGFORMSNG_PROCESS_SUBMITTERUSERNAME') . ": " . Cast::string($user->get('username', '')) . nl() .
-                    Text::_('COM_BREEZINGFORMSNG_PROCESS_SUBMITTERFULLNAME') . ": " . Cast::string($user->get('name', '')) . nl() .
+                    Text::_('COM_BREEZINGFORMSNG_PROCESS_SUBMITTERID') . ": " . Cast::string($user->id ?? 0) . nl() .
+                    Text::_('COM_BREEZINGFORMSNG_PROCESS_SUBMITTERUSERNAME') . ": " . Cast::string($user->username ?? '') . nl() .
+                    Text::_('COM_BREEZINGFORMSNG_PROCESS_SUBMITTERFULLNAME') . ": " . Cast::string($user->name ?? '') . nl() .
                     Text::_('COM_BREEZINGFORMSNG_PROCESS_PROVIDER') . ": " . Cast::string($this->processor->provider) . nl() .
                     Text::_('COM_BREEZINGFORMSNG_PROCESS_BROWSER') . ": " . Cast::string($this->processor->browser) . nl() .
                     Text::_('COM_BREEZINGFORMSNG_PROCESS_OPSYS') . ": " . Cast::string($this->processor->opsys) . nl() . nl();
@@ -1102,10 +1102,10 @@ final class NotificationEngine
             $SUBMITTERID = '0';
             $SUBMITTERUSERNAME = '-';
             $SUBMITTERFULLNAME = '-';
-            if ($user->get('id', 0) > 0) {
-                $SUBMITTERID = Cast::string($user->get('id', 0));
-                $SUBMITTERUSERNAME = $user->get('username', '');
-                $SUBMITTERFULLNAME = $user->get('name', '');
+            if (($user->id ?? 0) > 0) {
+                $SUBMITTERID = Cast::string($user->id ?? 0);
+                $SUBMITTERUSERNAME = $user->username ?? '';
+                $SUBMITTERFULLNAME = $user->name ?? '';
             }
 
             $body = str_replace('{BF_RECORD_ID:label}', Text::_('COM_BREEZINGFORMSNG_PROCESS_RECORDSAVEDID'), $body);

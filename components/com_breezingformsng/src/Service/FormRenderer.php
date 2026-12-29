@@ -436,7 +436,7 @@ $ff_request = array();
             $myUser = $this->application->getIdentity()
                     ?? throw new \RuntimeException('The current user is not loaded.');
 
-            $username = self::stringValue($myUser->get('username', ''));
+            $username = self::stringValue($myUser->username ?? '');
             $query = $this->database->createQuery()
                 ->select($this->database->quoteName('id'))
                 ->from($this->database->quoteName('#__users'))
@@ -445,7 +445,7 @@ $ff_request = array();
             $this->database->setQuery($query);
             $id = $this->database->loadResult();
             if ($id)
-                $myUser->get('id', -1);
+                ($myUser->id ?? -1);
             require_once JPATH_SITE . '/components/com_breezingformsng/src/Support/processor_facade.php';
                     $templateCode = self::formString($form, 'template_code');
                     $templateCodeProcessed = self::formString($form, 'template_code_processed');
