@@ -3727,6 +3727,11 @@ class com_breezingformsngInstallerScript implements InstallerScriptInterface
                     }
 
                     if (in_array($entry, $names, true)) {
+                        // Same files as the shipped theme: nothing to set aside.
+                        if ($this->sameDirectoryContent($path, $newRoot . '/' . $group . '/' . $entry)) {
+                            continue;
+                        }
+
                         $aside = $path . '-old';
 
                         if (file_exists($aside) || is_link($aside)) {
@@ -3764,6 +3769,39 @@ class com_breezingformsngInstallerScript implements InstallerScriptInterface
                     $this->log($e->getMessage(), Log::ERROR);
                 }
             }
+        }
+    }
+
+    /**
+     * True when both folders hold the same files with the same contents.
+     */
+    private function sameDirectoryContent(string $first, string $second): bool
+    {
+        if (!is_dir($first) || !is_dir($second)) {
+            return false;
+        }
+
+        $list = static function (string $root): array {
+            $files = [];
+            $iterator = new \RecursiveIteratorIterator(
+                new \RecursiveDirectoryIterator($root, \FilesystemIterator::SKIP_DOTS)
+            );
+
+            foreach ($iterator as $file) {
+                if ($file->isFile()) {
+                    $files[substr($file->getPathname(), \strlen($root))] = hash_file('sha256', $file->getPathname());
+                }
+            }
+
+            ksort($files);
+
+            return $files;
+        };
+
+        try {
+            return $list($first) === $list($second);
+        } catch (\UnexpectedValueException) {
+            return false;
         }
     }
 
