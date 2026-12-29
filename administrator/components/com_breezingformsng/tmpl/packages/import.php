@@ -135,6 +135,7 @@ $hasReport = array_filter($reportItems) !== [];
         <div class="card">
             <div class="card-body">
                 <form action="index.php?option=com_breezingformsng" method="post" enctype="multipart/form-data" id="bf-package-import" data-may-templates="<?= $this->mayTransferTemplates ? '1' : '0'; ?>" data-may-integrator="<?= $this->mayTransferIntegrator ? '1' : '0'; ?>">
+                    <p class="alert alert-info"><?= Text::_('COM_BREEZINGFORMSNG_PACKAGE_TRANSFER_CREDENTIALS_NOTE'); ?></p>
                     <div class="col-12 col-xl-6">
                         <label class="form-label" for="bf-package-file"><?= Text::_("COM_BREEZINGFORMSNG_PACKAGE_TRANSFER_FILE"); ?></label>
                         <input class="form-control" id="bf-package-file" name="package_file" type="file" accept="application/json,.json,application/xml,text/xml,.xml" required aria-describedby="bf-package-file-formats">

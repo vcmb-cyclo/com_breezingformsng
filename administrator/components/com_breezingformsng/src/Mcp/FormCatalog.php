@@ -13,6 +13,7 @@ namespace Vcmb\Component\BreezingformsNG\Administrator\Mcp;
 use Joomla\CMS\Language\Text;
 use Joomla\Database\DatabaseInterface;
 use Joomla\Database\ParameterType;
+use Vcmb\Component\BreezingformsNG\Site\Service\User\UserValueExpression;
 
 /**
  * Reads the forms and their elements for the MCP tools.
@@ -162,7 +163,7 @@ final class FormCatalog
         }
         $form['elements'] = $this->elements(self::intValue($row['id'] ?? null), $withCode);
         if (self::intValue($row['quickmode'] ?? null) === 1) {
-            $form['quickmode_pages'] = $this->appendQuickModeSettings($form['elements'], $row['template_code']);
+            $form['quickmode_pages'] = $this->appendQuickModeSettings($form['elements'], $row['template_code'], $withCode);
             $visibility = $this->visibilityRules($row['template_code'], $form['elements']);
             $form['visibility_rules'] = $visibility['rules'];
             $form['visibility_rules_supported'] = $visibility['supported'];
@@ -224,7 +225,7 @@ final class FormCatalog
      * @param list<array<string, mixed>> $elements
      * @return list<array{page: int, intro_text: ?string, intro_is_rich: bool, sections: list<array{title: string, description: string}>}>
      */
-    private function appendQuickModeSettings(array &$elements, mixed $templateCode): array
+    private function appendQuickModeSettings(array &$elements, mixed $templateCode, bool $withCode): array
     {
         if (!is_string($templateCode) || $templateCode === '' || strlen($templateCode) > 700000) {
             return [];
@@ -318,9 +319,11 @@ final class FormCatalog
             }
             if (in_array($type, ['bfTextfield', 'bfTextarea'], true)) {
                 $length = $type === 'bfTextfield' ? ($properties['maxLength'] ?? 0) : ($properties['maxlength'] ?? 0);
-                $element['quickmode_settings']['initial_value'] = self::text(
-                    is_string($properties['value'] ?? null) ? $properties['value'] : ''
-                );
+                $initialValue = is_string($properties['value'] ?? null) ? $properties['value'] : '';
+                // A value taken from the user is exactly the call the server writes: only its key is shown, unless the code is.
+                $userKey = UserValueExpression::keyOf($initialValue);
+                $element['quickmode_settings']['initial_value'] = self::text($userKey !== null && !$withCode ? '' : $initialValue);
+                $element['quickmode_settings']['default_from_user'] = $userKey;
                 $element['quickmode_settings']['maximum_length'] = is_numeric($length) ? (int) $length : 0;
             }
             if (in_array($type, ['bfTextfield', 'bfTextarea', 'bfNumberInput', 'bfSelect', 'bfRadioGroup', 'bfCheckbox'], true)) {

@@ -222,6 +222,61 @@ final class McpFormWriterTest extends TestCase
         $this->writer->create(['name' => 'simple', 'title' => 'Simple', 'fields' => [$field]], McpTestDoubles::user(['core.create']));
     }
 
+    public function testCreateSetsAValidationTheMailbackAndTheDatetimeOptions(): void
+    {
+        $this->db->result = '3';
+        $saved = [];
+        $this->quickmode->expects(self::once())->method('save')->willReturnCallback(
+            function (int $id, array $tree) use (&$saved): int {
+                $saved = $tree;
+
+                return 45;
+            }
+        );
+
+        $this->writer->create([
+            'name' => 'valid',
+            'title' => 'Valid',
+            'fields' => [
+                ['type' => 'text', 'name' => 'mail', 'label' => 'Email', 'validation' => 'ff_validemail', 'validation_message' => 'Bad address', 'mailback' => true, 'required' => true],
+                ['type' => 'text', 'name' => 'born', 'label' => 'Born', 'widget' => 'datetime', 'widget_mode' => 'date', 'widget_max' => 'now'],
+                ['type' => 'text', 'name' => 'slot', 'label' => 'Slot', 'widget' => 'datetime', 'widget_min' => 'now', 'widget_step' => 15],
+            ],
+        ], McpTestDoubles::user(['core.create']));
+
+        $properties = array_column($saved['children'][0]['children'], 'properties');
+        self::assertSame('ff_validemail', $properties[0]['validationFunctionName']);
+        self::assertSame(3, $properties[0]['validationId']);
+        self::assertSame('Bad address', $properties[0]['validationMessage']);
+        self::assertTrue($properties[0]['mailback']);
+        self::assertTrue($properties[0]['required']);
+        self::assertSame('date', $properties[1]['widgetMode']);
+        self::assertSame('now', $properties[1]['widgetMax']);
+        self::assertSame(15, $properties[2]['widgetStep']);
+    }
+
+    /** @return iterable<string, array{array<string, mixed>, string}> */
+    public static function badValidationFields(): iterable
+    {
+        yield 'unknown validation' => [['type' => 'text', 'name' => 'a', 'label' => 'A', 'validation' => 'ff_anything'], 'Supported validations are'];
+        yield 'validation on a number' => [['type' => 'number', 'name' => 'a', 'label' => 'A', 'validation' => 'ff_integer'], 'only be set on a text field without widget'];
+        yield 'validation with a widget' => [['type' => 'text', 'name' => 'a', 'label' => 'A', 'widget' => 'phone', 'validation' => 'ff_integer'], 'only be set on a text field without widget'];
+        yield 'message without validation' => [['type' => 'text', 'name' => 'a', 'label' => 'A', 'validation_message' => 'x'], 'A validation message needs a validation'];
+        yield 'mailback without email validation' => [['type' => 'text', 'name' => 'a', 'label' => 'A', 'validation' => 'ff_integer', 'mailback' => true], 'with the ff_validemail validation'];
+        yield 'datetime options without the widget' => [['type' => 'text', 'name' => 'a', 'label' => 'A', 'widget_step' => 15], 'settings need the datetime widget'];
+        yield 'bad datetime bound' => [['type' => 'text', 'name' => 'a', 'label' => 'A', 'widget' => 'datetime', 'widget_mode' => 'date', 'widget_min' => 'tomorrow'], 'widget_min setting must be'];
+    }
+
+    /** @param array<string, mixed> $field */
+    #[DataProvider('badValidationFields')]
+    public function testCreateRefusesBadValidationMailbackAndDatetimeSettings(array $field, string $message): void
+    {
+        $this->quickmode->expects(self::never())->method('save');
+
+        $this->expectRefusal($message);
+        $this->writer->create(['name' => 'valid', 'title' => 'Valid', 'fields' => [$field]], McpTestDoubles::user(['core.create']));
+    }
+
     public function testCreateRollsBackAndRethrowsWhenTheSaveFails(): void
     {
         $this->quickmode->method('save')->willThrowException(new \RuntimeException('disk full'));
@@ -638,6 +693,312 @@ final class McpFormWriterTest extends TestCase
         self::assertContains('bfCalendar', $types);
         self::assertContains('bfFile', $types);
         self::assertContains('bfSeparator', $types);
+    }
+
+    public function testManageFieldsCombinesRequiredWithEmailValidationAndMailback(): void
+    {
+        $this->db->result = '3';
+        $this->options->method('getForm')->willReturn(self::storedForm());
+        $this->quickmode->method('getTemplateCode')->willReturn(self::quickmodeTemplate());
+        $this->forms->method('checkout')->willReturn(true);
+        $this->quickmode->expects(self::once())->method('save')->willReturnCallback(
+            function (int $id, array $tree): int {
+                $properties = $tree['children'][0]['children'][0]['properties'];
+                self::assertSame('ff_validemail', $properties['validationFunctionName']);
+                self::assertSame(3, $properties['validationId']);
+                self::assertSame(1, $properties['validationCondition']);
+                self::assertSame('', $properties['validationCode']);
+                self::assertSame('Bad address', $properties['validationMessage']);
+                self::assertTrue($properties['required']);
+                self::assertTrue($properties['mailback']);
+
+                throw new \RuntimeException('Tree captured.');
+            }
+        );
+
+        $this->expectException(\RuntimeException::class);
+        $this->expectExceptionMessage('Tree captured.');
+        $this->writer->manageFields(
+            ['id' => 7, 'update' => [[
+                'name' => 'email', 'required' => true, 'validation' => 'ff_validemail',
+                'validation_message' => 'Bad address', 'mailback' => true,
+            ]]],
+            McpTestDoubles::user(['core.edit'])
+        );
+    }
+
+    #[DataProvider('retainedDatetimeBounds')]
+    public function testManageFieldsRefusesAModeChangeWithAnIncompatibleRetainedBound(string $property, string $input): void
+    {
+        $tree = json_decode(self::templateWithDateModeWidget(), true, 512, JSON_THROW_ON_ERROR);
+        $tree['children'][0]['children'][0]['properties'][$property] = '2026-01-01';
+        $this->options->method('getForm')->willReturn(self::storedForm());
+        $this->quickmode->method('getTemplateCode')->willReturn(json_encode($tree, JSON_THROW_ON_ERROR));
+        $this->quickmode->expects(self::never())->method('save');
+        $this->forms->expects(self::never())->method('checkout');
+
+        $this->expectRefusal($input . ' setting must be');
+        $this->writer->manageFields(
+            ['id' => 7, 'update' => [['name' => 'email', 'widget_mode' => 'datetime']]],
+            McpTestDoubles::user(['core.edit'])
+        );
+    }
+
+    /** @return iterable<string, array{string, string}> */
+    public static function retainedDatetimeBounds(): iterable
+    {
+        yield 'minimum' => ['widgetMin', 'widget_min'];
+        yield 'maximum' => ['widgetMax', 'widget_max'];
+    }
+
+    #[DataProvider('replacementDatetimeBounds')]
+    public function testManageFieldsCanReplaceOrClearBoundsDuringAModeChange(string $minimum): void
+    {
+        $tree = json_decode(self::templateWithDateModeWidget(), true, 512, JSON_THROW_ON_ERROR);
+        $tree['children'][0]['children'][0]['properties']['widgetMin'] = '2026-01-01';
+        $tree['children'][0]['children'][0]['properties']['widgetMax'] = 'now';
+        $this->options->method('getForm')->willReturn(self::storedForm());
+        $this->quickmode->method('getTemplateCode')->willReturn(json_encode($tree, JSON_THROW_ON_ERROR));
+        $this->forms->method('checkout')->willReturn(true);
+        $this->quickmode->expects(self::once())->method('save')->willReturnCallback(
+            function (int $id, array $tree) use ($minimum): int {
+                $properties = $tree['children'][0]['children'][0]['properties'];
+                self::assertSame('datetime', $properties['widgetMode']);
+                self::assertSame($minimum, $properties['widgetMin']);
+                self::assertSame('now', $properties['widgetMax']);
+
+                throw new \RuntimeException('Tree captured.');
+            }
+        );
+
+        $this->expectException(\RuntimeException::class);
+        $this->expectExceptionMessage('Tree captured.');
+        $this->writer->manageFields(
+            ['id' => 7, 'update' => [['name' => 'email', 'widget_mode' => 'datetime', 'widget_min' => $minimum]]],
+            McpTestDoubles::user(['core.edit'])
+        );
+    }
+
+    /** @return iterable<string, array{string}> */
+    public static function replacementDatetimeBounds(): iterable
+    {
+        yield 'replacement' => ['2026-01-01T09:00'];
+        yield 'clear' => [''];
+    }
+
+    private static function templateWithDateModeWidget(): string
+    {
+        $tree = json_decode(self::quickmodeTemplate(), true, 512, JSON_THROW_ON_ERROR);
+        $tree['children'][0]['children'][0]['properties']['widget'] = 'datetime';
+        $tree['children'][0]['children'][0]['properties']['widgetMode'] = 'date';
+
+        return json_encode($tree, JSON_THROW_ON_ERROR);
+    }
+
+    public function testManageFieldsChecksNewBoundsAgainstTheModeTheFieldAlreadyHas(): void
+    {
+        $saved = [];
+        $this->options->method('getForm')->willReturn(self::storedForm());
+        $this->quickmode->method('getTemplateCode')->willReturn(self::templateWithDateModeWidget());
+        $this->forms->method('checkout')->willReturn(true);
+        $this->quickmode->method('save')->willReturnCallback(
+            function (int $id, array $tree) use (&$saved): int {
+                $saved = $tree;
+
+                throw new \RuntimeException('Tree captured.');
+            }
+        );
+
+        try {
+            $this->writer->manageFields(
+                ['id' => 7, 'update' => [['name' => 'email', 'widget_max' => '2026-12-31']]],
+                McpTestDoubles::user(['core.edit'])
+            );
+            self::fail('The form was not saved.');
+        } catch (\RuntimeException $e) {
+            self::assertSame('Tree captured.', $e->getMessage());
+        }
+
+        $properties = $saved['children'][0]['children'][0]['properties'];
+        self::assertSame('2026-12-31', $properties['widgetMax']);
+        self::assertSame('date', $properties['widgetMode']);
+    }
+
+    public function testManageFieldsRefusesABoundOfAnotherModeThanTheFieldHas(): void
+    {
+        $this->options->method('getForm')->willReturn(self::storedForm());
+        $this->quickmode->method('getTemplateCode')->willReturn(self::templateWithDateModeWidget());
+        $this->quickmode->expects(self::never())->method('save');
+
+        $this->expectRefusal('widget_max setting must be');
+        $this->writer->manageFields(
+            ['id' => 7, 'update' => [['name' => 'email', 'widget_max' => '2026-12-31T09:00']]],
+            McpTestDoubles::user(['core.edit'])
+        );
+    }
+
+    private static function templateWithEmailValidation(bool $required): string
+    {
+        $tree = json_decode(self::quickmodeTemplate(), true, 512, JSON_THROW_ON_ERROR);
+        $properties = &$tree['children'][0]['children'][0]['properties'];
+        $properties['validationId'] = 3;
+        $properties['validationFunctionName'] = 'ff_validemail';
+        $properties['validationCondition'] = 1;
+        $properties['validationMessage'] = 'Bad address';
+        $properties['required'] = $required;
+
+        return json_encode($tree, JSON_THROW_ON_ERROR);
+    }
+
+    /** @param array<string, mixed> $change @return array<string, mixed> The properties saved for the email field. */
+    private function savedEmailProperties(string $template, array $change): array
+    {
+        $saved = [];
+        $this->db->result = '3';
+        $this->options->method('getForm')->willReturn(self::storedForm());
+        $this->quickmode->method('getTemplateCode')->willReturn($template);
+        $this->forms->method('checkout')->willReturn(true);
+        $this->quickmode->method('save')->willReturnCallback(
+            function (int $id, array $tree) use (&$saved): int {
+                $saved = $tree;
+
+                throw new \RuntimeException('Tree captured.');
+            }
+        );
+
+        try {
+            $this->writer->manageFields(['id' => 7, 'update' => [['name' => 'email'] + $change]], McpTestDoubles::user(['core.edit']));
+            self::fail('The form was not saved.');
+        } catch (\RuntimeException $e) {
+            self::assertSame('Tree captured.', $e->getMessage());
+        }
+
+        return $saved['children'][0]['children'][0]['properties'];
+    }
+
+    /** @return iterable<string, array{bool}> */
+    public static function requiredFlagsBeforeLibraryValidation(): iterable
+    {
+        yield 'required flag' => [true];
+        yield 'legacy check without flag' => [false];
+    }
+
+    #[DataProvider('requiredFlagsBeforeLibraryValidation')]
+    public function testManageFieldsReplacesTheStandardRequiredCheckWithEmailValidation(bool $required): void
+    {
+        $tree = json_decode(self::templateWithEmailValidation($required), true, 512, JSON_THROW_ON_ERROR);
+        $tree['children'][0]['children'][0]['properties']['validationFunctionName'] = 'ff_valuenotempty';
+        $properties = $this->savedEmailProperties(json_encode($tree, JSON_THROW_ON_ERROR), [
+            'validation' => 'ff_validemail', 'validation_message' => 'Invalid address', 'mailback' => true,
+        ]);
+
+        self::assertTrue($properties['required']);
+        self::assertSame('ff_validemail', $properties['validationFunctionName']);
+        self::assertSame('Invalid address', $properties['validationMessage']);
+        self::assertSame(1, $properties['validationCondition']);
+        self::assertTrue($properties['mailback']);
+    }
+
+    public function testManageFieldsDoesNotReplaceACustomRequiredValidation(): void
+    {
+        $tree = json_decode(self::templateWithEmailValidation(true), true, 512, JSON_THROW_ON_ERROR);
+        $tree['children'][0]['children'][0]['properties']['validationFunctionName'] = 'ff_valuenotempty';
+        $tree['children'][0]['children'][0]['properties']['validationCode'] = 'custom validation code';
+        $this->options->method('getForm')->willReturn(self::storedForm());
+        $this->quickmode->method('getTemplateCode')->willReturn(json_encode($tree, JSON_THROW_ON_ERROR));
+        $this->quickmode->expects(self::never())->method('save');
+
+        $this->expectRefusal('another validation');
+        $this->writer->manageFields(
+            ['id' => 7, 'update' => [['name' => 'email', 'validation' => 'ff_validemail']]],
+            McpTestDoubles::user(['core.edit'])
+        );
+    }
+
+    public function testManageFieldsMakesAFieldWithALibraryValidationRequiredAndKeepsTheValidation(): void
+    {
+        $properties = $this->savedEmailProperties(self::templateWithEmailValidation(false), ['required' => true]);
+
+        self::assertTrue($properties['required']);
+        self::assertSame('ff_validemail', $properties['validationFunctionName']);
+        self::assertSame('Bad address', $properties['validationMessage']);
+    }
+
+    public function testManageFieldsRemovingTheValidationOfARequiredFieldRestoresTheRequiredCheck(): void
+    {
+        $properties = $this->savedEmailProperties(self::templateWithEmailValidation(true), ['validation' => '']);
+
+        self::assertSame(\Vcmb\Component\BreezingformsNG\Site\Service\Submission\RequiredAnswerValidator::requiredCheck('bfTextfield'), $properties['validationFunctionName']);
+        self::assertSame(1, $properties['validationCondition']);
+    }
+
+    public function testManageFieldsRefusesARequiredMessageOnAFieldWithALibraryValidation(): void
+    {
+        $this->db->result = '3';
+        $this->options->method('getForm')->willReturn(self::storedForm());
+        $this->quickmode->method('getTemplateCode')->willReturn(self::templateWithEmailValidation(true));
+        $this->quickmode->expects(self::never())->method('save');
+
+        $this->expectRefusal('validation_message');
+        $this->writer->manageFields(
+            ['id' => 7, 'update' => [['name' => 'email', 'required_message' => 'Needed']]],
+            McpTestDoubles::user(['core.edit'])
+        );
+    }
+
+    private static function templateWithSignature(): string
+    {
+        $tree = json_decode(self::quickmodeTemplate(), true, 512, JSON_THROW_ON_ERROR);
+        $node = $tree['children'][0]['children'][0];
+        $node['attributes']['id'] = 'bfQuickModeElement2_signature';
+        // A signature has no value property.
+        unset($node['properties']['value']);
+        $node['properties'] = [
+            'bfType' => 'bfSignature', 'bfName' => 'signature', 'label' => 'Sign', 'hint' => 'Old hint',
+            'dbId' => 12, 'orderNumber' => 2, 'penColor' => '#000000',
+        ] + $node['properties'];
+        $tree['children'][0]['children'][] = $node;
+
+        return json_encode($tree, JSON_THROW_ON_ERROR);
+    }
+
+    public function testManageFieldsEditsAFormWithASignatureAndOnlyChangesItsLabelAndHint(): void
+    {
+        $saved = [];
+        $this->options->method('getForm')->willReturn(self::storedForm());
+        $this->quickmode->method('getTemplateCode')->willReturn(self::templateWithSignature());
+        $this->forms->method('checkout')->willReturn(true);
+        $this->quickmode->method('save')->willReturnCallback(
+            function (int $id, array $tree) use (&$saved): int {
+                $saved = $tree;
+
+                throw new \RuntimeException('Tree captured.');
+            }
+        );
+
+        try {
+            $this->writer->manageFields(
+                ['id' => 7, 'update' => [
+                    ['name' => 'email', 'label' => 'Courriel'],
+                    ['name' => 'signature', 'label' => 'Signature', 'hint' => 'Sign with your finger'],
+                ]],
+                McpTestDoubles::user(['core.edit'])
+            );
+            self::fail('The form was not saved.');
+        } catch (\RuntimeException $e) {
+            self::assertSame('Tree captured.', $e->getMessage());
+        }
+
+        $original = json_decode(self::templateWithSignature(), true, 512, JSON_THROW_ON_ERROR)['children'][0]['children'][1]['properties'];
+        $nodes = array_column(array_column($saved['children'][0]['children'], 'properties'), null, 'bfName');
+        $properties = $nodes;
+        self::assertSame('Courriel', $properties['email']['label']);
+        self::assertSame('Signature', $properties['signature']['label']);
+        self::assertSame('Sign with your finger', $properties['signature']['hint']);
+        self::assertSame(
+            array_diff_key($original, ['label' => 1, 'hint' => 1]),
+            array_diff_key($properties['signature'], ['label' => 1, 'hint' => 1])
+        );
     }
 
     public function testManageFieldsRefusesToChangeTheValueOfAHiddenField(): void

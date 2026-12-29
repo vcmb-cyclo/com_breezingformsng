@@ -31,6 +31,7 @@ $mayTransferTemplates = $this->mayTransferTemplates;
             <div class="card-body">
                 <form action="index.php?option=com_breezingformsng" method="post" id="bf-package-export"<?= $this->draft !== [] ? ' data-bf-draft' : ''; ?>>
                     <p class="alert alert-info"><?= Text::_('COM_BREEZINGFORMSNG_PACKAGE_TRANSFER_EXPORT_HINT'); ?></p>
+                    <p class="alert alert-info"><?= Text::_('COM_BREEZINGFORMSNG_PACKAGE_TRANSFER_CREDENTIALS_NOTE'); ?></p>
                     <div class="row g-3 mb-4">
                         <div class="col-12 col-md-6">
                             <label class="form-label" for="bf-package-choice"<?= $labelTip('COM_BREEZINGFORMSNG_PACKAGE_TRANSFER_PACKAGE_CHOICE_TIP'); ?>><?= Text::_('COM_BREEZINGFORMSNG_INSTALLER_PACKAGE'); ?></label>

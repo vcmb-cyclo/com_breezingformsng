@@ -1,5 +1,9 @@
 # ROADMAP — BreezingForms NG, audit 2026
 
+> Suivi de clôture au 2026-12-27 : [checklist sécurité](../maintenance/security-closure-checklist.md).
+> Ce rapport conserve l'état historique de novembre. Ses statuts et commandes locales ne constituent pas
+> une validation actuelle ; les règles d'exécution de `AGENTS.md` priment.
+
 Date : 2026-11-19 · Base : `main` au commit `1faa98d2` (6.1.0-RC23) · Sources : `01` à `06` dans ce dossier.
 
 ## Statut au 2026-11-19 (après corrections)

@@ -382,8 +382,14 @@ test.describe('MCP endpoint', () => {
         expect(await submit({ 'ff_nm_topic[]': 'sales', 'ff_nm_reply[]': 'mail', 'ff_nm_seats[]': '' }))
             .toMatch(refusal('Give the seats.'));
         expect(records(orderFormId)).toBe(0);
+        // A refused submission leaves neither a record nor submitted values behind.
+        expect(JSON.parse(db('form-values', String(orderFormId)))).toEqual([]);
         await submit({ 'ff_nm_qty[]': '4', 'ff_nm_topic[]': 'sales', 'ff_nm_reply[]': 'phone', 'ff_nm_seats[]': '0' });
         expect(records(orderFormId)).toBe(1);
+        const storedRecord = JSON.parse(db('record', 'last', String(orderFormId)));
+        expect(JSON.parse(db('subrecords', String(storedRecord.id)))).toEqual(expect.objectContaining({
+            qty: '4', topic: 'sales', reply: 'phone', seats: '0',
+        }));
 
         // The browser: nothing leaves the page while a required choice is empty.
         const visitorPage = await browser.newPage();
@@ -557,6 +563,47 @@ test.describe('MCP endpoint', () => {
         }));
 
         const cleanedUp = await callTool(23, 'bfng_trash_form', { id: formId });
+        expect(cleanedUp.structuredContent).toEqual({ id: formId, state: 'trashed' });
+    });
+
+    test('a value taken from the user is set by key, read back by key, and replaced by a text value', async () => {
+        const created = await callTool(70, 'bfng_create_form', {
+            name: `e2e_mcp_user_value_${Date.now()}`,
+            title: 'MCP user value',
+            fields: [
+                { type: 'text', name: 'mail', label: 'E-mail', default_from_user: 'user.email' },
+                { type: 'text', name: 'city', label: 'City' },
+            ],
+        });
+        expect(created.isError).toBe(false);
+        const formId = created.structuredContent.id;
+        const read = async () => (await callTool(71, 'bfng_get_form', { id: formId })).structuredContent.elements;
+        const settingsOf = (elements, name) => elements.find((element) => element.name === name).quickmode_settings;
+
+        // The key comes back as a key: no code is shown to an account without the code permission.
+        let elements = await read();
+        expect(settingsOf(elements, 'mail')).toEqual(expect.objectContaining({ default_from_user: 'user.email', initial_value: '' }));
+        expect(settingsOf(elements, 'city').default_from_user).toBeNull();
+
+        // A change that does not mention the value keeps it; a text value replaces it, and a key replaces a text value.
+        expect((await callTool(72, 'bfng_manage_form_fields', { id: formId, update: [{ name: 'mail', label: 'Your e-mail' }] })).isError).toBe(false);
+        expect(settingsOf(await read(), 'mail').default_from_user).toBe('user.email');
+        expect((await callTool(73, 'bfng_manage_form_fields', { id: formId, update: [{ name: 'mail', default_value: 'Plain' }] })).isError).toBe(false);
+        expect(settingsOf(await read(), 'mail')).toEqual(expect.objectContaining({ default_from_user: null, initial_value: 'Plain' }));
+        expect((await callTool(74, 'bfng_manage_form_fields', { id: formId, update: [{ name: 'city', default_from_user: 'date.datetime' }] })).isError).toBe(false);
+        expect(settingsOf(await read(), 'city').default_from_user).toBe('date.datetime');
+
+        // An unknown key, both settings together or free PHP are refused.
+        for (const [index, update] of [
+            { name: 'city', default_from_user: 'user.password' },
+            { name: 'city', default_from_user: 'user.id', default_value: 'x' },
+            { name: 'city', default_from_user: 'user.id"); system("id' },
+        ].entries()) {
+            const refused = await callTool(75 + index, 'bfng_manage_form_fields', { id: formId, update: [update] });
+            expect(refused.isError).toBe(true);
+        }
+
+        const cleanedUp = await callTool(80, 'bfng_trash_form', { id: formId });
         expect(cleanedUp.structuredContent).toEqual({ id: formId, state: 'trashed' });
     });
 

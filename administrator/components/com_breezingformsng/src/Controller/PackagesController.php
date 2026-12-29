@@ -312,6 +312,14 @@ final class PackagesController extends BaseController
                 ), 'warning');
             }
 
+            if ($model->getLostCredentials() !== []) {
+                // The names come from the uploaded file.
+                $app->enqueueMessage(Text::sprintf(
+                    'COM_BREEZINGFORMSNG_PACKAGE_TRANSFER_CREDENTIALS_LOST',
+                    htmlspecialchars(implode(', ', $model->getLostCredentials()), ENT_QUOTES, 'UTF-8')
+                ), 'warning');
+            }
+
             foreach ($retiredForms as $form) {
                 // The name comes from the uploaded file.
                 $name = htmlspecialchars($form['name'], ENT_QUOTES, 'UTF-8');
