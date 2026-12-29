@@ -205,6 +205,13 @@ class HtmlView extends BaseHtmlView
             ['core']
         );
         $wa->registerAndUseScript(
+            'com_breezingformsng.record-fields-filter',
+            'media/com_breezingformsng/js/admin/record-fields-filter.js',
+            ['version' => 'auto'],
+            ['defer' => true],
+            ['core']
+        );
+        $wa->registerAndUseScript(
             'com_breezingformsng.record-sections',
             'media/com_breezingformsng/js/admin/record-sections.js',
             ['version' => 'auto'],
