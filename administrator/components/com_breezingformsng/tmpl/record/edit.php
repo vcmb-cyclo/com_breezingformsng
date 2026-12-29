@@ -240,6 +240,8 @@ $paginationNav = static function (string $spacing) use ($pages, $pageLink, $posi
     </table>
     <div id="record-section-values" class="collapse show bf-record-values">
       <div class="card-body">
+        <input type="search" id="bfRecordFieldFilter" class="form-control mb-3" autocomplete="off"
+          aria-label="<?= Text::_('JSEARCH_FILTER'); ?>" placeholder="<?= Text::_('JSEARCH_FILTER'); ?>">
         <fieldset <?= $this->canEditValues ? '' : 'disabled'; ?>>
           <?= $this->form->renderFieldset('values'); ?>
         </fieldset>

@@ -21,6 +21,7 @@ use Joomla\Database\DatabaseInterface;
 use PhpOffice\PhpSpreadsheet\Cell\Coordinate;
 use PhpOffice\PhpSpreadsheet\Cell\DataType;
 use PhpOffice\PhpSpreadsheet\Spreadsheet;
+use PhpOffice\PhpSpreadsheet\Style\Fill;
 use Vcmb\Component\BreezingformsNG\Administrator\Helper\VendorHelper;
 use Vcmb\Component\BreezingformsNG\Administrator\Model\RecordModel;
 use Vcmb\Component\BreezingformsNG\Administrator\Model\RecordsExportModel;
@@ -237,6 +238,9 @@ final class RecordExporter
         if ($headers) {
             $lastColumn = Coordinate::stringFromColumnIndex(count($headers));
             $sheet->getStyle('A1:' . $lastColumn . '1')->getFont()->setBold(true);
+            $sheet->getStyle('A1:' . $lastColumn . '1')->getFill()
+                ->setFillType(Fill::FILL_SOLID)
+                ->getStartColor()->setRGB('E7E7E7');
             $sheet->freezePane('A2');
             $sheet->setAutoFilter('A1:' . $lastColumn . (string) max(1, count($rows) + 1));
         }

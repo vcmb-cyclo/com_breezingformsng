@@ -25,15 +25,20 @@ function bfDirtySyncSaveButton(form) {
 		return;
 	}
 
-	var toolbarButton = document.querySelector('joomla-toolbar-button[task="' + __bfOpts.saveTask + '"]');
-	// Not upgraded yet: whenDefined() syncs it once the element is defined.
-	if (!toolbarButton || typeof toolbarButton.setDisabled !== 'function') {
-		return;
-	}
-
+	// "Save" (apply) and "Save & Close" (save) share the same dirty state.
+	var tasks = [__bfOpts.saveTask, __bfOpts.saveTask.replace(/\.apply$/, '.save')];
 	var dirty = bfDirtyIsChanged(form);
-	toolbarButton.setDisabled(!dirty);
-	toolbarButton.title = dirty ? '' : Joomla.Text._('COM_BREEZINGFORMSNG_TEST_NO_CHANGES');
+
+	tasks.forEach(function (task) {
+		var toolbarButton = document.querySelector('joomla-toolbar-button[task="' + task + '"]');
+		// Not upgraded yet: whenDefined() syncs it once the element is defined.
+		if (!toolbarButton || typeof toolbarButton.setDisabled !== 'function') {
+			return;
+		}
+
+		toolbarButton.setDisabled(!dirty);
+		toolbarButton.title = dirty ? '' : Joomla.Text._('COM_BREEZINGFORMSNG_TEST_NO_CHANGES');
+	});
 }
 
 // Native Joomla dialogs (joomla.dialog, loaded through the import map).
