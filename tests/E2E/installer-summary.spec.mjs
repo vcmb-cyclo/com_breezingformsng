@@ -43,7 +43,10 @@ async function assertSummary(page, version) {
     await expect(summary).toContainText('Disabled');
     await expect(summary).toContainText('New in this version');
     await expect(summary.locator('img')).toHaveAttribute('src', /bf_logo\.png$/);
-    await expect(summary.locator('a[href*="view=forms"]')).toHaveCount(0);
+    const formsLink = summary.locator('a[href*="view=forms"]');
+    await expect(formsLink).toHaveCount(1);
+    await expect(formsLink).toBeVisible();
+    await expect(formsLink).toHaveAttribute('href', /index\.php\?option=com_breezingformsng&view=forms$/);
     await expect(summary.locator('a[href*="view=packages"]')).toBeVisible();
     await expect(summary.locator('a[href^="https://"]')).toHaveCount(2);
     await expect(page.locator('joomla-alert[type="danger"]')).toHaveCount(0);
