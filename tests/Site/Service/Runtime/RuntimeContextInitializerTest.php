@@ -30,18 +30,13 @@ require_once __DIR__ . '/../Rendering/QuickMode/joomla-cmsapplication-stub.php';
 
 use Joomla\CMS\Application\CMSApplication;
 use PHPUnit\Framework\TestCase;
-use ReflectionClass;
-use Vcmb\Component\BreezingformsNG\Site\Configuration\FormConfiguration;
 use Vcmb\Component\BreezingformsNG\Site\Service\Runtime\RuntimeContextInitializer;
 
 final class RuntimeContextInitializerTest extends TestCase
 {
     public function testNormalizesExplicitSiteUrlAndBuildsComponentUrl(): void
     {
-        $initializer = new RuntimeContextInitializer(
-            new CMSApplication(),
-            $this->configuration(0)
-        );
+        $initializer = new RuntimeContextInitializer(new CMSApplication());
 
         self::assertSame(
             [
@@ -53,7 +48,7 @@ final class RuntimeContextInitializerTest extends TestCase
         );
     }
 
-    public function testResolvesForwardedHttpsServerUrlAndContentParameters(): void
+    public function testIgnoresRequestHeadersForTheSiteUrlAndCollectsContentParameters(): void
     {
         $application = new CMSApplication();
         $input = $application->getInput();
@@ -73,13 +68,13 @@ final class RuntimeContextInitializerTest extends TestCase
             'PHP_SELF' => '/index.php',
         ];
 
-        $result = (new RuntimeContextInitializer($application, $this->configuration(1)))->initialize(
+        $result = (new RuntimeContextInitializer($application))->initialize(
             null,
             '/components/custom',
             null
         );
 
-        self::assertSame('https://example.test:8443', $result['siteUrl']);
+        self::assertSame(rtrim(\Joomla\CMS\Uri\Uri::root(), '/'), $result['siteUrl']);
         self::assertSame('/components/custom', $result['componentUrl']);
         self::assertSame(
             [
@@ -106,7 +101,7 @@ final class RuntimeContextInitializerTest extends TestCase
             'contact_id' => '18',
         ];
 
-        $result = (new RuntimeContextInitializer($application, $this->configuration(0)))->initialize(
+        $result = (new RuntimeContextInitializer($application))->initialize(
             null,
             null,
             null
@@ -142,7 +137,7 @@ final class RuntimeContextInitializerTest extends TestCase
             'id' => '99',
         ];
 
-        $result = (new RuntimeContextInitializer($application, $this->configuration(0)))->initialize(
+        $result = (new RuntimeContextInitializer($application))->initialize(
             'https://example.test/',
             null,
             null
@@ -166,21 +161,13 @@ final class RuntimeContextInitializerTest extends TestCase
             'Itemid' => ['11'],
         ];
 
-        $result = (new RuntimeContextInitializer($application, $this->configuration(0)))->initialize(
+        $result = (new RuntimeContextInitializer($application))->initialize(
             'https://example.test',
             '/component',
             null
         );
 
         self::assertSame([], $result['otherParameters']);
-    }
-
-    private function configuration(int $liveSite): FormConfiguration
-    {
-        $configuration = (new ReflectionClass(FormConfiguration::class))->newInstanceWithoutConstructor();
-        $configuration->livesite = $liveSite;
-
-        return $configuration;
     }
 }
 }

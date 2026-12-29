@@ -18,13 +18,11 @@ defined('_JEXEC') or die;
 
 use Joomla\CMS\Application\CMSApplication;
 use Joomla\CMS\Uri\Uri;
-use Vcmb\Component\BreezingformsNG\Site\Configuration\FormConfiguration;
 
 final class RuntimeContextInitializer
 {
     public function __construct(
         private readonly CMSApplication $application,
-        private readonly FormConfiguration $configuration,
     ) {
     }
 
@@ -46,26 +44,10 @@ final class RuntimeContextInitializer
         ];
     }
 
+    /** The site URL always comes from Joomla: request headers (Host, PHP_SELF) are never trusted. */
     private function resolveSiteUrl(): string
     {
-        if ((int) $this->configuration->livesite === 0) {
-            return Uri::root();
-        }
-
-        $server = $this->application->getInput()->server;
-        $https = $server->getString('HTTPS', '') === 'on'
-            || $server->getString('HTTP_X_FORWARDED_PROTO', '') === 'https';
-        $protocol = $https ? 'https' : 'http';
-        $host = preg_replace('/:\d+$/', '', $server->getString('HTTP_HOST', ''));
-        $port = $server->getInt('SERVER_PORT', $https ? 443 : 80);
-        $portSuffix = ($https && $port === 443) || (!$https && $port === 80) ? '' : ':' . $port;
-        $path = dirname($server->getString('PHP_SELF', '/'));
-
-        if (basename($path) === 'administrator') {
-            $path = dirname($path);
-        }
-
-        return str_replace('\\', '/', $protocol . '://' . $host . $portSuffix . $path);
+        return Uri::root();
     }
 
     /** @return array<string, string> */
