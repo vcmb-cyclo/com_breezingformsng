@@ -15,6 +15,6 @@ for (const view of ['scripts', 'pieces', 'integrator']) {
         // The component name and the current screen stay plain text: only the dashboard links.
         await expect(title.locator('a')).toHaveCount(1);
         await expect(title.locator('a')).toHaveAttribute('href', /view=dashboard/);
-        expect((await title.innerText()).split(' / ')).toHaveLength(3);
+        expect((await title.innerText()).split(' › ')).toHaveLength(3);
     });
 }
