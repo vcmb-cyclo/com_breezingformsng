@@ -51,6 +51,9 @@ final class ScriptingEngine
     private ?ScriptingRuntime $scriptingRuntimeService = null;
     private ?int $thankYouPageNumber = null;
 
+    /** @var array<string, string> Functions loaded here, shared across forms in this request. */
+    private static array $userValueFunctions = [];
+
     public function __construct(private readonly HTML_facileFormsProcessor $processor)
     {
     }
@@ -172,8 +175,30 @@ final class ScriptingEngine
         }
 
         try {
+            $functionKey = strtolower($name);
+            $fingerprint = hash('sha256', $piece->id . ':' . $piece->code);
+
+            // A pre-existing function is reusable only when this path loaded the
+            // exact same piece. PHP function names are case-insensitive.
+            if (function_exists($name) && (self::$userValueFunctions[$functionKey] ?? null) !== $fingerprint) {
+                return '';
+            }
+
             if (!function_exists($name)) {
-                $this->execPiece($piece->code, Text::_('COM_BREEZINGFORMSNG_PROCESS_PIECE') . " $name", 'p', $piece->id, null);
+                $code = $piece->code;
+                $label = Text::_('COM_BREEZINGFORMSNG_PROCESS_PIECE') . " $name";
+
+                if (!$this->processor->prepareEvalCode($code, $label, 'p', $piece->id, null)) {
+                    return '';
+                }
+
+                // Unlike execPiece(), this call lets errors reach the silent
+                // handler below instead of enqueueing a visitor-facing message.
+                $this->scriptingRuntime()->executePiece($this->processor, $code, $label, 'p', $piece->id, null);
+
+                if (function_exists($name) && !(new \ReflectionFunction($name))->isInternal()) {
+                    self::$userValueFunctions[$functionKey] = $fingerprint;
+                }
             }
 
             // A PHP function of the same name is never called in place of the piece.
