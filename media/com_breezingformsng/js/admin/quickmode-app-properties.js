@@ -181,25 +181,25 @@ import { JoomlaEditor } from 'editor-api';
             JQuery('#bfElementName').val(mdata.bfName);
             JQuery('#bfElementLabel').val(mdata.label);
             JQuery('#bfElementLabelTrans').val(typeof mdata['label_translation'+BFQMConfig.lang] != "undefined" ? mdata['label_translation'+BFQMConfig.lang] : "");
-            JQuery('#bfElementAdvancedLogging').prop('checked', mdata.logging);
+            JQuery('#bfElementAdvancedLogging').prop('checked', !!mdata.logging);
             JQuery('#bfElementTypeTextMaxLength').val(mdata.maxLength);
 
             JQuery('#bfElementTypeTextHint').val(mdata.hint);
             JQuery('#bfElementTypeTextHintTrans').val(typeof mdata['hint_translation'+BFQMConfig.lang] != "undefined" ? mdata['hint_translation'+BFQMConfig.lang] : "");
 
-            JQuery('#bfElementAdvancedPassword').prop('checked', mdata.password);
-            JQuery('#bfElementAdvancedReadOnly').prop('checked', mdata.readonly);
-            JQuery('#bfElementAdvancedMailback').prop('checked', mdata.mailback);
-            JQuery('#bfElementAdvancedMailbackAsSender').prop('checked', mdata.mailbackAsSender);
+            JQuery('#bfElementAdvancedPassword').prop('checked', !!mdata.password);
+            JQuery('#bfElementAdvancedReadOnly').prop('checked', !!mdata.readonly);
+            JQuery('#bfElementAdvancedMailback').prop('checked', !!mdata.mailback);
+            JQuery('#bfElementAdvancedMailbackAsSender').prop('checked', !!mdata.mailbackAsSender);
             JQuery('#bfElementAdvancedMailbackfile').val(mdata.mailbackfile);
             JQuery('#bfElementAdvancedLabelPosition').val(mdata.labelPosition);
             JQuery('#bfElementAdvancedTabIndex').val(mdata.tabIndex);
-            JQuery('#bfElementAdvancedHideInMailback').prop('checked', mdata.hideInMailback);
-            JQuery('#bfElementAdvancedTurnOff').prop('checked', mdata.off);
-            JQuery('#bfElementAdvancedHideLabel').prop('checked', mdata.hideLabel);
+            JQuery('#bfElementAdvancedHideInMailback').prop('checked', !!mdata.hideInMailback);
+            JQuery('#bfElementAdvancedTurnOff').prop('checked', !!mdata.off);
+            JQuery('#bfElementAdvancedHideLabel').prop('checked', !!mdata.hideLabel);
             JQuery('#bfElementTypeTextSize').val(mdata.size);
             JQuery('#bfElementOrderNumber').val(mdata.orderNumber);
-            JQuery('#bfElementValidationRequired').prop('checked', mdata.required);
+            JQuery('#bfElementValidationRequired').prop('checked', !!mdata.required);
 
             JQuery('#bfElementTypeTextIcon').val(mdata.icon);
             appScope.populateWidgetProperties(mdata);
@@ -249,22 +249,22 @@ import { JoomlaEditor } from 'editor-api';
             JQuery('#bfElementTypeTextareaPlaceholder').val(mdata.placeholder);
             JQuery('#bfElementTypeTextareaPlaceholderTrans').val(typeof mdata['placeholder_translation'+BFQMConfig.lang] != "undefined" ? mdata['placeholder_translation'+BFQMConfig.lang] : "");
 
-            JQuery('#bfElementTypeTextareaIsHtml').prop('checked', mdata.is_html);
+            JQuery('#bfElementTypeTextareaIsHtml').prop('checked', !!mdata.is_html);
             JQuery('#bfElementName').val(mdata.bfName);
 
             JQuery('#bfElementLabel').val(mdata.label);
             JQuery('#bfElementLabelTrans').val(typeof mdata['label_translation'+BFQMConfig.lang] != "undefined" ? mdata['label_translation'+BFQMConfig.lang] : "");
 
-            JQuery('#bfElementTextareaAdvancedLogging').prop('checked', mdata.logging);
+            JQuery('#bfElementTextareaAdvancedLogging').prop('checked', !!mdata.logging);
 
             JQuery('#bfElementTypeTextareaHint').val(mdata.hint);
             JQuery('#bfElementTypeTextareaHintTrans').val(typeof mdata['hint_translation'+BFQMConfig.lang] != "undefined" ? mdata['hint_translation'+BFQMConfig.lang] : "");
 
             JQuery('#bfElementAdvancedLabelPosition').val(mdata.labelPosition);
             JQuery('#bfElementAdvancedTabIndex').val(mdata.tabIndex);
-            JQuery('#bfElementAdvancedHideInMailback').prop('checked', mdata.hideInMailback);
-            JQuery('#bfElementAdvancedTurnOff').prop('checked', mdata.off);
-            JQuery('#bfElementTextareaAdvancedHideLabel').prop('checked', mdata.hideLabel);
+            JQuery('#bfElementAdvancedHideInMailback').prop('checked', !!mdata.hideInMailback);
+            JQuery('#bfElementAdvancedTurnOff').prop('checked', !!mdata.off);
+            JQuery('#bfElementTextareaAdvancedHideLabel').prop('checked', !!mdata.hideLabel);
             JQuery('#bfElementTypeTextareaWidth').val(mdata.width);
             JQuery('#bfElementTypeTextareaHeight').val(mdata.height);
             JQuery('#bfElementTypeTextareaIsHtml').val(mdata.is_html);
@@ -277,9 +277,9 @@ import { JoomlaEditor } from 'editor-api';
             }
             // end compat 723
             JQuery('#bfElementTypeTextareaMaxLength').val(!isNaN(mdata.maxlength) ? mdata.maxlength : 0);
-            JQuery('#bfElementTypeTextareaMaxLengthShow').prop('checked', mdata.showMaxlengthCounter);
+            JQuery('#bfElementTypeTextareaMaxLengthShow').prop('checked', !!mdata.showMaxlengthCounter);
             JQuery('#bfElementTextareaAdvancedOrderNumber').val(mdata.orderNumber);
-            JQuery('#bfElementValidationRequired').prop('checked', mdata.required);
+            JQuery('#bfElementValidationRequired').prop('checked', !!mdata.required);
 
             JQuery('#bfElementTypeTextareaIcon').val(mdata.icon);
         };
@@ -340,8 +340,8 @@ import { JoomlaEditor } from 'editor-api';
             JQuery('#bfElementName').val(mdata.bfName);
             JQuery('#bfElementLabel').val(mdata.label);
             JQuery('#bfElementLabelTrans').val(typeof mdata['label_translation'+BFQMConfig.lang] != "undefined" ? mdata['label_translation'+BFQMConfig.lang] : "");
-            JQuery('#bfElementNumberInputAdvancedLogging').prop('checked', mdata.logging);
-            JQuery('#bfElementNumberInputAdvancedRange').prop('checked', mdata.range);
+            JQuery('#bfElementNumberInputAdvancedLogging').prop('checked', !!mdata.logging);
+            JQuery('#bfElementNumberInputAdvancedRange').prop('checked', !!mdata.range);
             JQuery('#bfElementTypeNumberInputRatingStyle').val(mdata.ratingStyle || '')
                 .off('change.bfngRating').on('change.bfngRating', function () {
                     JQuery('.bfngRatingRow').toggle(this.value !== '');
@@ -358,12 +358,12 @@ import { JoomlaEditor } from 'editor-api';
         
             JQuery('#bfElementAdvancedLabelPosition').val(mdata.labelPosition);
             JQuery('#bfElementAdvancedTabIndex').val(mdata.tabIndex);
-            JQuery('#bfElementAdvancedHideInMailback').prop('checked', mdata.hideInMailback);
-            JQuery('#bfElementAdvancedTurnOff').prop('checked', mdata.off);
-            JQuery('#bfElementNumberInputAdvancedHideLabel').prop('checked', mdata.hideLabel);
+            JQuery('#bfElementAdvancedHideInMailback').prop('checked', !!mdata.hideInMailback);
+            JQuery('#bfElementAdvancedTurnOff').prop('checked', !!mdata.off);
+            JQuery('#bfElementNumberInputAdvancedHideLabel').prop('checked', !!mdata.hideLabel);
             JQuery('#bfElementTypeNumberInputSize').val(mdata.size);
             JQuery('#bfElementNumberInputOrderNumber').val(mdata.orderNumber);
-            JQuery('#bfElementValidationRequired').prop('checked', mdata.required);
+            JQuery('#bfElementValidationRequired').prop('checked', !!mdata.required);
 
             JQuery('#bfElementTypeNumberInputIcon').val(mdata.icon);
 
@@ -411,14 +411,14 @@ import { JoomlaEditor } from 'editor-api';
             JQuery('#bfElementTypeRadioGroupDefaultValue').val(mdata.choiceDefaultValue || '');
             JQuery('#bfElementTypeRadioGroupGroupsTrans').val(typeof mdata['group_translation'+BFQMConfig.lang] != "undefined" ? mdata['group_translation'+BFQMConfig.lang] : "");
 
-            JQuery('#bfElementTypeRadioGroupReadonly').prop('checked', mdata.readonly);
-            JQuery('#bfElementTypeRadioGroupWrap').prop('checked', mdata.wrap);
+            JQuery('#bfElementTypeRadioGroupReadonly').prop('checked', !!mdata.readonly);
+            JQuery('#bfElementTypeRadioGroupWrap').prop('checked', !!mdata.wrap);
 
             JQuery('#bfElementTypeRadioGroupHint').val(mdata.hint);
             JQuery('#bfElementTypeRadioGroupHintTrans').val(typeof mdata['hint_translation'+BFQMConfig.lang] != "undefined" ? mdata['hint_translation'+BFQMConfig.lang] : "");
 
-            JQuery('#bfElementRadioGroupAdvancedHideLabel').prop('checked', mdata.hideLabel);
-            JQuery('#bfElementRadioGroupAdvancedLogging').prop('checked', mdata.logging);
+            JQuery('#bfElementRadioGroupAdvancedHideLabel').prop('checked', !!mdata.hideLabel);
+            JQuery('#bfElementRadioGroupAdvancedLogging').prop('checked', !!mdata.logging);
             JQuery('#bfElementRadioGroupAdvancedOrderNumber').val(mdata.orderNumber);
             // static properties
             JQuery('#bfElementName').val(mdata.bfName);
@@ -427,10 +427,10 @@ import { JoomlaEditor } from 'editor-api';
             JQuery('#bfElementLabelTrans').val(typeof mdata['label_translation'+BFQMConfig.lang] != "undefined" ? mdata['label_translation'+BFQMConfig.lang] : "");
 
             JQuery('#bfElementAdvancedTabIndex').val(mdata.tabIndex);
-            JQuery('#bfElementAdvancedHideInMailback').prop('checked', mdata.hideInMailback);
-            JQuery('#bfElementAdvancedTurnOff').prop('checked', mdata.off);
+            JQuery('#bfElementAdvancedHideInMailback').prop('checked', !!mdata.hideInMailback);
+            JQuery('#bfElementAdvancedTurnOff').prop('checked', !!mdata.off);
             JQuery('#bfElementAdvancedLabelPosition').val(mdata.labelPosition);
-            JQuery('#bfElementValidationRequired').prop('checked', mdata.required);
+            JQuery('#bfElementValidationRequired').prop('checked', !!mdata.required);
         };
 
         // Checkboxgroup
@@ -470,14 +470,14 @@ import { JoomlaEditor } from 'editor-api';
             JQuery('#bfElementTypeCheckboxGroupDefaultValue').val(mdata.choiceDefaultValue || '');
             JQuery('#bfElementTypeCheckboxGroupGroupsTrans').val(typeof mdata['group_translation'+BFQMConfig.lang] != "undefined" ? mdata['group_translation'+BFQMConfig.lang] : "");
 
-            JQuery('#bfElementTypeCheckboxGroupReadonly').prop('checked', mdata.readonly);
-            JQuery('#bfElementTypeCheckboxGroupWrap').prop('checked', mdata.wrap);
+            JQuery('#bfElementTypeCheckboxGroupReadonly').prop('checked', !!mdata.readonly);
+            JQuery('#bfElementTypeCheckboxGroupWrap').prop('checked', !!mdata.wrap);
 
             JQuery('#bfElementTypeCheckboxGroupHint').val(mdata.hint);
             JQuery('#bfElementTypeCheckboxGroupHintTrans').val(typeof mdata['hint_translation'+BFQMConfig.lang] != "undefined" ? mdata['hint_translation'+BFQMConfig.lang] : "");
 
-            JQuery('#bfElementCheckboxGroupAdvancedHideLabel').prop('checked', mdata.hideLabel);
-            JQuery('#bfElementCheckboxGroupAdvancedLogging').prop('checked', mdata.logging);
+            JQuery('#bfElementCheckboxGroupAdvancedHideLabel').prop('checked', !!mdata.hideLabel);
+            JQuery('#bfElementCheckboxGroupAdvancedLogging').prop('checked', !!mdata.logging);
             JQuery('#bfElementCheckboxGroupAdvancedOrderNumber').val(mdata.orderNumber);
             // static properties
             JQuery('#bfElementName').val(mdata.bfName);
@@ -486,10 +486,10 @@ import { JoomlaEditor } from 'editor-api';
             JQuery('#bfElementLabelTrans').val(typeof mdata['label_translation'+BFQMConfig.lang] != "undefined" ? mdata['label_translation'+BFQMConfig.lang] : "");
 
             JQuery('#bfElementAdvancedTabIndex').val(mdata.tabIndex);
-            JQuery('#bfElementAdvancedHideInMailback').prop('checked', mdata.hideInMailback);
-            JQuery('#bfElementAdvancedTurnOff').prop('checked', mdata.off);
+            JQuery('#bfElementAdvancedHideInMailback').prop('checked', !!mdata.hideInMailback);
+            JQuery('#bfElementAdvancedTurnOff').prop('checked', !!mdata.off);
             JQuery('#bfElementAdvancedLabelPosition').val(mdata.labelPosition);
-            JQuery('#bfElementValidationRequired').prop('checked', mdata.required);
+            JQuery('#bfElementValidationRequired').prop('checked', !!mdata.required);
         };
 
         // Signature
@@ -523,8 +523,8 @@ import { JoomlaEditor } from 'editor-api';
             JQuery('#bfElementTypeSignatureHint').val(mdata.hint);
             JQuery('#bfElementTypeSignatureHintTrans').val(typeof mdata['hint_translation'+BFQMConfig.lang] != "undefined" ? mdata['hint_translation'+BFQMConfig.lang] : "");
 
-            JQuery('#bfElementSignatureAdvancedHideLabel').prop('checked', mdata.hideLabel);
-            JQuery('#bfElementSignatureAdvancedLogging').prop('checked', mdata.logging);
+            JQuery('#bfElementSignatureAdvancedHideLabel').prop('checked', !!mdata.hideLabel);
+            JQuery('#bfElementSignatureAdvancedLogging').prop('checked', !!mdata.logging);
             JQuery('#bfElementSignatureAdvancedOrderNumber').val(mdata.orderNumber);
             // static properties
             JQuery('#bfElementName').val(mdata.bfName);
@@ -533,10 +533,10 @@ import { JoomlaEditor } from 'editor-api';
             JQuery('#bfElementLabelTrans').val(typeof mdata['label_translation'+BFQMConfig.lang] != "undefined" ? mdata['label_translation'+BFQMConfig.lang] : "");
 
             JQuery('#bfElementAdvancedTabIndex').val(mdata.tabIndex);
-            JQuery('#bfElementAdvancedHideInMailback').prop('checked', mdata.hideInMailback);
-            JQuery('#bfElementAdvancedTurnOff').prop('checked', mdata.off);
+            JQuery('#bfElementAdvancedHideInMailback').prop('checked', !!mdata.hideInMailback);
+            JQuery('#bfElementAdvancedTurnOff').prop('checked', !!mdata.off);
             JQuery('#bfElementAdvancedLabelPosition').val(mdata.labelPosition);
-            JQuery('#bfElementValidationRequired').prop('checked', mdata.required);
+            JQuery('#bfElementValidationRequired').prop('checked', !!mdata.required);
         };
 
         // Checkbox
@@ -576,22 +576,22 @@ import { JoomlaEditor } from 'editor-api';
         appScope.populateCheckboxProperties = function (mdata) {
             // dynamic properties
             JQuery('#bfElementTypeCheckboxValue').val(mdata.value);
-            JQuery('#bfElementTypeCheckboxChecked').prop('checked', mdata.checked)
+            JQuery('#bfElementTypeCheckboxChecked').prop('checked', !!mdata.checked)
                 .prop('disabled', mdata.widget === 'consent');
             // Translation rows keep their own visibility, set for the language being edited.
             JQuery('.bfngConsentRow').toggleClass('d-none', mdata.widget !== 'consent');
             JQuery('#bfElementTypeCheckboxConsentText').val(mdata.consentText || '');
             JQuery('#bfElementTypeCheckboxConsentTextTrans').val(mdata['consentText_translation' + BFQMConfig.lang] || '');
             JQuery('#bfElementTypeCheckboxConsentUrl').val(mdata.consentUrl || '');
-            JQuery('#bfElementCheckboxAdvancedMailbackAccept').prop('checked', mdata.mailbackAccept);
+            JQuery('#bfElementCheckboxAdvancedMailbackAccept').prop('checked', !!mdata.mailbackAccept);
             JQuery('#bfElementCheckboxAdvancedMailbackConnectWith').val(mdata.mailbackConnectWith);
-            JQuery('#bfElementTypeCheckboxReadonly').prop('checked', mdata.readonly);
+            JQuery('#bfElementTypeCheckboxReadonly').prop('checked', !!mdata.readonly);
 
             JQuery('#bfElementTypeCheckboxHint').val(mdata.hint);
             JQuery('#bfElementTypeCheckboxHintTrans').val(typeof mdata['hint_translation'+BFQMConfig.lang] != "undefined" ? mdata['hint_translation'+BFQMConfig.lang] : "");
 
-            JQuery('#bfElementCheckboxAdvancedHideLabel').prop('checked', mdata.hideLabel);
-            JQuery('#bfElementCheckboxAdvancedLogging').prop('checked', mdata.logging);
+            JQuery('#bfElementCheckboxAdvancedHideLabel').prop('checked', !!mdata.hideLabel);
+            JQuery('#bfElementCheckboxAdvancedLogging').prop('checked', !!mdata.logging);
             JQuery('#bfElementCheckboxAdvancedOrderNumber').val(mdata.orderNumber);
             // static properties
             JQuery('#bfElementName').val(mdata.bfName);
@@ -600,10 +600,10 @@ import { JoomlaEditor } from 'editor-api';
             JQuery('#bfElementLabelTrans').val(typeof mdata['label_translation'+BFQMConfig.lang] != "undefined" ? mdata['label_translation'+BFQMConfig.lang] : "");
 
             JQuery('#bfElementAdvancedTabIndex').val(mdata.tabIndex);
-            JQuery('#bfElementAdvancedHideInMailback').prop('checked', mdata.hideInMailback);
-            JQuery('#bfElementAdvancedTurnOff').prop('checked', mdata.off);
+            JQuery('#bfElementAdvancedHideInMailback').prop('checked', !!mdata.hideInMailback);
+            JQuery('#bfElementAdvancedTurnOff').prop('checked', !!mdata.off);
             JQuery('#bfElementAdvancedLabelPosition').val(mdata.labelPosition);
-            JQuery('#bfElementValidationRequired').prop('checked', mdata.required);
+            JQuery('#bfElementValidationRequired').prop('checked', !!mdata.required);
         };
 
         // Select
@@ -656,15 +656,15 @@ import { JoomlaEditor } from 'editor-api';
             // compat 723 end
             JQuery('#bfElementTypeSelectListWidth').val(mdata.width);
             JQuery('#bfElementTypeSelectListHeight').val(mdata.height);
-            JQuery('#bfElementTypeSelectReadonly').prop('checked', mdata.readonly);
-            JQuery('#bfElementTypeSelectMultiple').prop('checked', mdata.multiple);
-            JQuery('#bfElementSelectAdvancedMailback').prop('checked', mdata.mailback);
+            JQuery('#bfElementTypeSelectReadonly').prop('checked', !!mdata.readonly);
+            JQuery('#bfElementTypeSelectMultiple').prop('checked', !!mdata.multiple);
+            JQuery('#bfElementSelectAdvancedMailback').prop('checked', !!mdata.mailback);
 
             JQuery('#bfElementTypeSelectHint').val(mdata.hint);
             JQuery('#bfElementTypeSelectHintTrans').val(typeof mdata['hint_translation'+BFQMConfig.lang] != "undefined" ? mdata['hint_translation'+BFQMConfig.lang] : "");
 
-            JQuery('#bfElementSelectAdvancedHideLabel').prop('checked', mdata.hideLabel);
-            JQuery('#bfElementSelectAdvancedLogging').prop('checked', mdata.logging);
+            JQuery('#bfElementSelectAdvancedHideLabel').prop('checked', !!mdata.hideLabel);
+            JQuery('#bfElementSelectAdvancedLogging').prop('checked', !!mdata.logging);
             JQuery('#bfElementSelectAdvancedOrderNumber').val(mdata.orderNumber);
             // static properties
             JQuery('#bfElementName').val(mdata.bfName);
@@ -673,10 +673,10 @@ import { JoomlaEditor } from 'editor-api';
             JQuery('#bfElementLabelTrans').val(typeof mdata['label_translation'+BFQMConfig.lang] != "undefined" ? mdata['label_translation'+BFQMConfig.lang] : "");
 
             JQuery('#bfElementAdvancedTabIndex').val(mdata.tabIndex);
-            JQuery('#bfElementAdvancedHideInMailback').prop('checked', mdata.hideInMailback);
-            JQuery('#bfElementAdvancedTurnOff').prop('checked', mdata.off);
+            JQuery('#bfElementAdvancedHideInMailback').prop('checked', !!mdata.hideInMailback);
+            JQuery('#bfElementAdvancedTurnOff').prop('checked', !!mdata.off);
             JQuery('#bfElementAdvancedLabelPosition').val(mdata.labelPosition);
-            JQuery('#bfElementValidationRequired').prop('checked', mdata.required);
+            JQuery('#bfElementValidationRequired').prop('checked', !!mdata.required);
         };
 
         // File
@@ -731,20 +731,20 @@ import { JoomlaEditor } from 'editor-api';
         appScope.populateFileProperties = function (mdata) {
             // dynamic properties
             JQuery('#bfElementFileAdvancedUploadDirectory').val(mdata.uploadDirectory);
-            JQuery('#bfElementFileAdvancedTimestamp').prop('checked', mdata.timestamp);
+            JQuery('#bfElementFileAdvancedTimestamp').prop('checked', !!mdata.timestamp);
             JQuery('#bfElementFileAdvancedAllowedFileExtensions').val(mdata.allowedFileExtensions);
-            JQuery('#bfElementFileAdvancedAttachToUserMail').prop('checked', mdata.attachToUserMail);
-            JQuery('#bfElementFileAdvancedAttachToAdminMail').prop('checked', mdata.attachToAdminMail);
+            JQuery('#bfElementFileAdvancedAttachToUserMail').prop('checked', !!mdata.attachToUserMail);
+            JQuery('#bfElementFileAdvancedAttachToAdminMail').prop('checked', !!mdata.attachToAdminMail);
 
-            JQuery('#bfElementFileAdvancedHtml5Uploader').prop('checked', mdata.html5);
+            JQuery('#bfElementFileAdvancedHtml5Uploader').prop('checked', !!mdata.html5);
 
-            JQuery('#bfElementTypeFileReadonly').prop('checked', mdata.readonly);
+            JQuery('#bfElementTypeFileReadonly').prop('checked', !!mdata.readonly);
             JQuery('#bfElementTypeFileDropZone').prop('checked', !!mdata.dropZone);
 
             JQuery('#bfElementTypeFileHint').val(mdata.hint);
             JQuery('#bfElementTypeFileHintTrans').val(typeof mdata['hint_translation'+BFQMConfig.lang] != "undefined" ? mdata['hint_translation'+BFQMConfig.lang] : "");
 
-            JQuery('#bfElementFileAdvancedHideLabel').prop('checked', mdata.hideLabel);
+            JQuery('#bfElementFileAdvancedHideLabel').prop('checked', !!mdata.hideLabel);
             if (mdata.useUrl && mdata.useUrlDownloadDirectory == '') {
                 mdata.useUrlDownloadDirectory = BFQMConfig.siteRoot + 'media/breezingforms/uploads';
             }
@@ -754,16 +754,16 @@ import { JoomlaEditor } from 'editor-api';
             JQuery('#bfElementFileAdvancedResizeType').val(mdata.resize_type);
             JQuery('#bfElementFileAdvancedResizeBgcolor').val(mdata.resize_bgcolor);
 
-            JQuery('#bfElementFileAdvancedUseUrl').prop('checked', mdata.useUrl);
+            JQuery('#bfElementFileAdvancedUseUrl').prop('checked', !!mdata.useUrl);
             JQuery('#bfElementFileAdvancedUseUrlDownloadDirectory').val(mdata.useUrlDownloadDirectory);
-            JQuery('#bfElementFileAdvancedLogging').prop('checked', mdata.logging);
+            JQuery('#bfElementFileAdvancedLogging').prop('checked', !!mdata.logging);
             JQuery('#bfElementFileAdvancedOrderNumber').val(mdata.orderNumber);
-            JQuery('#bfElementFileAdvancedFlashUploader').prop('checked', mdata.flashUploader);
-            JQuery('#bfElementFileAdvancedFlashUploaderMulti').prop('checked', mdata.flashUploaderMulti);
+            JQuery('#bfElementFileAdvancedFlashUploader').prop('checked', !!mdata.flashUploader);
+            JQuery('#bfElementFileAdvancedFlashUploaderMulti').prop('checked', !!mdata.flashUploaderMulti);
             JQuery('#bfElementFileAdvancedFlashUploaderBytes').val(mdata.flashUploaderBytes);
             JQuery('#bfElementFileAdvancedFlashUploaderWidth').val(mdata.flashUploaderWidth);
             JQuery('#bfElementFileAdvancedFlashUploaderHeight').val(mdata.flashUploaderHeight);
-            JQuery('#bfElementFileAdvancedFlashUploaderTransparent').prop('checked', mdata.flashUploaderTransparent);
+            JQuery('#bfElementFileAdvancedFlashUploaderTransparent').prop('checked', !!mdata.flashUploaderTransparent);
             // static properties
             JQuery('#bfElementName').val(mdata.bfName);
 
@@ -771,10 +771,10 @@ import { JoomlaEditor } from 'editor-api';
             JQuery('#bfElementLabelTrans').val(typeof mdata['label_translation'+BFQMConfig.lang] != "undefined" ? mdata['label_translation'+BFQMConfig.lang] : "");
 
             JQuery('#bfElementAdvancedTabIndex').val(mdata.tabIndex);
-            JQuery('#bfElementAdvancedHideInMailback').prop('checked', mdata.hideInMailback);
-            JQuery('#bfElementAdvancedTurnOff').prop('checked', mdata.off);
+            JQuery('#bfElementAdvancedHideInMailback').prop('checked', !!mdata.hideInMailback);
+            JQuery('#bfElementAdvancedTurnOff').prop('checked', !!mdata.off);
             JQuery('#bfElementAdvancedLabelPosition').val(mdata.labelPosition);
-            JQuery('#bfElementValidationRequired').prop('checked', mdata.required);
+            JQuery('#bfElementValidationRequired').prop('checked', !!mdata.required);
         };
 
         // SUBMIT BUTTON
@@ -815,7 +815,7 @@ import { JoomlaEditor } from 'editor-api';
             JQuery('#bfElementTypeSubmitButtonHint').val(mdata.hint);
             JQuery('#bfElementTypeSubmitButtonHintTrans').val(typeof mdata['hint_translation'+BFQMConfig.lang] != "undefined" ? mdata['hint_translation'+BFQMConfig.lang] : "");
 
-            JQuery('#bfElementSubmitButtonAdvancedHideLabel').prop('checked', mdata.hideLabel);
+            JQuery('#bfElementSubmitButtonAdvancedHideLabel').prop('checked', !!mdata.hideLabel);
             // static properties
             JQuery('#bfElementName').val(mdata.bfName);
 
@@ -823,8 +823,8 @@ import { JoomlaEditor } from 'editor-api';
             JQuery('#bfElementLabelTrans').val(typeof mdata['label_translation'+BFQMConfig.lang] != "undefined" ? mdata['label_translation'+BFQMConfig.lang] : "");
 
             JQuery('#bfElementAdvancedTabIndex').val(mdata.tabIndex);
-            JQuery('#bfElementAdvancedHideInMailback').prop('checked', mdata.hideInMailback);
-            JQuery('#bfElementAdvancedTurnOff').prop('checked', mdata.off);
+            JQuery('#bfElementAdvancedHideInMailback').prop('checked', !!mdata.hideInMailback);
+            JQuery('#bfElementAdvancedTurnOff').prop('checked', !!mdata.off);
             JQuery('#bfElementAdvancedLabelPosition').val(mdata.labelPosition);
         };
 
@@ -885,15 +885,15 @@ import { JoomlaEditor } from 'editor-api';
             JQuery('#bfElementTypeReCaptchaHint').val(mdata.hint);
             JQuery('#bfElementTypeReCaptchaHintTrans').val(typeof mdata['hint_translation'+BFQMConfig.lang] != "undefined" ? mdata['hint_translation'+BFQMConfig.lang] : "");
 
-            JQuery('#bfElementReCaptchaAdvancedHideLabel').prop('checked', mdata.hideLabel);
+            JQuery('#bfElementReCaptchaAdvancedHideLabel').prop('checked', !!mdata.hideLabel);
 
             JQuery('#bfElementTypeReCaptchaPubkey').val(mdata.pubkey);
             JQuery('#bfElementTypeReCaptchaPrivkey').val(mdata.privkey);
             JQuery('#bfElementTypeReCaptchaTheme').val(mdata.theme);
             JQuery('#bfElementTypeReCaptchaSize').val(mdata.size);
 
-            JQuery('#bfElementTypeReCaptchaNew').prop('checked', mdata.newCaptcha);
-            JQuery('#bfElementTypeReCaptchaInvisible').prop('checked', mdata.invisibleCaptcha);
+            JQuery('#bfElementTypeReCaptchaNew').prop('checked', !!mdata.newCaptcha);
+            JQuery('#bfElementTypeReCaptchaInvisible').prop('checked', !!mdata.invisibleCaptcha);
 
             // static properties
             JQuery('#bfElementName').val(mdata.bfName);
@@ -902,9 +902,9 @@ import { JoomlaEditor } from 'editor-api';
             JQuery('#bfElementLabelTrans').val(typeof mdata['label_translation'+BFQMConfig.lang] != "undefined" ? mdata['label_translation'+BFQMConfig.lang] : "");
 
             JQuery('#bfElementAdvancedTabIndex').val(mdata.tabIndex);
-            JQuery('#bfElementAdvancedTurnOff').prop('checked', mdata.off);
+            JQuery('#bfElementAdvancedTurnOff').prop('checked', !!mdata.off);
             JQuery('#bfElementAdvancedLabelPosition').val(mdata.labelPosition);
-            JQuery('#bfElementAdvancedHideInMailback').prop('checked', mdata.hideInMailback);
+            JQuery('#bfElementAdvancedHideInMailback').prop('checked', !!mdata.hideInMailback);
         };
 
         appScope.populateCaptchaProperties = function (mdata) {
@@ -913,7 +913,7 @@ import { JoomlaEditor } from 'editor-api';
             JQuery('#bfElementTypeCaptchaHintTrans').val(typeof mdata['hint_translation'+BFQMConfig.lang] != "undefined" ? mdata['hint_translation'+BFQMConfig.lang] : "");
 
             JQuery('#bfElementTypeCaptchaWidth').val(mdata.width);
-            JQuery('#bfElementCaptchaAdvancedHideLabel').prop('checked', mdata.hideLabel);
+            JQuery('#bfElementCaptchaAdvancedHideLabel').prop('checked', !!mdata.hideLabel);
             // static properties
             JQuery('#bfElementName').val(mdata.bfName);
 
@@ -921,9 +921,9 @@ import { JoomlaEditor } from 'editor-api';
             JQuery('#bfElementLabelTrans').val(typeof mdata['label_translation'+BFQMConfig.lang] != "undefined" ? mdata['label_translation'+BFQMConfig.lang] : "");
 
             JQuery('#bfElementAdvancedTabIndex').val(mdata.tabIndex);
-            JQuery('#bfElementAdvancedTurnOff').prop('checked', mdata.off);
+            JQuery('#bfElementAdvancedTurnOff').prop('checked', !!mdata.off);
             JQuery('#bfElementAdvancedLabelPosition').val(mdata.labelPosition);
-            JQuery('#bfElementAdvancedHideInMailback').prop('checked', mdata.hideInMailback);
+            JQuery('#bfElementAdvancedHideInMailback').prop('checked', !!mdata.hideInMailback);
         };
 
         // CALENDAR RESPONSIVE
@@ -972,8 +972,8 @@ import { JoomlaEditor } from 'editor-api';
             JQuery('#bfElementTypeCalendarResponsiveHint').val(mdata.hint);
             JQuery('#bfElementTypeCalendarResponsiveHintTrans').val(typeof mdata['hint_translation'+BFQMConfig.lang] != "undefined" ? mdata['hint_translation'+BFQMConfig.lang] : "");
 
-            JQuery('#bfElementCalendarResponsiveAdvancedHideLabel').prop('checked', mdata.hideLabel);
-            JQuery('#bfElementCalendarResponsiveAdvancedLogging').prop('checked', mdata.logging);
+            JQuery('#bfElementCalendarResponsiveAdvancedHideLabel').prop('checked', !!mdata.hideLabel);
+            JQuery('#bfElementCalendarResponsiveAdvancedLogging').prop('checked', !!mdata.logging);
             JQuery('#bfElementCalendarResponsiveAdvancedOrderNumber').val(mdata.orderNumber);
             // static properties
             JQuery('#bfElementName').val(mdata.bfName);
@@ -982,10 +982,10 @@ import { JoomlaEditor } from 'editor-api';
             JQuery('#bfElementLabelTrans').val(typeof mdata['label_translation'+BFQMConfig.lang] != "undefined" ? mdata['label_translation'+BFQMConfig.lang] : "");
 
             JQuery('#bfElementAdvancedTabIndex').val(mdata.tabIndex);
-            JQuery('#bfElementAdvancedHideInMailback').prop('checked', mdata.hideInMailback);
-            JQuery('#bfElementAdvancedTurnOff').prop('checked', mdata.off);
+            JQuery('#bfElementAdvancedHideInMailback').prop('checked', !!mdata.hideInMailback);
+            JQuery('#bfElementAdvancedTurnOff').prop('checked', !!mdata.off);
             JQuery('#bfElementAdvancedLabelPosition').val(mdata.labelPosition);
-            JQuery('#bfElementValidationRequired').prop('checked', mdata.required);
+            JQuery('#bfElementValidationRequired').prop('checked', !!mdata.required);
 
             JQuery('#bfElementTypeCalendarResponsiveIcon').val(mdata.icon);
         };
@@ -1046,8 +1046,8 @@ import { JoomlaEditor } from 'editor-api';
             JQuery('#bfElementTypeCalendarHint').val(mdata.hint);
             JQuery('#bfElementTypeCalendarHintTrans').val(typeof mdata['hint_translation'+BFQMConfig.lang] != "undefined" ? mdata['hint_translation'+BFQMConfig.lang] : "");
 
-            JQuery('#bfElementCalendarAdvancedHideLabel').prop('checked', mdata.hideLabel);
-            JQuery('#bfElementCalendarAdvancedLogging').prop('checked', mdata.logging);
+            JQuery('#bfElementCalendarAdvancedHideLabel').prop('checked', !!mdata.hideLabel);
+            JQuery('#bfElementCalendarAdvancedLogging').prop('checked', !!mdata.logging);
             JQuery('#bfElementCalendarAdvancedOrderNumber').val(mdata.orderNumber);
             // static properties
             JQuery('#bfElementName').val(mdata.bfName);
@@ -1056,10 +1056,10 @@ import { JoomlaEditor } from 'editor-api';
             JQuery('#bfElementLabelTrans').val(typeof mdata['label_translation'+BFQMConfig.lang] != "undefined" ? mdata['label_translation'+BFQMConfig.lang] : "");
 
             JQuery('#bfElementAdvancedTabIndex').val(mdata.tabIndex);
-            JQuery('#bfElementAdvancedHideInMailback').prop('checked', mdata.hideInMailback);
-            JQuery('#bfElementAdvancedTurnOff').prop('checked', mdata.off);
+            JQuery('#bfElementAdvancedHideInMailback').prop('checked', !!mdata.hideInMailback);
+            JQuery('#bfElementAdvancedTurnOff').prop('checked', !!mdata.off);
             JQuery('#bfElementAdvancedLabelPosition').val(mdata.labelPosition);
-            JQuery('#bfElementValidationRequired').prop('checked', mdata.required);
+            JQuery('#bfElementValidationRequired').prop('checked', !!mdata.required);
 
             JQuery('#bfElementTypeCalendarIcon').val(mdata.icon);
 
@@ -1097,7 +1097,7 @@ import { JoomlaEditor } from 'editor-api';
         appScope.populateHiddenProperties = function (mdata) {
             // dynamic properties
             JQuery('#bfElementTypeHiddenValue').val(mdata.value);
-            JQuery('#bfElementHiddenAdvancedLogging').prop('checked', mdata.logging);
+            JQuery('#bfElementHiddenAdvancedLogging').prop('checked', !!mdata.logging);
             JQuery('#bfElementHiddenAdvancedOrderNumber').val(mdata.orderNumber);
             // static properties
             JQuery('#bfElementName').val(mdata.bfName);
@@ -1106,8 +1106,8 @@ import { JoomlaEditor } from 'editor-api';
             JQuery('#bfElementLabelTrans').val(typeof mdata['label_translation'+BFQMConfig.lang] != "undefined" ? mdata['label_translation'+BFQMConfig.lang] : "");
 
             JQuery('#bfElementAdvancedTabIndex').val(mdata.tabIndex);
-            JQuery('#bfElementAdvancedHideInMailback').prop('checked', mdata.hideInMailback);
-            JQuery('#bfElementAdvancedTurnOff').prop('checked', mdata.off);
+            JQuery('#bfElementAdvancedHideInMailback').prop('checked', !!mdata.hideInMailback);
+            JQuery('#bfElementAdvancedTurnOff').prop('checked', !!mdata.off);
             JQuery('#bfElementAdvancedLabelPosition').val(mdata.labelPosition);
         };
 
@@ -1233,12 +1233,12 @@ import { JoomlaEditor } from 'editor-api';
             // dynamic properties
             JQuery('#bfElementTypeSummarizeConnectWith').val(mdata.connectWith + ":" + mdata.connectType);
             JQuery('#bfElementTypeSummarizeEmptyMesssage').val(mdata.emptyMessage);
-            JQuery('#bfElementTypeSummarizeUseElementLabel').prop('checked', mdata.useElementLabel);
+            JQuery('#bfElementTypeSummarizeUseElementLabel').prop('checked', !!mdata.useElementLabel);
 
             JQuery('#bfElementTypeSummarizeEmptyMessage').val(mdata.emptyMessage);
             JQuery('#bfElementTypeSummarizeEmptyMessageTrans').val(typeof mdata['emptyMessage_translation'+BFQMConfig.lang] != "undefined" ? mdata['emptyMessage_translation'+BFQMConfig.lang] : "");
 
-            JQuery('#bfElementTypeSummarizeHideIfEmpty').prop('checked', mdata.hideIfEmpty);
+            JQuery('#bfElementTypeSummarizeHideIfEmpty').prop('checked', !!mdata.hideIfEmpty);
             JQuery('#bfElementAdvancedSummarizeCalc').val(mdata.fieldCalc);
             // static properties
             JQuery('#bfElementName').val(mdata.bfName);
@@ -1248,7 +1248,7 @@ import { JoomlaEditor } from 'editor-api';
 
             JQuery('#bfElementAdvancedTabIndex').val(mdata.tabIndex);
             JQuery('#bfElementAdvancedLabelPosition').val(mdata.labelPosition);
-            JQuery('#bfElementAdvancedHideInMailback').prop('checked', mdata.hideInMailback);
+            JQuery('#bfElementAdvancedHideInMailback').prop('checked', !!mdata.hideInMailback);
         };
 
 
@@ -1421,7 +1421,7 @@ JQuery(document).on('change', 'input[name="bfStripeReturnMode"]', function () {
             JQuery('#bfStripeReturnPageNumber').val(mdata.thankYouPageNumber || 2);
             appScope.toggleStripeReturnMode(returnMode);
             JQuery('#bfElementTypeStripeCurrencyCode').val(mdata.currencyCode);
-            JQuery('#bfElementTypeStripeSendNotificationAfterPayment').prop('checked', mdata.sendNotificationAfterPayment);
+            JQuery('#bfElementTypeStripeSendNotificationAfterPayment').prop('checked', !!mdata.sendNotificationAfterPayment);
             JQuery('#bfElementTypeStripeKlarna').prop('checked', mdata.klarna === true);
             JQuery('#bfElementTypeStripeIdeal').prop('checked', mdata.ideal === true);
             // Absent on an element saved before the mode existed: its options still apply.
@@ -1438,14 +1438,14 @@ JQuery(document).on('change', 'input[name="bfStripeReturnMode"]', function () {
             JQuery('#bfElementStripeAdvancedEmailField').val(mdata.emailfield);
 
             // file
-            JQuery('#bfElementStripeAdvancedDownloadableFile').prop('checked', mdata.downloadableFile);
+            JQuery('#bfElementStripeAdvancedDownloadableFile').prop('checked', !!mdata.downloadableFile);
             JQuery('#bfElementStripeAdvancedFilepath').val(mdata.filepath);
             JQuery('#bfElementStripeAdvancedDownloadTries').val(mdata.downloadTries);
 
             JQuery('#bfElementTypeStripeHint').val(mdata.hint);
             JQuery('#bfElementTypeStripeHintTrans').val(typeof mdata['hint_translation'+BFQMConfig.lang] != "undefined" ? mdata['hint_translation'+BFQMConfig.lang] : "");
 
-            JQuery('#bfElementStripeAdvancedHideLabel').prop('checked', mdata.hideLabel);
+            JQuery('#bfElementStripeAdvancedHideLabel').prop('checked', !!mdata.hideLabel);
 
             // static properties
             JQuery('#bfElementName').val(mdata.bfName);
@@ -1454,8 +1454,8 @@ JQuery(document).on('change', 'input[name="bfStripeReturnMode"]', function () {
             JQuery('#bfElementLabelTrans').val(typeof mdata['label_translation'+BFQMConfig.lang] != "undefined" ? mdata['label_translation'+BFQMConfig.lang] : "");
 
             JQuery('#bfElementAdvancedTabIndex').val(mdata.tabIndex);
-            JQuery('#bfElementAdvancedHideInMailback').prop('checked', mdata.hideInMailback);
-            JQuery('#bfElementAdvancedTurnOff').prop('checked', mdata.off);
+            JQuery('#bfElementAdvancedHideInMailback').prop('checked', !!mdata.hideInMailback);
+            JQuery('#bfElementAdvancedTurnOff').prop('checked', !!mdata.off);
             JQuery('#bfElementAdvancedLabelPosition').val(mdata.labelPosition);
         };
 
@@ -1531,7 +1531,7 @@ JQuery(document).on('change', 'input[name="bfStripeReturnMode"]', function () {
             JQuery('#bfElementTypePayPalThankYouPage').val(mdata.thankYouPage);
             JQuery('#bfElementTypePayPalLocale').val(mdata.locale);
             JQuery('#bfElementTypePayPalCurrencyCode').val(mdata.currencyCode);
-            JQuery('#bfElementTypePayPalSendNotificationAfterPayment').prop('checked', mdata.sendNotificationAfterPayment);
+            JQuery('#bfElementTypePayPalSendNotificationAfterPayment').prop('checked', !!mdata.sendNotificationAfterPayment);
             // ADVANCED
 
             JQuery('#bfElementPayPalAdvancedImage').val(mdata.image);
@@ -1539,23 +1539,23 @@ JQuery(document).on('change', 'input[name="bfStripeReturnMode"]', function () {
 
 
             // testaccount
-            JQuery('#bfElementPayPalAdvancedTestaccount').prop('checked', mdata.testaccount);
+            JQuery('#bfElementPayPalAdvancedTestaccount').prop('checked', !!mdata.testaccount);
             JQuery('#bfElementPayPalAdvancedTestBusiness').val(mdata.testBusiness);
             JQuery('#bfElementPayPalAdvancedTestToken').val(mdata.testToken);
 
             // file
-            JQuery('#bfElementPayPalAdvancedDownloadableFile').prop('checked', mdata.downloadableFile);
+            JQuery('#bfElementPayPalAdvancedDownloadableFile').prop('checked', !!mdata.downloadableFile);
             JQuery('#bfElementPayPalAdvancedFilepath').val(mdata.filepath);
             JQuery('#bfElementPayPalAdvancedDownloadTries').val(mdata.downloadTries);
             if (typeof mdata.useIpn == "undefined") {
                 mdata['useIpn'] = false;
             }
-            JQuery('#bfElementPayPalAdvancedUseIpn').prop('checked', mdata.useIpn);
+            JQuery('#bfElementPayPalAdvancedUseIpn').prop('checked', !!mdata.useIpn);
 
             JQuery('#bfElementTypePayPalHint').val(mdata.hint);
             JQuery('#bfElementTypePayPalHintTrans').val(typeof mdata['hint_translation'+BFQMConfig.lang] != "undefined" ? mdata['hint_translation'+BFQMConfig.lang] : "");
 
-            JQuery('#bfElementPayPalAdvancedHideLabel').prop('checked', mdata.hideLabel);
+            JQuery('#bfElementPayPalAdvancedHideLabel').prop('checked', !!mdata.hideLabel);
 
             // static properties
             JQuery('#bfElementName').val(mdata.bfName);
@@ -1564,8 +1564,8 @@ JQuery(document).on('change', 'input[name="bfStripeReturnMode"]', function () {
             JQuery('#bfElementLabelTrans').val(typeof mdata['label_translation'+BFQMConfig.lang] != "undefined" ? mdata['label_translation'+BFQMConfig.lang] : "");
 
             JQuery('#bfElementAdvancedTabIndex').val(mdata.tabIndex);
-            JQuery('#bfElementAdvancedHideInMailback').prop('checked', mdata.hideInMailback);
-            JQuery('#bfElementAdvancedTurnOff').prop('checked', mdata.off);
+            JQuery('#bfElementAdvancedHideInMailback').prop('checked', !!mdata.hideInMailback);
+            JQuery('#bfElementAdvancedTurnOff').prop('checked', !!mdata.off);
             JQuery('#bfElementAdvancedLabelPosition').val(mdata.labelPosition);
         };
 
@@ -2322,7 +2322,7 @@ JQuery(document).on('change', 'input[name="bfStripeReturnMode"]', function () {
                         // compat 723
                         JQuery('#bfSectionName').val(typeof mdata.name == "undefined" ? '' : mdata.name);
                         // compat 723 end
-                        JQuery('#bfSectionAdvancedTurnOff').prop('checked', mdata.off);
+                        JQuery('#bfSectionAdvancedTurnOff').prop('checked', !!mdata.off);
                         var preview = document.getElementById('bfSectionDescriptionPreview');
                         if (preview) {
                             var description = String(mdata.description || '');
@@ -2439,13 +2439,13 @@ JQuery(document).on('change', 'input[name="bfStripeReturnMode"]', function () {
                         });
                         JQuery('#bfFormTitleTrans').val(typeof mdata['title_translation'+BFQMConfig.lang] != "undefined" ? mdata['title_translation'+BFQMConfig.lang] : "");
 
-                        JQuery('#bfElementAdvancedFadeIn').prop('checked', mdata.fadeIn);
-                        JQuery('#bfFormLastPageThankYou').prop('checked', mdata.lastPageThankYou);
+                        JQuery('#bfElementAdvancedFadeIn').prop('checked', !!mdata.fadeIn);
+                        JQuery('#bfFormLastPageThankYou').prop('checked', !!mdata.lastPageThankYou);
                         window.bfngThankYou.populate(appScope.dataObject, BFQMConfig.labels['COM_BREEZINGFORMSNG_PAGE']);
                         var errorsInPage = mdata.showErrorSummary === false ? 'fields' : 'page';
                         JQuery('#bfElementAdvancedErrorDisplay').val(mdata.useErrorAlerts ? 'alert' : errorsInPage);
 
-                        JQuery('#bfElementAdvancedJoomlaHint').prop('checked', mdata.joomlaHint);
+                        JQuery('#bfElementAdvancedJoomlaHint').prop('checked', !!mdata.joomlaHint);
 
                         if (mdata.submitInclude) {
                             JQuery('#bfSubmitIncludeYes').prop('checked', true).trigger('change');
@@ -2543,7 +2543,7 @@ JQuery(document).on('change', 'input[name="bfStripeReturnMode"]', function () {
                         JQuery('#bfThemeBootstrap').val(mdata.themebootstrap);
                         JQuery('#bfThemeBootstrapBefore').val(mdata.themebootstrap);
                         window.bfngThemeChoice.sync(mdata);
-                        JQuery('#bfElementAdvancedRollover').prop('checked', mdata.rollover);
+                        JQuery('#bfElementAdvancedRollover').prop('checked', !!mdata.rollover);
                         JQuery('#bfElementAdvancedRolloverColor').val(mdata.rolloverColor);
                         JQuery('#bfElementAdvancedToggleFields').val(mdata.toggleFields);
                         window.bfngValidity.populate(mdata, appScope.dataObject, BFQMConfig.labels['COM_BREEZINGFORMSNG_PAGE']);
