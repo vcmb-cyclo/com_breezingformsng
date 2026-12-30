@@ -20,7 +20,7 @@
         </addition>
         <change>
             <item>Updates and imports migrate package assignments to categories while preserving identifiers. Manage categories in the dashboard trash. Permanently deleting a category moves its items to Uncategorised.</item>
-            <item>The form editor help is organised in tabs that follow the editor and opens on the tab you are using.</item>
+            <item>The form editor help is organised in tabs that follow the editor, describes each element type, debug mode and the two previews, and opens on the tab you are using.</item>
             <item>Category selection replaces package fields in the form, script and piece editors. The package menu shows the package title.</item>
             <item>Category screens show the BreezingForms NG logo and a title path such as BreezingForms NG › Categories, like the other screens.</item>
         </change>
