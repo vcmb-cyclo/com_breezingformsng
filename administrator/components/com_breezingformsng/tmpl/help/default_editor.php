@@ -1,4 +1,5 @@
 <?php
+
 /**
  * @package BreezingFormsNG
  * @copyright Copyright (C) 2026 by XDA+GIL
@@ -7,14 +8,13 @@
 
 \defined('_JEXEC') or die;
 
-use Joomla\CMS\Application\CMSApplication;
 use Joomla\CMS\Factory;
 use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
 use Vcmb\Component\BreezingformsNG\Administrator\Helper\Cast;
 
 // The help of the form editor: one tab per tab of the editor, plus the tree and some tips.
-/** @var CMSApplication $app */
+/** @var \Joomla\CMS\Application\CMSApplication $app */
 $app = Factory::getApplication();
 $document = $app->getDocument() ?? throw new \RuntimeException('The document is not available.');
 $language = $app->getLanguage();
