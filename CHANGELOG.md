@@ -24,6 +24,7 @@ Historical GitHub prerelease notes: [6.1.0 RCs](docs/release-archive/6.1.0-RC.md
 
 - Updates and imports migrate package assignments to categories while preserving identifiers. Manage categories in the dashboard trash. Permanently deleting a category moves its items to Uncategorised.
 - Category selection replaces package fields in the form, script and piece editors. The package menu shows the package title.
+- Category screens show the BreezingForms NG logo and a title path such as BreezingForms NG › Categories, like the other screens.
 
 ### Fixed
 
