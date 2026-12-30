@@ -7,13 +7,17 @@
 
 \defined('_JEXEC') or die;
 
-/** The help of the form editor: one tab per tab of the editor, plus the tree and some tips. */
-
+use Joomla\CMS\Application\CMSApplication;
 use Joomla\CMS\Factory;
 use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
+use Vcmb\Component\BreezingformsNG\Administrator\Helper\Cast;
 
-$language = Factory::getApplication()->getLanguage();
+// The help of the form editor: one tab per tab of the editor, plus the tree and some tips.
+/** @var CMSApplication $app */
+$app = Factory::getApplication();
+$document = $app->getDocument() ?? throw new \RuntimeException('The document is not available.');
+$language = $app->getLanguage();
 $prefix = 'COM_BREEZINGFORMSNG_HELP_EDITOR_';
 
 /** Tab id => [label key, content suffix, icon]. The labels of the editor tabs are those of the editor. */
@@ -28,7 +32,7 @@ $tabs = [
 ];
 
 // The help opens on the tab the editor shows (fragment-N): the editor and its help share the origin.
-Factory::getApplication()->getDocument()->getWebAssetManager()->addInlineScript(
+$document->getWebAssetManager()->addInlineScript(
     <<<'JS'
 document.addEventListener('DOMContentLoaded', () => {
     const map = {'fragment-1-tab': 'properties', 'fragment-4-tab': 'availability', 'fragment-2-tab': 'advanced', 'fragment-3-tab': 'options'};
@@ -47,16 +51,16 @@ JS
 ?>
 <div class="container-fluid p-3">
     <h1 class="h3 mb-3"><?php echo Text::_($prefix . 'TITLE'); ?></h1>
-    <?php echo HTMLHelper::_('uitab.startTabSet', 'bfng-editor-help', ['active' => 'overview', 'recall' => false, 'breakpoint' => 768]); ?>
+    <?php echo Cast::string(HTMLHelper::_('uitab.startTabSet', 'bfng-editor-help', ['active' => 'overview', 'recall' => false, 'breakpoint' => 768])); ?>
     <?php foreach ($tabs as $tabId => [$labelKey, $suffix, $icon]) : ?>
         <?php
         $k = $prefix . $suffix;
-        echo HTMLHelper::_(
+        echo Cast::string(HTMLHelper::_(
             'uitab.addTab',
             'bfng-editor-help',
             $tabId,
             '<span class="fa-solid ' . $icon . ' me-1" aria-hidden="true"></span>' . Text::_($labelKey)
-        );
+        ));
         ?>
         <div class="card shadow-sm mb-3">
             <div class="card-body">
@@ -75,7 +79,7 @@ JS
                 <?php echo Text::_($k . '_WARNING'); ?>
             </div>
         <?php endif; ?>
-        <?php echo HTMLHelper::_('uitab.endTab'); ?>
+        <?php echo Cast::string(HTMLHelper::_('uitab.endTab')); ?>
     <?php endforeach; ?>
-    <?php echo HTMLHelper::_('uitab.endTabSet'); ?>
+    <?php echo Cast::string(HTMLHelper::_('uitab.endTabSet')); ?>
 </div>
