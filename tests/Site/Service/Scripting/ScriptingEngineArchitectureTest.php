@@ -26,7 +26,8 @@ final class ScriptingEngineArchitectureTest extends TestCase
 
         self::assertIsString($source);
         self::assertStringNotContainsString('JDEBUG', $source);
-        self::assertSame(3, substr_count($source, "->getConfig()->get('debug', false)"));
+        // Includes error logging for functions used as available values.
+        self::assertSame(4, substr_count($source, "->getConfig()->get('debug', false)"));
     }
 
     public function testInternalScriptingOperationsDoNotRoundTripThroughTheFacade(): void
