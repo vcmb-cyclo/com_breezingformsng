@@ -18,6 +18,7 @@ Historical GitHub prerelease notes: [6.1.0 RCs](docs/release-archive/6.1.0-RC.md
 - Use Joomla categories to organise forms, scripts and pieces. Filter by category, open items from category counts and select whole categories for export.
 - Create multipage forms through MCP, manage calendar, upload, separator and signature fields, and prefill text from the signed-in user profile. Field edits preserve other controls and their validation settings.
 - Use Save and Close in the form, response, script, piece and integration rule editors.
+- Pick library functions as available values, listed in their own column.
 
 ### Changed
 
@@ -29,6 +30,7 @@ Historical GitHub prerelease notes: [6.1.0 RCs](docs/release-archive/6.1.0-RC.md
 - Keep the sidebar open when following a category count and choose a published category for new items when Uncategorised is unpublished.
 - Keep the complete installation summary visible after redirects and grouped updates. The summary reports display failures and uses consistent buttons.
 - Correct field matching and filtered response handling in ContentBuilder exports.
+- A checkbox without an option no longer inherits the previous element in the editor.
 
 ## 6.1.6-RC4
 

@@ -16,6 +16,7 @@
             <item>Use Joomla categories to organise forms, scripts and pieces. Filter by category, open items from category counts and select whole categories for export.</item>
             <item>Create multipage forms through MCP, manage calendar, upload, separator and signature fields, and prefill text from the signed-in user profile. Field edits preserve other controls and their validation settings.</item>
             <item>Use Save and Close in the form, response, script, piece and integration rule editors.</item>
+            <item>Pick library functions as available values, listed in their own column.</item>
         </addition>
         <change>
             <item>Updates and imports migrate package assignments to categories while preserving identifiers. Manage categories in the dashboard trash. Permanently deleting a category moves its items to Uncategorised.</item>
@@ -25,6 +26,7 @@
             <item>Keep the sidebar open when following a category count and choose a published category for new items when Uncategorised is unpublished.</item>
             <item>Keep the complete installation summary visible after redirects and grouped updates. The summary reports display failures and uses consistent buttons.</item>
             <item>Correct field matching and filtered response handling in ContentBuilder exports.</item>
+            <item>A checkbox without an option no longer inherits the previous element in the editor.</item>
         </fix>
     </changelog>
     <changelog>
