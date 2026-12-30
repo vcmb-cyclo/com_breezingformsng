@@ -31,6 +31,12 @@ $keys = [
 ];
 
 $k = $keys[$section] ?? null;
+
+if ($section === 'editor') {
+    echo $this->loadTemplate('editor');
+
+    return;
+}
 ?>
 <div class="container-fluid p-3">
 <?php if ($k !== null) : ?>
