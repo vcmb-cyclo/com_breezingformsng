@@ -1,20 +1,24 @@
 <?php
+
 /**
+ * BreezingForms NG - A Joomla Forms Application
+ *
  * @package BreezingFormsNG
  * @copyright Copyright (C) 2026 by XDA+GIL
  * @license GNU General Public License version 2 or later; see LICENSE.txt
- */
+ *
+ * SPDX-License-Identifier: GPL-2.0-or-later
+ **/
 
 \defined('_JEXEC') or die;
 
-use Joomla\CMS\Application\CMSApplication;
 use Joomla\CMS\Factory;
 use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
 use Vcmb\Component\BreezingformsNG\Administrator\Helper\Cast;
 
 // The help of the form editor: one tab per tab of the editor, plus the tree and some tips.
-/** @var CMSApplication $app */
+/** @var \Joomla\CMS\Application\CMSApplication $app */
 $app = Factory::getApplication();
 $document = $app->getDocument() ?? throw new \RuntimeException('The document is not available.');
 $language = $app->getLanguage();
