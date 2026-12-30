@@ -12,6 +12,7 @@ namespace Vcmb\Component\BreezingformsNG\Site\Service\Scripting;
 
 \defined('_JEXEC') or die;
 
+use Vcmb\Component\BreezingformsNG\Administrator\Helper\Cast;
 use Vcmb\Component\BreezingformsNG\Site\Service\User\UserValueResolver as CurrentUserValueResolver;
 
 /**
@@ -35,7 +36,7 @@ final class StoredPhpExecutor
             return eval($code);
         };
 
-        return $executor->call($scope);
+        return self::run($scope, $executor);
     }
 
     public function executePiece(
@@ -53,7 +54,7 @@ final class StoredPhpExecutor
             return eval($code);
         };
 
-        return $executor->call($processor);
+        return self::run($processor, $executor);
     }
 
     /**
@@ -73,7 +74,7 @@ final class StoredPhpExecutor
             return eval($code);
         };
 
-        return $executor->call($processor);
+        return self::run($processor, $executor);
     }
 
     /**
@@ -99,7 +100,30 @@ final class StoredPhpExecutor
             return $rows;
         };
 
-        return $executor->call($processor);
+        return self::run($processor, $executor);
+    }
+
+    /**
+     * Runs the snippet with the piece.* user values bound to its processor, so a
+     * default value can call a function of a User Value piece; the previous binding
+     * is restored for a snippet run inside another one.
+     *
+     * @template T
+     * @param \Closure(): T $executor
+     * @return T
+     */
+    private static function run(object $scope, \Closure $executor): mixed
+    {
+        $pieceValue = method_exists($scope, 'userValueFromPiece')
+            ? static fn (string $name): string => Cast::string($scope->userValueFromPiece($name))
+            : null;
+        $previous = CurrentUserValueResolver::bindPieceValue($pieceValue);
+
+        try {
+            return $executor->call($scope);
+        } finally {
+            CurrentUserValueResolver::bindPieceValue($previous);
+        }
     }
 
     private static function registerUserValueResolverAlias(): void

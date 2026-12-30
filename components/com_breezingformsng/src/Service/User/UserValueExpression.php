@@ -19,7 +19,10 @@ namespace Vcmb\Component\BreezingformsNG\Site\Service\User;
  */
 final class UserValueExpression
 {
-    private const KEY = '(?:user\.(?:id|name|username|email)|profile\.(?:address1|city|postal_code|phone|dob)|date\.datetime|field\.[A-Za-z0-9_-]{1,100})';
+    private const KEY = '(?:user\.(?:id|name|username|email)|profile\.(?:address1|city|postal_code|phone|dob)|date\.datetime|field\.[A-Za-z0-9_-]{1,100}|piece\.[A-Za-z_][A-Za-z0-9_]{0,99})';
+
+    /** Type of the library pieces whose function the editor proposes as a value. */
+    public const PIECE_TYPE = 'User Value';
 
     /** True for a key the editor can propose; a custom field is only checked for its name here. */
     public static function isKey(string $key): bool
@@ -31,6 +34,12 @@ final class UserValueExpression
     public static function customFieldName(string $key): ?string
     {
         return str_starts_with($key, 'field.') ? substr($key, 6) : null;
+    }
+
+    /** The function name of a piece.* value, or null for any other key. */
+    public static function pieceName(string $key): ?string
+    {
+        return str_starts_with($key, 'piece.') && self::isKey($key) ? substr($key, 6) : null;
     }
 
     /** @throws \InvalidArgumentException For a key the editor does not propose. */

@@ -14,6 +14,8 @@ namespace Vcmb\Component\BreezingformsNG\Administrator\Model;
 
 \defined('_JEXEC') or die;
 
+use Vcmb\Component\BreezingformsNG\Site\Service\User\UserValueExpression;
+
 class PieceModel extends PackageItemModel
 {
     #[\Override]
@@ -31,6 +33,7 @@ class PieceModel extends PackageItemModel
         'After Form' => 'COM_BREEZINGFORMSNG_PIECES_AFTERFORM',
         'Begin Submit' => 'COM_BREEZINGFORMSNG_PIECES_BEGINSUBMIT',
         'End Submit' => 'COM_BREEZINGFORMSNG_PIECES_ENDSUBMIT',
+        UserValueExpression::PIECE_TYPE => 'COM_BREEZINGFORMSNG_PIECES_USERVALUE',
     ];
 
     /**

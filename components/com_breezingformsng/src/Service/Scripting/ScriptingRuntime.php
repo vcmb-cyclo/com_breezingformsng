@@ -38,6 +38,11 @@ final class ScriptingRuntime
         return $this->repository->findPublishedPieceByName($name);
     }
 
+    public function findPieceByNameAndType(string $name, string $type): ?StoredCode
+    {
+        return $this->repository->findPublishedPieceByNameAndType($name, $type);
+    }
+
     public function findScriptById(int $id): ?StoredCode
     {
         return $this->repository->findPublishedScriptById($id);

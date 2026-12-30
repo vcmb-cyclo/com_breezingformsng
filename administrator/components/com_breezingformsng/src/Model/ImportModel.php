@@ -18,6 +18,7 @@ use Joomla\Database\ParameterType;
 use Vcmb\Component\BreezingformsNG\Administrator\Service\LegacyXmlReader;
 use Vcmb\Component\BreezingformsNG\Administrator\Service\SqlDate;
 use Vcmb\Component\BreezingformsNG\Administrator\Helper\Cast;
+use Vcmb\Component\BreezingformsNG\Site\Service\User\UserValueExpression;
 
 /**
  * Imports a FacileForms XML package (script and piece libraries).
@@ -178,6 +179,17 @@ class ImportModel extends BaseDatabaseModel
             ->bind(':name', $item['name'])
             ->bind(':package', $item['package']);
         $existing = $this->db->setQuery($query, 0, 1)->loadAssoc();
+
+        // A site that offers a piece's function as an available value keeps that choice
+        // when the package leaves the piece untyped, or its forms would lose the value.
+        if (
+            $table === '#__facileforms_pieces'
+            && $existing !== null
+            && $item['type'] === 'Untyped'
+            && Cast::string($existing['type'] ?? '') === UserValueExpression::PIECE_TYPE
+        ) {
+            $item['type'] = UserValueExpression::PIECE_TYPE;
+        }
 
         if ($existing !== null && $this->reinstallOnlyIfChanged && $this->isUnchanged($item, $existing)) {
             return;
