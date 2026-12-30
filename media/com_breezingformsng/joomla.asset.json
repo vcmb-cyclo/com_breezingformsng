@@ -539,6 +539,13 @@
     },
 
     {
+      "name": "com_breezingformsng.admin-categories",
+      "type": "style",
+      "uri": "media/com_breezingformsng/css/admin/categories.css",
+      "version": "auto"
+    },
+
+    {
       "name": "com_breezingformsng.records-transfer",
       "type": "style",
       "uri": "media/com_breezingformsng/css/admin/records-transfer.css",

@@ -1,0 +1,15 @@
+/* Entête des catégories (écran Joomla) : le logo BreezingForms NG remplace l'icône de dossier. */
+.page-title span[class*="breezingformsng-"][class*="categor"]::before {
+    content: none;
+}
+
+.page-title span[class*="breezingformsng-"][class*="categor"] {
+    background-image: url("../../images/logo_left.png");
+    background-size: contain;
+    background-repeat: no-repeat;
+    background-position: center;
+    display: inline-block;
+    width: 48px;
+    height: 48px;
+    vertical-align: middle;
+}
