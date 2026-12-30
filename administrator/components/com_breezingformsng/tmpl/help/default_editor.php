@@ -73,7 +73,7 @@ $elementFamilies = [
     ],
 ];
 
-$assets = Factory::getApplication()->getDocument()->getWebAssetManager();
+$assets = $document->getWebAssetManager();
 $assets->getRegistry()->addExtensionRegistryFile('com_breezingformsng');
 $assets->useStyle('com_breezingformsng.tokens')->useStyle('com_breezingformsng.field-type-icons')->addInlineStyle(
     '.bfng-help-type-icon{background:var(--bfng-type-color);display:inline-block;height:20px;margin-inline-end:.5rem;'
@@ -126,7 +126,7 @@ JS
                     </div>
                 </div>
             <?php endforeach; ?>
-            <?php echo HTMLHelper::_('uitab.endTab'); ?>
+            <?php echo Cast::string(HTMLHelper::_('uitab.endTab')); ?>
             <?php continue; ?>
         <?php endif; ?>
         <div class="card shadow-sm mb-3">
