@@ -73,7 +73,7 @@ the [August 2005 Joomla forum discussion](https://forum.joomla.org/viewtopic.php
 - **Anti-spam**: hidden trap field, minimum completion time and hourly submission limit, all optional.
 - **Versions** of forms, scripts and pieces, with notes and comparison of form versions.
 - Sample forms to start from.
-- Set a field's default value from the current Joomla user's account, profile or custom profile fields, or the current date and time.
+- Set a field's default value from the current Joomla user's account, profile or custom profile fields, the current date and time, or the function of a library piece of type "Available value".
 - **File uploads** in HTML5 with chunking, multiple files, size and extension checks, and image resizing.
 - **Themes**: a Bootstrap 5 renderer, plus the classic BreezingForms skins.
 

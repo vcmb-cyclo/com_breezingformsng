@@ -25,6 +25,7 @@ use Vcmb\Component\BreezingformsNG\Administrator\Service\ItemName;
 use Vcmb\Component\BreezingformsNG\Administrator\Service\QuickmodePropertySchema;
 use Vcmb\Component\BreezingformsNG\Administrator\Service\QuickmodeThemePath;
 use Vcmb\Component\BreezingformsNG\Site\Service\Submission\SofortOnlyFormDetector;
+use Vcmb\Component\BreezingformsNG\Site\Service\User\UserValueExpression;
 use Vcmb\Component\BreezingformsNG\Site\Service\Widget\WidgetOptions;
 use Vcmb\Component\BreezingformsNG\Administrator\Helper\Cast;
 
@@ -199,7 +200,8 @@ class QuickmodeModel extends BaseDatabaseModel
     }
 
     /**
-     * The custom fields come last, those of a field group together, in the order of the groups.
+     * The functions of the User Value pieces come before the custom fields, which come last,
+     * those of a field group together, in the order of the groups.
      *
      * @return list<array{key: string, labelKey?: string, label?: string, groupKey: string, labelArgument?: string, subGroup?: string}>
      */
@@ -218,6 +220,30 @@ class QuickmodeModel extends BaseDatabaseModel
             ['key' => 'profile.dob', 'labelKey' => 'COM_BREEZINGFORMSNG_QM_USER_VALUE_PROFILE_DOB', 'groupKey' => 'COM_BREEZINGFORMSNG_QM_USER_VALUE_GROUP_PROFILE'],
             ['key' => 'date.datetime', 'labelKey' => 'COM_BREEZINGFORMSNG_QM_USER_VALUE_CURRENT_DATETIME', 'groupKey' => 'COM_BREEZINGFORMSNG_QM_USER_VALUE_GROUP_DATETIME'],
         ];
+
+        // The functions of the published User Value pieces, by title; the runtime checks the piece again.
+        $pieceType = UserValueExpression::PIECE_TYPE;
+        $pieceQuery = $this->db->createQuery()
+            ->select($this->db->quoteName(['name', 'title']))
+            ->from($this->db->quoteName('#__facileforms_pieces'))
+            ->where($this->db->quoteName('type') . ' = :type')
+            ->where($this->db->quoteName('published') . ' = 1')
+            ->order($this->db->quoteName(['title', 'name']))
+            ->bind(':type', $pieceType, ParameterType::STRING);
+        $pieceKeys = [];
+
+        foreach ($this->db->setQuery($pieceQuery)->loadObjectList() ?: [] as $piece) {
+            $key = 'piece.' . trim((string) ($piece->name ?? ''));
+
+            if (UserValueExpression::pieceName($key) !== null && !isset($pieceKeys[$key])) {
+                $pieceKeys[$key] = true;
+                $options[] = [
+                    'key' => $key,
+                    'label' => trim((string) ($piece->title ?? '')) ?: substr($key, 6),
+                    'groupKey' => 'COM_BREEZINGFORMSNG_QM_USER_VALUE_GROUP_FUNCTIONS',
+                ];
+            }
+        }
 
         // Fields without a group first, then group and field titles alphabetically.
         $query = $this->db->createQuery()

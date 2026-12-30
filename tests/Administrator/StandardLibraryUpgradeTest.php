@@ -96,6 +96,49 @@ final class StandardLibraryUpgradeTest extends TestCase
         $model->incomingVersion = '';
         self::assertSame(['Before the update to the standard library', 'Standard library of the update'], $notes());
     }
+
+    #[RunInSeparateProcess]
+    public function testAPieceOfferedAsAnAvailableValueKeepsItsTypeWhenThePackageLeavesItUntyped(): void
+    {
+        class_alias(StandardLibraryDatabaseInterface::class, 'Joomla\\Database\\DatabaseInterface');
+        class_alias(StandardLibraryModelStub::class, 'Joomla\\CMS\\MVC\\Model\\BaseDatabaseModel');
+        class_alias(StandardLibraryTextStub::class, 'Joomla\\CMS\\Language\\Text');
+        class_alias(StandardLibraryDateStub::class, 'Joomla\\CMS\\Date\\Date');
+        class_alias(StandardLibraryItemStub::class, 'Vcmb\\Component\\BreezingformsNG\\Administrator\\Model\\PackageItemModel');
+
+        $model = new ImportModel();
+        $model->reinstallOnlyIfChanged = true;
+        $db = new StandardLibraryDatabaseStub();
+        (new \ReflectionProperty($model, 'db'))->setValue($model, $db);
+        $import = new \ReflectionMethod($model, 'importLibraryItem');
+        $run = static function (string $xml, string $table = '#__facileforms_pieces') use ($model, $import): void {
+            $touched = $created = $updated = [];
+            $import->invokeArgs($model, [new \SimpleXMLElement($xml), $table, new StandardLibraryItemStub(), &$touched, &$created, &$updated]);
+        };
+        $untyped = '<piece><package>GN</package><name>gn_get_vcmb_club</name><title>Club</title><code>new code</code></piece>';
+        $site = ['id' => 9, 'name' => 'gn_get_vcmb_club', 'package' => 'GN', 'title' => 'Club', 'published' => 1, 'code' => 'old code', 'type' => 'User Value'];
+
+        // The site chose the type; the package has no type for the piece: the code is updated, the type is kept.
+        $db->existing = $site;
+        $run($untyped);
+        self::assertSame('new code', $db->existing['code']);
+        self::assertSame('User Value', $db->existing['type']);
+
+        // Kept type and same code: nothing to write again.
+        $db->updates = [];
+        $run($untyped);
+        self::assertSame([], $db->updates);
+
+        // A type given by the package still wins.
+        $db->existing = $site;
+        $run('<piece><package>GN</package><name>gn_get_vcmb_club</name><title>Club</title><type>Before Form</type><code>old code</code></piece>');
+        self::assertSame('Before Form', $db->existing['type']);
+
+        // Any other type of the site follows the package, as before.
+        $db->existing = ['type' => 'After Form'] + $site;
+        $run($untyped);
+        self::assertSame('Untyped', $db->existing['type']);
+    }
 }
 
 // Minimal Joomla stand-ins for this isolated importer test.

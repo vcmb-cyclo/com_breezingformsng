@@ -72,6 +72,32 @@ final class McpDefaultFromUserTest extends TestCase
         $this->normalize(['default_from_user' => 'field.nothing']);
     }
 
+    public function testAPublishedUserValuePieceIsAccepted(): void
+    {
+        $this->db->result = '1';
+        $fields = $this->normalize(['default_from_user' => 'piece.gn_get_vcmb_prenom']);
+
+        self::assertSame('<?php return UserValueResolver::current("piece.gn_get_vcmb_prenom"); ?>', $fields[0]['default_value']);
+        self::assertContains('gn_get_vcmb_prenom', $this->db->queries[0]->bound);
+        self::assertContains('User Value', $this->db->queries[0]->bound);
+    }
+
+    public function testAPieceThatIsNotAUserValueIsRefused(): void
+    {
+        $this->db->result = null;
+        $this->expectException(ToolException::class);
+
+        $this->normalize(['default_from_user' => 'piece.ff_query']);
+    }
+
+    public function testAPieceNameThatIsNotAFunctionNameIsRefused(): void
+    {
+        $this->db->result = '1';
+        $this->expectException(ToolException::class);
+
+        $this->normalize(['default_from_user' => 'piece.Foo::bar']);
+    }
+
     public function testAnUnknownKeyIsRefused(): void
     {
         $this->expectException(ToolException::class);

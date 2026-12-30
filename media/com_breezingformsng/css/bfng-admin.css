@@ -990,6 +990,10 @@ main .bfng-html-modal.modal-dialog {
   align-items: start;
   grid-template-columns: minmax(11rem, .6fr) minmax(0, 2.4fr);
 }
+/* The library functions take a column of their own, between the user values and the custom fields. */
+.bfng-type-panel__list--user-values.bfng-type-panel__list--with-functions {
+  grid-template-columns: minmax(11rem, .6fr) minmax(11rem, .6fr) minmax(0, 2.4fr);
+}
 .bfng-type-panel__column {
   display: flex;
   flex-direction: column;
@@ -1049,6 +1053,7 @@ main .bfng-html-modal.modal-dialog {
 .bfng-type-panel__list--user-values [data-value="profile.phone"]::before { content: "\f095"; }
 .bfng-type-panel__list--user-values [data-value="profile.dob"]::before { content: "\f1fd"; }
 .bfng-type-panel__list--user-values [data-value="date.datetime"]::before { content: "\f073"; }
+.bfng-type-panel__list--user-values [data-value^="piece."]::before { content: "\f121"; }
 .bfng-type-panel__stack {
   display: flex;
   flex-direction: column;

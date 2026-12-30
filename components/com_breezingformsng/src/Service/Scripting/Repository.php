@@ -70,6 +70,30 @@ final class Repository
         return $this->found[$key] = $this->toStoredCode($this->database->loadAssoc());
     }
 
+    /** The published piece of that name and type, the most recent one if several share the name. */
+    public function findPublishedPieceByNameAndType(string $name, string $type): ?StoredCode
+    {
+        $key = 'piece-name-type:' . $type . ':' . $name;
+
+        if (\array_key_exists($key, $this->found)) {
+            return $this->found[$key];
+        }
+
+        $query = $this->database->createQuery()
+            ->select($this->database->quoteName(['id', 'name', 'code']))
+            ->from($this->database->quoteName('#__facileforms_pieces'))
+            ->where($this->database->quoteName('name') . ' = :name')
+            ->where($this->database->quoteName('type') . ' = :type')
+            ->where($this->database->quoteName('published') . ' = 1')
+            ->order($this->database->quoteName('id') . ' DESC')
+            ->bind(':name', $name, ParameterType::STRING)
+            ->bind(':type', $type, ParameterType::STRING);
+
+        $this->database->setQuery($query, 0, 1);
+
+        return $this->found[$key] = $this->toStoredCode($this->database->loadAssoc());
+    }
+
     public function findPublishedScriptById(int $id): ?StoredCode
     {
         $key = 'script-id:' . $id;

@@ -242,6 +242,46 @@ test('marks the user value referenced by the PHP default in the enhanced selecto
         .not.toHaveClass(/bfng-type-menu__option--current-user-value/);
 });
 
+test('library functions of Available values take a column of their own, only when one is listed', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 720 });
+    await page.setContent(`<!doctype html><html><body>
+        <span class="bfng-type-select bfng-user-value-picker">
+            <select id="userValues" data-bfng-type-panel data-bfng-type-user-values data-search-label="Search a value">
+                <option value="">Available values</option>
+                <optgroup label="User information"><option value="user.name">Name</option></optgroup>
+                <optgroup label="Functions" data-bfng-user-functions>
+                    <option value="piece.gn_get_vcmb_club">VCMB -> Club</option>
+                    <option value="piece.gn_get_vcmb_nom">VCMB -> NOM</option>
+                </optgroup>
+                <optgroup label="Custom fields" data-bfng-user-custom-fields>
+                    <option value="field.civilite">Civilité</option>
+                </optgroup>
+            </select>
+        </span>
+    </body></html>`);
+    await page.addStyleTag({ path: 'media/com_breezingformsng/css/bfng-admin.css' });
+    await page.addScriptTag({ path: 'media/com_breezingformsng/js/admin/quickmode-type-menu.js' });
+    await page.locator('#userValuesButton').click();
+
+    const list = page.locator('#userValuesPanel .bfng-type-panel__list');
+    const columns = list.locator(':scope > .bfng-type-panel__column');
+    await expect(list).toHaveClass(/bfng-type-panel__list--with-functions/);
+    await expect(columns).toHaveCount(2);
+    await expect(columns.nth(1).locator('.bfng-type-menu__group')).toHaveText('Functions');
+    await expect(columns.nth(0).getByText('Functions')).toHaveCount(0);
+
+    // Side by side: the functions start at the top, to the right of the user values.
+    const left = await columns.nth(0).boundingBox();
+    const functions = await columns.nth(1).boundingBox();
+    expect(functions.x).toBeGreaterThan(left.x + left.width - 1);
+    expect(Math.abs(functions.y - left.y)).toBeLessThan(2);
+
+    // A search without any function leaves the usual two columns.
+    await page.locator('#userValuesPanel input').fill('Civil');
+    await expect(list).not.toHaveClass(/bfng-type-panel__list--with-functions/);
+    await expect(list.locator(':scope > .bfng-type-panel__column').getByText('Functions')).toHaveCount(0);
+});
+
 test('Available values stays open on scroll and selection, closing only explicitly', async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 600 });
     await page.setContent(`<body style="height:1600px"><span class="bfng-type-select">

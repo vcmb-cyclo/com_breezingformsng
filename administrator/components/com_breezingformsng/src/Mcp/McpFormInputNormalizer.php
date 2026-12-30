@@ -545,14 +545,33 @@ final class McpFormInputNormalizer
     public function normalizeDefaultFromUser(mixed $key): string
     {
         if (!is_string($key) || !UserValueExpression::isKey($key)) {
-            throw new ToolException('Unknown user value key. Use user.id, user.name, user.username, user.email, profile.address1, profile.city, profile.postal_code, profile.phone, profile.dob, date.datetime or field.<name> of a published user custom field.');
+            throw new ToolException('Unknown user value key. Use user.id, user.name, user.username, user.email, profile.address1, profile.city, profile.postal_code, profile.phone, profile.dob, date.datetime, field.<name> of a published user custom field or piece.<name> of a published piece of type User Value.');
         }
         $customField = UserValueExpression::customFieldName($key);
         if ($customField !== null && !$this->userCustomFieldExists($customField)) {
             throw new ToolException('That user custom field does not exist or is not published.');
         }
+        $pieceName = UserValueExpression::pieceName($key);
+        if ($pieceName !== null && !$this->userValuePieceExists($pieceName)) {
+            throw new ToolException('That piece does not exist, is not published or is not of type User Value.');
+        }
 
         return UserValueExpression::forKey($key);
+    }
+
+    private function userValuePieceExists(string $name): bool
+    {
+        $type = UserValueExpression::PIECE_TYPE;
+        $query = $this->db->createQuery()
+            ->select('1')
+            ->from($this->db->quoteName('#__facileforms_pieces'))
+            ->where($this->db->quoteName('type') . ' = :type')
+            ->where($this->db->quoteName('published') . ' = 1')
+            ->where($this->db->quoteName('name') . ' = :name')
+            ->bind(':type', $type, ParameterType::STRING)
+            ->bind(':name', $name, ParameterType::STRING);
+
+        return $this->db->setQuery($query, 0, 1)->loadResult() !== null;
     }
 
     private function userCustomFieldExists(string $name): bool

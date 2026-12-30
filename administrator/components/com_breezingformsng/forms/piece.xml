@@ -36,6 +36,7 @@
 			<option value="After Form">COM_BREEZINGFORMSNG_PIECES_AFTERFORM</option>
 			<option value="Begin Submit">COM_BREEZINGFORMSNG_PIECES_BEGINSUBMIT</option>
 			<option value="End Submit">COM_BREEZINGFORMSNG_PIECES_ENDSUBMIT</option>
+			<option value="User Value">COM_BREEZINGFORMSNG_PIECES_USERVALUE</option>
 		</field>
 		<field
 			name="catid"

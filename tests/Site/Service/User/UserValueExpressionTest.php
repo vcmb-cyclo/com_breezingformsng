@@ -27,6 +27,7 @@ final class UserValueExpressionTest extends TestCase
         yield 'profile' => ['profile.postal_code'];
         yield 'date and time' => ['date.datetime'];
         yield 'custom field' => ['field.civilite'];
+        yield 'piece function' => ['piece.gn_get_vcmb_prenom'];
     }
 
     #[DataProvider('keys')]
@@ -47,6 +48,11 @@ final class UserValueExpressionTest extends TestCase
         yield 'quote' => ['field.a"b'];
         yield 'code' => ['field.a"); system("id'];
         yield 'empty' => [''];
+        yield 'empty piece' => ['piece.'];
+        yield 'piece starting with a digit' => ['piece.1abc'];
+        yield 'piece with a dash' => ['piece.gn-get'];
+        yield 'namespaced function' => ['piece.Foo\\bar'];
+        yield 'static method' => ['piece.Foo::bar'];
     }
 
     #[DataProvider('unknownKeys')]
@@ -78,5 +84,12 @@ final class UserValueExpressionTest extends TestCase
     {
         self::assertSame('civilite', UserValueExpression::customFieldName('field.civilite'));
         self::assertNull(UserValueExpression::customFieldName('user.id'));
+    }
+
+    public function testOnlyAPieceKeyGivesAFunctionName(): void
+    {
+        self::assertSame('gn_get_vcmb_nom', UserValueExpression::pieceName('piece.gn_get_vcmb_nom'));
+        self::assertNull(UserValueExpression::pieceName('field.nom'));
+        self::assertNull(UserValueExpression::pieceName('piece.a b'));
     }
 }

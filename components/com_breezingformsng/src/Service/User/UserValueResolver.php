@@ -22,11 +22,39 @@ use Vcmb\Component\BreezingformsNG\Administrator\Helper\Cast;
 final class UserValueResolver
 {
     /**
+     * Gives the value of a piece.* key; bound by the stored code executor while
+     * a form runs, so that the piece is run by that form's processor.
+     *
+     * @var (\Closure(string): string)|null
+     */
+    private static ?\Closure $pieceValue = null;
+
+    /**
+     * @param (\Closure(string): string)|null $pieceValue
+     * @return (\Closure(string): string)|null The previous one, to restore after the call.
+     */
+    public static function bindPieceValue(?\Closure $pieceValue): ?\Closure
+    {
+        $previous = self::$pieceValue;
+        self::$pieceValue = $pieceValue;
+
+        return $previous;
+    }
+
+    /**
      * The value is resolved at form rendering time, never when the form is saved.
-     * Keys are user fields, profile fields, custom fields and date.datetime.
+     * Keys are user fields, profile fields, custom fields, date.datetime and the
+     * functions of the pieces of type User Value (piece.*).
      */
     public static function current(string $key, bool $raw = false): string
     {
+        $pieceName = UserValueExpression::pieceName($key);
+
+        // The function itself decides what a visitor gets.
+        if ($pieceName !== null) {
+            return self::$pieceValue === null ? '' : (self::$pieceValue)($pieceName);
+        }
+
         $application = Factory::getApplication();
 
         if ($key === 'date.datetime') {

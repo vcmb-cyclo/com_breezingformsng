@@ -698,6 +698,14 @@ class HTML_facileFormsProcessor
     }
 
     /**
+     * Value of a default taken from the function of a User Value piece.
+     */
+    public function userValueFromPiece(string $name): string
+    {
+        return $this->scriptingEngine()->userValueFromPiece($name);
+    }
+
+    /**
      * @param string $code
      * @param string $name
      * @param string|null $type

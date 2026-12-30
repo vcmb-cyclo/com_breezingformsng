@@ -41,6 +41,7 @@ use CB\Component\Contentbuilderng\Administrator\Service\ArticleService;
 use CB\Component\Contentbuilderng\Administrator\Service\ListSupportService;
 use CB\Component\Contentbuilderng\Administrator\Service\PermissionService;
 use Vcmb\Component\BreezingformsNG\Administrator\Helper\Cast;
+use Vcmb\Component\BreezingformsNG\Site\Service\User\UserValueExpression;
 
 /**
  * Pieces, scripts, query columns, builtin JS library and code linking.
@@ -49,6 +50,9 @@ final class ScriptingEngine
 {
     private ?ScriptingRuntime $scriptingRuntimeService = null;
     private ?int $thankYouPageNumber = null;
+
+    /** @var array<string, string> Functions loaded here, shared across forms in this request. */
+    private static array $userValueFunctions = [];
 
     public function __construct(private readonly HTML_facileFormsProcessor $processor)
     {
@@ -152,6 +156,69 @@ final class ScriptingEngine
     }
 
     // execPieceByName
+
+    /**
+     * Value of a piece.* default: the function named like a published piece of type
+     * User Value, called without argument. The piece is run once to define the
+     * function. Any failure gives an empty value; nothing is shown to the visitor.
+     */
+    public function userValueFromPiece(string $name): string
+    {
+        if ($this->processor->dying || UserValueExpression::pieceName('piece.' . $name) !== $name) {
+            return '';
+        }
+
+        $piece = $this->scriptingRuntime()->findPieceByNameAndType($name, UserValueExpression::PIECE_TYPE);
+
+        if ($piece === null) {
+            return '';
+        }
+
+        try {
+            $functionKey = strtolower($name);
+            $fingerprint = hash('sha256', $piece->id . ':' . $piece->code);
+
+            // A pre-existing function is reusable only when this path loaded the
+            // exact same piece. PHP function names are case-insensitive.
+            if (function_exists($name) && (self::$userValueFunctions[$functionKey] ?? null) !== $fingerprint) {
+                return '';
+            }
+
+            if (!function_exists($name)) {
+                $code = $piece->code;
+                $label = Text::_('COM_BREEZINGFORMSNG_PROCESS_PIECE') . " $name";
+
+                if (!$this->processor->prepareEvalCode($code, $label, 'p', $piece->id, null)) {
+                    return '';
+                }
+
+                // Unlike execPiece(), this call lets errors reach the silent
+                // handler below instead of enqueueing a visitor-facing message.
+                $this->scriptingRuntime()->executePiece($this->processor, $code, $label, 'p', $piece->id, null);
+
+                if (function_exists($name) && !(new \ReflectionFunction($name))->isInternal()) {
+                    self::$userValueFunctions[$functionKey] = $fingerprint;
+                }
+            }
+
+            // A PHP function of the same name is never called in place of the piece.
+            if (!function_exists($name) || (new \ReflectionFunction($name))->isInternal()) {
+                return '';
+            }
+
+            $value = $name();
+        } catch (\Throwable $e) {
+            if ($this->processor->app->getConfig()->get('debug', false)) {
+                Log::add("User value piece '$name' : " . $e->getMessage(), Log::DEBUG, 'BF Piece');
+            }
+
+            return '';
+        }
+
+        return is_string($value) || is_int($value) || is_float($value) ? trim((string) $value) : '';
+    }
+
+    // userValueFromPiece
 
     /**
      * @param string $code
