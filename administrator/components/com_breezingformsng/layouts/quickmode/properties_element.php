@@ -38,7 +38,7 @@ $userValuePicker = static function (string $target, bool $raw = false) use ($use
             aria-label="<?php echo htmlspecialchars(Text::_('COM_BREEZINGFORMSNG_QM_USER_VALUE'), ENT_QUOTES, 'UTF-8'); ?>">
             <option value=""><?php echo Text::_('COM_BREEZINGFORMSNG_QM_USER_VALUE_SELECT'); ?></option>
             <?php foreach ($groupedOptions as $groupKey => $options) : ?>
-                <optgroup label="<?php echo htmlspecialchars(Text::_($groupKey), ENT_QUOTES, 'UTF-8'); ?>"<?php echo $groupKey === 'COM_BREEZINGFORMSNG_QM_USER_VALUE_GROUP_CUSTOM' ? ' data-bfng-user-custom-fields' : ''; ?>>
+                <optgroup label="<?php echo htmlspecialchars(Text::_($groupKey), ENT_QUOTES, 'UTF-8'); ?>"<?php echo $groupKey === 'COM_BREEZINGFORMSNG_QM_USER_VALUE_GROUP_CUSTOM' ? ' data-bfng-user-custom-fields' : ($groupKey === 'COM_BREEZINGFORMSNG_QM_USER_VALUE_GROUP_FUNCTIONS' ? ' data-bfng-user-functions' : ''); ?>>
                     <?php foreach ($options as $option) : ?>
                         <?php $subGroupTitle = isset($option['subGroup']) ? $option['subGroup'] : ''; ?>
                         <?php $subGroup = $subGroupTitle === '' ? '' : htmlspecialchars(Text::_($subGroupTitle), ENT_QUOTES, 'UTF-8'); ?>

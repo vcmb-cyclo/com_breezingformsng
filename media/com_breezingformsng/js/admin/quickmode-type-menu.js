@@ -395,14 +395,23 @@ function enhancePanel(select) {
 			list.appendChild(leftColumn);
 		}
 
+		var functionsColumn = null;
+
 		families.forEach(function (family, index) {
 			var found = Array.prototype.filter.call(family.children, function (option) {
 				return !option.hidden && fold(option.textContent + ' ' + (option.dataset.keywords || '')).indexOf(term) >= 0;
 			});
 
 			if (found.length > 0) {
+				// The library functions get a column of their own, next to the user values.
+				if (userValuesLayout && family.hasAttribute('data-bfng-user-functions') && !functionsColumn) {
+					functionsColumn = document.createElement('div');
+					functionsColumn.className = 'bfng-type-panel__column';
+					list.appendChild(functionsColumn);
+				}
 				var parent = userValuesLayout
-					? (family.hasAttribute('data-bfng-user-custom-fields') ? null : leftColumn)
+					? (family.hasAttribute('data-bfng-user-custom-fields') ? null
+						: (family.hasAttribute('data-bfng-user-functions') ? functionsColumn : leftColumn))
 					: (compact && index > 1 ? lastColumn : null);
 				var group = addGroup(family.label, found, 'bfng-type-panel__family', parent, userValuesLayout && parent === null);
 				if (compact && index === 0) {
@@ -410,6 +419,7 @@ function enhancePanel(select) {
 				}
 			}
 		});
+		list.classList.toggle('bfng-type-panel__list--with-functions', functionsColumn !== null);
 		if (lastColumn) {
 			list.appendChild(lastColumn);
 		}
