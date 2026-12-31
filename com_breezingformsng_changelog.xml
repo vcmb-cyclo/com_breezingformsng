@@ -3,6 +3,32 @@
     <changelog>
         <element>com_breezingformsng</element>
         <type>component</type>
+        <version>6.1.7-RC1</version>
+        <addition>
+            <item>Pick library functions as available values, listed in their own column.</item>
+            <item>Search the field names on the record screen.</item>
+            <item>Hints on the administrator toolbar buttons, and totals in the table inventory.</item>
+            <item>The form editor help is organised in tabs that follow the editor, describes each element type, debug mode and the two previews, and opens on the tab you are using.</item>
+        </addition>
+        <change>
+            <item>Category screens show the BreezingForms NG logo and a title that follows the same path as the other screens.</item>
+            <item>The administrator title path uses a chevron instead of a slash, like ContentBuilder NG.</item>
+            <item>Save and Close is greyed out without changes on the record and integration rule screens.</item>
+            <item>Excel exports show the column header row on a light grey background.</item>
+            <item>Updated the bundled PHP libraries, including PhpSpreadsheet 5.14.</item>
+            <item>A tooltip on the Preview button of the form editor.</item>
+        </change>
+        <fix>
+            <item>A checkbox without an option no longer inherits the previous element in the editor.</item>
+            <item>Save hints are restored when the editor content changes.</item>
+            <item>An unchanged theme shipped with an update is no longer set aside or reported, and the Open forms button is back on the installation summary.</item>
+            <item>Standard library: accented town names, e-mail addresses with + or an apostrophe, and +33 phone numbers are formatted and accepted correctly.</item>
+            <item>Corrected a French toolbar hint wording.</item>
+        </fix>
+    </changelog>
+    <changelog>
+        <element>com_breezingformsng</element>
+        <type>component</type>
         <version>6.1.6</version>
         <security>
             <item>Updating now protects existing HTML5 upload folders, including files received before 6.1.5 (CVE-2026-156695). Thank you to Yuji Takada of MEGA WAVE INC. for reporting the original issue.</item>
@@ -16,19 +42,15 @@
             <item>Use Joomla categories to organise forms, scripts and pieces. Filter by category, open items from category counts and select whole categories for export.</item>
             <item>Create multipage forms through MCP, manage calendar, upload, separator and signature fields, and prefill text from the signed-in user profile. Field edits preserve other controls and their validation settings.</item>
             <item>Use Save and Close in the form, response, script, piece and integration rule editors.</item>
-            <item>Pick library functions as available values, listed in their own column.</item>
         </addition>
         <change>
             <item>Updates and imports migrate package assignments to categories while preserving identifiers. Manage categories in the dashboard trash. Permanently deleting a category moves its items to Uncategorised.</item>
-            <item>The form editor help is organised in tabs that follow the editor, describes each element type, debug mode and the two previews, and opens on the tab you are using.</item>
             <item>Category selection replaces package fields in the form, script and piece editors. The package menu shows the package title.</item>
-            <item>Category screens show the BreezingForms NG logo and a title that follows the same path as the other screens.</item>
         </change>
         <fix>
             <item>Keep the sidebar open when following a category count and choose a published category for new items when Uncategorised is unpublished.</item>
             <item>Keep the complete installation summary visible after redirects and grouped updates. The summary reports display failures and uses consistent buttons.</item>
             <item>Correct field matching and filtered response handling in ContentBuilder exports.</item>
-            <item>A checkbox without an option no longer inherits the previous element in the editor.</item>
         </fix>
     </changelog>
     <changelog>
@@ -40,16 +62,12 @@
         </addition>
         <fix>
             <item>Keep signature fields when an assistant edits a form through MCP, and let it change their label and hint.</item>
-            <item>Standard library: accented town names, e-mail addresses with + or an apostrophe, and +33 phone numbers are formatted and accepted correctly.</item>
-            <item>Standard library: the legacy security code works again, with the component's captcha image and a server-side check.</item>
-            <item>Standard library: the VCMB anti-spam check refuses only an identical last and first name, and registration counts leave out trashed records.</item>
         </fix>
         <security>
             <item>Protect the upload folders of existing forms when updating, so files sent before 6.1.5 with the HTML5 uploader can no longer be downloaded by guests (CVE-2026-156695).</item>
             <item>Display visitor-entered HTML as text in custom HTML notification and confirmation emails, preserving the administrator's template formatting and submitted line breaks.</item>
             <item>Exclude integration credentials, including the reCAPTCHA private key, from exported packages. Imports preserve credentials on existing forms and leave new forms ready for their own integration setup, including when importing older packages.</item>
             <item>Warn after a package import when a replaced form loses the credentials of a payment or reCAPTCHA field the package does not contain, and name the fields.</item>
-            <item>Standard library: SQL lists, selections and redirects built from submitted values are escaped or restricted to the site.</item>
         </security>
     </changelog>
     <changelog>
