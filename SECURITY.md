@@ -2,6 +2,8 @@
 
 ## Private testing and public releases
 
+For ordinary, non-sensitive work, [the private RC workflow](docs/private-rc.md) may create an unpublished release draft with a ZIP accessible to collaborators with write access. Source code and CI logs remain public. The exception covers only the draft and its attachment.
+
 - These rules apply to every contributor and AI assistant, including delegated tasks. Read SECURITY.md before release work. They take precedence over older release examples.
 - Ordinary non-sensitive work may use public PRs. Keep every release candidate private. Unpublished GitHub release drafts for RCs are allowed in the public repository, including privately attached RC ZIPs and neutral draft notes, provided access remains restricted to authorised collaborators. Never publish these drafts or expose RC tags, branches, ZIPs, links, notes or CI artifacts publicly. A release draft does not make its target Git history private: do not push an RC tag, branch or undisclosed fix to the public repository to prepare a draft. Stop if confidentiality cannot be verified.
 - Use GitHub private vulnerability reporting. Handle undisclosed reports, code, tests, commits, PRs, logs and security-sensitive draft notes only in a verified private workspace or advisory fork. The release-draft exception above permits neutral notes only; it does not permit undisclosed vulnerability details. Use private CI with restricted logs and artifacts. Stop if confidentiality cannot be verified.

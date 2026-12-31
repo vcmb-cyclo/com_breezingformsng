@@ -1,6 +1,6 @@
 # AGENTS.md
 
-Read and follow the mandatory private testing and stable release policy in [SECURITY.md](SECURITY.md) before any Git, CI, packaging or publication work. Never publish RC artifacts or undisclosed fixes in a public repository.
+Read and follow the mandatory private testing and stable release policy in [SECURITY.md](SECURITY.md) before any Git, CI, packaging or publication work. For ordinary RC testing follow [docs/private-rc.md](docs/private-rc.md). Only use the main workflow with draft_rc after green CI. Never push an RC tag, publish the draft, attach a public ZIP or update Joomla for an RC. Keep undisclosed fixes in private repositories and CI.
 
 ## Development budget and local execution (Gilles, 2026-12-20)
 
@@ -44,7 +44,7 @@ Read and follow the mandatory private testing and stable release policy in [SECU
 - Every code path that runs only when an optional extension is enabled (add-on plugins Dropbox, Mailchimp, Salesforce, event listeners, integrations) must be executed by at least one GitHub CI test, on the real Joomla classes, with that extension enabled. A source-text test or a run with the extension disabled does not cover it. Explicitly requested manual runs must restore the previous state, except compatibility plugins which must remain disabled outside an explicitly authorized compatibility test.
 - Put every locally built release ZIP in `build/`.
 - When Gilles requests local Joomla testing, use only the existing instance he identifies. Use the `joomla6-joomla-1` instance at `http://localhost:9080` first when it exists; otherwise the BreezingForms NG instance, Docker project `breezingforms-ng`, container `bfng_joomla`, at `http://localhost:8082`. Confirm the installed version before testing. Check Docker Desktop first and ask Gilles to start it if its engine is unavailable. Never create an instance to replace an unavailable one. Docker is not required for a Git push or pull request.
-- Use private CI for release candidates. Never push an RC branch to this public repository.
+- Use private CI for confidential changes. Ordinary reviewed changes may use public CI with the unpublished draft procedure.
 - After a PR is merged into `main` and GitHub CI passes on the merged commit, automatically delete the remote source branch (including RC and Dependabot branches) unless Gilles asks to keep it. First verify that its current tip is included in `main`, no open PR uses it, and it is neither protected nor the default branch. Delete only the verified tip and confirm removal on GitHub. If any check fails or the branch changes, keep it and report why. Preserve local branches, tags and releases.
 - After copying installed application files into the explicitly authorized existing Joomla container, restore them to `www-data:www-data` with normal file permissions so Joomla updates remain writable.
 - In GitHub CI, verify installer/DB changes with fresh install, upgrade and idempotence against disposable databases. Verify view/form changes with relevant frontend/administrator paths, ACL, CSRF, translations and light/dark desktop layouts. No local execution or mobile testing is implied.
