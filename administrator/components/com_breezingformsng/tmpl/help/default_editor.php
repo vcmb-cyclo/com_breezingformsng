@@ -20,7 +20,7 @@ use Joomla\CMS\Language\Text;
 /** @var \Joomla\CMS\Application\CMSApplication $app */
 $app = Factory::getApplication();
 $document = $app->getDocument() ?? throw new \RuntimeException('The document is not available.');
-$language = $app->getLanguage();
+$language = $app->getLanguage() ?? throw new \RuntimeException('The language is not available.');
 $prefix = 'COM_BREEZINGFORMSNG_HELP_EDITOR_';
 
 /** HTMLHelper returns mixed: only a string can be echoed. */
@@ -77,13 +77,13 @@ JS
                 <p class="lead fs-6 mb-3"><?php echo Text::_($k . '_PURPOSE'); ?></p>
                 <h2 class="h6"><?php echo Text::_($prefix . 'HOW'); ?></h2>
                 <ul class="mb-0">
-                    <?php /** @psalm-suppress PossiblyNullReference The editor language is always loaded. */ for ($i = 1; $language->hasKey($k . '_STEP_' . $i); $i++) : ?>
+                    <?php for ($i = 1; $language->hasKey($k . '_STEP_' . $i); $i++) : ?>
                         <li><?php echo Text::_($k . '_STEP_' . $i); ?></li>
                     <?php endfor; ?>
                 </ul>
             </div>
         </div>
-        <?php /** @psalm-suppress PossiblyNullReference The editor language is always loaded. */ if ($language->hasKey($k . '_WARNING')) : ?>
+        <?php if ($language->hasKey($k . '_WARNING')) : ?>
             <div class="alert alert-warning mb-0">
                 <span class="fa-solid fa-triangle-exclamation me-1" aria-hidden="true"></span>
                 <?php echo Text::_($k . '_WARNING'); ?>
