@@ -136,7 +136,7 @@ JS
                     </div>
                 </div>
             <?php endforeach; ?>
-            <?php echo Cast::string(HTMLHelper::_('uitab.endTab')); ?>
+            <?php echo $html('uitab.endTab'); ?>
             <?php continue; ?>
         <?php endif; ?>
         <div class="card shadow-sm mb-3">
