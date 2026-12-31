@@ -2,6 +2,32 @@
 
 Historical GitHub prerelease notes: [6.1.0 RCs](docs/release-archive/6.1.0-RC.md) and [6.1.1 RCs](docs/release-archive/6.1.1-RC.md).
 
+## 6.1.7-RC1
+
+### Added
+
+- Pick library functions as available values, listed in their own column.
+- Search the field names on the record screen.
+- Hints on the administrator toolbar buttons, and totals in the table inventory.
+- The form editor help is organised in tabs that follow the editor, describes each element type, debug mode and the two previews, and opens on the tab you are using.
+
+### Changed
+
+- Category screens show the BreezingForms NG logo and a title that follows the same path as the other screens.
+- The administrator title path uses a chevron instead of a slash, like ContentBuilder NG.
+- Save and Close is greyed out without changes on the record and integration rule screens.
+- Excel exports show the column header row on a light grey background.
+- Updated the bundled PHP libraries, including PhpSpreadsheet 5.14.
+- A tooltip on the Preview button of the form editor.
+
+### Fixed
+
+- A checkbox without an option no longer inherits the previous element in the editor.
+- Save hints are restored when the editor content changes.
+- An unchanged theme shipped with an update is no longer set aside or reported, and the Open forms button is back on the installation summary.
+- Standard library: accented town names, e-mail addresses with + or an apostrophe, and +33 phone numbers are formatted and accepted correctly.
+- Corrected a French toolbar hint wording.
+
 ## 6.1.6
 
 ### Security
@@ -18,21 +44,17 @@ Historical GitHub prerelease notes: [6.1.0 RCs](docs/release-archive/6.1.0-RC.md
 - Use Joomla categories to organise forms, scripts and pieces. Filter by category, open items from category counts and select whole categories for export.
 - Create multipage forms through MCP, manage calendar, upload, separator and signature fields, and prefill text from the signed-in user profile. Field edits preserve other controls and their validation settings.
 - Use Save and Close in the form, response, script, piece and integration rule editors.
-- Pick library functions as available values, listed in their own column.
 
 ### Changed
 
 - Updates and imports migrate package assignments to categories while preserving identifiers. Manage categories in the dashboard trash. Permanently deleting a category moves its items to Uncategorised.
-- The form editor help is organised in tabs that follow the editor, describes each element type, debug mode and the two previews, and opens on the tab you are using.
 - Category selection replaces package fields in the form, script and piece editors. The package menu shows the package title.
-- Category screens show the BreezingForms NG logo and a title that follows the same path as the other screens.
 
 ### Fixed
 
 - Keep the sidebar open when following a category count and choose a published category for new items when Uncategorised is unpublished.
 - Keep the complete installation summary visible after redirects and grouped updates. The summary reports display failures and uses consistent buttons.
 - Correct field matching and filtered response handling in ContentBuilder exports.
-- A checkbox without an option no longer inherits the previous element in the editor.
 
 ## 6.1.6-RC4
 
@@ -43,9 +65,6 @@ Historical GitHub prerelease notes: [6.1.0 RCs](docs/release-archive/6.1.0-RC.md
 ### Fixed
 
 - Keep signature fields when an assistant edits a form through MCP, and let it change their label and hint.
-- Standard library: accented town names, e-mail addresses with + or an apostrophe, and +33 phone numbers are formatted and accepted correctly.
-- Standard library: the legacy security code works again, with the component's captcha image and a server-side check.
-- Standard library: the VCMB anti-spam check refuses only an identical last and first name, and registration counts leave out trashed records.
 
 ### Security
 
@@ -53,7 +72,6 @@ Historical GitHub prerelease notes: [6.1.0 RCs](docs/release-archive/6.1.0-RC.md
 - Display visitor-entered HTML as text in custom HTML notification and confirmation emails, preserving the administrator's template formatting and submitted line breaks.
 - Exclude integration credentials, including the reCAPTCHA private key, from exported packages. Imports preserve credentials on existing forms and leave new forms ready for their own integration setup, including when importing older packages.
 - Warn after a package import when a replaced form loses the credentials of a payment or reCAPTCHA field the package does not contain, and name the fields.
-- Standard library: SQL lists, selections and redirects built from submitted values are escaped or restricted to the site.
 
 ## 6.1.6-RC3
 
