@@ -15,7 +15,6 @@
 use Joomla\CMS\Factory;
 use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
-use Vcmb\Component\BreezingformsNG\Administrator\Helper\Cast;
 
 // The help of the form editor: one tab per tab of the editor, plus the tree and some tips.
 /** @var \Joomla\CMS\Application\CMSApplication $app */
@@ -23,6 +22,13 @@ $app = Factory::getApplication();
 $document = $app->getDocument() ?? throw new \RuntimeException('The document is not available.');
 $language = $app->getLanguage();
 $prefix = 'COM_BREEZINGFORMSNG_HELP_EDITOR_';
+
+/** HTMLHelper returns mixed: only a string can be echoed. */
+$html = static function (string $method, mixed ...$arguments): string {
+    $output = HTMLHelper::_($method, ...$arguments);
+
+    return is_string($output) ? $output : '';
+};
 
 /** Tab id => [label key, content suffix, icon]. The labels of the editor tabs are those of the editor. */
 $tabs = [
@@ -104,16 +110,16 @@ JS
 ?>
 <div class="container-fluid p-3">
     <h1 class="h3 mb-3"><?php echo Text::_($prefix . 'TITLE'); ?></h1>
-    <?php echo Cast::string(HTMLHelper::_('uitab.startTabSet', 'bfng-editor-help', ['active' => 'overview', 'recall' => false, 'breakpoint' => 768])); ?>
+    <?php echo $html('uitab.startTabSet', 'bfng-editor-help', ['active' => 'overview', 'recall' => false, 'breakpoint' => 768]); ?>
     <?php foreach ($tabs as $tabId => [$labelKey, $suffix, $icon]) : ?>
         <?php
         $k = $prefix . $suffix;
-        echo Cast::string(HTMLHelper::_(
+        echo $html(
             'uitab.addTab',
             'bfng-editor-help',
             $tabId,
             '<span class="fa-solid ' . $icon . ' me-1" aria-hidden="true"></span>' . Text::_($labelKey)
-        ));
+        );
         ?>
         <?php if ($tabId === 'elements') : ?>
             <p class="lead fs-6 mb-3"><?php echo Text::_($k . '_PURPOSE'); ?></p>
@@ -138,19 +144,19 @@ JS
                 <p class="lead fs-6 mb-3"><?php echo Text::_($k . '_PURPOSE'); ?></p>
                 <h2 class="h6"><?php echo Text::_($prefix . 'HOW'); ?></h2>
                 <ul class="mb-0">
-                    <?php for ($i = 1; $language->hasKey($k . '_STEP_' . $i); $i++) : ?>
+                    <?php /** @psalm-suppress PossiblyNullReference The editor language is always loaded. */ for ($i = 1; $language->hasKey($k . '_STEP_' . $i); $i++) : ?>
                         <li><?php echo Text::_($k . '_STEP_' . $i); ?></li>
                     <?php endfor; ?>
                 </ul>
             </div>
         </div>
-        <?php if ($language->hasKey($k . '_WARNING')) : ?>
+        <?php /** @psalm-suppress PossiblyNullReference The editor language is always loaded. */ if ($language->hasKey($k . '_WARNING')) : ?>
             <div class="alert alert-warning mb-0">
                 <span class="fa-solid fa-triangle-exclamation me-1" aria-hidden="true"></span>
                 <?php echo Text::_($k . '_WARNING'); ?>
             </div>
         <?php endif; ?>
-        <?php echo Cast::string(HTMLHelper::_('uitab.endTab')); ?>
+        <?php echo $html('uitab.endTab'); ?>
     <?php endforeach; ?>
-    <?php echo Cast::string(HTMLHelper::_('uitab.endTabSet')); ?>
+    <?php echo $html('uitab.endTabSet'); ?>
 </div>
