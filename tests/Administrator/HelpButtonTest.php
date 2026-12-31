@@ -110,9 +110,11 @@ final class HelpButtonTest extends TestCase
 
             // The editor help has one tab per part of the editor, each with a purpose and steps.
             if ($section === 'editor') {
-                $parts = ['TITLE', 'HOW', 'TAB_OVERVIEW', 'TAB_TREE', 'TAB_TIPS'];
+                $parts = ['TITLE', 'HOW', 'TAB_OVERVIEW', 'TAB_TREE', 'TAB_ELEMENTS', 'TAB_PREVIEW', 'TAB_TIPS', 'ELEMENTS_PURPOSE'];
 
-                foreach (['OVERVIEW', 'TREE', 'PROPERTIES', 'AVAILABILITY', 'ADVANCED', 'OPTIONS', 'TIPS'] as $tab) {
+                foreach (
+                    ['OVERVIEW', 'TREE', 'PROPERTIES', 'AVAILABILITY', 'ADVANCED', 'OPTIONS', 'PREVIEW', 'DEBUG', 'TIPS'] as $tab
+                ) {
                     $parts[] = $tab . '_PURPOSE';
                     $parts[] = $tab . '_STEP_1';
                 }
