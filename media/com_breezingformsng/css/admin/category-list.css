@@ -7,7 +7,7 @@
 }
 
 #adminForm table.table :is(th, td) {
-	padding-inline: .75rem;
+	padding-inline: .65rem;
 }
 
 #adminForm table.table thead th,

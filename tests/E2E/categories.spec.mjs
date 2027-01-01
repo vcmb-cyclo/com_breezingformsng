@@ -164,7 +164,7 @@ test('Pieces and Scripts batch only the selected items and keep their code', asy
             await table.locator(`input[name="cid[]"][value="${row.id}"]`).check();
         }
         const open = async () => {
-            await page.getByRole('button', { name: 'Actions', exact: true }).click();
+            await page.locator('#subhead-container').getByRole('button', { name: /^Actions\b/ }).click();
             await page.locator('#subhead-container').getByText('Batch', { exact: true }).click();
         };
         await open();
