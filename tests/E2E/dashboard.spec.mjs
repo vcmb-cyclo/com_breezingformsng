@@ -52,7 +52,14 @@ test('the Dashboard combines About before the former Tools content', async ({ br
         expect(await information.locator('.bf-tile').evaluateAll(elements => elements.map(element => element.id)))
             .toEqual(['bf-tools-statistics', 'bf-tools-libraries']);
         expect(await page.locator('#bf-tools-maintenance .bf-tile').evaluateAll(elements => elements.map(element => element.id)))
-            .toEqual(['bf-tools-audit', 'bf-tools-trash', 'bf-tools-log', 'bf-tools-mcp']);
+            .toEqual(['bf-tools-audit', 'bf-tools-antispam', 'bf-tools-trash', 'bf-tools-log', 'bf-tools-mcp']);
+        const periods = tools.locator('#bf-tools-antispam .bf-tile__desc > span');
+        await expect(periods).toHaveText([/^24 h: \d+$/, /^7 Days: \d+$/, /^30 Days: \d+$/]);
+        await expect(tools.locator('#bf-tools-antispam small')).toHaveText('Blocked submissions across all forms.');
+        await expect(tools.locator('#bf-tools-antispam')).toHaveAttribute('title', /Periods overlap/);
+        const counts = (await periods.locator('strong').allTextContents()).map(Number);
+        expect(counts[0]).toBeLessThanOrEqual(counts[1]);
+        expect(counts[1]).toBeLessThanOrEqual(counts[2]);
         await expect(information.locator('#bf-tools-statistics')).toHaveAttribute('href', /layout=statistics/);
         await expect(page.locator('#bf-tools-maintenance #bf-tools-statistics')).toHaveCount(0);
         const packagesBox = await page.locator('#bf-tools-packages').boundingBox();

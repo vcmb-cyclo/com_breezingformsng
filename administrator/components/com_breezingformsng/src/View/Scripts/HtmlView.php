@@ -20,7 +20,7 @@ use Joomla\CMS\Form\Form;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Pagination\Pagination;
 use Joomla\CMS\Session\Session;
-use Joomla\CMS\Toolbar\ToolbarHelper;
+use Joomla\CMS\Toolbar\Button\DropdownButton;
 use Joomla\CMS\Uri\Uri;
 use Joomla\Registry\Registry;
 use Joomla\Database\DatabaseInterface;
@@ -43,6 +43,7 @@ class HtmlView extends BaseHtmlView
     public array $activeFilters = [];
     public bool $canEdit = false;
     public bool $canOpen = false;
+    public bool $canBatch = false;
 
     #[\Override]
     public function display($tpl = null)
@@ -51,6 +52,7 @@ class HtmlView extends BaseHtmlView
         AreaAccess::assert($this->getCurrentUser(), AreaAccess::CODE);
 
         $this->getDocument()->getWebAssetManager()->useStyle('com_breezingformsng.list-filters');
+        $this->getDocument()->getWebAssetManager()->useScript('com_breezingformsng.library-sidebar');
         $model = $this->getModel();
 
         if (!$model instanceof ScriptsModel) {
@@ -93,45 +95,52 @@ class HtmlView extends BaseHtmlView
             ->text('COM_BREEZINGFORMSNG_LIST_CATEGORIES')
             ->icon('fa-solid fa-folder');
         $user = $this->getCurrentUser();
-        $this->canEdit = AreaAccess::isAllowed($user, AreaAccess::CODE);
+        $this->canEdit = $user->authorise('core.edit.state', 'com_breezingformsng');
         $this->canOpen = $user->authorise('core.edit', 'com_breezingformsng');
+        $trashed = $this->state->get('filter.published') === (string) PackageItemModel::TRASHED;
+        $this->canBatch = $this->canOpen && !$trashed;
+        $canCreate = $user->authorise('core.create', 'com_breezingformsng');
+        $canDelete = $trashed && $user->authorise('core.delete', 'com_breezingformsng');
 
-        if ($this->canEdit) {
-            if ($user->authorise('core.create', 'com_breezingformsng')) {
-                $toolbar->addNew('script.add');
-                $toolbar->standardButton('copy', 'JLIB_HTML_BATCH_COPY', 'scripts.copy')->icon('icon-copy')->listCheck(true);
+        if ($canCreate) {
+            $toolbar->addNew('script.add');
+        }
+
+        if ($canCreate || $this->canEdit || $this->canBatch || $canDelete) {
+            $dropdown = $toolbar->dropdownButton('library-actions');
+            if (!$dropdown instanceof DropdownButton) {
+                throw new \RuntimeException(Text::_('JERROR_AN_ERROR_HAS_OCCURRED'));
             }
 
-            if ($user->authorise('core.edit.state', 'com_breezingformsng')) {
-                $toolbar->publish('scripts.publish')->listCheck(true);
-                $toolbar->unpublish('scripts.unpublish')->listCheck(true);
-                $toolbar->checkin('scripts.checkin')->listCheck(true);
+            $dropdown->toggleSplit(false);
+            $dropdown->text('COM_BREEZINGFORMSNG_TOOLBAR_ACTIONS')
+                ->icon('fa-solid fa-ellipsis')->buttonClass('btn btn-action')->listCheck(true);
+            $actions = $dropdown->getChildToolbar();
 
-                if ($this->state->get('filter.published') !== (string) PackageItemModel::TRASHED) {
-                    $toolbar->trash('scripts.trash')->listCheck(true);
+            if ($canCreate) {
+                $actions->standardButton('copy', 'JLIB_HTML_BATCH_COPY', 'scripts.copy')->icon('icon-copy')->listCheck(true);
+            }
+
+            if ($this->canEdit) {
+                $actions->publish('scripts.publish')->listCheck(true);
+                $actions->unpublish('scripts.unpublish')->listCheck(true);
+                $actions->checkin('scripts.checkin')->listCheck(true);
+                if (!$trashed) {
+                    $actions->trash('scripts.trash')->listCheck(true);
                 }
-            } else {
-                $this->canEdit = false;
             }
 
-            // As in Joomla, only the trash filter offers to delete for good.
-            if (
-                $this->state->get('filter.published') === (string) PackageItemModel::TRASHED
-                && $user->authorise('core.delete', 'com_breezingformsng')
-            ) {
-                $toolbar->delete('scripts.delete', 'JTOOLBAR_EMPTY_TRASH')->message('JGLOBAL_CONFIRM_DELETE')->listCheck(true);
+            if ($canDelete) {
+                $actions->delete('scripts.delete', 'JTOOLBAR_EMPTY_TRASH')->message('JGLOBAL_CONFIRM_DELETE')->listCheck(true);
+            }
+
+            if ($this->canBatch) {
+                $actions->popupButton('batch', 'JTOOLBAR_BATCH')
+                    ->popupType('inline')->textHeader(Text::_('JTOOLBAR_BATCH'))
+                    ->url('#joomla-dialog-batch')->modalWidth('32rem')->modalHeight('fit-content')->listCheck(true);
+                $document->getWebAssetManager()->useScript('com_breezingformsng.library-batch');
             }
         }
-
-        if ($user->authorise('core.admin', 'com_breezingformsng') || $user->authorise('core.options', 'com_breezingformsng')) {
-            $toolbar->preferences('com_breezingformsng');
-        }
-
-        ToolbarHelper::help(
-            'COM_BREEZINGFORMSNG_HELP_SCRIPTS_TITLE',
-            false,
-            Uri::base() . 'index.php?option=com_breezingformsng&view=scripts&layout=help&tmpl=component'
-        );
 
         // Not deferred: it must run before the table.columns module reads the state.
         $document->getWebAssetManager()->registerAndUseScript(

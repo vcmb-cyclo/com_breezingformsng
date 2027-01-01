@@ -17,6 +17,7 @@ namespace Vcmb\Component\BreezingformsNG\Administrator\Model;
 use Joomla\CMS\Application\CMSApplication;
 use Joomla\CMS\Date\Date;
 use Joomla\CMS\Factory;
+use Joomla\CMS\HTML\Helpers\Category;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Form\FormFactoryInterface;
 use Joomla\CMS\MVC\Factory\MVCFactoryInterface;
@@ -48,6 +49,9 @@ abstract class PackageItemModel extends AdminModel implements VersionableModelIn
      * The published state of an item in the trash.
      */
     public const int TRASHED = -2;
+
+    /** @var array<string, string> Each library declares its own allowed types. */
+    public const array TYPES = [];
 
     /** The name of the item being copied, set only while copy() saves its copy. */
     private ?string $copiedName = null;
@@ -364,6 +368,73 @@ abstract class PackageItemModel extends AdminModel implements VersionableModelIn
             ->bind(':trashed', $trashed, ParameterType::INTEGER);
 
         return (int) $db->setQuery($query)->loadResult() === \count($ids);
+    }
+
+    /**
+     * Lock and validate the whole selection before saving through the normal history and event path.
+     *
+     * @param non-empty-list<int> $ids
+     * @return list<int> Changed items
+     */
+    public function updateLibraryItems(array $ids, string $type, int $category): array
+    {
+        if ($type !== '' && !isset(static::TYPES[$type])) {
+            throw new \InvalidArgumentException(Text::_('JLIB_APPLICATION_ERROR_INSUFFICIENT_BATCH_INFORMATION'));
+        }
+        if ($category !== 0) {
+            $options = Category::options('com_breezingformsng.' . $this->getName() . 's');
+            if (!in_array($category, array_map('intval', array_column($options, 'value')), true)) {
+                throw new \InvalidArgumentException(Text::_('JLIB_APPLICATION_ERROR_BATCH_MOVE_CATEGORY_NOT_FOUND'));
+            }
+        }
+        if ($type === '' && $category === 0) {
+            return [];
+        }
+
+        $db = $this->getDatabase();
+        $userId = (int) $this->getCurrentUser()->id;
+        $changed = [];
+        $db->transactionStart();
+        try {
+            $query = $db->createQuery()
+                ->select($db->quoteName(['id', 'name', 'type', 'catid', 'published', 'checked_out']))
+                ->from($db->quoteName($this->getTable()->getTableName()))
+                ->whereIn($db->quoteName('id'), $ids)
+                ->order($db->quoteName('id'));
+            $query->setQuery((string) $query . ' FOR UPDATE');
+            $rows = $db->setQuery($query)->loadObjectList();
+            if (count($rows) !== count($ids)) {
+                throw new \InvalidArgumentException(Text::_('JLIB_APPLICATION_ERROR_BATCH_CANNOT_EDIT'));
+            }
+            foreach ($rows as $row) {
+                if ((int) $row->published === self::TRASHED || !in_array((int) $row->checked_out, [0, $userId], true)) {
+                    throw new \InvalidArgumentException(Text::_('JLIB_APPLICATION_ERROR_BATCH_CANNOT_EDIT'));
+                }
+            }
+
+            foreach ($rows as $row) {
+                $data = ['id' => (int) $row->id, 'name' => (string) $row->name];
+                if ($type !== '' && $type !== $row->type) {
+                    $data['type'] = $type;
+                }
+                if ($category !== 0 && $category !== (int) $row->catid) {
+                    $data['catid'] = $category;
+                }
+                if (!isset($data['type']) && !isset($data['catid'])) {
+                    continue;
+                }
+                if (!$this->save($data)) {
+                    throw new \RuntimeException(Text::_('JLIB_APPLICATION_ERROR_BATCH_CANNOT_EDIT'));
+                }
+                $changed[] = (int) $row->id;
+            }
+            $db->transactionCommit();
+        } catch (\Throwable $exception) {
+            $db->transactionRollback();
+            throw $exception;
+        }
+
+        return $changed;
     }
 
     /**

@@ -21,6 +21,7 @@ for (const [title, html, expected] of [
     ['a failure after the record was stored', submitted(5, 12, 'Mail &quot;x&quot; failed'), { outcome: 'saved', message: 'Mail "x" failed' }],
     ['a failure with no record', submitted(7, '', 'Wrong code'), { outcome: 'refused', message: 'Wrong code' }],
     ['a refusal notice', '<div class="alert alert-warning" data-bfng-refusal> Too fast </div>', { outcome: 'refused', message: 'Too fast' }],
+    ['a final notice', '<div role="status" data-bfng-notice>Sent &amp; received.</div>', { outcome: 'notice', message: 'Sent & received.' }],
     ['an empty reply', '', { outcome: 'unconfirmed', message: '' }],
     ['a page with its own warnings', '<div class="alert alert-warning">Cookies</div><form><input type="hidden" name="ff_task" value="submit"></form>', { outcome: 'unconfirmed', message: '' }],
 ]) {

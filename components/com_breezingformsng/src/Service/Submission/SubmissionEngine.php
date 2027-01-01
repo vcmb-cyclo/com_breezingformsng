@@ -1319,10 +1319,12 @@ final class SubmissionEngine
 
         if ($this->processor->runmode !== _FF_RUNMODE_PREVIEW && !$editing) {
             $input = $this->processor->app->getInput();
+            $ticket = $input->getString('bfng_antispam_ticket', '');
+            $website = $input->getString(SessionAntiSpamGuard::honeypotName($ticket), '');
             $antiSpamRefusal = $antiSpamGuard->refusal(
                 (int) $this->processor->form,
-                $input->getString('bfng_antispam_ticket', ''),
-                $input->getString('bfng_antispam_website', ''),
+                $ticket,
+                $website !== '' ? $website : $input->getString('bfng_antispam_website', ''),
                 $antiSpam
             );
 
@@ -1340,6 +1342,12 @@ final class SubmissionEngine
             }
 
             if ($antiSpamRefusal !== null) {
+                if ($antiSpamRefusal === 'honeypot' && $antiSpam->honeypotReply !== '') {
+                    echo '<div class="alert alert-success" role="status" data-bfng-notice>'
+                        . htmlspecialchars($antiSpam->honeypotReply, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . '</div>';
+                    return;
+                }
+
                 echo '<div class="alert alert-warning" role="alert" data-bfng-refusal>'
                     . Text::_('COM_BREEZINGFORMSNG_ANTISPAM_REFUSED') . '</div>';
                 return;

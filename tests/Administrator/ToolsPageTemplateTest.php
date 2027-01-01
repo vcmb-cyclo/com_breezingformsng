@@ -36,12 +36,12 @@ final class ToolsPageTemplateTest extends TestCase
         );
     }
 
-    public function testFiveCardsAndThirteenQuickAccessTiles(): void
+    public function testFiveCardsAndFourteenQuickAccessTiles(): void
     {
         $template = $this->template();
 
         self::assertSame(5, substr_count($template, '<section class="card"'));
-        self::assertSame(13, substr_count($template, "['id' => 'bf-tools-"));
+        self::assertSame(14, substr_count($template, "['id' => 'bf-tools-"));
         // The sample data are not on this page: a box opens their own screen.
         self::assertStringNotContainsString('bf-tools-sample', str_replace('bf-tools-samples', '', $template));
         self::assertStringContainsString("'layout' => 'samples'", $template);
@@ -60,14 +60,14 @@ final class ToolsPageTemplateTest extends TestCase
         }
     }
 
-    public function testMaintenanceComesFirstWithAuditTrashLogAndMcp(): void
+    public function testMaintenanceStartsWithAuditAndAntiSpam(): void
     {
         $template = $this->template();
         $maintenance = explode("\n];", explode('$maintenanceTiles = [', $template)[1])[0];
 
         self::assertLessThan(strpos($template, 'id="bf-tools-packages"'), strpos($template, 'id="bf-tools-maintenance"'));
         preg_match_all("/\\['id' => '(bf-tools-[a-z-]+)'/", $maintenance, $matches);
-        self::assertSame(['bf-tools-audit', 'bf-tools-trash', 'bf-tools-log', 'bf-tools-mcp'], $matches[1]);
+        self::assertSame(['bf-tools-audit', 'bf-tools-antispam', 'bf-tools-trash', 'bf-tools-log', 'bf-tools-mcp'], $matches[1]);
         self::assertStringNotContainsString('bf-tools-mcp', explode('$utilityTiles = [', $template)[1]);
     }
 

@@ -681,7 +681,7 @@ final class AdminControllerAccessTest extends TestCase
     #[DataProvider('codeLists')]
     public function testCodeListTasksNeedTheManageAndTheCodeRights(string $controller): void
     {
-        foreach (['delete', 'copy', 'setPublished', 'publish', 'unpublish', 'trash'] as $task) {
+        foreach (['delete', 'copy', 'batch', 'setPublished', 'publish', 'unpublish', 'trash'] as $task) {
             foreach (['core.manage,core.create,core.edit,core.edit.state,core.delete,breezingformsng.configuration', 'breezingformsng.code', 'guest'] as $rights) {
                 $refused = $this->runTask($controller, $task, 'valid', $rights, ['cid' => [9], 'id' => 9, 'state' => 1]);
 
@@ -689,6 +689,14 @@ final class AdminControllerAccessTest extends TestCase
                 self::assertSame([], self::models($refused['events']));
                 self::assertSame([], array_filter($refused['events'], static fn (array $e): bool => isset($e['token'])));
             }
+        }
+
+        $post = ['cid' => [3, 5], 'batch_type' => 'Untyped'];
+        $rights = 'core.manage,breezingformsng.code';
+        foreach ([['valid', $rights], ['invalid', $rights . ',core.edit']] as [$token, $permissions]) {
+            $denied = $this->runTask($controller, 'batch', $token, $permissions, $post);
+            self::assertNotNull($denied['stopped']);
+            self::assertSame([], self::models($denied['events']));
         }
 
         // A copy is a new item: the code right is not enough, the right to create is needed too.

@@ -109,7 +109,7 @@ class HtmlView extends BaseHtmlView
 
         $this->item = $item;
         $this->canEdit = AreaAccess::isAllowed($this->getCurrentUser(), AreaAccess::CODE);
-        $app->getInput()->set('hidemainmenu', true);
+        $app->getInput()->set('hidemainmenu', false);
 
         if ((int) $item->id > 0) {
             $createdBy = (string) ($item->created_by ?? '');
@@ -191,6 +191,7 @@ class HtmlView extends BaseHtmlView
         $wa = $document->getWebAssetManager();
         $wa->useStyle('com_breezingformsng.admin-style');
         $wa->useScript('keepalive');
+        $wa->useScript('com_breezingformsng.library-sidebar');
         if ($this->canEditState) {
             $wa->registerAndUseScript(
                 'com_breezingformsng.admin-toggle-published',

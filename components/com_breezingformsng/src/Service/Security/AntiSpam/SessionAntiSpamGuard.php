@@ -29,6 +29,11 @@ final class SessionAntiSpamGuard
     {
     }
 
+    public static function honeypotName(string $ticket): string
+    {
+        return 'company_website_' . substr(hash('sha256', $ticket), 0, 10);
+    }
+
     /** Issue on the initial page, then keep the same ticket through multi-page navigation. */
     public function issue(int $formId, ?int $now = null, string $existingTicket = ''): string
     {
@@ -49,7 +54,7 @@ final class SessionAntiSpamGuard
 
     /**
      * Return a stable machine code, or null when the request may continue.
-     * The caller must report a generic translated error and must not store or mail on refusal.
+     * The caller must not store or mail on refusal, regardless of the displayed message.
      */
     public function refusal(
         int $formId,

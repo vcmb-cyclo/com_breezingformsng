@@ -31,4 +31,6 @@ Dans les réglages avancés, active le honeypot. Le formulaire contient alors un
 
 Ajuste le temps minimal de remplissage et le plafond horaire. Zéro désactive la limite correspondante. Le plafond s’applique par formulaire et par session, et aussi par adresse IP pour les visiteurs anonymes. Plusieurs personnes sur le même réseau peuvent donc partager ce quota.
 
-Pour un formulaire peu utilisé qui reçoit un envoi automatisé par minute, essaie 10 envois par heure en préproduction. Vérifie les envois légitimes répétés. Sous le logo du tableau de bord, le bilan anti-spam sur 24 h indique le total des refus, dont ceux liés au plafond et au honeypot. Il compte les tentatives bloquées, y compris celles d’un même visiteur.
+Le champ **Honeypot - Réponse personnalisée** est facultatif. Laisse-le vide pour conserver l’avertissement ou indique un texte court comme « Message envoyé. ». Ce texte remplace l’avertissement uniquement si le champ piège est rempli. Aucun enregistrement ni courriel n’est créé. En cas de remplissage automatique indésirable, une personne peut donc croire que son message a été transmis.
+
+Pour un formulaire peu utilisé qui reçoit un envoi automatisé par minute, essaie 10 envois par heure en préproduction. Vérifie les envois légitimes répétés. Dans **Maintenance**, à droite d’**Audit**, la tuile **Anti-spam** indique les tentatives bloquées sur les dernières 24 h, les 7 et les 30 derniers jours. Ces périodes se chevauchent et incluent les tentatives répétées. Après une mise à jour, les totaux se limitent à l’historique disponible.

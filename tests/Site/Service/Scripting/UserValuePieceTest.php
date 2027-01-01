@@ -23,6 +23,21 @@ use Vcmb\Component\BreezingformsNG\Site\Service\Scripting\StoredPhpExecutor;
 #[PreserveGlobalState(false)]
 final class UserValuePieceTest extends TestCase
 {
+    public function testElementValueReusesTheExactPieceLoadedByTheLibrary(): void
+    {
+        $code = 'function gn_get_vcmb_nom() { return "DUPONT"; }';
+        [$engine, $processor] = $this->engine('gn_get_vcmb_nom', $code, 125);
+        (new \ReflectionProperty(\HTML_facileFormsProcessor::class, 'scriptingEngineService'))->setValue($processor, $engine);
+        $processor->execPieceByName('gn_get_vcmb_nom');
+        self::assertSame('DUPONT', $processor->execPiece('return gn_get_vcmb_nom();', 'NOM', 'e', 1, null));
+        self::assertSame('DUPONT', $processor->execPiece(
+            'return UserValueResolver::current("piece.gn_get_vcmb_nom");', 'NOM', 'e', 1, null
+        ));
+
+        [$other] = $this->engine('gn_get_vcmb_nom', $code, 126);
+        self::assertSame('', $other->userValueFromPiece('gn_get_vcmb_nom'));
+    }
+
     public function testInvalidPhpGivesAnEmptyValueWithoutAMessage(): void
     {
         [$engine, $processor] = $this->engine('bfng_value_invalid', 'function bfng_value_invalid( {');
@@ -160,6 +175,7 @@ final class UserValuePieceTest extends TestCase
         };
         $repository = (new \ReflectionClass(Repository::class))->newInstanceWithoutConstructor();
         (new \ReflectionProperty($repository, 'found'))->setValue($repository, [
+            'piece-name:' . $name => new StoredCode($id, $name, $code),
             'piece-name-type:User Value:' . $name => new StoredCode($id, $name, $code),
         ]);
         $runtime = (new \ReflectionClass(ScriptingRuntime::class))->newInstanceWithoutConstructor();

@@ -282,11 +282,14 @@ test('library functions of Available values take a column of their own, only whe
     await expect(list.locator(':scope > .bfng-type-panel__column').getByText('Functions')).toHaveCount(0);
 });
 
-test('Available values stays open on scroll and selection, closing only explicitly', async ({ page }) => {
+test('Value previews the choice before Save & Close and cancels with Escape', async ({ page }) => {
+    await page.route('**/plg_system_guidedtours/**', (route) => route.abort());
     await page.setViewportSize({ width: 1280, height: 600 });
     await page.setContent(`<body style="height:1600px"><span class="bfng-type-select">
-        <select id="userValues" data-bfng-type-panel data-bfng-type-user-values data-search-label="Search values">
-        <option value="">Available values</option><optgroup label="User information"><option value="user.name">Name</option></optgroup></select></span>
+        <select id="userValues" data-bfng-type-panel data-bfng-type-user-values data-search-label="Search values"
+            data-cancel-label="Cancel" data-clear-label="Empty" data-reset-label="Reset" data-confirm-label="Save &amp; Close">
+        <option value="">Empty – Choose a value</option><optgroup label="User information">
+        <option value="user.name">Name</option><option value="user.email">Email</option></optgroup></select></span>
         <button id="outside">Outside</button></body>`);
     await page.addStyleTag({ path: 'media/com_breezingformsng/css/bfng-admin.css' });
     await page.addScriptTag({ path: 'media/com_breezingformsng/js/admin/quickmode-type-menu.js' });
@@ -294,18 +297,33 @@ test('Available values stays open on scroll and selection, closing only explicit
     await page.locator('#userValuesButton').click();
     await page.evaluate(() => window.scrollTo(0, 200));
     await expect(popup).toBeVisible();
-    const nameOption = popup.locator('[role="option"][data-value="user.name"]');
+    const nameOption = popup.locator('.bfng-type-panel__family [data-value="user.name"]');
+    const emailOption = popup.locator('.bfng-type-panel__family [data-value="user.email"]');
+    const save = popup.getByRole('button', { name: 'Save & Close' });
+    await expect(popup.getByRole('button')).toHaveCount(3);
+    await expect(save).toBeDisabled();
     await expect(nameOption).toHaveText('Name');
     await nameOption.click();
-    await expect(popup).toBeVisible();
+    await expect(nameOption).toHaveAttribute('aria-selected', 'true');
+    await expect(nameOption).toHaveCSS('font-weight', '700');
+    await expect(page.locator('#userValues')).toHaveValue('');
+    await save.click();
+    await expect(popup).toBeHidden();
     await expect(page.locator('#userValues')).toHaveValue('user.name');
+    await page.locator('#userValuesButton').click();
+    await emailOption.click();
+    await expect(nameOption).toHaveAttribute('aria-selected', 'false');
+    await expect(emailOption).toHaveAttribute('aria-selected', 'true');
     await page.keyboard.press('Tab');
     await expect(popup).toBeVisible();
     await page.keyboard.press('Escape');
     await expect(popup).toBeHidden();
     await page.locator('#userValuesButton').click();
-    await popup.locator('.bfng-type-panel__close').click();
+    await expect(nameOption).toHaveAttribute('aria-selected', 'true');
+    await popup.getByRole('combobox').fill('Email');
+    await page.keyboard.press('Enter');
     await expect(popup).toBeHidden();
+    await expect(page.locator('#userValues')).toHaveValue('user.email');
     await page.locator('#userValuesButton').click();
     await page.locator('#outside').click();
     await expect(popup).toBeHidden();

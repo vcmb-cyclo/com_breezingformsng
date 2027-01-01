@@ -826,6 +826,7 @@ final class RenderingEngine
         }
         if (!$preview) {
             $antiSpam = AntiSpamPolicy::fromProperties($rootMdata);
+            $ticket = '';
             if ($antiSpam->needsTicket() || $antiSpam->honeypot || $antiSpam->hasRateLimit()) {
                 $ticket = (new SessionAntiSpamGuard($this->processor->app->getSession()))
                     ->issue(
@@ -836,9 +837,10 @@ final class RenderingEngine
                     . htmlspecialchars($ticket, ENT_QUOTES, 'UTF-8') . '">' . nl();
             }
             if ($antiSpam->honeypot) {
+                $website = SessionAntiSpamGuard::honeypotName($ticket);
                 $technical .= '<div aria-hidden="true" style="position:absolute;left:-10000px;width:1px;height:1px;overflow:hidden">'
-                    . '<label for="bfng_antispam_website">' . Text::_('COM_BREEZINGFORMSNG_ANTISPAM_WEBSITE') . '</label>'
-                    . '<input type="text" id="bfng_antispam_website" name="bfng_antispam_website"'
+                    . '<label for="' . $website . '">' . Text::_('COM_BREEZINGFORMSNG_ANTISPAM_WEBSITE') . '</label>'
+                    . '<input type="text" id="' . $website . '" name="' . $website . '"'
                     . ' autocomplete="off" tabindex="-1"></div>' . nl();
             }
         }

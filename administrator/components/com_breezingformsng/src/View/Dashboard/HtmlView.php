@@ -188,7 +188,7 @@ class HtmlView extends BaseHtmlView
         if ($layout === 'default' && $this->canUseAdminTools) {
             $this->spamTotals = (new \Vcmb\Component\BreezingformsNG\Site\Service\Security\AntiSpam\SpamCounters(
                 Factory::getContainer()->get(DatabaseInterface::class)
-            ))->totals();
+            ))->rollingTotals();
             $toolbar->linkButton('dashboard_extensions')
                 ->url(Route::_('index.php?option=com_breezingformsng&task=dashboard.display&view=dashboard&layout=extensions', false))
                 ->text('COM_BREEZINGFORMSNG_ABOUT_EXTENSIONS')

@@ -48,16 +48,22 @@ import { JoomlaEditor } from 'editor-api';
     });
 
     window.BFQM.installPropertyHandlers = function (appScope) {
-        JQuery(document).on('change', '[data-bfng-user-value-target]', function () {
+        function populateElementValue(id, value) {
+            JQuery('#' + id).val(value);
+            document.getElementById('bfUserValue-' + id)?.dispatchEvent(new Event('bfng:type-sync'));
+        }
+
+        JQuery(document).on('change bfng:clear-value', '[data-bfng-user-value-target]', function (event) {
+            const clear = event.type === 'bfng:clear-value';
             const key = JQuery(this).val();
             const target = JQuery(JQuery(this).attr('data-bfng-user-value-target'));
 
-            if (!key || target.length === 0) {
+            if ((!clear && !key) || target.length === 0) {
                 return;
             }
 
             const raw = this.hasAttribute('data-bfng-user-value-raw') ? ', true' : '';
-            target.val('<?php return UserValueResolver::current(' + JSON.stringify(key) + raw + '); ?>').trigger('change');
+            target.val(clear ? '' : '<?php return UserValueResolver::current(' + JSON.stringify(key) + raw + '); ?>').trigger('change');
             // Picker changes are deliberate edits. The form's native event
             // handlers ignore synthetic change events used during population.
             if (appScope.history) {
@@ -169,7 +175,7 @@ import { JoomlaEditor } from 'editor-api';
 
         appScope.populateTextProperties = function (mdata) {
 
-            JQuery('#bfElementTypeTextValue').val(mdata.value);
+            populateElementValue('bfElementTypeTextValue', mdata.value);
             JQuery('#bfElementTypeTextValueTrans').val(typeof mdata['value_translation'+BFQMConfig.lang] != "undefined" ? mdata['value_translation'+BFQMConfig.lang] : "");
 
             if (typeof mdata.placeholder == "undefined") {
@@ -240,7 +246,7 @@ import { JoomlaEditor } from 'editor-api';
         };
 
         appScope.populateTextareaProperties = function (mdata) {
-            JQuery('#bfElementTypeTextareaValue').val(mdata.value);
+            populateElementValue('bfElementTypeTextareaValue', mdata.value);
             JQuery('#bfElementTypeTextareaValueTrans').val(typeof mdata['value_translation'+BFQMConfig.lang] != "undefined" ? mdata['value_translation'+BFQMConfig.lang] : "");
 
             if (typeof mdata.placeholder == "undefined") {
@@ -408,7 +414,7 @@ import { JoomlaEditor } from 'editor-api';
         appScope.populateRadioGroupProperties = function (mdata) {
             // dynamic properties
             JQuery('#bfElementTypeRadioGroupGroups').val(mdata.group);
-            JQuery('#bfElementTypeRadioGroupDefaultValue').val(mdata.choiceDefaultValue || '');
+            populateElementValue('bfElementTypeRadioGroupDefaultValue', mdata.choiceDefaultValue || '');
             JQuery('#bfElementTypeRadioGroupGroupsTrans').val(typeof mdata['group_translation'+BFQMConfig.lang] != "undefined" ? mdata['group_translation'+BFQMConfig.lang] : "");
 
             JQuery('#bfElementTypeRadioGroupReadonly').prop('checked', !!mdata.readonly);
@@ -467,7 +473,7 @@ import { JoomlaEditor } from 'editor-api';
         appScope.populateCheckboxGroupProperties = function (mdata) {
             // dynamic properties
             JQuery('#bfElementTypeCheckboxGroupGroups').val(mdata.group);
-            JQuery('#bfElementTypeCheckboxGroupDefaultValue').val(mdata.choiceDefaultValue || '');
+            populateElementValue('bfElementTypeCheckboxGroupDefaultValue', mdata.choiceDefaultValue || '');
             JQuery('#bfElementTypeCheckboxGroupGroupsTrans').val(typeof mdata['group_translation'+BFQMConfig.lang] != "undefined" ? mdata['group_translation'+BFQMConfig.lang] : "");
 
             JQuery('#bfElementTypeCheckboxGroupReadonly').prop('checked', !!mdata.readonly);
@@ -643,7 +649,7 @@ import { JoomlaEditor } from 'editor-api';
         appScope.populateSelectProperties = function (mdata) {
             // dynamic properties
             JQuery('#bfElementTypeSelectList').val(mdata.list);
-            JQuery('#bfElementTypeSelectDefaultValue').val(mdata.choiceDefaultValue || '');
+            populateElementValue('bfElementTypeSelectDefaultValue', mdata.choiceDefaultValue || '');
             JQuery('#bfElementTypeSelectListTrans').val(typeof mdata['list_translation'+BFQMConfig.lang] != "undefined" ? mdata['list_translation'+BFQMConfig.lang] : "");
 
             // compat 723
@@ -1096,7 +1102,7 @@ import { JoomlaEditor } from 'editor-api';
 
         appScope.populateHiddenProperties = function (mdata) {
             // dynamic properties
-            JQuery('#bfElementTypeHiddenValue').val(mdata.value);
+            populateElementValue('bfElementTypeHiddenValue', mdata.value);
             JQuery('#bfElementHiddenAdvancedLogging').prop('checked', !!mdata.logging);
             JQuery('#bfElementHiddenAdvancedOrderNumber').val(mdata.orderNumber);
             // static properties
@@ -2402,6 +2408,7 @@ JQuery(document).on('change', 'input[name="bfStripeReturnMode"]', function () {
                     mdata.toggleFields = JQuery('#bfElementAdvancedToggleFields').val();
                     window.bfngValidity.save(mdata, appScope.dataObject);
                     mdata.antiSpamHoneypot = JQuery('#bfAntiSpamHoneypot').prop('checked');
+                    mdata.antiSpamReply = (JQuery('#bfAntiSpamReply').val() || '').trim();
                     mdata.antiSpamMinFillSeconds = Math.max(0, Math.min(3600, parseInt(JQuery('#bfAntiSpamMinFillSeconds').val(), 10) || 0));
                     mdata.antiSpamMaxPerHour = Math.max(0, Math.min(1000, parseInt(JQuery('#bfAntiSpamMaxPerHour').val(), 10) || 0));
                     appScope.treeModel.updateThankYouPage(appScope.treeModel.getChildren(appScope.dataObject).length);
@@ -2548,6 +2555,7 @@ JQuery(document).on('change', 'input[name="bfStripeReturnMode"]', function () {
                         JQuery('#bfElementAdvancedToggleFields').val(mdata.toggleFields);
                         window.bfngValidity.populate(mdata, appScope.dataObject, BFQMConfig.labels['COM_BREEZINGFORMSNG_PAGE']);
                         JQuery('#bfAntiSpamHoneypot').prop('checked', mdata.antiSpamHoneypot === true);
+                        JQuery('#bfAntiSpamReply').val(mdata.antiSpamReply || '');
                         JQuery('#bfAntiSpamMinFillSeconds').val(mdata.antiSpamMinFillSeconds || 0);
                         JQuery('#bfAntiSpamMaxPerHour').val(mdata.antiSpamMaxPerHour || 0);
                     }

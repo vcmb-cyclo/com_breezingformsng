@@ -11,6 +11,7 @@
  *
  * success      status 0
  * saved        a record was stored, then something failed
+ * notice       display a final message without running success actions
  * refused      nothing was stored, the server says why
  * unconfirmed  the reply says nothing about the submission
  */
@@ -35,6 +36,11 @@ var bfSubmitReply = (function () {
                 outcome: value('ff_record_id') !== '' ? 'saved' : 'refused',
                 message: value('ff_message')
             };
+        }
+
+        var notice = reply.querySelector('[data-bfng-notice]');
+        if (notice) {
+            return { outcome: 'notice', message: notice.textContent.trim() };
         }
 
         var refusal = reply.querySelector('[data-bfng-refusal]');

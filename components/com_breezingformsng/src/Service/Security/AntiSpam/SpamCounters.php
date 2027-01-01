@@ -10,6 +10,9 @@ use Joomla\Database\DatabaseInterface;
 
 final class SpamCounters
 {
+    private const int DAY = 86400;
+    private const int HISTORY = 30 * self::DAY;
+
     public function __construct(private DatabaseInterface $db)
     {
     }
@@ -40,10 +43,30 @@ final class SpamCounters
         }
         if (random_int(1, 50) === 1) {
             $this->db->setQuery('DELETE FROM ' . $this->db->quoteName('#__bfng_spam_counts')
-                . ' WHERE bucket < ' . ($now - 86400) . ' LIMIT 500')->execute();
+                . ' WHERE bucket < ' . ($now - self::DAY)
+                . ' AND (CHAR_LENGTH(counter_key) = 64 OR bucket < ' . ($now - self::HISTORY) . ') LIMIT 500')->execute();
         }
 
         return $reason;
+    }
+
+    /** @return array{int, int, int} Blocked attempts over the last 24 hours, 7 days and 30 days. */
+    public function rollingTotals(): array
+    {
+        $now = intdiv(time(), 60) * 60;
+        $query = $this->db->createQuery()
+            ->select([
+                'SUM(CASE WHEN bucket > ' . ($now - self::DAY) . ' THEN hits ELSE 0 END)',
+                'SUM(CASE WHEN bucket > ' . ($now - 7 * self::DAY) . ' THEN hits ELSE 0 END)',
+                'SUM(hits)',
+            ])
+            ->from($this->db->quoteName('#__bfng_spam_counts'))
+            ->where('bucket > ' . ($now - self::HISTORY))
+            ->where('bucket <= ' . $now)
+            ->where('CHAR_LENGTH(counter_key) < 64');
+        $row = $this->db->setQuery($query)->loadRow();
+
+        return [(int) ($row[0] ?? 0), (int) ($row[1] ?? 0), (int) ($row[2] ?? 0)];
     }
 
     /** @return list<int> */

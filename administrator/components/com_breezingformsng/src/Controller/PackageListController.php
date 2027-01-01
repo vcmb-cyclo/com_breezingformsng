@@ -151,6 +151,60 @@ abstract class PackageListController extends AdminController
         $this->app->close();
     }
 
+    public function batch(): void
+    {
+        if (!$this->checkToken('post', false)) {
+            throw new \RuntimeException(Text::_('JINVALID_TOKEN'), 403);
+        }
+
+        $user = $this->app->getIdentity();
+        if (!$user || !$user->authorise('core.edit', 'com_breezingformsng')) {
+            throw new \RuntimeException(Text::_('JERROR_ALERTNOAUTHOR'), 403);
+        }
+
+        $this->setRedirect(Route::_('index.php?option=com_breezingformsng&view=' . $this->view_list, false));
+        $post = $this->input->post;
+        $selection = $post->get('cid', [], 'raw');
+        $type = $post->get('batch_type', '', 'raw');
+        $category = filter_var($post->get('batch_category', 0, 'raw'), FILTER_VALIDATE_INT);
+
+        if (!is_array($selection) || $selection === [] || !is_string($type) || $category === false || $category < 0) {
+            $this->setMessage(Text::_('JLIB_APPLICATION_ERROR_INSUFFICIENT_BATCH_INFORMATION'), 'warning');
+
+            return;
+        }
+
+        $ids = [];
+        foreach ($selection as $value) {
+            $id = filter_var($value, FILTER_VALIDATE_INT);
+            if ($id === false || $id <= 0) {
+                $this->setMessage(Text::_('JLIB_APPLICATION_ERROR_BATCH_CANNOT_EDIT'), 'warning');
+
+                return;
+            }
+            $ids[$id] = $id;
+        }
+
+        $model = $this->getModel();
+        if (!$model instanceof PackageItemModel) {
+            throw new \RuntimeException(Text::_('JERROR_AN_ERROR_HAS_OCCURRED'));
+        }
+
+        try {
+            $changed = $model->updateLibraryItems(array_values($ids), $type, $category);
+        } catch (\Throwable) {
+            $this->setMessage(Text::_('JLIB_APPLICATION_ERROR_BATCH_CANNOT_EDIT'), 'error');
+
+            return;
+        }
+
+        if ($changed !== []) {
+            (new ActionLogger($this->app))->log(ActionLogger::SAVED, $this->logType(), $changed);
+        }
+
+        $this->setMessage(Text::_($changed === [] ? 'COM_BREEZINGFORMSNG_TEST_NO_CHANGES' : 'JLIB_APPLICATION_SUCCESS_BATCH'));
+    }
+
     public function copy(): void
     {
         $this->checkToken();

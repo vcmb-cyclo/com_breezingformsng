@@ -22,12 +22,14 @@ final readonly class AntiSpamPolicy
     {
         $minimum = filter_var($properties['antiSpamMinFillSeconds'] ?? 0, FILTER_VALIDATE_INT);
         $maximum = filter_var($properties['antiSpamMaxPerHour'] ?? 0, FILTER_VALIDATE_INT);
+        $reply = $properties['antiSpamReply'] ?? '';
 
         return new self(
             honeypot: ($properties['antiSpamHoneypot'] ?? false) === true,
             minFillSeconds: $minimum !== false && $minimum >= 0 && $minimum <= 3600 ? $minimum : 0,
             maxSubmissions: $maximum !== false && $maximum >= 0 && $maximum <= 1000 ? $maximum : 0,
-            rateWindowSeconds: $maximum !== false && $maximum > 0 && $maximum <= 1000 ? 3600 : 0
+            rateWindowSeconds: $maximum !== false && $maximum > 0 && $maximum <= 1000 ? 3600 : 0,
+            honeypotReply: is_string($reply) ? mb_substr(trim($reply), 0, 200) : ''
         );
     }
 
@@ -35,7 +37,8 @@ final readonly class AntiSpamPolicy
         public bool $honeypot = false,
         public int $minFillSeconds = 0,
         public int $maxSubmissions = 0,
-        public int $rateWindowSeconds = 0
+        public int $rateWindowSeconds = 0,
+        public string $honeypotReply = ''
     ) {
         if ($minFillSeconds < 0 || $minFillSeconds > 3600) {
             throw new InvalidArgumentException('Minimum fill time must be between 0 and 3600 seconds.');

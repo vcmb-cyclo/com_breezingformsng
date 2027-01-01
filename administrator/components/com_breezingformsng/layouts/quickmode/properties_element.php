@@ -28,6 +28,12 @@ $userValuePicker = static function (string $target, bool $raw = false) use ($use
         <select id="bfUserValue-<?php echo htmlspecialchars($target, ENT_QUOTES, 'UTF-8'); ?>"
             data-bfng-type-panel
             data-bfng-type-user-values
+            data-prompt-label="<?php echo bf_tooltipText(Text::_('COM_BREEZINGFORMSNG_QM_USER_VALUE_PROMPT')); ?>"
+            data-cancel-label="<?php echo bf_tooltipText(Text::_('JCANCEL')); ?>"
+            data-reset-label="<?php echo bf_tooltipText(Text::_('COM_BREEZINGFORMSNG_QM_DEFAULT_RESET')); ?>"
+            data-clear-label="<?php echo bf_tooltipText(Text::_('COM_BREEZINGFORMSNG_QM_USER_VALUE_EMPTY')); ?>"
+            data-confirm-label="<?php echo bf_tooltipText(Text::_('JTOOLBAR_SAVE')); ?>"
+            title="<?php echo bf_tooltipText(Text::_('COM_BREEZINGFORMSNG_QM_USER_VALUE_SELECT_DESC')); ?>"
             <?php echo $raw ? 'data-bfng-user-value-raw' : ''; ?>
             data-storage-key="bfng-user-value-recent"
             data-search-label="<?php echo htmlspecialchars(Text::_('COM_BREEZINGFORMSNG_QM_USER_VALUE_SEARCH'), ENT_QUOTES, 'UTF-8'); ?>"
@@ -48,6 +54,11 @@ $userValuePicker = static function (string $target, bool $raw = false) use ($use
             <?php endforeach; ?>
         </select>
     </span>
+    <label class="bfng-value-custom" title="<?php echo bf_tooltipText(Text::_('COM_BREEZINGFORMSNG_QM_USER_VALUE_CUSTOM_DESC')); ?>" hidden>
+        <input type="checkbox" class="form-check-input" data-bfng-value-custom aria-controls="<?php echo htmlspecialchars($target, ENT_QUOTES, 'UTF-8'); ?>"
+            aria-description="<?php echo bf_tooltipText(Text::_('COM_BREEZINGFORMSNG_QM_USER_VALUE_CUSTOM_DESC')); ?>">
+        <?php echo Text::_('COM_BREEZINGFORMSNG_QM_USER_VALUE_EDIT'); ?>
+    </label>
     <?php
 };
 ?>
@@ -297,13 +308,13 @@ $userValuePicker = static function (string $target, bool $raw = false) use ($use
                                             <div class="bfElementTypeClass" id="bfElementTypeHidden" style="display:none">
                                                 <div class="bfPropertyWrap bfng-field">
                                                     <label class="bfPropertyLabel bfng-field__label"
-                                                        title="<?php echo bf_tooltipText(Text::_('COM_BREEZINGFORMSNG_QM_ELEMENT_HIDDEN_VALUE')); ?>"
+                                                        title="<?php echo bf_tooltipText(Text::_('COM_BREEZINGFORMSNG_QM_USER_VALUE_DESC')); ?>"
                                                         for="bfElementTypeHiddenValue">
-                                                        <?php echo Text::_('COM_BREEZINGFORMSNG_ELEMENT_VALUE'); ?>
+                                                        <?php echo Text::_('COM_BREEZINGFORMSNG_QM_USER_VALUE'); ?>
                                                     </label>
                                                     <span class="bfng-user-value-control">
-                                                        <input type="text" value="" id="bfElementTypeHiddenValue" />
                                                         <?php $userValuePicker('bfElementTypeHiddenValue'); ?>
+                                                        <input type="text" value="" id="bfElementTypeHiddenValue" />
                                                     </span>
                                                 </div>
                                             </div>
@@ -477,13 +488,13 @@ $userValuePicker = static function (string $target, bool $raw = false) use ($use
                                             <div class="bfElementTypeClass" id="bfElementTypeText" style="display:none">
                                                 <div class="bfPropertyWrap bfng-field">
                                                     <label class="bfPropertyLabel bfng-field__label"
-                                                        title="<?php echo bf_tooltipText(Text::_('COM_BREEZINGFORMSNG_QM_ELEMENT_TEXTFIELD_VALUE')); ?>"
+                                                        title="<?php echo bf_tooltipText(Text::_('COM_BREEZINGFORMSNG_QM_USER_VALUE_DESC')); ?>"
                                                         for="bfElementTypeTextValue">
-                                                        <?php echo Text::_('COM_BREEZINGFORMSNG_ELEMENT_VALUE'); ?>
+                                                        <?php echo Text::_('COM_BREEZINGFORMSNG_QM_USER_VALUE'); ?>
                                                     </label>
                                                     <span class="bfng-user-value-control">
-                                                        <input type="text" value="" id="bfElementTypeTextValue" />
                                                         <?php $userValuePicker('bfElementTypeTextValue'); ?>
+                                                        <input type="text" value="" id="bfElementTypeTextValue" />
                                                     </span>
                                                 </div>
 
@@ -707,13 +718,13 @@ $userValuePicker = static function (string $target, bool $raw = false) use ($use
                                             <div class="bfElementTypeClass" id="bfElementTypeTextarea" style="display:none">
                                                 <div class="bfPropertyWrap bfng-field">
                                                     <label class="bfPropertyLabel bfng-field__label"
-                                                        title="<?php echo bf_tooltipText(Text::_('COM_BREEZINGFORMSNG_QM_ELEMENT_TEXTAREA_VALUE')); ?>"
+                                                        title="<?php echo bf_tooltipText(Text::_('COM_BREEZINGFORMSNG_QM_USER_VALUE_DESC')); ?>"
                                                         for="bfElementTypeTextareaValue">
-                                                        <?php echo Text::_('COM_BREEZINGFORMSNG_ELEMENT_VALUE'); ?>
+                                                        <?php echo Text::_('COM_BREEZINGFORMSNG_QM_USER_VALUE'); ?>
                                                     </label>
                                                     <span class="bfng-user-value-control">
-                                                        <textarea id="bfElementTypeTextareaValue"></textarea>
                                                         <?php $userValuePicker('bfElementTypeTextareaValue'); ?>
+                                                        <textarea id="bfElementTypeTextareaValue"></textarea>
                                                     </span>
                                                 </div>
 
@@ -839,10 +850,14 @@ $userValuePicker = static function (string $target, bool $raw = false) use ($use
                                                     <textarea id="bfElementTypeRadioGroupGroups"></textarea>
                                                 </div>
                                                 <div class="bfPropertyWrap bfng-field">
-                                                    <label class="bfPropertyLabel bfng-field__label" for="bfElementTypeRadioGroupDefaultValue"><?php echo Text::_('COM_BREEZINGFORMSNG_CHOICE_DEFAULT_VALUE'); ?></label>
+                                                    <label class="bfPropertyLabel bfng-field__label"
+                                                        title="<?php echo bf_tooltipText(Text::_('COM_BREEZINGFORMSNG_QM_USER_VALUE_DESC')); ?>"
+                                                        for="bfElementTypeRadioGroupDefaultValue">
+                                                        <?php echo Text::_('COM_BREEZINGFORMSNG_QM_USER_VALUE'); ?>
+                                                    </label>
                                                     <div class="bfng-user-value-control">
-                                                        <input type="text" id="bfElementTypeRadioGroupDefaultValue" />
                                                         <?php $userValuePicker('bfElementTypeRadioGroupDefaultValue', true); ?>
+                                                        <input type="text" id="bfElementTypeRadioGroupDefaultValue" />
                                                     </div>
                                                 </div>
 
@@ -1552,10 +1567,14 @@ $userValuePicker = static function (string $target, bool $raw = false) use ($use
                                                     <textarea id="bfElementTypeCheckboxGroupGroups"></textarea>
                                                 </div>
                                                 <div class="bfPropertyWrap bfng-field">
-                                                    <label class="bfPropertyLabel bfng-field__label" for="bfElementTypeCheckboxGroupDefaultValue"><?php echo Text::_('COM_BREEZINGFORMSNG_CHOICE_DEFAULT_VALUE'); ?></label>
+                                                    <label class="bfPropertyLabel bfng-field__label"
+                                                        title="<?php echo bf_tooltipText(Text::_('COM_BREEZINGFORMSNG_QM_USER_VALUE_DESC')); ?>"
+                                                        for="bfElementTypeCheckboxGroupDefaultValue">
+                                                        <?php echo Text::_('COM_BREEZINGFORMSNG_QM_USER_VALUE'); ?>
+                                                    </label>
                                                     <div class="bfng-user-value-control">
-                                                        <input type="text" id="bfElementTypeCheckboxGroupDefaultValue" />
                                                         <?php $userValuePicker('bfElementTypeCheckboxGroupDefaultValue', true); ?>
+                                                        <input type="text" id="bfElementTypeCheckboxGroupDefaultValue" />
                                                     </div>
                                                 </div>
 
@@ -1693,10 +1712,14 @@ $userValuePicker = static function (string $target, bool $raw = false) use ($use
                                                     <textarea id="bfElementTypeSelectList"></textarea>
                                                 </div>
                                                 <div class="bfPropertyWrap bfng-field">
-                                                    <label class="bfPropertyLabel bfng-field__label" for="bfElementTypeSelectDefaultValue"><?php echo Text::_('COM_BREEZINGFORMSNG_CHOICE_DEFAULT_VALUE'); ?></label>
+                                                    <label class="bfPropertyLabel bfng-field__label"
+                                                        title="<?php echo bf_tooltipText(Text::_('COM_BREEZINGFORMSNG_QM_USER_VALUE_DESC')); ?>"
+                                                        for="bfElementTypeSelectDefaultValue">
+                                                        <?php echo Text::_('COM_BREEZINGFORMSNG_QM_USER_VALUE'); ?>
+                                                    </label>
                                                     <div class="bfng-user-value-control">
-                                                        <input type="text" id="bfElementTypeSelectDefaultValue" />
                                                         <?php $userValuePicker('bfElementTypeSelectDefaultValue', true); ?>
+                                                        <input type="text" id="bfElementTypeSelectDefaultValue" />
                                                     </div>
                                                 </div>
 

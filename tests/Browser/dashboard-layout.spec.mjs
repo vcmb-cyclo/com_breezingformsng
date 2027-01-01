@@ -77,8 +77,8 @@ for (const fontSize of [16,18]) for (const [width, height] of [[1260,620],[1490,
             expect(titleBox.x + titleBox.width).toBeLessThanOrEqual(buttonBox.x);
         }
         const sizes = await page.locator('.bf-tile').evaluateAll(nodes => nodes.map(n => ({w:n.getBoundingClientRect().width,h:n.getBoundingClientRect().height,y:n.getBoundingClientRect().top,overflow:n.scrollHeight > n.clientHeight})));
-        expect(sizes).toHaveLength(14);
-        // Same width everywhere, except Maintenance, whose four boxes share one line.
+        expect(sizes).toHaveLength(15);
+        // Maintenance has its own grid of up to four columns.
         const widths = await page.locator('section:not(#bf-tools-maintenance) .bf-tile').evaluateAll(nodes => nodes.map(n => n.getBoundingClientRect().width));
         expect(Math.max(...widths)-Math.min(...widths)).toBeLessThan(1);
         const maintenanceWidths = await page.locator('#bf-tools-maintenance .bf-tile').evaluateAll(nodes => nodes.map(n => n.getBoundingClientRect().width));
@@ -86,8 +86,9 @@ for (const fontSize of [16,18]) for (const [width, height] of [[1260,620],[1490,
         for (const row of Map.groupBy(sizes, s => Math.round(s.y)).values()) expect(Math.max(...row.map(s=>s.h))-Math.min(...row.map(s=>s.h))).toBeLessThan(1);
         if (width >= 1260) {
             const maintenance = await page.locator('#bf-tools-maintenance .bf-tile').evaluateAll(nodes => nodes.map(n => Math.round(n.getBoundingClientRect().top)));
-            expect(maintenance).toHaveLength(4);
-            expect(new Set(maintenance).size).toBe(1);
+            expect(maintenance).toHaveLength(5);
+            expect(new Set(maintenance.slice(0, 4)).size).toBe(1);
+            expect(maintenance[4]).toBeGreaterThan(maintenance[0]);
         }
         expect(Math.max(...sizes.map(s=>s.h))).toBeLessThan(fontSize * 12);
         expect(await page.locator(".bf-tile").first().evaluate(n=>getComputedStyle(n).minHeight)).toBe("auto");

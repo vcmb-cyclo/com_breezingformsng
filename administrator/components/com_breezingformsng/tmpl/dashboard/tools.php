@@ -38,10 +38,12 @@ $dashboardUrl = static fn (string $layout): string => Route::_(
     'index.php?option=com_breezingformsng&task=dashboard.display&view=dashboard&layout=' . $layout
 );
 
-// Quick-access tiles: id, icon, title key, description key, target (a link, or the audit form).
+// Maintenance includes a read-only summary alongside the actions.
 $maintenanceTiles = [
     ['id' => 'bf-tools-audit', 'icon' => 'fa-wave-square', 'title' => 'COM_BREEZINGFORMSNG_ABOUT_AUDIT',
         'desc' => 'COM_BREEZINGFORMSNG_TOOLS_TILE_AUDIT_DESC', 'form' => 'bf-tools-audit-form', 'async' => true],
+    ['id' => 'bf-tools-antispam', 'icon' => 'fa-shield-halved', 'title' => 'COM_BREEZINGFORMSNG_ANTISPAM_TITLE',
+        'desc' => 'COM_BREEZINGFORMSNG_SPAM_PERIODS', 'totals' => $view->spamTotals],
     ['id' => 'bf-tools-trash', 'icon' => 'fa-trash-can', 'title' => 'COM_BREEZINGFORMSNG_TOOLS_TRASH_TITLE',
         'desc' => 'COM_BREEZINGFORMSNG_TOOLS_TILE_TRASH_DESC', 'url' => $dashboardUrl('trash'), 'badge' => $view->trashedTotal],
     ['id' => 'bf-tools-log', 'icon' => 'fa-file-lines', 'title' => 'COM_BREEZINGFORMSNG_TOOLS_LOG_TITLE',
@@ -80,11 +82,12 @@ $utilityTiles = [
         'icon' => 'fa-lightbulb', 'desc' => 'COM_BREEZINGFORMSNG_TOOLS_TILE_SAMPLES_DESC'],
 ];
 
-/** One tile: a link, or a submit button of a form when the action needs a POST. */
+/** A read-only summary, a link or a submit button for actions requiring a POST. */
 $renderTile = static function (array $tile) use ($layoutUrl, $mcpLogo): string {
     $classes = 'bf-tile' . (!empty($tile['danger']) ? ' bf-tile--danger' : '');
     $title = htmlspecialchars(Text::_($tile['title'] ?? $tile['label']), ENT_QUOTES, 'UTF-8');
-    $desc = htmlspecialchars(Text::_($tile['desc']), ENT_QUOTES, 'UTF-8');
+    $description = Text::_($tile['desc']);
+    $desc = htmlspecialchars($description, ENT_QUOTES, 'UTF-8');
     $badge = '';
 
     // Counted in the background, so that the page is not slowed down: the script fills it in.
@@ -118,9 +121,23 @@ $renderTile = static function (array $tile) use ($layoutUrl, $mcpLogo): string {
             . '<img class="bf-mcp-logo bf-mcp-logo--dark" src="' . $mcpLogo . 'dark.svg" alt=""></span>'
         : '<span class="bf-tile__icon fa-solid ' . $tile['icon'] . '" aria-hidden="true"></span>';
 
+    if (isset($tile['totals'])) {
+        $desc = '';
+        foreach (array_slice(explode('|', $description), 0, 3) as $index => $period) {
+            $desc .= '<span>' . htmlspecialchars(trim($period), ENT_QUOTES, 'UTF-8')
+                . ' <strong>' . (int) ($tile['totals'][$index] ?? 0) . '</strong></span>';
+        }
+        $desc .= '<small>' . htmlspecialchars(Text::_('COM_BREEZINGFORMSNG_SPAM_CAPTION'), ENT_QUOTES, 'UTF-8') . '</small>';
+    }
+
     $inner = $badge . $icon
         . '<span class="bf-tile__title">' . $title . '</span>'
         . '<span class="bf-tile__desc">' . $desc . '</span>';
+
+    if (isset($tile['totals'])) {
+        return '<div id="' . $tile['id'] . '" class="' . $classes . '" title="'
+            . htmlspecialchars(Text::_('COM_BREEZINGFORMSNG_SPAM_PERIODS_DESC'), ENT_QUOTES, 'UTF-8') . '">' . $inner . '</div>';
+    }
 
     if (isset($tile['form'])) {
         return '<button type="submit" form="' . $tile['form'] . '" id="' . $tile['id'] . '" class="' . $classes . '">' . $inner . '</button>';

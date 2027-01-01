@@ -56,6 +56,7 @@ document.addEventListener('DOMContentLoaded', function () {
         var fields = Array.from(form.querySelectorAll('input, select, textarea')).filter(function (field) {
             return Boolean(field.closest('#fragment-3')) === options
                 && field.id !== 'bfAclFilter' && !field.hasAttribute?.('data-bf-mail-filter')
+                && !field.hasAttribute?.('data-bfng-value-custom')
                 && !['button', 'submit', 'reset'].includes(field.type);
         }).map(function (field) {
             var value = field.value;
