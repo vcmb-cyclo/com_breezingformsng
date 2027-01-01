@@ -114,11 +114,28 @@ final class ScriptingEngine
      */
     function execPiece($code, $name, $type, $id, $pane)
     {
+        return $this->runPiece($code, $name, $type, $id, $pane, null);
+    }
+
+    private function runPiece(
+        string $code,
+        string $name,
+        mixed $type,
+        mixed $id,
+        mixed $pane,
+        ?StoredCode $piece
+    ): mixed {
         $ret = '';
+        $track = $piece !== null && !function_exists($piece->name);
         if ($this->processor->prepareEvalCode($code, $name, $type, $id, $pane)) {
             $this->processor->traceEval($name);
             try {
                 $ret = $this->scriptingRuntime()->executePiece($this->processor, $code, $name, $type, $id, $pane);
+                // A library initializer can load the selected piece before the field is rendered.
+                // Only trust a newly defined function after its own stored piece completed.
+                if ($track && $piece !== null && function_exists($piece->name)) {
+                    self::$userValueFunctions[strtolower($piece->name)] = self::pieceFingerprint($piece);
+                }
             } catch (Error $e) {
                 $this->processor->app->enqueueMessage($e->getMessage() . " in $name.", 'error');
                 if ($this->processor->app->getConfig()->get('debug', false)) {
@@ -137,9 +154,7 @@ final class ScriptingEngine
      */
     function execPieceById($id)
     {
-        $name = null;
-        $code = $this->getPieceById($id, $name);
-        return $this->execPiece($code, Text::_('COM_BREEZINGFORMSNG_PROCESS_PIECE') . " $name", 'p', $id, null);
+        return $this->processor->dying ? '' : $this->runLibraryPiece($this->scriptingRuntime()->findPieceById((int) $id));
     }
 
     // execPieceById
@@ -150,12 +165,26 @@ final class ScriptingEngine
      */
     function execPieceByName($name)
     {
-        $id = null;
-        $code = $this->getPieceByName($name, $id);
-        return $this->execPiece($code, Text::_('COM_BREEZINGFORMSNG_PROCESS_PIECE') . " $name", 'p', $id, null);
+        return $this->processor->dying ? '' : $this->runLibraryPiece($this->scriptingRuntime()->findPieceByName((string) $name));
     }
 
     // execPieceByName
+
+    private function runLibraryPiece(?StoredCode $piece): mixed
+    {
+        if ($piece === null) {
+            return '';
+        }
+
+        $label = Text::_('COM_BREEZINGFORMSNG_PROCESS_PIECE') . ' ' . $piece->name;
+
+        return $this->runPiece($piece->code, $label, 'p', $piece->id, null, $piece);
+    }
+
+    private static function pieceFingerprint(StoredCode $piece): string
+    {
+        return hash('sha256', $piece->id . ':' . $piece->code);
+    }
 
     /**
      * Value of a piece.* default: the function named like a published piece of type
@@ -176,7 +205,7 @@ final class ScriptingEngine
 
         try {
             $functionKey = strtolower($name);
-            $fingerprint = hash('sha256', $piece->id . ':' . $piece->code);
+            $fingerprint = self::pieceFingerprint($piece);
 
             // A pre-existing function is reusable only when this path loaded the
             // exact same piece. PHP function names are case-insensitive.

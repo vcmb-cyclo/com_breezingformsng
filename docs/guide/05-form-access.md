@@ -29,4 +29,6 @@ When transferring forms, check that the destination has matching groups, viewing
 
 Under **Advanced**, enable the honeypot to reject submissions that fill a hidden field. A bot that leaves it empty can still submit. Set a minimum completion time and an hourly limit as needed. Zero disables the corresponding limit. The hourly limit applies per form and session, and also per IP address for guests. People sharing a connection may share that allowance.
 
-For a low-volume form receiving one automated submission per minute, try 10 per hour on a test site. Check legitimate repeat submissions before deployment. Review **Anti-spam · 24 h** below the dashboard logo for total rejections, hourly limits and honeypot detections. These counts represent blocked attempts, not unique visitors.
+Leave **Honeypot - Custom reply** blank to keep the warning, or enter a short plain-text reply such as “Message sent.” Only submissions that fill the honeypot receive this reply. No record is saved and no email is sent. If autofill triggers the honeypot, a visitor could mistakenly believe their message was delivered.
+
+For a low-volume form receiving one automated submission per minute, try 10 per hour on a test site. Check legitimate repeat submissions before deployment. **Anti-spam** beside **Audit** in **Maintenance** shows blocked attempts over the last 24 hours, 7 days and 30 days. These overlapping totals include repeat attempts. After an upgrade, longer periods only include available history.

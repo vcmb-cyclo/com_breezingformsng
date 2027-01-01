@@ -22,7 +22,8 @@ switch ($argv[1] ?? '') {
         $package = $db->real_escape_string($argv[2] ?? '');
         $items = [];
         foreach (['forms', 'scripts', 'pieces'] as $list) {
-            $items[$list] = $db->query("SELECT i.id, i.name, i.package, i.catid, c.title AS category_title, c.extension FROM {$config->dbprefix}facileforms_{$list} i LEFT JOIN {$config->dbprefix}categories c ON c.id = i.catid WHERE i.package = '{$package}' ORDER BY i.id")->fetch_all(MYSQLI_ASSOC);
+            $library = $list === 'forms' ? '' : ', i.type, SHA2(i.code, 256) AS code_hash';
+            $items[$list] = $db->query("SELECT i.id, i.name, i.package, i.catid, c.title AS category_title, c.extension{$library} FROM {$config->dbprefix}facileforms_{$list} i LEFT JOIN {$config->dbprefix}categories c ON c.id = i.catid WHERE i.package = '{$package}' ORDER BY i.id")->fetch_all(MYSQLI_ASSOC);
         }
         echo json_encode($items, JSON_THROW_ON_ERROR);
         break;

@@ -85,10 +85,10 @@ final class ScriptsPiecesTrashTest extends TestCase
         self::assertStringContainsString("delete('" . $list . ".delete', 'JTOOLBAR_EMPTY_TRASH')", $view);
         self::assertStringContainsString("message('JGLOBAL_CONFIRM_DELETE')", $view);
         self::assertSame(1, substr_count($view, "->delete('"));
-        self::assertMatchesRegularExpression(
-            '/filter\.published\'\) === \(string\) PackageItemModel::TRASHED\s*&&\s*\$user->authorise\(\'core\.delete\'/',
-            $view
-        );
+        self::assertStringContainsString("\$trashed = \$this->state->get('filter.published') === (string) PackageItemModel::TRASHED;", $view);
+        self::assertStringContainsString("\$canDelete = \$trashed && \$user->authorise('core.delete', 'com_breezingformsng');", $view);
+        self::assertStringContainsString('if ($canDelete)', $view);
+        self::assertStringContainsString('if (!$trashed)', $view);
     }
 
     #[DataProvider('lists')]

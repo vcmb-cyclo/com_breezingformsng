@@ -33,11 +33,13 @@ final class SessionAntiSpamGuardTest extends TestCase
     {
         $policy = AntiSpamPolicy::fromProperties([
             'antiSpamHoneypot' => true,
+            'antiSpamReply' => '  ' . str_repeat('é', 201),
             'antiSpamMinFillSeconds' => 8,
             'antiSpamMaxPerHour' => 4,
         ]);
 
         self::assertTrue($policy->honeypot);
+        self::assertSame(str_repeat('é', 200), $policy->honeypotReply);
         self::assertSame(8, $policy->minFillSeconds);
         self::assertSame(4, $policy->maxSubmissions);
         self::assertSame(3600, $policy->rateWindowSeconds);
@@ -47,11 +49,13 @@ final class SessionAntiSpamGuardTest extends TestCase
     {
         $policy = AntiSpamPolicy::fromProperties([
             'antiSpamHoneypot' => 'unexpected',
+            'antiSpamReply' => ['invalid'],
             'antiSpamMinFillSeconds' => -4,
             'antiSpamMaxPerHour' => 2001,
         ]);
 
         self::assertFalse($policy->honeypot);
+        self::assertSame('', $policy->honeypotReply);
         self::assertSame(0, $policy->minFillSeconds);
         self::assertSame(0, $policy->maxSubmissions);
         self::assertSame(0, $policy->rateWindowSeconds);

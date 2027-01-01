@@ -1,0 +1,20 @@
+/* Only loaded on Joomla's category lists for BF forms, pieces and scripts. */
+#wrapper > :has(#adminForm),
+#content,
+#j-main-container,
+#adminForm {
+	min-width: 0;
+}
+
+#adminForm table.table :is(th, td) {
+	padding-inline: .65rem;
+}
+
+#adminForm table.table thead th,
+#adminForm table.table thead th a {
+	white-space: nowrap;
+}
+
+#adminForm table.table tbody th {
+	overflow-wrap: anywhere;
+}

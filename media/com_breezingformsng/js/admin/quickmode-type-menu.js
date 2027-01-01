@@ -67,9 +67,36 @@ function enhancePanel(select) {
 	var items = [];
 	var active = -1;
 	var currentUserValueKey = '';
+	// null means no pending change. The empty string clears the default.
+	var pendingValue = null;
+	var confirmButton;
 	var pick = null;
 	var storageKey = select.dataset.storageKey || 'bfng-type-recent';
 	var userValues = select.hasAttribute('data-bfng-type-user-values');
+	var source = select.dataset.bfngUserValueTarget ? document.querySelector(select.dataset.bfngUserValueTarget) : null;
+	var custom = source && wrapper.parentElement.querySelector('[data-bfng-value-custom]');
+
+	if (source && custom) {
+		label = document.querySelector('label[for="' + source.id + '"]');
+		button.setAttribute('aria-description', select.title);
+		source.setAttribute('aria-label', select.getAttribute('aria-label') + ' — ' + custom.parentElement.textContent.trim());
+		source.title = custom.parentElement.title;
+		custom.parentElement.hidden = false;
+		// Only clearing the value should create a history entry.
+		custom.addEventListener('input', function (event) { event.stopPropagation(); });
+		custom.addEventListener('change', function (event) {
+			event.stopPropagation();
+			source.hidden = !custom.checked;
+			if (custom.checked) {
+				source.focus();
+			} else if (source.value !== '') {
+				choose('');
+			} else {
+				syncChoice(true);
+			}
+		});
+		source.addEventListener('input', function () { syncChoice(false); });
+	}
 
 	function scrollbarPressed(event) {
 		var target = event.target;
@@ -104,10 +131,21 @@ function enhancePanel(select) {
 
 	header.className = 'bfng-type-panel__header';
 	closeButton.type = 'button';
-	closeButton.className = 'bfng-type-panel__close';
-	closeButton.textContent = '\u00d7';
-	closeButton.setAttribute('aria-label', select.dataset.closeLabel || 'Close');
-	closeButton.title = select.dataset.closeLabel || 'Close';
+	if (userValues) {
+		header.classList.add('bfng-type-panel__header--values');
+		closeButton.className = 'btn btn-outline-secondary';
+		closeButton.textContent = select.dataset.cancelLabel;
+		confirmButton = document.createElement('button');
+		confirmButton.type = 'button';
+		confirmButton.className = 'btn btn-primary';
+		confirmButton.textContent = select.dataset.confirmLabel;
+		confirmButton.addEventListener('click', applyValue);
+	} else {
+		closeButton.className = 'bfng-type-panel__close';
+		closeButton.textContent = '\u00d7';
+		closeButton.setAttribute('aria-label', select.dataset.closeLabel || 'Close');
+		closeButton.title = select.dataset.closeLabel || 'Close';
+	}
 
 	search.type = 'text';
 	search.className = 'bfng-type-panel__search';
@@ -259,7 +297,6 @@ function enhancePanel(select) {
 
 		function addOption(option, own, subheading, target) {
 			var item = document.createElement('div');
-			var matchesCurrentUserValue = currentUserValueKey !== '' && option.value === currentUserValueKey;
 
 			// A recent choice is also rendered in its family: keep DOM ids unique while
 			// giving the family entry a stable id for the editor and its tests.
@@ -271,15 +308,10 @@ function enhancePanel(select) {
 				item.setAttribute('aria-describedby', subheading.id);
 			}
 			item.setAttribute('role', 'option');
-			item.setAttribute('aria-selected', (!pick && option.value === select.value) || matchesCurrentUserValue ? 'true' : 'false');
+			item.setAttribute('aria-selected', !pick && option.value === select.value ? 'true' : 'false');
 			item.textContent = option.textContent.trim();
 			item.dataset.value = option.value;
 			item.dataset.bfngSubgroup = own;
-			if (matchesCurrentUserValue) {
-				item.classList.add('bfng-type-menu__option--current-user-value');
-				item.title = select.dataset.currentValueLabel || '';
-				item.setAttribute('aria-label', item.textContent + ' — ' + (select.dataset.currentValueLabel || ''));
-			}
 
 			if (option.disabled) {
 				item.setAttribute('aria-disabled', 'true');
@@ -345,21 +377,75 @@ function enhancePanel(select) {
 			return '';
 		}
 
-		var targetSelector = select.dataset.bfngUserValueTarget;
-		var target = targetSelector ? document.querySelector(targetSelector) : null;
-		var value = target && typeof target.value === 'string' ? target.value : '';
-		var match = value.match(/UserValueResolver::current\s*\(\s*(['"])([^'"]+)\1\s*(?:,\s*true\s*)?\)/);
-		var key = match ? match[2] : '';
+		// Only collapse a complete generated call. Embedded calls are custom PHP.
+		var value = source ? source.value : '';
+		var match = value.match(/^<\?php\s+return\s+(?:\\Vcmb\\Component\\BreezingformsNG\\Site\\Service\\User\\)?UserValueResolver::current\s*\(\s*(['"])([^'"]+)\1\s*(,\s*true\s*)?\)\s*;\s*\?>$/);
+		if (!match || Boolean(match[3]) !== select.hasAttribute('data-bfng-user-value-raw')) {
+			return '';
+		}
+		var key = match[2];
 
 		return key && Array.prototype.some.call(select.options, function (option) {
 			return option.value === key;
 		}) ? key : '';
 	}
 
+	function syncChoice(resetEditor) {
+		showChoice(select, wrapper, buttonText);
+		if (!source || !custom) {
+			return;
+		}
+		var key = getCurrentUserValue();
+		if (key) {
+			var caption = Array.from(select.options).find(function (option) { return option.value === key; }).textContent.trim();
+			var name = key.startsWith('piece.') ? key.slice(6) : '';
+			buttonText.textContent = name && name !== caption ? name + ' — ' + caption : caption;
+		} else if (source.value !== '') {
+			buttonText.textContent = select.dataset.promptLabel;
+		}
+		button.title = (key ? buttonText.textContent + '\n' : '') + select.title;
+		if (resetEditor) {
+			custom.checked = !key && source.value !== '';
+			source.hidden = !custom.checked;
+		}
+	}
+
+	// A row click previews a choice. Only confirmation writes the expression and history.
+	function previewValue(value) {
+		pendingValue = value;
+		var selected = pendingValue ?? currentUserValueKey;
+		confirmButton.disabled = pendingValue === null;
+		items.forEach(function (item) {
+			var marked = item.dataset.value === selected;
+			item.classList.toggle('bfng-type-menu__option--current-user-value', marked);
+			item.setAttribute('aria-selected', String(marked));
+			if (marked && selected === currentUserValueKey && select.dataset.currentValueLabel) {
+				item.title = select.dataset.currentValueLabel;
+				item.setAttribute('aria-label', item.textContent + ' — ' + item.title);
+			} else {
+				item.removeAttribute('title');
+				item.removeAttribute('aria-label');
+			}
+		});
+	}
+
+	function applyValue() {
+		if (pendingValue === null) {
+			return;
+		}
+		if (pendingValue !== currentUserValueKey) {
+			choose(pendingValue);
+		} else {
+			syncChoice(true);
+		}
+		close();
+		anchor().focus();
+	}
+
 	// Built again at each opening and search: the editor may change the select meanwhile.
 	function render() {
 		var term = fold(search.value);
-		currentUserValueKey = getCurrentUserValue();
+		currentUserValueKey = source && source.value !== '' ? getCurrentUserValue() || null : select.value;
 		// A hidden option is a choice made elsewhere: it shows on the button but not in the panel.
 		var all = Array.prototype.slice.call(select.querySelectorAll('optgroup > option:not([hidden])'));
 
@@ -393,13 +479,18 @@ function enhancePanel(select) {
 		if (leftColumn) {
 			leftColumn.className = 'bfng-type-panel__column';
 			list.appendChild(leftColumn);
+			if (select.dataset.clearLabel && fold(select.dataset.clearLabel).includes(term)) {
+				addGroup(select.getAttribute('aria-label'), [new Option(select.dataset.clearLabel, '')],
+					'bfng-type-panel__family', leftColumn);
+			}
 		}
 
 		var functionsColumn = null;
 
 		families.forEach(function (family, index) {
 			var found = Array.prototype.filter.call(family.children, function (option) {
-				return !option.hidden && fold(option.textContent + ' ' + (option.dataset.keywords || '')).indexOf(term) >= 0;
+				var keywords = (option.dataset.keywords || '') + (userValues ? ' ' + option.value : '');
+				return !option.hidden && fold(option.textContent + ' ' + keywords).indexOf(term) >= 0;
 			});
 
 			if (found.length > 0) {
@@ -424,6 +515,10 @@ function enhancePanel(select) {
 			list.appendChild(lastColumn);
 		}
 
+		if (userValues) {
+			previewValue(null);
+			search.removeAttribute('aria-activedescendant');
+		}
 		empty.textContent = items.length === 0 ? select.dataset.emptyLabel || '' : '';
 		if (!panel.hidden) {
 			place();
@@ -434,7 +529,7 @@ function enhancePanel(select) {
 		return item.getAttribute('aria-disabled') !== 'true';
 	}
 
-	function setActive(index) {
+	function setActive(index, preview = false) {
 		if (items[active]) {
 			items[active].classList.remove('is-active');
 		}
@@ -442,6 +537,9 @@ function enhancePanel(select) {
 		active = index;
 
 		if (items[active]) {
+			if (preview && userValues) {
+				previewValue(items[active].dataset.value);
+			}
 			items[active].classList.add('is-active');
 			items[active].scrollIntoView({ block: 'nearest' });
 			search.setAttribute('aria-activedescendant', items[active].id);
@@ -451,8 +549,12 @@ function enhancePanel(select) {
 	}
 
 	function firstActive() {
+		// Enter alone must not replace a custom expression with the first choice (Empty).
+		if (userValues && currentUserValueKey === null && search.value === '') {
+			return -1;
+		}
 		var current = items.findIndex(function (item) {
-			return item.parentElement.className === 'bfng-type-panel__family' && item.dataset.value === select.value
+			return item.closest('.bfng-type-panel__family') && item.dataset.value === (userValues ? currentUserValueKey : select.value)
 				&& isEnabled(item);
 		});
 
@@ -476,7 +578,7 @@ function enhancePanel(select) {
 		}
 
 		if (items[index]) {
-			setActive(index);
+			setActive(index, true);
 		}
 	}
 
@@ -492,7 +594,7 @@ function enhancePanel(select) {
 		var own = item.closest('.bfng-type-panel__family');
 		var group = groups[groups.indexOf(own) + step];
 
-		if (!group) {
+		if (!own || !group) {
 			return;
 		}
 
@@ -501,7 +603,7 @@ function enhancePanel(select) {
 		var target = targets[Math.min(row, targets.length - 1)];
 
 		if (isEnabled(target)) {
-			setActive(items.indexOf(target));
+			setActive(items.indexOf(target), true);
 		}
 	}
 
@@ -550,32 +652,39 @@ function enhancePanel(select) {
 		setActive(-1);
 	}
 
-	function choose(item) {
-		var value = item.dataset.value;
-
+	function choose(value) {
 		if (!userValues) {
 			close();
 			anchor().focus();
 		}
-		remember(value);
+		if (value !== '') {
+			remember(value);
+		}
 
 		if (pick) {
 			pick.choose(value);
 			return;
 		}
 
-		if (value === select.value) {
+		if (!userValues && value === select.value) {
 			return;
 		}
 
 		select.value = value;
 		showChoice(select, wrapper, buttonText);
-		select.dispatchEvent(new Event('change', { bubbles: true }));
-		if (userValues) {
-			var scrollTop = panel.scrollTop;
-			render();
-			place();
-			panel.scrollTop = scrollTop;
+		select.dispatchEvent(new Event(userValues && value === '' ? 'bfng:clear-value' : 'change', { bubbles: true }));
+	}
+
+	function selectItem(item, keyboard) {
+		if (!userValues) {
+			choose(item.dataset.value);
+			return;
+		}
+		previewValue(item.dataset.value);
+		if (keyboard) {
+			applyValue();
+		} else {
+			setActive(items.indexOf(item));
 			search.focus({ preventScroll: true });
 		}
 	}
@@ -624,7 +733,7 @@ function enhancePanel(select) {
 			event.preventDefault();
 
 			if (items[active] && isEnabled(items[active])) {
-				choose(items[active]);
+				selectItem(items[active], true);
 			}
 		}
 	});
@@ -636,7 +745,7 @@ function enhancePanel(select) {
 
 	panel.addEventListener('mousedown', function (event) {
 		// Keeps the focus on the search, which owns the keyboard.
-		if (event.target !== search && !(userValues && scrollbarPressed(event))) {
+		if (!header.contains(event.target) && !(userValues && scrollbarPressed(event))) {
 			event.preventDefault();
 		}
 	});
@@ -645,7 +754,7 @@ function enhancePanel(select) {
 		var item = event.target.closest('[role="option"]');
 
 		if (item && isEnabled(item)) {
-			choose(item);
+			selectItem(item, false);
 		}
 	});
 
@@ -680,7 +789,7 @@ function enhancePanel(select) {
 	});
 
 	select.addEventListener('bfng:type-sync', function () {
-		showChoice(select, wrapper, buttonText);
+		syncChoice(true);
 	});
 
 	select.addEventListener('bfng:type-pick', function (event) {
@@ -689,14 +798,29 @@ function enhancePanel(select) {
 	});
 
 	header.appendChild(search);
+	if (userValues && select.dataset.resetLabel) {
+		var reset = document.createElement('button');
+		reset.type = 'button';
+		reset.className = 'btn btn-outline-danger';
+		reset.textContent = select.dataset.resetLabel;
+		reset.title = select.dataset.clearLabel;
+		reset.addEventListener('click', function () {
+			previewValue('');
+			applyValue();
+		});
+		header.appendChild(reset);
+	}
 	header.appendChild(closeButton);
+	if (userValues) {
+		header.appendChild(confirmButton);
+	}
 	panel.appendChild(header);
 	panel.appendChild(list);
 	panel.appendChild(empty);
 	select.hidden = true;
 	wrapper.appendChild(button);
 	document.body.appendChild(panel);
-	showChoice(select, wrapper, buttonText);
+	syncChoice(true);
 }
 
 function enhance(select) {

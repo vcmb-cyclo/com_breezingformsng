@@ -30,7 +30,7 @@
 #bf-tools-information .bf-tiles {
     grid-template-columns: repeat(auto-fill, minmax(max(min(14rem, 100%), calc((100% - 1.3rem) / 3)), 1fr));
 }
-/* Maintenance: Audit, Trash, Log and MCP side by side, on one line, as long as the width allows. */
+/* Keep Audit and the 24-hour summary together at the start of the grid. */
 #bf-tools-maintenance .bf-tiles {
     grid-template-columns: repeat(auto-fill, minmax(max(min(14rem, 100%), calc((100% - 1.95rem) / 4)), 1fr));
 }
@@ -87,7 +87,7 @@
     background: color-mix(in oklab, var(--body-bg, #212529), #fff 6%);
 }
 
-.bf-tile:hover,
+.bf-tile:is(a, button):hover,
 .bf-tile:focus-visible {
     border-color: var(--template-link-hover-color);
     color: var(--body-color);
@@ -125,6 +125,27 @@
     color: var(--secondary-color);
     font-size: 0.85rem;
     line-height: 1.35;
+}
+
+#bf-tools-antispam .bf-tile__desc {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .25rem .5rem;
+    justify-content: space-between;
+}
+
+#bf-tools-antispam .bf-tile__desc > span {
+    white-space: nowrap;
+}
+
+#bf-tools-antispam .bf-tile__desc small {
+    flex-basis: 100%;
+    font-size: 1em;
+}
+
+#bf-tools-antispam .bf-tile__desc strong {
+    color: var(--body-color);
+    font-variant-numeric: tabular-nums;
 }
 
 .bf-tile__badge {

@@ -3,8 +3,8 @@ import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { loginAsAdmin } from './login.mjs';
 
-// A form displayed on "one page" is sent in the background: the visitor must be
-// told it was sent only when the server says a record was stored.
+// OnePage sends in the background. Only a stored submission runs the success
+// actions. A configured honeypot notice ends the interaction separately.
 
 const CONTAINER = process.env.BFNG_E2E_CONTAINER;
 const ADMIN = 'administrator/index.php';
@@ -17,7 +17,7 @@ const records = (formId) => Number(db('records-count', String(formId)));
 const values = (formId) => db('form-values', String(formId));
 
 // Builds the form in the editor, as an administrator does, and sets it to "one page".
-async function createForm(page, { thankYou = false, file = false, minFillSeconds = 0 } = {}) {
+async function createForm(page, { thankYou = false, file = false, minFillSeconds = 0, reply = '' } = {}) {
     await page.route('**/plg_system_guidedtours/**', (route) => route.abort());
     await page.goto(ADMIN);
     await loginAsAdmin(page);
@@ -78,6 +78,10 @@ async function createForm(page, { thankYou = false, file = false, minFillSeconds
     await page.locator('#bfThemeChoice').selectOption('bootstrap:');
     // The radio is drawn as a switch: the input itself is hidden.
     await page.evaluate(() => document.getElementById('bfThemeBootstrapModeYes').click());
+    if (reply) {
+        await page.locator('#bfAntiSpamHoneypot').check();
+        await page.fill('#bfAntiSpamReply', reply);
+    }
     if (minFillSeconds) {
         await page.locator('#bfAntiSpamMinFillSeconds').evaluate((input, seconds) => {
             input.value = seconds;
@@ -100,6 +104,7 @@ async function visit(browser, formId, journey) {
     const guest = await browser.newContext();
     try {
         const visitor = await guest.newPage();
+        await visitor.route('**/plg_system_guidedtours/**', (route) => route.abort());
         const announced = [];
         const errors = [];
         visitor.on('dialog', async (dialog) => {
@@ -136,6 +141,20 @@ test('a one-page form set in the editor stores the record it announces, once', a
         await expect.poll(() => announced).toEqual([SENT]);
         expect(records(formId), 'a record is stored').toBe(1);
         expect(values(formId)).toContain('Ada');
+    });
+});
+
+test('a configured final notice is plain text and does not store a record', async ({ page, browser }) => {
+    const reply = 'Message sent. <b>OK</b> & merci';
+    const formId = await createForm(page, { reply });
+    await visit(browser, formId, async (visitor, announced) => {
+        await visitor.locator('[name^="company_website_"]').evaluate((field) => { field.value = 'automated'; });
+        await send(visitor);
+        const notice = visitor.locator('.alert-success[role="status"]').filter({ hasText: reply });
+        await expect(notice).toBeVisible();
+        await expect(notice.locator('b')).toHaveCount(0);
+        expect(announced).toEqual([]);
+        expect(records(formId)).toBe(0);
     });
 });
 

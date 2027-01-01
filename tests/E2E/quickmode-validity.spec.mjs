@@ -76,6 +76,24 @@ test('QuickMode keeps titled validity pages and separates the administrator and 
     await page.locator('#bfElementTypeList .bfng-type-icon--bfElementTypeText').first().click();
     await page.fill('#bfElementLabel', FIELD_LABEL);
     await page.fill('#bfElementName', 'validity_field');
+    const picker = page.locator('#bfUserValue-bfElementTypeTextValueButton');
+    const panel = page.locator('#bfUserValue-bfElementTypeTextValuePanel');
+    await expect(page.locator('label[for="bfUserValue-bfElementTypeTextValueButton"]')).toHaveText('Value');
+    await expect(picker).toHaveText('Empty – Choose a value');
+    await picker.click();
+    await panel.locator('.bfng-type-panel__family [data-value="user.name"]').click();
+    const confirmValue = panel.getByRole('button', { name: 'Save & Close' });
+    await expect(confirmValue).toBeEnabled();
+    await panel.getByRole('button', { name: 'Cancel' }).click();
+    await expect(picker).toHaveText('Empty – Choose a value');
+    await picker.click();
+    await panel.locator('.bfng-type-panel__family [data-value="user.name"]').click();
+    await confirmValue.click();
+    await expect(picker).toHaveText('Name');
+    await picker.click();
+    await panel.getByRole('option', { name: 'Empty', exact: true }).click();
+    await confirmValue.click();
+    await expect(page.locator('#bfElementTypeTextValue')).toHaveValue('');
     await selectNode(page, 'bfQuickModeRoot');
     await page.locator('#bfNewPageButton').click();
     await selectNode(page, 'bfQuickModePage2');
@@ -87,6 +105,11 @@ test('QuickMode keeps titled validity pages and separates the administrator and 
     await save(page);
     const formId = new URL(page.url()).searchParams.get('form');
     expect(Number(formId)).toBeGreaterThan(0);
+    expect(await page.evaluate(() => {
+        const nodes = [];
+        window.BFQMApp.getItemsFlattened(window.BFQMApp.dataObject, nodes);
+        return nodes.find((node) => node.properties?.bfName === 'validity_field')?.properties.value;
+    })).toBe('');
     db('set', formId, 'published', '1');
     db('set', formId, 'dblog', '1');
     await page.reload();
@@ -232,6 +255,12 @@ test('QuickMode keeps titled validity pages and separates the administrator and 
     await page.fill('#bfValidityMaxRecords', '');
     await page.locator('#fragment-2-tab').click();
     await expect(page.locator('#bfAntiSpamHoneypot')).toBeVisible();
+    for (const id of ['Honeypot', 'Reply', 'MinFillSeconds', 'MaxPerHour']) {
+        const control = page.locator('#bfAntiSpam' + id);
+        await expect(control).toHaveAttribute('aria-description', /.+/);
+        await expect(control.locator('..')).toHaveAttribute('title', /.+/);
+    }
+    await expect(page.locator('#bfAntiSpamReply')).toHaveValue('');
     await page.locator('#bfAntiSpamHoneypot').check();
     // The server counts whole seconds and loading the form takes time: with a short minimum,
     // an immediate submission may already be old enough.
@@ -245,7 +274,7 @@ test('QuickMode keeps titled validity pages and separates the administrator and 
         const form = page.locator('form').first();
         const ticketBeforeNavigation = await page.locator('[name="bfng_antispam_ticket"]').inputValue();
         if (honeypotValue !== '') {
-            await page.locator('[name="bfng_antispam_website"]').evaluate((field, value) => { field.value = value; }, honeypotValue);
+            await page.locator('[name^="company_website_"]').evaluate((field, value) => { field.value = value; }, honeypotValue);
         }
         if (waitForMinimum) {
             await page.waitForTimeout(minFillSeconds * 1000 + 100);
@@ -262,6 +291,21 @@ test('QuickMode keeps titled validity pages and separates the administrator and 
     let refusal = await submitPublicForm('automated entry');
     expect(refusal.status).toBe(200);
     expect(refusal.text).toContain('This submission was refused by the anti-spam checks.');
+    expect(JSON.parse(db('form', formId)).records).toBe(recordsBeforeAntiSpam);
+
+    await page.goto(EDITOR + formId);
+    await ready(page);
+    await selectNode(page, 'bfQuickModeRoot');
+    await page.locator('#fragment-2-tab').click();
+    await page.fill('#bfAntiSpamReply', 'Message sent.');
+    await save(page);
+    await selectNode(page, 'bfQuickModeRoot');
+    await page.locator('#fragment-2-tab').click();
+    await expect(page.locator('#bfAntiSpamReply')).toHaveValue('Message sent.');
+    const notice = await submitPublicForm('automated entry');
+    expect(notice.status).toBe(200);
+    expect(notice.text).toContain('data-bfng-notice>Message sent.</div>');
+    expect(notice.text).not.toContain('data-bfng-refusal');
     expect(JSON.parse(db('form', formId)).records).toBe(recordsBeforeAntiSpam);
 
     refusal = await submitPublicForm('', false);

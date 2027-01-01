@@ -80,6 +80,14 @@ final class QuickmodeUserValueOptionsTest extends TestCase
             self::assertIsArray($strings);
             self::assertNotSame('', $strings['COM_BREEZINGFORMSNG_PIECES_USERVALUE'] ?? '', $language);
             self::assertNotSame('', $strings['COM_BREEZINGFORMSNG_QM_USER_VALUE_GROUP_FUNCTIONS'] ?? '', $language);
+            foreach (['SELECT', 'PROMPT', 'EMPTY'] as $suffix) {
+                self::assertNotSame('', $strings['COM_BREEZINGFORMSNG_QM_USER_VALUE_' . $suffix] ?? '', $language);
+            }
+            if ($language === 'en-GB') {
+                self::assertSame('Element Value', $strings['COM_BREEZINGFORMSNG_PIECES_USERVALUE']);
+                self::assertSame('Value', $strings['COM_BREEZINGFORMSNG_QM_USER_VALUE']);
+                self::assertSame('PHP Pieces', $strings['COM_BREEZINGFORMSNG_QM_USER_VALUE_GROUP_FUNCTIONS']);
+            }
         }
     }
 

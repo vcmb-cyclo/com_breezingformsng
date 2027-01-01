@@ -2,6 +2,49 @@
 
 Historical GitHub prerelease notes: [6.1.0 RCs](docs/release-archive/6.1.0-RC.md) and [6.1.1 RCs](docs/release-archive/6.1.1-RC.md).
 
+## 6.1.7
+
+### Security
+
+- The standard library validates SQL identifiers and read-only queries, escapes submitted list values and cleans all array entries read by ff_getParam.
+- Standard library redirects escape their destinations, ff_die limits links to the current site and HTML validation no longer evaluates field contents as JavaScript.
+- Form rendering escapes HTML attributes and embedded configuration, including form suffixes. PDF filenames clean account names and notification headers no longer use the site address.
+- Legacy security codes use the component CAPTCHA and support server-side checks. Element Value verifies the published PHP piece before reusing a loaded function.
+
+### Added
+
+- Select published Element Value PHP pieces by name, search available defaults and clear a selection with Reset. Unchecking Edit custom value clears the default.
+- The Anti-spam tile shows blocked submissions over 24 hours, 7 days and 30 days. Forms support a rotating honeypot field and an optional plain-text reply.
+- Batch changes the type or category of selected pieces and scripts. Records support searching by field name.
+- Form editor help opens on the relevant tab and covers element types, debugging and both previews. Administrator toolbars have hints and the table inventory shows totals.
+
+### Changed
+
+- Pieces and Scripts group commands under Actions, keep the Joomla submenu open and display dates without times. Category screens use a compact layout and the component breadcrumb.
+- The dashboard shows build time in the site time zone with the original UTC timestamp on hover.
+- Save and Close reflects pending changes on records and integration rules. Excel exports use light grey column headers.
+- Updated the bundled PHP libraries, including PhpSpreadsheet 5.14.
+
+### Fixed
+
+- Element Value can reuse a matching PHP piece loaded by a library initializer. Empty checkboxes no longer inherit a previous element setting.
+- Installation summaries link to Forms again and updates preserve unchanged themes without reporting them as replacements.
+- Standard library helpers handle accented towns, email addresses containing plus signs or apostrophes, French phone numbers and two-digit birth years.
+- Registration counts exclude trashed records, bib allocation uses a lock, and AJAX submissions report errors. The GN name check only rejects identical names.
+
+## 6.1.7-RC2
+
+### Changed
+
+- The Pieces list and editor label default value providers as Element Value.
+- Element Value now reuses the selected PHP piece when a library has already loaded it, preventing blank defaults.
+- The Value picker groups PHP pieces together. Reset clears a default immediately. Empty also remains available with Save and Close. Unchecking Edit custom value clears the default.
+- Pieces and Scripts keep the BreezingForms menu expanded when the Joomla sidebar is open.
+- The dashboard displays the build time in the site time zone and shows the original UTC timestamp on hover.
+- Category lists use more compact spacing to fit beside the Joomla sidebar.
+- Pieces and Scripts use compact columns, date-only timestamps and an Actions menu. Batch changes the type or category of several items at once.
+- The Anti-spam tile beside Audit shows blocked submissions over the last 24 hours, 7 days and 30 days. Forms offer shorter settings, tooltips and an optional plain-text honeypot reply.
+
 ## 6.1.7-RC1
 
 ### Added

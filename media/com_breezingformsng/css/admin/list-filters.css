@@ -72,4 +72,41 @@
 	white-space: nowrap;
 }
 
+/* Leave the flexible columns to Joomla's Columns menu and the space beside the sidebar. */
+:is(#pieceList, #scriptList) {
+	width: 100%;
+	table-layout: fixed;
+}
+
+:is(#pieceList, #scriptList) :is(td, th) {
+	padding: .4rem .3rem;
+	overflow-wrap: anywhere;
+}
+
+:is(#pieceList, #scriptList) thead a {
+	white-space: normal;
+	overflow-wrap: anywhere;
+}
+
+:is(#pieceList, #scriptList) thead td:first-child { width: 2.25rem !important; }
+:is(#pieceList, #scriptList) thead th:nth-child(2) { width: 2.85rem !important; }
+:is(#pieceList, #scriptList) thead th:nth-child(3) { width: 4.5rem !important; }
+:is(#pieceList, #scriptList) thead th:nth-child(5) { width: 19%; }
+:is(#pieceList, #scriptList) thead th:nth-child(6) { width: 11%; }
+:is(#pieceList, #scriptList) thead th:nth-child(7) { width: 9%; }
+:is(#pieceList, #scriptList) thead th:is(:nth-child(9), :nth-child(11)) {
+	width: 6.3rem;
+	white-space: normal !important;
+}
+
+.bf-list-filters:has(:is(#pieceList, #scriptList)) {
+	margin-inline: -1.25rem;
+	width: auto;
+}
+
+.bf-list-filters:has(:is(#pieceList, #scriptList)) .js-stools-field-filter {
+	min-width: 0;
+	max-width: 15rem;
+}
+
 

@@ -218,25 +218,39 @@ use Vcmb\Component\BreezingformsNG\Administrator\Helper\Cast;
  
                                             <section class="bfng-adv-card" aria-labelledby="bfAdvCardAntispam">
                                             <h3 class="bfng-adv-card__title" id="bfAdvCardAntispam"><?php echo Text::_('COM_BREEZINGFORMSNG_ANTISPAM_TITLE'); ?></h3>
-                                            <p class="form-text"><?php echo Text::_('COM_BREEZINGFORMSNG_ANTISPAM_HINT'); ?></p>
-                                            <div class="bfPropertyWrap bfng-field bfng-field--switch form-switch">
+                                            <div class="bfPropertyWrap bfng-field bfng-field--switch form-switch"
+                                                title="<?php echo bf_tooltipText(Text::_('COM_BREEZINGFORMSNG_ANTISPAM_HINT')); ?>">
                                                 <label class="bfPropertyLabel bfng-field__label" for="bfAntiSpamHoneypot">
                                                     <?php echo Text::_('COM_BREEZINGFORMSNG_ANTISPAM_HONEYPOT'); ?>
                                                 </label>
-                                                <input class="form-check-input" type="checkbox" role="switch" id="bfAntiSpamHoneypot">
+                                                <input class="form-check-input" type="checkbox" role="switch" id="bfAntiSpamHoneypot"
+                                                    aria-description="<?php echo bf_tooltipText(Text::_('COM_BREEZINGFORMSNG_ANTISPAM_HINT')); ?>">
                                             </div>
-                                            <div class="bfPropertyWrap bfng-field bfng-field--inline-control">
+                                            <div class="bfPropertyWrap bfng-field"
+                                                title="<?php echo bf_tooltipText(Text::_('COM_BREEZINGFORMSNG_ANTISPAM_REPLY_DESC')); ?>">
+                                                <label class="bfPropertyLabel bfng-field__label" for="bfAntiSpamReply">
+                                                    <?php echo Text::_('COM_BREEZINGFORMSNG_ANTISPAM_REPLY'); ?>
+                                                </label>
+                                                <input class="form-control w-100" type="text" id="bfAntiSpamReply" maxlength="200"
+                                                    aria-description="<?php echo bf_tooltipText(Text::_('COM_BREEZINGFORMSNG_ANTISPAM_REPLY_DESC')); ?>"
+                                                    placeholder="<?php echo bf_tooltipText(Text::_('COM_BREEZINGFORMSNG_ANTISPAM_REPLY_HINT')); ?>">
+                                            </div>
+                                            <div class="bfPropertyWrap bfng-field bfng-field--inline-control"
+                                                title="<?php echo bf_tooltipText(Text::_('COM_BREEZINGFORMSNG_ANTISPAM_MIN_SECONDS_DESC')); ?>">
                                                 <label class="bfPropertyLabel bfng-field__label" for="bfAntiSpamMinFillSeconds">
                                                     <?php echo Text::_('COM_BREEZINGFORMSNG_ANTISPAM_MIN_SECONDS'); ?>
                                                 </label>
                                                 <input class="form-control w-auto" type="number" id="bfAntiSpamMinFillSeconds"
+                                                    aria-description="<?php echo bf_tooltipText(Text::_('COM_BREEZINGFORMSNG_ANTISPAM_MIN_SECONDS_DESC')); ?>"
                                                     min="0" max="3600" step="1" value="0">
                                             </div>
-                                            <div class="bfPropertyWrap bfng-field bfng-field--inline-control">
+                                            <div class="bfPropertyWrap bfng-field bfng-field--inline-control"
+                                                title="<?php echo bf_tooltipText(Text::_('COM_BREEZINGFORMSNG_ANTISPAM_MAX_PER_HOUR_DESC')); ?>">
                                                 <label class="bfPropertyLabel bfng-field__label" for="bfAntiSpamMaxPerHour">
                                                     <?php echo Text::_('COM_BREEZINGFORMSNG_ANTISPAM_MAX_PER_HOUR'); ?>
                                                 </label>
                                                 <input class="form-control w-auto" type="number" id="bfAntiSpamMaxPerHour"
+                                                    aria-description="<?php echo bf_tooltipText(Text::_('COM_BREEZINGFORMSNG_ANTISPAM_MAX_PER_HOUR_DESC')); ?>"
                                                     min="0" max="1000" step="1" value="0">
                                             </div>
                                             </section>
