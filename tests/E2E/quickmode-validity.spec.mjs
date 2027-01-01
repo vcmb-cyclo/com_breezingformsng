@@ -42,13 +42,26 @@ function responsePage(page, condition) {
     return page.locator(`[data-bfng-validity-page="${condition}"]`);
 }
 
+async function openPreview(page, selector, name) {
+    // A cached iframe can finish before Bootstrap accepts a close action.
+    const modal = page.locator(selector);
+    await modal.evaluate((node) => {
+        delete node.dataset.previewReady;
+        node.addEventListener('shown.bs.modal', () => {
+            node.dataset.previewReady = 'true';
+        }, { once: true });
+    });
+    await page.getByRole('button', { name, exact: true }).click();
+    await expect(modal).toHaveAttribute('data-preview-ready', 'true');
+}
+
 async function assertPreviews(page, siteMessage) {
-    await page.getByRole('button', { name: 'Preview', exact: true }).click();
+    await openPreview(page, '#bfPreviewModal', 'Preview');
     await expect(page.frameLocator('#bfPreviewModal iframe').getByText(FIELD_LABEL, { exact: true })).toBeVisible();
     await page.locator('#bfPreviewModal .btn-close').click();
     await expect(page.locator('#bfPreviewModal')).toBeHidden();
 
-    await page.getByRole('button', { name: 'Site Preview', exact: true }).click();
+    await openPreview(page, '#bfPreviewModal2', 'Site Preview');
     const site = page.frameLocator('#bfPreviewModal2 iframe');
     await expect(site.locator('.alert[role="status"]').filter({ hasText: siteMessage })).toBeVisible();
     await expect(site.getByText(FIELD_LABEL, { exact: true })).toHaveCount(0);
@@ -146,7 +159,7 @@ test('QuickMode keeps titled validity pages and separates the administrator and 
     await page.fill('#bfValidityBeforeMessage', 'The form opens next century.');
     await save(page);
     await assertPreviews(page, 'The form opens next century.');
-    await page.getByRole('button', { name: 'Preview', exact: true }).click();
+    await openPreview(page, '#bfPreviewModal', 'Preview');
     const previewFrame = page.frameLocator('#bfPreviewModal iframe');
     const previewForm = previewFrame.locator('form').first();
     await expect(previewForm).toBeVisible();
