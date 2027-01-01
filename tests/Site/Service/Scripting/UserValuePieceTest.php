@@ -31,7 +31,11 @@ final class UserValuePieceTest extends TestCase
         $processor->execPieceByName('gn_get_vcmb_nom');
         self::assertSame('DUPONT', $processor->execPiece('return gn_get_vcmb_nom();', 'NOM', 'e', 1, null));
         self::assertSame('DUPONT', $processor->execPiece(
-            'return UserValueResolver::current("piece.gn_get_vcmb_nom");', 'NOM', 'e', 1, null
+            'return UserValueResolver::current("piece.gn_get_vcmb_nom");',
+            'NOM',
+            'e',
+            1,
+            null
         ));
 
         [$other] = $this->engine('gn_get_vcmb_nom', $code, 126);

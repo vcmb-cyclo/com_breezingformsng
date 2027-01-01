@@ -38,7 +38,7 @@ Historical GitHub prerelease notes: [6.1.0 RCs](docs/release-archive/6.1.0-RC.md
 
 - The Pieces list and editor label default value providers as Element Value.
 - Element Value now reuses the selected PHP piece when a library has already loaded it, preventing blank defaults.
-- The Value picker groups PHP pieces together. Reset clears a default immediately. Empty also remains available with Save & Close. Unchecking Edit custom value clears the default.
+- The Value picker groups PHP pieces together. Reset clears a default immediately. Empty also remains available with Save and Close. Unchecking Edit custom value clears the default.
 - Pieces and Scripts keep the BreezingForms menu expanded when the Joomla sidebar is open.
 - The dashboard displays the build time in the site time zone and shows the original UTC timestamp on hover.
 - Category lists use more compact spacing to fit beside the Joomla sidebar.

@@ -90,7 +90,8 @@ final class QuickModeAjaxSubmitScriptBuilder
             '        }',
             '        if(reply.outcome === "notice"){',
             '            bfSubmitSpinner.stop();',
-            '            ' . $form . '.replaceWith(JQuery("<div>", { class: "alert alert-success", role: "status" }).text(reply.message));',
+            '            ' . $form . '.replaceWith(JQuery("<div>", '
+                . '{ class: "alert alert-success", role: "status" }).text(reply.message));',
             '            return;',
             '        }',
             '        if(reply.outcome === "refused"){',

@@ -117,8 +117,14 @@ final class ScriptingEngine
         return $this->runPiece($code, $name, $type, $id, $pane, null);
     }
 
-    private function runPiece(mixed $code, mixed $name, mixed $type, mixed $id, mixed $pane, ?StoredCode $piece): mixed
-    {
+    private function runPiece(
+        string $code,
+        string $name,
+        mixed $type,
+        mixed $id,
+        mixed $pane,
+        ?StoredCode $piece
+    ): mixed {
         $ret = '';
         $track = $piece !== null && !function_exists($piece->name);
         if ($this->processor->prepareEvalCode($code, $name, $type, $id, $pane)) {

@@ -7,6 +7,7 @@ namespace Vcmb\Component\BreezingformsNG\Site\Service\Security\AntiSpam;
 \defined('_JEXEC') or die;
 
 use Joomla\Database\DatabaseInterface;
+use Vcmb\Component\BreezingformsNG\Administrator\Helper\Cast;
 
 final class SpamCounters
 {
@@ -66,7 +67,11 @@ final class SpamCounters
             ->where('CHAR_LENGTH(counter_key) < 64');
         $row = $this->db->setQuery($query)->loadRow();
 
-        return [(int) ($row[0] ?? 0), (int) ($row[1] ?? 0), (int) ($row[2] ?? 0)];
+        if (!is_array($row)) {
+            return [0, 0, 0];
+        }
+
+        return [Cast::int($row[0] ?? 0), Cast::int($row[1] ?? 0), Cast::int($row[2] ?? 0)];
     }
 
     /** @return list<int> */

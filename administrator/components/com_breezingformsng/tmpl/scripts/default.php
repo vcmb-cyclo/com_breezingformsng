@@ -59,9 +59,9 @@ $author = static function (mixed $value) use ($authorNames, $view): string {
             <th scope="col" class="w-1"><?= Cast::string(HTMLHelper::_('searchtools.sort', 'JGRID_HEADING_ID', 'id', $listDirn, $listOrder)); ?></th>
             <th scope="col" class="w-1 text-center"><?= Cast::string(HTMLHelper::_('searchtools.sort', 'JSTATUS', 'published', $listDirn, $listOrder)); ?></th>
             <th scope="col"><?= Cast::string(HTMLHelper::_('searchtools.sort', 'COM_BREEZINGFORMSNG_SCRIPTS_TITLE', 'title', $listDirn, $listOrder)); ?></th>
-            <th scope="col" title="<?= $this->escape(Text::_('COM_BREEZINGFORMSNG_SCRIPTS_TIPNAME')); ?>"><?= Cast::string(HTMLHelper::_('searchtools.sort', 'COM_BREEZINGFORMSNG_SCRIPTS_NAME', 'name', $listDirn, $listOrder)); ?></th>
+            <th scope="col" title="<?= Cast::string($this->escape(Text::_('COM_BREEZINGFORMSNG_SCRIPTS_TIPNAME'))); ?>"><?= Cast::string(HTMLHelper::_('searchtools.sort', 'COM_BREEZINGFORMSNG_SCRIPTS_NAME', 'name', $listDirn, $listOrder)); ?></th>
             <th scope="col"><?= Cast::string(HTMLHelper::_('searchtools.sort', 'JCATEGORY', 'category_title', $listDirn, $listOrder)); ?></th>
-            <th scope="col" title="<?= $this->escape(Text::_('COM_BREEZINGFORMSNG_SCRIPTS_TIPTYPE')); ?>"><?= Cast::string(HTMLHelper::_('searchtools.sort', 'COM_BREEZINGFORMSNG_SCRIPTS_TYPE', 'type', $listDirn, $listOrder)); ?></th>
+            <th scope="col" title="<?= Cast::string($this->escape(Text::_('COM_BREEZINGFORMSNG_SCRIPTS_TIPTYPE'))); ?>"><?= Cast::string(HTMLHelper::_('searchtools.sort', 'COM_BREEZINGFORMSNG_SCRIPTS_TYPE', 'type', $listDirn, $listOrder)); ?></th>
             <th scope="col" class="d-none"><?= Cast::string(HTMLHelper::_('searchtools.sort', 'COM_BREEZINGFORMSNG_SCRIPTS_DESCRIPTION', 'description', $listDirn, $listOrder)); ?></th>
             <th scope="col" class="d-none text-nowrap"><?= Cast::string(HTMLHelper::_('searchtools.sort', 'COM_BREEZINGFORMSNG_FORMS_CREATED', 'created', $listDirn, $listOrder)); ?></th>
             <th scope="col" class="d-none"><?= Cast::string(HTMLHelper::_('searchtools.sort', 'COM_BREEZINGFORMSNG_FORMS_CREATED_BY', 'created_by', $listDirn, $listOrder)); ?></th>
@@ -110,13 +110,13 @@ $author = static function (mixed $value) use ($authorNames, $view): string {
                 <?php endif; ?>
               </th>
               <?php if ($this->canOpen): ?>
-                <td><a href="<?= Cast::string($editUrl); ?>" title="<?= $this->escape((string) $row->name); ?>"><?= Cast::string($this->escape((string) $row->name)); ?></a></td>
+                <td><a href="<?= Cast::string($editUrl); ?>" title="<?= Cast::string($this->escape((string) $row->name)); ?>"><?= Cast::string($this->escape((string) $row->name)); ?></a></td>
               <?php else: ?>
                 <td><?= Cast::string($this->escape((string) $row->name)); ?></td>
               <?php endif; ?>
               <td><?= Cast::string($this->escape((string) $row->category_title)); ?></td>
               <td><?= isset(ScriptModel::TYPES[$row->type]) ? Text::_(ScriptModel::TYPES[$row->type]) : '???'; ?></td>
-              <td class="d-none" title="<?= $this->escape((string) $row->description); ?>"><?= Cast::string($this->escape($shorten((string) $row->description))); ?></td>
+              <td class="d-none" title="<?= Cast::string($this->escape((string) $row->description)); ?>"><?= Cast::string($this->escape($shorten((string) $row->description))); ?></td>
               <td class="d-none text-nowrap"><?= Cast::string($row->created ? HTMLHelper::_('date', $row->created, 'Y-m-d') : '-'); ?></td>
               <td class="d-none"><?= $author($row->created_by); ?></td>
               <td class="text-nowrap">
