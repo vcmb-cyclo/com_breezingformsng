@@ -7,13 +7,13 @@
 		<element>com_breezingformsng</element>
 		<type>component</type>
 		<client>1</client>
-		<version>6.1.6</version>
+		<version>6.1.7</version>
 		<infourl title="BreezingForms NG">https://breezingforms-ng.vcmb.fr/</infourl>
 		<changelogurl>https://raw.githubusercontent.com/vcmb-cyclo/com_breezingformsng/main/com_breezingformsng_changelog.xml</changelogurl>
 		<downloads>
-			<downloadurl type="full" format="zip">https://github.com/vcmb-cyclo/com_breezingformsng/releases/download/v6.1.6/com_breezingformsng-6.1.6.zip</downloadurl>
+			<downloadurl type="full" format="zip">https://github.com/vcmb-cyclo/com_breezingformsng/releases/download/v6.1.7/com_breezingformsng-6.1.7.zip</downloadurl>
 		</downloads>
-		<sha256>e42d16bdbfeb15d3ef0963d821c088a7d78e2b8997c23bdeb620d7ab894dc11e</sha256>
+		<sha256>ddef502f8cc49a779fed3d392b3cb580cec7733f11e22ee225273649dadf330a</sha256>
 		<tags>
 			<tag>stable</tag>
 		</tags>
