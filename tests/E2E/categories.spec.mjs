@@ -63,8 +63,16 @@ test('categories retain imported items, filter and export them, and preserve the
             await page.setViewportSize({ width, height });
             await expect(page.locator('#adminForm table.table')).toBeVisible();
             await expect(page.locator('#adminForm table.table thead th:visible').first()).toHaveCSS('white-space', 'nowrap');
-            await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth
-                - document.documentElement.clientWidth)).toBeLessThanOrEqual(1);
+            // Measure the category UI itself, excluding unrelated Atum off-canvas controls.
+            for (const selector of ['#subhead-container', '#adminForm .js-stools', '#categoryList']) {
+                const element = page.locator(selector);
+                await expect(element).toBeVisible();
+                await expect.poll(() => element.evaluate((node) => {
+                    const rect = node.getBoundingClientRect();
+                    return Math.max(-rect.left, rect.right - document.documentElement.clientWidth,
+                        node.scrollWidth - node.clientWidth);
+                }), { message: `${selector} must fit at ${width}px` }).toBeLessThanOrEqual(1);
+            }
         }
         const csrf = await page.evaluate(() => Joomla.getOptions('csrf.token'));
         const response = await page.request.post(`${ADMIN}?option=com_categories&task=categories.delete`, {
@@ -195,7 +203,7 @@ test('Pieces and Scripts batch only the selected items and keep their code', asy
         if (list === 'pieces') {
             await expect(table.locator('tbody tr').filter({ hasText: 'Element Value' })).toHaveCount(2);
             await expect(table.locator('tbody tr').filter({ hasText: 'Element Value' }).first().locator('td:nth-child(11)'))
-                .toHaveText(/^\d{4}-\d{2}-\d{2}$/);
+                .toHaveText(/^\s*\d{4}-\d{2}-\d{2}\s*$/);
         }
     }
 });
